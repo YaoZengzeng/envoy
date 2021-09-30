@@ -48,6 +48,7 @@ Http::FilterHeadersStatus Filter::encodeHeaders(Http::ResponseHeaderMap& headers
   std::vector<Http::AlternateProtocolsCache::AlternateProtocol> protocols;
   for (size_t i = 0; i < alt_svc.size(); ++i) {
     absl::optional<std::vector<Http::AlternateProtocolsCache::AlternateProtocol>>
+        // 从alt_svc中解析出支持的协议
         potential_protocols = Http::AlternateProtocolsCacheImpl::protocolsFromString(
             alt_svc[i]->value().getStringView(), time_source_);
     if (!potential_protocols.has_value()) {
@@ -63,6 +64,9 @@ Http::FilterHeadersStatus Filter::encodeHeaders(Http::ResponseHeaderMap& headers
   // Envoy routes request to upstream hosts not to origin servers directly. This choice would
   // allow HTTP/3 to be used on a per-upstream host basis, even for origins which are load
   // balanced across them.
+  // upstream host在这里使用，而不是:authority request header，因为Envoy路由请求到upstream hosts
+  // 而不是直接到origin servers，这能允许HTTP/3在每个upstream host的基础上使用，即使对于那些经过负载均衡
+  // 的origins
   Upstream::HostDescriptionConstSharedPtr host = encoder_callbacks_->streamInfo().upstreamHost();
   const uint32_t port = host->address()->ip()->port();
   const std::string& hostname = host->hostname();

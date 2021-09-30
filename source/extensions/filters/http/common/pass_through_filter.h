@@ -30,6 +30,7 @@ protected:
 };
 
 // An encoder filter which passes all data through with Continue status.
+// 一个encoder filter，它会通过所有的数据并且状态为Continue
 class PassThroughEncoderFilter : public virtual StreamEncoderFilter {
 public:
   // Http::StreamFilterBase

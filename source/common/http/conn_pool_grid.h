@@ -13,6 +13,8 @@ namespace Http {
 // An HTTP connection pool which will handle the connectivity grid of
 // [WiFi / cellular] [ipv4 / ipv6] [QUIC / TCP].
 // Currently only [QUIC / TCP are handled]
+// 一个HTTP连接池，能够处理连接网格，[WiFi/cellular] [ipv4/ipv6] [QUIC/TCP]
+// 当前只支持[QUIC/TCP]
 class ConnectivityGrid : public ConnectionPool::Instance,
                          protected Logger::Loggable<Logger::Id::pool> {
 public:
@@ -90,6 +92,7 @@ public:
                                    Upstream::HostDescriptionConstSharedPtr host);
 
     // Called by a ConnectionAttempt when the underlying pool is ready.
+    // 当底层的pool处于ready的时候，由ConnectionAttemp调用
     void onConnectionAttemptReady(ConnectionAttemptCallbacks* attempt, RequestEncoder& encoder,
                                   Upstream::HostDescriptionConstSharedPtr host,
                                   const StreamInfo::StreamInfo& info,
@@ -157,10 +160,12 @@ public:
   absl::optional<PoolIterator> nextPool(PoolIterator pool_it);
 
   // Returns true if pool is the grid's HTTP/3 connection pool.
+  // 返回true，如果pool是grid的HTTP/3 connection pool
   bool isPoolHttp3(const ConnectionPool::Instance& pool);
 
   // Returns true if HTTP/3 is currently broken. While HTTP/3 is broken the grid will not
   // attempt to make new HTTP/3 connections.
+  // 返回true，如果HTTP/3当前已经broken了，当HTTP/3已经broken，grid不会试着创建新的HTTP/3连接
   bool isHttp3Broken() const;
 
   // Marks HTTP/3 broken for a period of time subject to exponential backoff. While HTTP/3

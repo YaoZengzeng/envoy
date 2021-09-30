@@ -45,6 +45,7 @@ Http3ConnPoolImpl::Http3ConnPoolImpl(
   }
   Network::TransportSocketFactory& transport_socket_factory = host->transportSocketFactory();
   quic::QuicConfig quic_config;
+  // 对quic进行配置
   setQuicConfigFromClusterConfig(host_->cluster(), quic_config);
   quic_info_ = std::make_unique<Quic::PersistentQuicInfoImpl>(
       dispatcher, transport_socket_factory, time_source, source_address, quic_config,

@@ -17,6 +17,7 @@ namespace Http {
 
 /**
  * Tracks alternate protocols that can be used to make an HTTP connection to an origin server.
+ * 追踪一个可选的协议，可以用于向一个origin server创建一个HTTP连接
  * See https://tools.ietf.org/html/rfc7838 for HTTP Alternative Services and
  * https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-svcb-https-04 for the
  * "HTTPS" DNS resource record.
@@ -25,6 +26,7 @@ class AlternateProtocolsCache {
 public:
   /**
    * Represents an HTTP origin to be connected too.
+   * 代表一个即将连接的HTTP origin
    */
   struct Origin {
   public:
@@ -66,6 +68,7 @@ public:
   /**
    * Represents an alternative protocol that can be used to connect to an origin
    * with a specified expiration time.
+   * 代表一个可选的协议，可以用于连接到一个origin，有着特定的过期时间
    */
   struct AlternateProtocol {
   public:
@@ -103,6 +106,8 @@ public:
    * specified origin, or nullptr if not alternatives are found. The returned reference
    * is owned by the AlternateProtocolsCache and is valid until the next operation on the
    * AlternateProtocolsCache.
+   * 返回可能的alternative protocols，可以用于连接到特定的origin，或者nullptr如果没有找到alternatives
+   * 返回的引用是AlternateProtocolsCache所有的并且是合法的知道下一次对于AlternateProtocolsCache的操作
    * @param origin The origin to find alternate protocols for.
    * @return An optional list of alternate protocols for the given origin.
    */

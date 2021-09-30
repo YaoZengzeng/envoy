@@ -38,6 +38,7 @@ using FilterConfigSharedPtr = std::shared_ptr<FilterConfig>;
 /**
  * Alternate protocol cache filter which parses the alt-svc response header and updates
  * the cache accordingly.
+ * Alternate protocol cache filter会解析alt-svc response header并且相应地更新cache
  */
 class Filter : public Http::PassThroughEncoderFilter,
                Logger::Loggable<Logger::Id::alternate_protocols_cache> {

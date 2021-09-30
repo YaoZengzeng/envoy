@@ -228,11 +228,13 @@ absl::optional<ConnectivityGrid::PoolIterator> ConnectivityGrid::createNextPool(
   // Pools are created by newStream, which should not be called during draining.
   ASSERT(!draining_);
   // Right now, only H3 and TCP are supported, so if there are 2 pools we're done.
+  // 当前只支持H3和TCP，因此如果有两个pools，则说明已经ok了
   if (pools_.size() == 2 || draining_) {
     return absl::nullopt;
   }
 
   // HTTP/3 is hard-coded as higher priority, H2 as secondary.
+  // HTTP/3硬编码为有着更高的优先级，H2作为第二个
   ConnectionPool::InstancePtr pool;
   if (pools_.empty()) {
     pool = Http3::allocateConnPool(dispatcher_, random_generator_, host_, priority_, options_,
@@ -376,6 +378,7 @@ bool ConnectivityGrid::shouldAttemptHttp3() {
   OptRef<const std::vector<AlternateProtocolsCache::AlternateProtocol>> protocols =
       alternate_protocols_->findAlternatives(origin);
   if (!protocols.has_value()) {
+    // 对于这个host没有可用的alternate protocols
     ENVOY_LOG(trace, "No alternate protocols available for host '{}', skipping HTTP/3.",
               host_->hostname());
     return false;
