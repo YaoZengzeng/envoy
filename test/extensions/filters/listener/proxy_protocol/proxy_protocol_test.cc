@@ -46,6 +46,7 @@ namespace ProxyProtocol {
 namespace {
 
 // Build again on the basis of the connection_handler_test.cc
+// 在connection_handler_test.cc的基础上再次构建
 
 class ProxyProtocolTest : public testing::TestWithParam<Network::Address::IpVersion>,
                           public Network::ListenerConfig,
@@ -130,6 +131,7 @@ public:
       EXPECT_CALL(factory_, createNetworkFilterChain(_, _))
           .WillOnce(Invoke([&](Network::Connection& connection,
                                const std::vector<Network::FilterFactoryCb>&) -> bool {
+            // 构建了server connection
             server_connection_ = &connection;
             connection.addConnectionCallbacks(server_callbacks_);
             connection.addReadFilter(read_filter_);
@@ -143,6 +145,7 @@ public:
 
   void write(const uint8_t* s, ssize_t l) {
     Buffer::OwnedImpl buf(s, l);
+    // 将数据写入连接
     conn_->write(buf, false);
   }
 
@@ -242,6 +245,7 @@ TEST_P(ProxyProtocolTest, V1Minimal) {
 
 TEST_P(ProxyProtocolTest, V2Basic) {
   // A well-formed ipv4/tcp message, no extensions
+  // 一个正确格式的ipv4/tcp message并且没有扩展
   constexpr uint8_t buffer[] = {0x0d, 0x0a, 0x0d, 0x0a, 0x00, 0x0d, 0x0a, 0x51, 0x55, 0x49,
                                 0x54, 0x0a, 0x21, 0x11, 0x00, 0x0c, 0x01, 0x02, 0x03, 0x04,
                                 0x00, 0x01, 0x01, 0x02, 0x03, 0x05, 0x00, 0x02, 'm',  'o',
@@ -293,6 +297,7 @@ TEST_P(ProxyProtocolTest, V2BasicV6) {
 
 TEST_P(ProxyProtocolTest, V2UnsupportedAF) {
   // A well-formed message with an unsupported address family
+  // 一个正常格式的message，但是有着不支持的address family
   constexpr uint8_t buffer[] = {0x0d, 0x0a, 0x0d, 0x0a, 0x00, 0x0d, 0x0a, 0x51, 0x55, 0x49,
                                 0x54, 0x0a, 0x21, 0x41, 0x00, 0x0c, 0x01, 0x02, 0x03, 0x04,
                                 0x00, 0x01, 0x01, 0x02, 0x03, 0x05, 0x00, 0x02, 'm',  'o',
@@ -693,6 +698,8 @@ TEST_P(ProxyProtocolTest, Fragmented) {
   // onNewConnection() callback. We need this in order to run the dispatcher in blocking
   // mode to make sure that proxy protocol processing is completed before we start testing
   // the results. Since we must have data we might as well check that we get it.
+  // 如果在PROXY line之后没有数据，read filter甚至不会受到onNewConnection()的回调
+  // 我们需要它，为了在阻塞模式运行dispatcher，用来确保在我们开始测试结果之前，proxy protocol的处理已经结束了
   expectData("...");
 
   EXPECT_EQ(server_connection_->connectionInfoProvider().remoteAddress()->ip()->addressAsString(),
@@ -705,6 +712,7 @@ TEST_P(ProxyProtocolTest, Fragmented) {
 TEST_P(ProxyProtocolTest, V2Fragmented1) {
   // A well-formed ipv4/tcp header, delivering part of the signature, then part of
   // the address, then the remainder
+  // 一个正确格式的ipv4/tcp header，传输部分的signature，之后部分的地址以及剩余的部分
   constexpr uint8_t buffer[] = {0x0d, 0x0a, 0x0d, 0x0a, 0x00, 0x0d, 0x0a, 0x51, 0x55, 0x49,
                                 0x54, 0x0a, 0x21, 0x11, 0x00, 0x0c, 0x01, 0x02, 0x03, 0x04,
                                 0x00, 0x01, 0x01, 0x02, 0x03, 0x05, 0x00, 0x02, 'm',  'o',
