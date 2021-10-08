@@ -9,6 +9,8 @@ namespace Quic {
 // Converts a QuicStream instance to EnvoyQuicStream instance. The current stream implementation
 // inherits from these two interfaces, with the former one providing Quic interface and the latter
 // providing Envoy interface.
+// 将一个QuicStream实例转换为EnvoyQuicStream实例，当前的stream实现继承自这两个接口
+// 前者提供Quic接口而后者提供Envoy接口
 EnvoyQuicStream* quicStreamToEnvoyStream(quic::QuicStream* stream) {
   return dynamic_cast<EnvoyQuicStream*>(stream);
 }

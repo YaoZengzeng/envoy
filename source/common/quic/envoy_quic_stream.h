@@ -15,6 +15,7 @@ namespace Envoy {
 namespace Quic {
 
 // Base class for EnvoyQuicServer|ClientStream.
+// EnvoyQuicServer|ClientStream的Base class
 class EnvoyQuicStream : public virtual Http::StreamEncoder,
                         public Http::MultiplexedStreamImplBase,
                         public SendBufferMonitor,

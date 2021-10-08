@@ -49,6 +49,7 @@ struct ConnectionMapPosition {
 };
 
 // Act as a Network::Connection to HCM and a FilterManager to FilterFactoryCb.
+// 类似于Network::Connection到HCM以及一个FilterManager到FilterFactoryCb之间的关系
 // TODO(danzh) Lifetime of quic connection and filter manager connection can be
 // simplified by changing the inheritance to a member variable instantiated
 // before quic_connection_.

@@ -86,6 +86,7 @@ private:
 
 // A base class shared between Http2 codec and Http3 codec to set a timeout for locally ended stream
 // with buffered data.
+// 在http2和http3解码器之间共享的一个基类，用于设置超时，对于本地终止的，有着缓存数据的stream
 class MultiplexedStreamImplBase : public Stream, public StreamCallbackHelper {
 public:
   MultiplexedStreamImplBase(Event::Dispatcher& dispatcher) : dispatcher_(dispatcher) {}

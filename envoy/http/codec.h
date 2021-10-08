@@ -74,6 +74,7 @@ using Http1StreamEncoderOptionsOptRef =
 /**
  * Encodes an HTTP stream. This interface contains methods common to both the request and response
  * path.
+ * 编码一个HTTP stream，这个接口包含了对于request和response相同的路径
  * TODO(mattklein123): Consider removing the StreamEncoder interface entirely and just duplicating
  * the methods in both the request/response path for simplicity.
  */
