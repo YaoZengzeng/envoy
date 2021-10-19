@@ -114,15 +114,18 @@ Api::IoCallUint64Result IoSocketHandleImpl::read(Buffer::Instance& buffer,
   if (max_length == 0) {
     return Api::ioCallUint64ResultNoError();
   }
+  // 能够保留的用于读取的数据
   Buffer::Reservation reservation = buffer.reserveForRead();
   Api::IoCallUint64Result result = readv(std::min(reservation.length(), max_length),
                                          reservation.slices(), reservation.numSlices());
   uint64_t bytes_to_commit = result.ok() ? result.return_value_ : 0;
   ASSERT(bytes_to_commit <= max_length);
+  // 提交读取到的字节
   reservation.commit(bytes_to_commit);
 
   // Emulated edge events need to registered if the socket operation did not complete
   // because the socket would block.
+  // 模拟边缘的事件需要被注册，如果socket operation没有完成，因为socket会阻塞
   if constexpr (Event::PlatformDefaultTriggerType == Event::FileTriggerType::EmulatedEdge) {
     // Some tests try to read without initializing the file_event.
     if (result.wouldBlock() && file_event_) {

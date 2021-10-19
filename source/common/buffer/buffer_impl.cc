@@ -138,6 +138,7 @@ void OwnedImpl::drainImpl(uint64_t size) {
   }
   // Make sure to drain any zero byte fragments that might have been added as
   // sentinels for flushed data.
+  // 确保排干任何零字节的fragments，可能用于作为sentinels添加，用于flushed data
   while (!slices_.empty() && slices_.front().dataSize() == 0) {
     slices_.pop_front();
   }
@@ -321,6 +322,7 @@ Reservation OwnedImpl::reserveWithMaxLength(uint64_t max_length) {
   }
 
   // Remove any empty slices at the end.
+  // 移除任何在尾部的空slices
   while (!slices_.empty() && slices_.back().dataSize() == 0) {
     slices_.pop_back();
   }
@@ -328,15 +330,20 @@ Reservation OwnedImpl::reserveWithMaxLength(uint64_t max_length) {
   uint64_t bytes_remaining = max_length;
   uint64_t reserved = 0;
   auto& reservation_slices = reservation.bufferImplUseOnlySlices();
+  // 创建slices_owner
   auto slices_owner = std::make_unique<OwnedImplReservationSlicesOwnerMultiple>();
 
   // Check whether there are any empty slices with reservable space at the end of the buffer.
+  // 检查是否存在空的slices，在buffer的最后有着reservable space
   uint64_t reservable_size = slices_.empty() ? 0 : slices_.back().reservableSize();
   if (reservable_size >= max_length || reservable_size >= (Slice::default_slice_size_ / 8)) {
+    // 如果reservable_size大于max_length或者reservalble_size大于等于default_slice_size_的八分之一，即2k
     auto& last_slice = slices_.back();
     const uint64_t reservation_size = std::min(last_slice.reservableSize(), bytes_remaining);
+    // 获取可保留的slice
     auto slice = last_slice.reserve(reservation_size);
     reservation_slices.push_back(slice);
+    // 在owned_slices_中加入一个占位的空的Slice
     slices_owner->owned_slices_.emplace_back(Slice());
     bytes_remaining -= slice.len_;
     reserved += slice.len_;
@@ -349,21 +356,30 @@ Reservation OwnedImpl::reserveWithMaxLength(uint64_t max_length) {
     // at least one full slice in size, stop allocating slices. This prevents returning a
     // reservation larger than requested, which could go above the watermark limits for a watermark
     // buffer, unless the size would be very small (less than 1 full slice).
+    // 如果下一个slice会超过期望的大小，并且已经保留的至少有一个full slice的大小，停止申请slices
+    // 这防止返回一个大于请求的reservation，这会导致超过watermark limits，对于一个watermark buffer
+    // 除非size非常小（小于一个完整的slice）
     if (size > bytes_remaining && reserved >= size) {
+      // 已经reserved大于default_slice_size_
       break;
     }
 
     // We will tag the reservation slices on commit. This avoids unnecessary
     // work in the case that the entire reservation isn't used.
+    // 我们会在commit的时候标记reservation slices，这能避免不必要的工作，当整个reservation
+    // 都不被使用的时候，基于slices_owner->free_list_构建，即线程局部的变量
     Slice slice(size, nullptr, slices_owner->free_list_);
     const auto raw_slice = slice.reserve(size);
     reservation_slices.push_back(raw_slice);
+    // 将slice移入，slices_owner->owned_slices_
     slices_owner->owned_slices_.emplace_back(std::move(slice));
     bytes_remaining -= std::min<uint64_t>(raw_slice.len_, bytes_remaining);
+    // 有可能reserved的值是大于需要保留的字节长度的
     reserved += raw_slice.len_;
   }
 
   ASSERT(reservation_slices.size() == slices_owner->owned_slices_.size());
+  // 将slices_owner赋值给reservation.bufferImplUseOnlySlicesOwner
   reservation.bufferImplUseOnlySlicesOwner() = std::move(slices_owner);
   reservation.bufferImplUseOnlySetLength(reserved);
 
@@ -423,6 +439,7 @@ void OwnedImpl::commit(uint64_t length, absl::Span<RawSlice> slices,
     slices[i].len_ = std::min<uint64_t>(slices[i].len_, bytes_remaining);
     bool success = slices_.back().commit(slices[i]);
     ASSERT(success);
+    // 增加length_，减少bytes_remaining
     length_ += slices[i].len_;
     bytes_remaining -= slices[i].len_;
   }

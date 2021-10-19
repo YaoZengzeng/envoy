@@ -41,6 +41,7 @@ public:
   using FreeListType = absl::InlinedVector<StoragePtr, free_list_max_>;
   class FreeListReference {
   private:
+    // 直接用引用的free_list初始化成员free_list_
     FreeListReference(FreeListType& free_list) : free_list_(free_list) {}
     FreeListType& free_list_;
     friend class Slice;
@@ -48,16 +49,20 @@ public:
 
   /**
    * Create an empty Slice with 0 capacity.
+   * 创建一个空的Slice，capacity为0
    */
   Slice() = default;
 
   /**
    * Create an empty mutable Slice that owns its storage, which it charges to
    * the provided account, if any.
+   * 创建一个空的，易变的Slice，它有自己的存储
    * @param min_capacity number of bytes of space the slice should have. Actual capacity is rounded
    * up to the next multiple of 4kb.
+   * @参数min_capacity是slice需要拥有的最小的字节数，真正的capacity是4kb的整数倍
    * @param account the account to charge.
    * @param freelist to search for the backing storage, if any.
+   * @参数freelist用于寻找后端的存储，如果有的话
    */
   Slice(uint64_t min_capacity, BufferMemoryAccountSharedPtr account,
         absl::optional<FreeListReference> free_list = absl::nullopt)
@@ -119,6 +124,7 @@ public:
 
   ~Slice() {
     callAndClearDrainTrackersAndCharges();
+    // 析构函数的时候，将storage加入到free list中，但是此处没有引用free_list?
     freeStorage(std::move(storage_), capacity_);
   }
 
@@ -162,6 +168,7 @@ public:
     if (data_ == reservable_) {
       // All the data in the slice has been drained. Reset the offsets so all
       // the data can be reused.
+      // slice中的所有数据都已经排干了，重置offsets，这样所有的数据都能被重用
       data_ = 0;
       reservable_ = 0;
     }
@@ -223,6 +230,7 @@ public:
     if (static_cast<const uint8_t*>(reservation.mem_) != base_ + reservable_ ||
         reservable_ + reservation.len_ > capacity_ || reservable_ >= capacity_) {
       // The reservation is not from this Slice.
+      // 这个reservation不是来自这个Slice
       return false;
     }
     reservable_ += reservation.len_;
@@ -336,6 +344,7 @@ public:
     account_ = account;
   }
 
+  // 默认大小还是16K
   static constexpr uint32_t default_slice_size_ = 16384;
 
   static FreeListReference freeList() { return FreeListReference(free_list_); }
@@ -353,13 +362,17 @@ protected:
   }
 
   static StoragePtr newStorage(uint64_t capacity, absl::optional<FreeListReference> free_list_opt) {
+    // default_slice_size_和sliceSize()返回的值不匹配
     ASSERT(sliceSize(default_slice_size_) == default_slice_size_,
            "default_slice_size_ incompatible with sliceSize()");
+    // newStorage只能被sliceSize()返回的值所调用
     ASSERT(sliceSize(capacity) == capacity,
            "newStorage should only be called on values returned from sliceSize()");
+    // free_list_必须和全局的free_list_相等
     ASSERT(!free_list_opt.has_value() || &free_list_opt->free_list_ == &free_list_);
 
     StoragePtr storage;
+    // 只能处理大小为default_slice_size_的请求
     if (capacity == default_slice_size_ && free_list_opt.has_value()) {
       FreeListType& free_list = free_list_opt->free_list_;
       if (!free_list.empty()) {
@@ -371,6 +384,7 @@ protected:
       }
     }
 
+    // 否则重新分配一个capacity大小的数组
     storage.reset(new uint8_t[capacity]);
     return storage;
   }
@@ -378,8 +392,11 @@ protected:
   static void freeStorage(StoragePtr storage, uint64_t capacity,
                           absl::optional<FreeListReference> free_list_opt = absl::nullopt) {
     if (storage == nullptr) {
+      // 如果storage为空，则直接返回
       return;
     }
+
+    // 对于freeStorage没有要求free_list_opt是全局的
 
     if (capacity == default_slice_size_ && free_list_opt.has_value()) {
       FreeListType& free_list = free_list_opt->free_list_;
@@ -388,11 +405,13 @@ protected:
         ASSERT(storage == nullptr);
         return;
       }
+      // 超过了free_list_max_，则还是重置storage
     }
 
     storage.reset();
   }
 
+  // free_list_是线程存储
   static thread_local FreeListType free_list_;
 
   /** Length of the byte array that base_ points to. This is also the offset in bytes from the start
@@ -418,6 +437,7 @@ protected:
 
   /** Account associated with this slice. This may be null. When
    * coalescing with another slice, we do not transfer over their account. */
+  // 和这个slice相关的Account，它可能为null，当和另一个slice合并时，我们不会传输他们的account
   BufferMemoryAccountSharedPtr account_;
 };
 
@@ -507,6 +527,7 @@ public:
       return;
     }
     front() = Slice();
+    // 的确将slice移除了
     size_--;
     start_++;
     if (start_ == capacity_) {
@@ -518,6 +539,7 @@ public:
     if (size() == 0) {
       return;
     }
+    // 将末尾置为一个新的Slice
     back() = Slice();
     size_--;
   }
@@ -586,6 +608,7 @@ private:
 
   Slice inline_ring_[InlineRingCapacity];
   std::unique_ptr<Slice[]> external_ring_;
+  // 指向inline或者external ring的起点
   Slice* ring_; // points to start of either inline or external ring.
   size_t start_{0};
   size_t size_{0};
@@ -739,6 +762,7 @@ public:
 
 protected:
   static constexpr uint64_t default_read_reservation_size_ =
+      // default_slice_size_为16k
       Reservation::MAX_SLICES_ * Slice::default_slice_size_;
 
   /**
@@ -781,10 +805,12 @@ private:
 
   struct OwnedImplReservationSlicesOwnerMultiple : public OwnedImplReservationSlicesOwner {
     // Optimization: get the thread_local freeList() once per Reservation, outside the loop.
+    // 优化：在每次Reservation的时候获取thread_local的freeList()，在loop以外
     OwnedImplReservationSlicesOwnerMultiple() : free_list_(Slice::freeList()) {}
 
     ~OwnedImplReservationSlicesOwnerMultiple() override {
       while (!owned_slices_.empty()) {
+        // 析构函数时，加回到free_list_中
         owned_slices_.back().freeStorage(free_list_);
         owned_slices_.pop_back();
       }

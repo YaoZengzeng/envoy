@@ -79,6 +79,7 @@ class ReservationSingleSlice;
 
 // Base class for an object to manage the ownership for slices in a `Reservation` or
 // `ReservationSingleSlice`.
+// 基类用于对象管理slices的ownership，在'Reservation'或者'ReservationSingleSlice'中
 class ReservationSlicesOwner {
 public:
   virtual ~ReservationSlicesOwner() = default;
@@ -258,6 +259,7 @@ public:
   /**
    * Reserve space in the buffer for reading into. The amount of space reserved is determined
    * based on buffer settings and performance considerations.
+   * 在buffer中保留空间用于读取，保留的空间的大小基于buffer的设置以及性能进行考虑
    * @return a `Reservation`, on which `commit()` can be called, or which can
    *   be destructed to discard any resources in the `Reservation`.
    */
@@ -539,6 +541,7 @@ using WatermarkFactorySharedPtr = std::shared_ptr<WatermarkFactory>;
 
 /**
  * Holds an in-progress addition to a buffer.
+ * 维护一个正在处理的添加到一个buffer中的操作
  *
  * @note For performance reasons, this class is passed by value to
  * avoid an extra allocation, so it cannot have any virtual methods.
@@ -573,31 +576,39 @@ public:
    */
   void commit(uint64_t length) {
     ENVOY_BUG(length <= length_, "commit() length must be <= size of the Reservation");
+    // 只能为length为0，或者slices_不为空
     ASSERT(length == 0 || !slices_.empty(),
+            // Reservation.commit()在空的Reservation上调用；可能是double-commit()
            "Reservation.commit() called on empty Reservation; possible double-commit().");
     buffer_.commit(length, absl::MakeSpan(slices_), std::move(slices_owner_));
     length_ = 0;
+    // 清空slices_
     slices_.clear();
     ASSERT(slices_owner_ == nullptr);
   }
 
   // Tuned to allow reads of 128k, using 16k slices.
+  // 最多允许读取128k，使用16k的slices
   static constexpr uint32_t MAX_SLICES_ = 8;
 
 private:
   Reservation(Instance& buffer) : buffer_(buffer) {}
 
   // The buffer that created this `Reservation`.
+  // 创建这个Reservation的buffer
   Instance& buffer_;
 
   // The combined length of all slices in the Reservation.
+  // 在Reservation中保留的所有长度
   uint64_t length_;
 
   // The RawSlices in the reservation, usable by operations such as `::readv()`.
+  // 保留中的RawSlices，由操作例如`::readv()`使用
   absl::InlinedVector<RawSlice, MAX_SLICES_> slices_;
 
   // An owner that can be set by the creator of the `Reservation` to free slices upon
   // destruction.
+  // 一个可以被'Reservation'的creator设置的owner，用于在析构的时候释放slices
   ReservationSlicesOwnerPtr slices_owner_;
 
 public:
@@ -612,9 +623,11 @@ public:
 
 /**
  * Holds an in-progress addition to a buffer, holding only a single slice.
+ * 保存正在添加到缓冲区中的内容，只保存一个slice
  *
  * @note For performance reasons, this class is passed by value to
  * avoid an extra allocation, so it cannot have any virtual methods.
+ * @出于性能考略，这个类用值传递来避免额外的内存分配，因此不能有虚拟方法
  */
 class ReservationSingleSlice final {
 public:

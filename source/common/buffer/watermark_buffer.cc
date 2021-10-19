@@ -85,6 +85,7 @@ Reservation WatermarkBuffer::reserveForRead() {
     if (current_length >= high_watermark_) {
       // Always allow a read of at least some data. The API doesn't allow returning
       // a zero-length reservation.
+      // 总是允许读取一些数据，这个API不允许返回长度为0的reservation
       adjusted_length = Slice::default_slice_size_;
     } else {
       const uint64_t available_length = high_watermark_ - current_length;

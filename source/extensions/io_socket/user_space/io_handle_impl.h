@@ -28,12 +28,15 @@ constexpr uint64_t FRAGMENT_SIZE = 16 * 1024;
 /**
  * Network::IoHandle implementation which provides a buffer as data source. It is designed to used
  * by Network::ConnectionImpl. Some known limitations include
+ * Network::IoHandle的实现，提供了一个buffer作为data source，它设计用于被Network::ConnectionImpl使用
  * 1. It doesn't include a file descriptor. Do not use "fdDoNotUse".
  * 2. It doesn't support socket options. Wrap this in ConnectionSocket and implement the socket
  * getter/setter options.
  * 3. It doesn't support UDP interface.
  * 4. The peer BufferedIoSocket must be scheduled in the same thread to avoid data race because
  *    IoHandleImpl mutates the state of peer handle and no lock is introduced.
+ * 4. 对端的BufferedIoSocket必须在同一个线程中被调度来避免数据冲突，因为IoHandleImpl变更peer handle的状态
+ * 并且没有引入锁
  */
 class IoHandleImpl final : public Network::IoHandle,
                            public UserSpace::IoHandle,
@@ -166,9 +169,11 @@ private:
 
   // The buffer owned by this socket. This buffer is populated by the write operations of the peer
   // socket and drained by read operations of this socket.
+  // 由这个socket所有的buffer，这个buffer由peer socket的写操作填充并且由这个socket的读操作排干
   Buffer::WatermarkBuffer pending_received_data_;
 
   // Destination of the write(). The value remains non-null until the peer is closed.
+  // write()的目的地，在对端关闭之前，值都保持non-null
   UserSpace::IoHandle* peer_handle_{nullptr};
 
   // The flag whether the peer is valid. Any write attempt must check this flag.

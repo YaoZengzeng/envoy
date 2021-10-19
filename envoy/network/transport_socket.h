@@ -61,6 +61,7 @@ public:
   /**
    * @return bool whether the read buffer should be drained. This is used to enforce yielding for
    *         configured read limits.
+   * @返回布尔值表明read buffer是否应该被排干，这用于执行对于配置的read limits的服从
    */
   virtual bool shouldDrainReadBuffer() PURE;
 

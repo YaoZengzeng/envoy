@@ -10,6 +10,7 @@ namespace UserSpace {
 
 /**
  * The interface for the peer as a writer and supplied read status query.
+ * 接口用于将peer作为一个writer并且提供read status的查询
  */
 class IoHandle {
 public:

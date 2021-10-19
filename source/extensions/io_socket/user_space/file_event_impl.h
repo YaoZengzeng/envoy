@@ -15,7 +15,9 @@ namespace IoSocket {
 namespace UserSpace {
 
 // A FileEvent implementation which is used to drive UserSpaceHandle.
+// 一个FileEvent的实现用于驱动UserSpaceHandle
 // Declare the class final to safely call virtual function setEnabled in constructor.
+// 将类声明为final来安全的调用虚函数setEnabled在构造函数中
 class FileEventImpl final : public Event::FileEvent, Logger::Loggable<Logger::Id::io> {
 public:
   FileEventImpl(Event::Dispatcher& dispatcher, Event::FileReadyCb cb, uint32_t events,
