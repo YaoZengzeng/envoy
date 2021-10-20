@@ -11,9 +11,11 @@ namespace UserSpace {
 FileEventImpl::FileEventImpl(Event::Dispatcher& dispatcher, Event::FileReadyCb cb, uint32_t events,
                              IoHandle& io_source)
     : schedulable_(dispatcher.createSchedulableCallback([this, cb]() {
+        // 获取临时的events并且清零
         auto ephemeral_events = event_listener_.getAndClearEphemeralEvents();
         ENVOY_LOG(trace, "User space event {} invokes callbacks on events = {}",
                   static_cast<void*>(this), ephemeral_events);
+        // 利用获取的events调用callbacks
         cb(ephemeral_events);
       })),
       io_source_(io_source) {
@@ -25,6 +27,7 @@ void FileEventImpl::activate(uint32_t events) {
   ASSERT((events & (Event::FileReadyType::Read | Event::FileReadyType::Write |
                     Event::FileReadyType::Closed)) == events);
   event_listener_.onEventActivated(events);
+  // 调用scheduleCallback
   schedulable_->scheduleCallbackNextIteration();
 }
 
@@ -34,10 +37,12 @@ void FileEventImpl::setEnabled(uint32_t events) {
                     Event::FileReadyType::Closed)) == events);
   // Align with Event::FileEventImpl. Clear pending events on updates to the fd event mask to avoid
   // delivering events that are no longer relevant.
+  // 和Event::FileEventImpl对齐，在更新时清除fd的event mask的pending events，来避免传递那些不再相关的events
   event_listener_.clearEphemeralEvents();
   event_listener_.setEnabledEvents(events);
   bool was_enabled = schedulable_->enabled();
   // Recalculate activated events.
+  // 重新计算activated events
   uint32_t events_to_notify = 0;
   if ((events & Event::FileReadyType::Read) && (io_source_.isReadable() ||
                                                 // Notify Read event when end-of-stream is received.
@@ -53,6 +58,7 @@ void FileEventImpl::setEnabled(uint32_t events) {
   if (events_to_notify != 0) {
     activate(events_to_notify);
   } else {
+    // 取消调度？
     schedulable_->cancel();
   }
   ENVOY_LOG(

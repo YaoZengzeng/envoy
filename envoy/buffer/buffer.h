@@ -470,6 +470,7 @@ public:
   /**
    * Returns the configured high watermark. A return value of 0 indicates that watermark
    * functionality is disabled.
+   * 返回配置的high watermark，返回值为0表示watermark功能被关闭
    */
   virtual uint32_t highWatermark() const PURE;
   /**

@@ -25,6 +25,7 @@ public:
    * Schedule the callback so it runs in the next iteration of the event loop. There are no
    * ordering guarantees for callbacks scheduled for the next iteration, not even among
    * next-iteration callbacks.
+   * 调度callback，这样它就会在event loop的下一次迭代中运行，对于下一次迭代中的callbacks没有顺序保证
    */
   virtual void scheduleCallbackNextIteration() PURE;
 

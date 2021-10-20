@@ -23,6 +23,7 @@ public:
   // IoErrorCode::Again is used frequently. Define it to be a singleton to avoid frequent memory
   // allocation of such instance. If this is used, IoHandleCallResult has to be instantiated with
   // deleter deleteIoError() below to avoid deallocating memory for this error.
+  // 如果被使用，IoHandleCallResult应该被下面的deleter，即deleteIoError()实例化来避免因为这个错误释放内存
   static IoSocketError* getIoSocketEagainInstance();
 
   // This error is introduced when Envoy create socket for unsupported address. It is either a bug,
@@ -31,6 +32,7 @@ public:
   static Api::IoCallUint64Result ioResultSocketInvalidAddress();
 
   // Deallocate memory only if the error is not Again.
+  // 释放内存，只有在error不是Again的时候
   static void deleteIoError(Api::IoError* err);
 
 private:

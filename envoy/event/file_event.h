@@ -67,6 +67,7 @@ public:
    * Activate the file event explicitly for a set of events. Should be a logical OR of FileReadyType
    * events. This method "injects" the event (and fires callbacks) regardless of whether the event
    * is actually ready on the underlying file.
+   * 这个方法"注入"event（并且触发callbacks），而不管event是否真的在底层的文件ready
    */
   virtual void activate(uint32_t events) PURE;
 
@@ -74,11 +75,13 @@ public:
    * Enable the file event explicitly for a set of events. Should be a logical OR of FileReadyType
    * events. As opposed to activate(), this routine causes the file event to listen for the
    * registered events and fire callbacks when they are active.
+   * 和activate()相反，这个routine导致file event监听注册的events并且触发callbacks，当它们为active时
    */
   virtual void setEnabled(uint32_t events) PURE;
 
   /**
    * Add a single event from the event registration mark.
+   * 增加单个event，从event registration mark
    */
   virtual void registerEventIfEmulatedEdge(uint32_t event) PURE;
 

@@ -18,11 +18,13 @@ public:
 
   /**
    * Set the flag to indicate no further write from peer.
+   * 设置flag来表示不会有来自peer的更多写入
    */
   virtual void setWriteEnd() PURE;
 
   /**
    * @return true if the peer promise no more write.
+   * @返回true，如果peer保证不会有更多的数据写入
    */
   virtual bool isPeerShutDownWrite() const PURE;
 
@@ -34,21 +36,25 @@ public:
   /**
    * Notify that consumable data arrived. The consumable data can be either data to read, or the end
    * of stream event.
+   * 通知consumable data到达了，consumable data可以是可读的数据，或者是stream event的结束
    */
   virtual void setNewDataAvailable() PURE;
 
   /**
    * @return the buffer to be written.
+   * @返回要写入的buffer
    */
   virtual Buffer::Instance* getWriteBuffer() PURE;
 
   /**
    * @return true if more data is acceptable at the destination buffer.
+   * @返回true，如果在destination buffer能够接受更多的数据
    */
   virtual bool isWritable() const PURE;
 
   /**
    * @return true if peer is valid and writable.
+   * @返回true，如果peer是合法并且可写的
    */
   virtual bool isPeerWritable() const PURE;
 
@@ -60,6 +66,7 @@ public:
 
   /**
    * @return true if the pending receive buffer is not empty or read_end is set.
+   * @返回true，如果pending receive buffer不为空或者read_end被设置
    */
   virtual bool isReadable() const PURE;
 };

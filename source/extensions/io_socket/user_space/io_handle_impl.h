@@ -106,12 +106,14 @@ public:
 
   // UserSpace::IoHandle
   void setWriteEnd() override {
+    // 将receive_data_end_stream_设置为true
     receive_data_end_stream_ = true;
     setNewDataAvailable();
   }
   void setNewDataAvailable() override {
     ENVOY_LOG(trace, "{} on socket {}", __FUNCTION__, static_cast<void*>(this));
     if (user_file_event_) {
+      // 激活event
       user_file_event_->activateIfEnabled(
           Event::FileReadyType::Read |
           // Closed ready type is defined as `end of stream`
@@ -128,15 +130,18 @@ public:
     }
   }
   bool isWritable() const override { return !pending_received_data_.highWatermarkTriggered(); }
+  // 是否收到了data end stream
   bool isPeerShutDownWrite() const override { return receive_data_end_stream_; }
   bool isPeerWritable() const override {
     return peer_handle_ != nullptr && !peer_handle_->isPeerShutDownWrite() &&
+           // 对端是否可写
            peer_handle_->isWritable();
   }
   Buffer::Instance* getWriteBuffer() override { return &pending_received_data_; }
 
   // `UserspaceIoHandle`
   bool isReadable() const override {
+    // 如果isPeerShutDownWrite为true或者包含pending_received_data_
     return isPeerShutDownWrite() || pending_received_data_.length() > 0;
   }
 

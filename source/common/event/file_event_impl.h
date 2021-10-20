@@ -13,6 +13,7 @@ namespace Event {
 /**
  * Implementation of FileEvent for libevent that uses persistent events and
  * assumes the user will read/write until EAGAIN is returned from the file.
+ * 对于libevent的FileEvent实现，使用persistent events并且假设用户会read/write，直到EGAIN从文件返回
  */
 class FileEventImpl : public FileEvent, ImplBase {
 public:

@@ -29,6 +29,8 @@ public:
 
   // This event always acts as edge triggered regardless the underlying OS is level or
   // edge triggered. The event owner on windows platform should not emulate edge events.
+  // 这个event总是作为edge触发而不管底层的OS是level或者edge触发的，windows平台下的event owner
+  // 不应该模拟edge events
   void unregisterEventIfEmulatedEdge(uint32_t) override { NOT_IMPLEMENTED_GCOVR_EXCL_LINE; }
   void registerEventIfEmulatedEdge(uint32_t) override { NOT_IMPLEMENTED_GCOVR_EXCL_LINE; }
 
@@ -38,6 +40,7 @@ public:
 
 private:
   // This class maintains the ephemeral events and enabled events.
+  // 这个class维护短暂的events并且使能events
   class EventListener {
   public:
     ~EventListener() = default;
@@ -59,15 +62,18 @@ private:
 
   private:
     // The events set by activate() and will be cleared after the io callback.
+    // 通过activate()设置的events并且在io callback之后会被清理
     uint32_t ephemeral_events_{};
     // The events set by setEnabled(). The new value replaces the old value.
     uint32_t enabled_events_{};
   };
 
   // Used to populate the event operations of enable and activate.
+  // 用于填充enable和activate的event操作
   EventListener event_listener_;
 
   // The handle to registered async callback from dispatcher.
+  // 用于在dispatcher注册async callback的handle
   Event::SchedulableCallbackPtr schedulable_;
 
   // Supplies readable and writable status.

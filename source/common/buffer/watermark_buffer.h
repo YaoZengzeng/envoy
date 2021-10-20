@@ -47,6 +47,7 @@ public:
   uint32_t highWatermark() const override { return high_watermark_; }
   // Returns true if the high watermark callbacks have been called more recently
   // than the low watermark callbacks.
+  // 返回true，如果high watermark callbacks比low watermark callbacks更早被调用
   bool highWatermarkTriggered() const override { return above_high_watermark_called_; }
 
 protected:
@@ -67,8 +68,10 @@ private:
   uint32_t low_watermark_{0};
   uint32_t overflow_watermark_{0};
   // Tracks the latest state of watermark callbacks.
+  // 追踪最新的watermark callbacks的状态
   // True between the time above_high_watermark_ has been called until above_high_watermark_ has
   // been called.
+  // 当above_high_watermark_被调用，直到below_low_watermark_被调用时，为true
   bool above_high_watermark_called_{false};
   // Set to true when above_overflow_watermark_ is called (and isn't cleared).
   bool above_overflow_watermark_called_{false};

@@ -35,10 +35,12 @@ uint64_t moveUpTo(Buffer::Instance& dst, Buffer::Instance& src, uint64_t max_len
     if (dst.length() < dst.highWatermark()) {
       // Move until high watermark so that high watermark is not triggered.
       // However, if dst buffer is near high watermark, move 16K to avoid the small fragment move.
+      // 然而，如果dst buffer接近high watermark，移动16K来避免小的fragment move
       max_length = std::min(max_length,
                             std::max<uint64_t>(FRAGMENT_SIZE, dst.highWatermark() - dst.length()));
     } else {
       // Move at most 16K if the dst buffer is over high watermark.
+      // 如果dst buffer超过了high watermark，最多移动16k
       max_length = std::min<uint64_t>(max_length, FRAGMENT_SIZE);
     }
   }
@@ -68,11 +70,14 @@ Api::IoCallUint64Result IoHandleImpl::close() {
   ASSERT(!closed_);
   if (!closed_) {
     if (peer_handle_) {
+      // 在对端之前关闭
       ENVOY_LOG(trace, "socket {} close before peer {} closes.", static_cast<void*>(this),
                 static_cast<void*>(peer_handle_));
       // Notify the peer we won't write more data. shutdown(WRITE).
+      // 通知对端，我们不会再写入更多数据了，shutdown(WRITE)
       peer_handle_->setWriteEnd();
       // Notify the peer that we no longer accept data. shutdown(RD).
+      // 通知对端，我们不再接受数据了，shutdown(RD)
       peer_handle_->onPeerDestroy();
       peer_handle_ = nullptr;
     } else {
@@ -106,6 +111,7 @@ Api::IoCallUint64Result IoHandleImpl::readv(uint64_t max_length, Buffer::RawSlic
     auto bytes_to_read_in_this_slice =
         std::min(max_bytes_to_read - bytes_offset, uint64_t(slices[i].len_));
     // Copy and drain, so pending_received_data_ always copy from offset 0.
+    // 拷贝并且排干，因此pending_received_data_总是从offset 0开始拷贝
     pending_received_data_.copyOut(0, bytes_to_read_in_this_slice, slices[i].mem_);
     pending_received_data_.drain(bytes_to_read_in_this_slice);
     bytes_offset += bytes_to_read_in_this_slice;
@@ -141,6 +147,7 @@ Api::IoCallUint64Result IoHandleImpl::read(Buffer::Instance& buffer,
 
 Api::IoCallUint64Result IoHandleImpl::writev(const Buffer::RawSlice* slices, uint64_t num_slice) {
   // Empty input is allowed even though the peer is shutdown.
+  // 空输入是允许的，即使peer已经关闭了
   bool is_input_empty = true;
   for (uint64_t i = 0; i < num_slice; i++) {
     if (slices[i].mem_ != nullptr && slices[i].len_ != 0) {
@@ -152,21 +159,25 @@ Api::IoCallUint64Result IoHandleImpl::writev(const Buffer::RawSlice* slices, uin
     return Api::ioCallUint64ResultNoError();
   };
   if (!isOpen()) {
+    // 如果自己已经被关闭了
     return {0, Api::IoErrorPtr(new Network::IoSocketError(SOCKET_ERROR_BADF),
                                Network::IoSocketError::deleteIoError)};
   }
   // Closed peer.
+  // 对端已经关闭
   if (!peer_handle_) {
     return {0, Api::IoErrorPtr(new Network::IoSocketError(SOCKET_ERROR_INVAL),
                                Network::IoSocketError::deleteIoError)};
   }
   // Error: write after close.
+  // 在close之后被关闭
   if (peer_handle_->isPeerShutDownWrite()) {
     // TODO(lambdai): `EPIPE` or `ENOTCONN`.
     return {0, Api::IoErrorPtr(new Network::IoSocketError(SOCKET_ERROR_INVAL),
                                Network::IoSocketError::deleteIoError)};
   }
   // The peer is valid but temporarily does not accept new data. Likely due to flow control.
+  // peer是合法的但是暂时不接收新的数据，可能是因为流量控制
   if (!peer_handle_->isWritable()) {
     return {0, Api::IoErrorPtr(Network::IoSocketError::getIoSocketEagainInstance(),
                                Network::IoSocketError::deleteIoError)};
@@ -174,6 +185,7 @@ Api::IoCallUint64Result IoHandleImpl::writev(const Buffer::RawSlice* slices, uin
 
   auto* const dest_buffer = peer_handle_->getWriteBuffer();
   // Write along with iteration. Buffer guarantee the fragment is always append-able.
+  // 迭代写入，Buffer确保fragment总是可扩展的
   uint64_t bytes_written = 0;
   for (uint64_t i = 0; i < num_slice && !dest_buffer->highWatermarkTriggered(); i++) {
     if (slices[i].mem_ != nullptr && slices[i].len_ != 0) {
@@ -328,8 +340,10 @@ Network::Address::InstanceConstSharedPtr IoHandleImpl::peerAddress() {
 
 void IoHandleImpl::initializeFileEvent(Event::Dispatcher& dispatcher, Event::FileReadyCb cb,
                                        Event::FileTriggerType trigger, uint32_t events) {
+  // 初始化file event，对同一个fd初始化两次file_event_是非法的
   ASSERT(user_file_event_ == nullptr, "Attempting to initialize two `file_event_` for the same "
                                       "file descriptor. This is not allowed.");
+  // 原生的level trigger不支持
   ASSERT(trigger != Event::FileTriggerType::Level, "Native level trigger is not supported.");
   user_file_event_ = std::make_unique<FileEventImpl>(dispatcher, cb, events, *this);
 }
