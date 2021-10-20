@@ -54,6 +54,7 @@ public:
 
   /**
    * Raised by the peer when the peer switch from high water mark to low.
+   * 由peer调用，当peer从high watermakr转换到low
    */
   virtual void onPeerBufferLowWatermark() PURE;
 

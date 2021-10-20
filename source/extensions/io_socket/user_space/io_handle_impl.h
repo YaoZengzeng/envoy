@@ -158,9 +158,11 @@ private:
 
   // Support isOpen() and close(). Network::IoHandle owner must invoke close() to avoid potential
   // resource leak.
+  // 支持isOpen()和close()，Network::IoHandle的owner必须调用close()来避免可能的resource leak
   bool closed_{false};
 
   // The attached file event with this socket.
+  // 这个socket关联的file event
   std::unique_ptr<FileEventImpl> user_file_event_;
 
   // True if pending_received_data_ is not addable. Note that pending_received_data_ may have
@@ -177,6 +179,7 @@ private:
   UserSpace::IoHandle* peer_handle_{nullptr};
 
   // The flag whether the peer is valid. Any write attempt must check this flag.
+  // flag检查peer是否是合法的，任何写操作都会检查这个flag
   bool write_shutdown_{false};
 };
 
@@ -184,6 +187,7 @@ using IoHandleImplPtr = std::unique_ptr<IoHandleImpl>;
 class IoHandleFactory {
 public:
   static std::pair<IoHandleImplPtr, IoHandleImplPtr> createIoHandlePair() {
+    // 创建一对IoHandleImplPtr
     auto p = std::pair<IoHandleImplPtr, IoHandleImplPtr>{new IoHandleImpl(), new IoHandleImpl()};
     p.first->setPeerHandle(p.second.get());
     p.second->setPeerHandle(p.first.get());

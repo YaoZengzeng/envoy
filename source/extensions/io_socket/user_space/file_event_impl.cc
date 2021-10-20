@@ -65,6 +65,7 @@ void FileEventImpl::activateIfEnabled(uint32_t events) {
   ASSERT((events & (Event::FileReadyType::Read | Event::FileReadyType::Write |
                     Event::FileReadyType::Closed)) == events);
   // Filter out disabled events.
+  // 过滤禁止的events
   uint32_t filtered_events = events & event_listener_.getEnabledEvents();
   if (filtered_events == 0) {
     return;
