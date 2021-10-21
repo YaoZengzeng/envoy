@@ -6,6 +6,7 @@ namespace Envoy {
 namespace Http {
 
 // An HTTP connection pool which supports both HTTP/1 and HTTP/2 based on ALPN
+// 一个HTTP连接池，同时支持HTTP/1和HTTP/2，基于ALPN
 class HttpConnPoolImplMixed : public HttpConnPoolImplBase {
 public:
   HttpConnPoolImplMixed(
@@ -28,6 +29,7 @@ public:
 
 private:
   // Default to HTTP/1, as servers which don't support ALPN are probably HTTP/1 only.
+  // 默认为HTTP/1，因为不支持ALPN的servers可能只支持HTTP/1
   Http::Protocol protocol_ = Protocol::Http11;
 };
 

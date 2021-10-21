@@ -14,6 +14,7 @@ static const uint32_t DEFAULT_PACKETS_TO_READ_PER_CONNECTION = 32u;
 
 // A base class of both the client and server connections which keeps stats and
 // connection socket.
+// 对于client和server连接的基类，保持stats和connection socket
 class QuicNetworkConnection : protected Logger::Loggable<Logger::Id::connection> {
 public:
   QuicNetworkConnection(Network::ConnectionSocketPtr&& connection_socket);
@@ -48,11 +49,14 @@ private:
   // TODO(danzh): populate stats.
   std::unique_ptr<Network::Connection::ConnectionStats> connection_stats_;
   // Hosts a list of active sockets, while only the last one is used for writing data.
+  // 维护一系列的active sockets, 同时只有最后一个用于写数据
   // Hosts a single default socket upon construction. New sockets can be pushed in later as a result
   // of QUIC connection migration.
+  // 在刚刚构建的时候只维护一个默认的socket，新的sockets可以在后面加入，作为QUIC连接迁移的结果
   // TODO(renjietang): Impose an upper limit.
   std::vector<Network::ConnectionSocketPtr> connection_sockets_;
   // Points to an instance of EnvoyQuicServerSession or EnvoyQuicClientSession.
+  // 指向EnvoyQuicServerSession或者EnvoyQuicClientSession的一个实例
   Network::Connection* envoy_connection_{nullptr};
 };
 

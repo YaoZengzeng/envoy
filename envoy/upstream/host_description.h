@@ -59,6 +59,7 @@ class ClusterInfo;
 
 /**
  * A description of an upstream host.
+ * 关于一个upstream host的描述信息
  */
 class HostDescription {
 public:

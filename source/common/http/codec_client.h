@@ -46,6 +46,7 @@ public:
 /**
  * This is an HTTP client that multiple stream management and underlying connection management
  * across multiple HTTP codec types.
+ * 这是一个HTTP client，包括多stream管理以及底层的连接管理，跨多种HTTP codec类型
  */
 class CodecClient : protected Logger::Loggable<Logger::Id::client>,
                     public Http::ConnectionCallbacks,
@@ -271,6 +272,7 @@ using CodecClientPtr = std::unique_ptr<CodecClient>;
 
 /**
  * Production implementation that installs a real codec.
+ * 生产级实现，用于安装一个真正的codec
  */
 class CodecClientProd : public CodecClient {
 public:

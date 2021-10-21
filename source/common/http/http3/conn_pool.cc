@@ -59,7 +59,9 @@ Http3ConnPoolImpl::Http3ConnPoolImpl(
   }
   Network::TransportSocketFactory& transport_socket_factory = host->transportSocketFactory();
   quic::QuicConfig quic_config;
+  // 从cluster配置中获取quic config
   setQuicConfigFromClusterConfig(host_->cluster(), quic_config);
+  // 构建PersistentQuicInfoImpl
   quic_info_ = std::make_unique<Quic::PersistentQuicInfoImpl>(
       dispatcher, transport_socket_factory, time_source, source_address, quic_config,
       host->cluster().perConnectionBufferLimitBytes());
@@ -75,6 +77,7 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
                  const Network::TransportSocketOptionsConstSharedPtr& transport_socket_options,
                  Upstream::ClusterConnectivityState& state, TimeSource& time_source,
                  Quic::QuicStatNames& quic_stat_names, Stats::Scope& scope) {
+  // 返回一个Http3ConnPoolImpl
   return std::make_unique<Http3ConnPoolImpl>(
       host, priority, dispatcher, options, transport_socket_options, random_generator, state,
       [&quic_stat_names,
@@ -82,9 +85,11 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
         ENVOY_LOG_TO_LOGGER(Envoy::Logger::Registry::getLog(Envoy::Logger::Id::pool), debug,
                             "Creating Http/3 client");
         // If there's no ssl context, the secrets are not loaded. Fast-fail by returning null.
+        // 如果没有ssl context，secrets没有被加载，返回null快速失败
         auto factory = &pool->host()->transportSocketFactory();
         ASSERT(dynamic_cast<Quic::QuicClientTransportSocketFactory*>(factory) != nullptr);
         if (static_cast<Quic::QuicClientTransportSocketFactory*>(factory)->sslCtx() == nullptr) {
+          // 创建Http/3 client失败，因为transport socket factory没有正确配置
           ENVOY_LOG_TO_LOGGER(Envoy::Logger::Registry::getLog(Envoy::Logger::Id::pool), warn,
                               "Failed to create Http/3 client. Transport socket "
                               "factory is not configured correctly.");
@@ -98,10 +103,12 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
         if (!source_address.get()) {
           source_address = Network::Utility::getLocalAddress(host_address->ip()->version());
         }
+        // 创建Quic Network Connection
         data.connection_ =
             Quic::createQuicNetworkConnection(h3_pool->quicInfo(), pool->dispatcher(), host_address,
                                               source_address, quic_stat_names, scope);
         // Store a handle to connection as it will be moved during client construction.
+        // 存储一个connection的handle，因为它会在client构建的时候被move
         Network::Connection& connection = *data.connection_;
         auto client = std::make_unique<ActiveClient>(*pool, data);
         if (connection.state() == Network::Connection::State::Closed) {
@@ -110,6 +117,7 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
         return client;
       },
       [](Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase* pool) {
+        // 创建codec client
         CodecClientPtr codec{new CodecClientProd(CodecType::HTTP3, std::move(data.connection_),
                                                  data.host_description_, pool->dispatcher(),
                                                  pool->randomGenerator())};

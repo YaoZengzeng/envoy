@@ -70,9 +70,11 @@ uint64_t ProtocolOptionsConfigImpl::parseFeatures(const envoy::config::cluster::
     features |= Upstream::ClusterInfo::Features::USE_DOWNSTREAM_PROTOCOL;
   }
   if (options.use_alpn_) {
+    // 使用ALPN
     features |= Upstream::ClusterInfo::Features::USE_ALPN;
   }
   if (config.close_connections_on_host_health_failure()) {
+    // 对处于failure的host关闭连接
     features |= Upstream::ClusterInfo::Features::CLOSE_CONNECTIONS_ON_HOST_HEALTH_FAILURE;
   }
   return features;

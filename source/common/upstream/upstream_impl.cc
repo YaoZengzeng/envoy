@@ -999,6 +999,7 @@ ClusterInfoImpl::upstreamHttpProtocol(absl::optional<Http::Protocol> downstream_
       features_ & Upstream::ClusterInfo::Features::USE_DOWNSTREAM_PROTOCOL) {
     if (downstream_protocol.value() == Http::Protocol::Http3 &&
         !(features_ & Upstream::ClusterInfo::Features::HTTP3)) {
+      // 如果downstream是HTTP3，但是upstream不支持HTTP3，则使用HTTP2
       return {Http::Protocol::Http2};
     }
     return {downstream_protocol.value()};
@@ -1008,13 +1009,16 @@ ClusterInfoImpl::upstreamHttpProtocol(absl::optional<Http::Protocol> downstream_
     if (!(features_ & Upstream::ClusterInfo::Features::HTTP3)) {
       return {Http::Protocol::Http2, Http::Protocol::Http11};
     }
+    // 使用ALPN，则返回所有的协议
     return {Http::Protocol::Http3, Http::Protocol::Http2, Http::Protocol::Http11};
   }
 
+  // 最优先使用HTTP3
   if (features_ & Upstream::ClusterInfo::Features::HTTP3) {
     return {Http::Protocol::Http3};
   }
 
+  // 优先使用HTTP2
   return {(features_ & Upstream::ClusterInfo::Features::HTTP2) ? Http::Protocol::Http2
                                                                : Http::Protocol::Http11};
 }

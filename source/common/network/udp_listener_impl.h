@@ -16,6 +16,7 @@ namespace Network {
 
 /**
  * Implementation of Network::Listener for UDP.
+ * 对于UDP的Network::Listener的实现
  */
 class UdpListenerImpl : public BaseListenerImpl,
                         public virtual UdpListener,

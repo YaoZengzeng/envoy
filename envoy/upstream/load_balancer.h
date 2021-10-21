@@ -113,6 +113,7 @@ public:
 
   /**
    * Ask the load balancer for the next host to use depending on the underlying LB algorithm.
+   * 从load balancer获取下一个host，基于底层的LB算法
    * @param context supplies the load balancer context. Not all load balancers make use of all
    *        context information. Load balancers should be written to assume that context information
    *        is missing and use sensible defaults.
@@ -121,6 +122,7 @@ public:
 
   /**
    * Returns a best effort prediction of the next host to be picked, or nullptr if not predictable.
+   * 返回一个竭尽所能的预测，关于下一个被选中的host，或者nullptr，如果不可预测的话
    * Advances with subsequent calls, so while the first call will return the next host to be picked,
    * a subsequent call will return the second host to be picked.
    * @param context supplies the context which is used in host selection.

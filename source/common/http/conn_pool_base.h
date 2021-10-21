@@ -39,6 +39,7 @@ class ActiveClient;
 
 /* An implementation of Envoy::ConnectionPool::ConnPoolImplBase for shared code
  * between HTTP/1.1 and HTTP/2
+ * Envoy::ConnectionPool::ConnPoolImplBase的实现，对于HTTP/1.1和HTTP/2之间的共享代码
  *
  * NOTE: The connection pool does NOT do DNS resolution. It assumes it is being given a numeric IP
  *       address. Higher layer code should handle resolving DNS on error and creating a new pool
@@ -138,6 +139,7 @@ public:
 };
 
 /* An implementation of Envoy::ConnectionPool::ConnPoolImplBase for HTTP/1 and HTTP/2
+ * 一个Envoy::ConnPoolImplBase的实现，对于HTTP/1和HTTP/2
  */
 class FixedHttpConnPoolImpl : public HttpConnPoolImplBase {
 public:
@@ -155,14 +157,17 @@ public:
       : HttpConnPoolImplBase(host, priority, dispatcher, options, transport_socket_options,
                              random_generator, state, protocols),
         codec_fn_(codec_fn), client_fn_(client_fn), protocol_(protocols[0]) {
+    // 协议数必须为1
     ASSERT(protocols.size() == 1);
   }
 
   CodecClientPtr createCodecClient(Upstream::Host::CreateConnectionData& data) override {
+    // 创建codecClient
     return codec_fn_(data, this);
   }
 
   Envoy::ConnectionPool::ActiveClientPtr instantiateActiveClient() override {
+    // 创建ActiveClientPtr
     return client_fn_(this);
   }
 
@@ -178,6 +183,7 @@ protected:
 
 /**
  * Active client base for HTTP/2 and HTTP/3
+ * 对于HTTP/2和HTTP/3的Active client base
  */
 class MultiplexedActiveClientBase : public CodecClientCallbacks,
                                     public Http::ConnectionCallbacks,

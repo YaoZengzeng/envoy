@@ -11,6 +11,7 @@ namespace Quic {
 
 // Derived to provide EnvoyQuicClock and default random generator and buffer
 // allocator.
+// 继承，用于提供EnvoyQuicClock，默认的random generator和buffer allocator
 class EnvoyQuicConnectionHelper : public quic::QuicConnectionHelperInterface {
 public:
   EnvoyQuicConnectionHelper(Event::Dispatcher& dispatcher)

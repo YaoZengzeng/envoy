@@ -143,6 +143,7 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
     ENVOY_LOG(debug, "creating a new connection");
     ActiveClientPtr client = instantiateActiveClient();
     if (client.get() == nullptr) {
+      // 创建连接失败
       ENVOY_LOG(trace, "connection creation failed");
       return ConnectionResult::FailedToCreateConnection;
     }

@@ -10,6 +10,7 @@ namespace Envoy {
 namespace Quic {
 
 // This class is a quic stream and also a request encoder.
+// 这个类是作为一个quic stream，同时也是一个request encoder
 class EnvoyQuicClientStream : public quic::QuicSpdyClientStream,
                               public EnvoyQuicStream,
                               public Http::RequestEncoder {

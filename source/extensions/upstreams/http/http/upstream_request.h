@@ -25,6 +25,7 @@ public:
                const Router::RouteEntry& route_entry,
                absl::optional<Envoy::Http::Protocol> downstream_protocol,
                Upstream::LoadBalancerContext* ctx) {
+    // is_connect必须为false
     ASSERT(!is_connect);
     pool_data_ =
         thread_local_cluster.httpConnPool(route_entry.priority(), downstream_protocol, ctx);
@@ -50,6 +51,7 @@ public:
 
 protected:
   // Points to the actual connection pool to create streams from.
+  // 指向真正的connection pool用于创建streams
   absl::optional<Envoy::Upstream::HttpPoolData> pool_data_{};
   Envoy::Http::ConnectionPool::Cancellable* conn_pool_stream_handle_{};
   Router::GenericConnectionPoolCallbacks* callbacks_{};

@@ -365,6 +365,7 @@ public:
 
 /**
  * A class for sharing what HTTP/2 SETTINGS were received from the peer.
+ * 一个类用来共享从peer获取的HTTP/2 SETTINGS
  */
 class ReceivedSettings {
 public:
@@ -385,12 +386,15 @@ public:
 
   /**
    * Fires when the remote indicates "go away." No new streams should be created.
+   * 触发当前远程表明"go away"，不会有新的streams应该被创建
    */
   virtual void onGoAway(GoAwayErrorCode error_code) PURE;
 
   /**
    * Fires when the peer settings frame is received from the peer.
+   * 当从远端接收到peer settings frame的时候触发
    * This may occur multiple times across the lifetime of the connection.
+   * 这可能在连接的生命周期中出现多次
    * @param ReceivedSettings the settings received from the peer.
    */
   virtual void onSettings(ReceivedSettings& settings) { UNREFERENCED_PARAMETER(settings); }
@@ -551,8 +555,11 @@ class ClientConnection : public virtual Connection {
 public:
   /**
    * Create a new outgoing request stream.
+   * 创建一个新的向外的请求流
    * @param response_decoder supplies the decoder callbacks to fire response events into.
+   * @参数response_decoder提供了decoder callbacks用于触发response events
    * @return RequestEncoder& supplies the encoder to write the request into.
+   * @返回RequestEncoder&提供了encoder用于写入request
    */
   virtual RequestEncoder& newStream(ResponseDecoder& response_decoder) PURE;
 };

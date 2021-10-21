@@ -38,6 +38,7 @@ namespace Upstream {
 class Host : virtual public HostDescription {
 public:
   struct CreateConnectionData {
+    // 客户连接，host描述
     Network::ClientConnectionPtr connection_;
     HostDescriptionConstSharedPtr host_description_;
   };
@@ -762,6 +763,7 @@ public:
 
   /**
    * @return soft limit on size of the cluster's connections read and write buffers.
+   * @返回cluster的连接的读写缓存的soft limit
    */
   virtual uint32_t perConnectionBufferLimitBytes() const PURE;
 
@@ -1019,6 +1021,7 @@ public:
 
   /**
    * @return http protocol options for upstream connection
+   * @返回对于upstream connection的http协议选项
    */
   virtual const absl::optional<envoy::config::core::v3::UpstreamHttpProtocolOptions>&
   upstreamHttpProtocolOptions() const PURE;

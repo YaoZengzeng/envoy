@@ -942,6 +942,7 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPool(
     ResourcePriority priority, absl::optional<Http::Protocol> protocol,
     LoadBalancerContext* context) {
   // Select a host and create a connection pool for it if it does not already exist.
+  // 选择一个host并且为它创建一个连接池，如果还不存在的话
   auto pool = httpConnPoolImpl(priority, protocol, context, false);
   if (pool == nullptr) {
     return absl::nullopt;
@@ -950,6 +951,7 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPool(
   HttpPoolData data(
       [this, priority, protocol, context]() -> void {
         // Now that a new stream is being established, attempt to preconnect.
+        // 现在一个新的连接已经建立了，尝试preconnect
         maybePreconnect(*this, parent_.cluster_manager_state_,
                         [this, &priority, &protocol, &context]() {
                           return httpConnPoolImpl(priority, protocol, context, true);
@@ -1482,6 +1484,7 @@ Http::ConnectionPool::Instance*
 ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImpl(
     ResourcePriority priority, absl::optional<Http::Protocol> downstream_protocol,
     LoadBalancerContext* context, bool peek) {
+  // 选择一个host
   HostConstSharedPtr host = (peek ? lb_->peekAnotherHost(context) : lb_->chooseHost(context));
   if (!host) {
     if (!peek) {
@@ -1492,9 +1495,11 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImp
   }
 
   // Right now, HTTP, HTTP/2 and ALPN pools are considered separate.
+  // 现在，HTTP, HTTP/2和ALPN连接池是分开考虑的
   // We could do better here, and always use the ALPN pool and simply make sure
   // we end up on a connection of the correct protocol, but for simplicity we're
   // starting with something simpler.
+  // 我们可以做得更好，总是使用ALPN pool并且确保我们最终使用的是正确协议的连接
   auto upstream_protocols = host->cluster().upstreamHttpProtocol(downstream_protocol);
   std::vector<uint8_t> hash_key;
   hash_key.reserve(upstream_protocols.size());
@@ -1510,12 +1515,15 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImp
     if (context->downstreamConnection()) {
       addOptionsIfNotNull(upstream_options, context->downstreamConnection()->socketOptions());
     }
+    // 添加socket options
     addOptionsIfNotNull(upstream_options, context->upstreamSocketOptions());
   }
 
   // Use the socket options for computing connection pool hash key, if any.
   // This allows socket options to control connection pooling so that connections with
   // different options are not pooled together.
+  // 使用socket options来计算connection pool的hash key，如果存在的话
+  // 这允许socket options控制connection pooling，这样有着不同options的连接不会在同一个池子里
   for (const auto& option : *upstream_options) {
     option->hashKey(hash_key);
   }
@@ -1537,13 +1545,16 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImp
   // Note: to simplify this, we assume that the factory is only called in the scope of this
   // function. Otherwise, we'd need to capture a few of these variables by value.
   ConnPoolsContainer::ConnPools::PoolOptRef pool =
+      // 从容器中获取pool
       container.pools_->getPool(priority, hash_key, [&]() {
+        // 获取一个pool
         auto pool = parent_.parent_.factory_.allocateConnPool(
             parent_.thread_local_dispatcher_, host, priority, upstream_protocols,
             alternate_protocol_options, !upstream_options->empty() ? upstream_options : nullptr,
             have_transport_socket_options ? context->upstreamTransportSocketOptions() : nullptr,
             parent_.parent_.time_source_, parent_.cluster_manager_state_);
 
+        // 在pool中增加IdleCallback
         pool->addIdleCallback([&parent = parent_, host, priority, hash_key]() {
           parent.httpConnPoolIsIdle(host, priority, hash_key);
         });
@@ -1695,30 +1706,36 @@ Http::ConnectionPool::InstancePtr ProdClusterManagerFactory::allocateConnPool(
                     {Http::Protocol::Http11, Http::Protocol::Http2, Http::Protocol::Http3}));
     ASSERT(alternate_protocol_options.has_value());
 #ifdef ENVOY_ENABLE_QUIC
+    // 获取alternate_protocols_cache
     Http::AlternateProtocolsCacheSharedPtr alternate_protocols_cache =
         alternate_protocols_cache_manager_->getCache(alternate_protocol_options.value(),
                                                      dispatcher);
     Envoy::Http::ConnectivityGrid::ConnectivityOptions coptions{protocols};
+    // 如果包含HTTP3, 创建ConectivityGrid
     return std::make_unique<Http::ConnectivityGrid>(
         dispatcher, context_.api().randomGenerator(), host, priority, options,
         transport_socket_options, state, source, alternate_protocols_cache,
         std::chrono::milliseconds(300), coptions, quic_stat_names_, stats_);
 #else
     // Should be blocked by configuration checking at an earlier point.
+    // 应该在之前配置检查的时候就应该阻塞
     NOT_REACHED_GCOVR_EXCL_LINE;
 #endif
   }
   if (protocols.size() >= 2) {
     ASSERT(contains(protocols, {Http::Protocol::Http11, Http::Protocol::Http2}));
+    // 如果包含HTTP1和2，则创建HttpConnPoolImplMixed
     return std::make_unique<Http::HttpConnPoolImplMixed>(
         dispatcher, context_.api().randomGenerator(), host, priority, options,
         transport_socket_options, state);
   }
+  // 如果只包含HTTP2
   if (protocols.size() == 1 && protocols[0] == Http::Protocol::Http2 &&
       context_.runtime().snapshot().featureEnabled("upstream.use_http2", 100)) {
     return Http::Http2::allocateConnPool(dispatcher, context_.api().randomGenerator(), host,
                                          priority, options, transport_socket_options, state);
   }
+  // 如果只包含HTTP3
   if (protocols.size() == 1 && protocols[0] == Http::Protocol::Http3 &&
       context_.runtime().snapshot().featureEnabled("upstream.use_http3", 100)) {
 #ifdef ENVOY_ENABLE_QUIC
@@ -1732,6 +1749,7 @@ Http::ConnectionPool::InstancePtr ProdClusterManagerFactory::allocateConnPool(
 #endif
   }
   ASSERT(protocols.size() == 1 && protocols[0] == Http::Protocol::Http11);
+  // 最后，构建HTTP1的连接池
   return Http::Http1::allocateConnPool(dispatcher, context_.api().randomGenerator(), host, priority,
                                        options, transport_socket_options, state);
 }

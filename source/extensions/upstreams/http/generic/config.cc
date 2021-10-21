@@ -15,10 +15,12 @@ Router::GenericConnPoolPtr GenericGenericConnPoolFactory::createGenericConnPool(
     absl::optional<Envoy::Http::Protocol> downstream_protocol,
     Upstream::LoadBalancerContext* ctx) const {
   if (is_connect) {
+    // 构建TCP连接池
     auto ret = std::make_unique<Upstreams::Http::Tcp::TcpConnPool>(
         thread_local_cluster, is_connect, route_entry, downstream_protocol, ctx);
     return (ret->valid() ? std::move(ret) : nullptr);
   }
+  // 构建HTTP连接池
   auto ret = std::make_unique<Upstreams::Http::Http::HttpConnPool>(
       thread_local_cluster, is_connect, route_entry, downstream_protocol, ctx);
   return (ret->valid() ? std::move(ret) : nullptr);

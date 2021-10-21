@@ -26,6 +26,7 @@ public:
 };
 
 // Http3 subclass of FixedHttpConnPoolImpl which exists to store quic data.
+// Http3是FixedHttpConnPoolImpl的子类，它存在用于存储quic数据
 class Http3ConnPoolImpl : public FixedHttpConnPoolImpl {
 public:
   Http3ConnPoolImpl(Upstream::HostConstSharedPtr host, Upstream::ResourcePriority priority,
@@ -33,6 +34,7 @@ public:
                     const Network::ConnectionSocket::OptionsSharedPtr& options,
                     const Network::TransportSocketOptionsConstSharedPtr& transport_socket_options,
                     Random::RandomGenerator& random_generator,
+                                                              // 创建客户端的函数
                     Upstream::ClusterConnectivityState& state, CreateClientFn client_fn,
                     CreateCodecFn codec_fn, std::vector<Http::Protocol> protocol,
                     TimeSource& time_source);
@@ -49,6 +51,7 @@ public:
 private:
   // Store quic helpers which can be shared between connections and must live
   // beyond the lifetime of individual connections.
+  // 存储quic helpers，它能在连接之间共享并且必须超越单个连接的生命周期而存在
   std::unique_ptr<Quic::PersistentQuicInfoImpl> quic_info_;
 };
 

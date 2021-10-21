@@ -24,6 +24,7 @@ public:
    * Returns an existing pool for the given priority and `key`, or creates a new one using
    * `factory`. Note that it is possible for this to fail if a limit on the number of pools allowed
    * is reached.
+   * 注意这个方法可能失败，如果允许的pools的数目已经到达了上限
    * @return The pool corresponding to `key`, or `absl::nullopt`.
    */
   PoolOptRef getPool(ResourcePriority priority, const KEY_TYPE& key, const PoolFactory& factory);

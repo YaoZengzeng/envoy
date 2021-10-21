@@ -353,6 +353,8 @@ private:
    * Thread local cached cluster data. Each thread local cluster gets updates from the parent
    * central dynamic cluster (if applicable). It maintains load balancer state and any created
    * connection pools.
+   * 线程本地缓存的cluster数据，每个thread local clusters从中心的动态的parent cluster获取更新（如果适用的话）
+   * 它维护负载均衡的状态以及任何创建的连接池
    */
   struct ThreadLocalClusterManagerImpl : public ThreadLocal::ThreadLocalObject {
     struct ConnPoolsContainer {
@@ -362,11 +364,13 @@ private:
       using ConnPools = PriorityConnPoolMap<std::vector<uint8_t>, Http::ConnectionPool::Instance>;
 
       // This is a shared_ptr so we can keep it alive while cleaning up.
+      // 这是一个shared_ptr，因此能在清理的时候让它活着
       std::shared_ptr<ConnPools> pools_;
       bool draining_{false};
 
       // Protect from deletion while iterating through pools_. See comments and usage
       // in `ClusterManagerImpl::ThreadLocalClusterManagerImpl::drainConnPools()`.
+      // 在遍历pools_的时候防止被删除
       bool do_not_delete_{false};
     };
 
@@ -379,6 +383,7 @@ private:
 
     // Holds an unowned reference to a connection, and watches for Closed events. If the connection
     // is closed, this container removes itself from the container that owns it.
+    // 维护到一个连接的未知的引用，并且监听Closed事件，如果连接被关闭，这个容器会将自己从拥有它的容器里移除
     struct TcpConnContainer : public Network::ConnectionCallbacks, public Event::DeferredDeletable {
     public:
       TcpConnContainer(ThreadLocalClusterManagerImpl& parent, const HostConstSharedPtr& host,
@@ -501,6 +506,8 @@ private:
 
     // These maps are owned by the ThreadLocalClusterManagerImpl instead of the ClusterEntry
     // to prevent lifetime/ownership issues when a cluster is dynamically removed.
+    // 这些map由ThreadLocalClusterManagerImpl所有而不是ClusterEntry用来防止lifetime/ownership的问题
+    // 当一个cluster被动态移除时
     absl::node_hash_map<HostConstSharedPtr, ConnPoolsContainer> host_http_conn_pool_map_;
     absl::node_hash_map<HostConstSharedPtr, TcpConnPoolsContainer> host_tcp_conn_pool_map_;
     absl::node_hash_map<HostConstSharedPtr, TcpConnectionsMap> host_tcp_conn_map_;

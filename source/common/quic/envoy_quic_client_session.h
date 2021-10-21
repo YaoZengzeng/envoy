@@ -12,10 +12,14 @@ namespace Envoy {
 namespace Quic {
 
 // Act as a Network::ClientConnection to ClientCodec.
+// 作为一个Network::ClientConnection，对于ClientCodec
 // TODO(danzh) This class doesn't need to inherit Network::FilterManager
 // interface but need all other Network::Connection implementation in
 // QuicFilterManagerConnectionImpl. Refactor QuicFilterManagerConnectionImpl to
 // move FilterManager interface to EnvoyQuicServerSession.
+// 这个类不需要继承Network::FilterManager接口，但是需要QuicFilterManagerConnectionImpl中
+// 其他Network::Connection的实现
+// 重构QuicFilterManagerConnectionImpl，移动FilterManager接口到EnvoyQuicServerSession
 class EnvoyQuicClientSession : public QuicFilterManagerConnectionImpl,
                                public quic::QuicSpdyClientSession,
                                public Network::ClientConnection,

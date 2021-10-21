@@ -26,6 +26,7 @@ namespace Quic {
 class QuicNetworkConnectionTest;
 
 // Act as a Network::Connection to HCM and a FilterManager to FilterFactoryCb.
+// 作为面向HCM的一个Network::Connection以及面向FilterFactoryCb的一个FilterManager
 class QuicFilterManagerConnectionImpl : public Network::ConnectionImplBase,
                                         public SendBufferMonitor {
 public:

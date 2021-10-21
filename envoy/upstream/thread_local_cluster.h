@@ -10,6 +10,7 @@ namespace Upstream {
 
 // HttpPoolData returns information about a given pool as well as a function
 // to create streams on that pool.
+// HttpPoolData返回一个给定pool的信息以及一个函数用于在pool中创建streams
 class HttpPoolData {
 public:
   using OnNewStreamFn = std::function<void()>;
@@ -102,6 +103,7 @@ public:
    * @param context the optional load balancer context. Must continue to be
    *        valid until newConnection is called on the pool (if it is to be called).
    * @return the connection pool data or nullopt if there is no host available in the cluster.
+   * @返回连接池数据或者nullopt，如果在集群中没有可用的host
    */
   virtual absl::optional<HttpPoolData>
   httpConnPool(ResourcePriority priority, absl::optional<Http::Protocol> downstream_protocol,

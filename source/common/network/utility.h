@@ -33,6 +33,7 @@ using PortRangeList = std::list<PortRange>;
 /**
  * A callback interface used by readFromSocket() to pass packets read from
  * socket.
+ * 一个回调函数接口由readFromSocket()使用，来传递从socket读取的packets
  */
 class UdpPacketProcessor {
 public:

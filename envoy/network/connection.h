@@ -74,6 +74,7 @@ enum class ConnectionCloseType {
 
 /**
  * An abstract raw connection. Free the connection or call close() to disconnect.
+ * 一个抽象的裸连接，清理连接或者调用close()来disconnect
  */
 class Connection : public Event::DeferredDeletable,
                    public FilterManager,
@@ -121,6 +122,7 @@ public:
   /**
    * Enable half-close semantics on this connection. Reading a remote half-close
    * will not fully close the connection. This is off by default.
+   * 从一个半关闭的远端读取，不会完全关闭连接，这默认是关闭的
    * @param enabled Whether to set half-close semantics as enabled or disabled.
    */
   virtual void enableHalfClose(bool enabled) PURE;
@@ -180,6 +182,7 @@ public:
   /**
    * Set if Envoy should detect TCP connection close when readDisable(true) is called.
    * By default, this is true on newly created connections.
+   * 设置如果Envoy应该检测TCP连接关闭，当readDisable(true)被调用时，默认情况下，对于新创建的连接，这为true
    *
    * @param should_detect supplies if disconnects should be detected when the connection has been
    * read disabled

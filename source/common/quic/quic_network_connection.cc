@@ -4,6 +4,7 @@ namespace Envoy {
 namespace Quic {
 
 QuicNetworkConnection::QuicNetworkConnection(Network::ConnectionSocketPtr&& connection_socket) {
+  // 将socket加入connection_sockets_
   connection_sockets_.push_back(std::move(connection_socket));
 }
 

@@ -13,6 +13,7 @@ namespace Upstream {
 /**
  * Resource priority classes. The parallel NumResourcePriorities constant allows defining fixed
  * arrays for each priority, but does not pollute the enum.
+ * 资源的优先级类
  */
 enum class ResourcePriority { Default, High };
 const size_t NumResourcePriorities = 2;

@@ -705,9 +705,11 @@ Filter::createConnPool(Upstream::ThreadLocalCluster& thread_local_cluster) {
 
   if (route_entry_->connectConfig().has_value()) {
     auto method = downstream_headers_->getMethodValue();
+    // 如果donwstream的header里包含CONNECT或者POST
     should_tcp_proxy = (method == Http::Headers::get().MethodValues.Connect);
 
     // Allow POST for proxying raw TCP if it is configured.
+    // 允许POST代理raw TCP，如果有配置的话
     if (!should_tcp_proxy && route_entry_->connectConfig().value().allow_post()) {
       should_tcp_proxy = (method == Http::Headers::get().MethodValues.Post);
     }

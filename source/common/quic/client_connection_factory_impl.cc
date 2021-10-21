@@ -58,19 +58,23 @@ createQuicNetworkConnection(Http::PersistentQuicInfo& info, Event::Dispatcher& d
                             Network::Address::InstanceConstSharedPtr local_addr,
                             QuicStatNames& quic_stat_names, Stats::Scope& scope) {
   // This flag fix a QUICHE issue which may crash Envoy during connection close.
+  // 这个flag修复了一个QUICHE的issue，这可能导致在连接关闭的时候让Envoy crash
   SetQuicReloadableFlag(quic_single_ack_in_packet2, true);
   PersistentQuicInfoImpl* info_impl = reinterpret_cast<PersistentQuicInfoImpl*>(&info);
   auto config = info_impl->cryptoConfig();
   if (config == nullptr) {
+    // 当前没有可用的secrets
     return nullptr; // no secrets available yet.
   }
   quic::ParsedQuicVersionVector quic_versions = quic::CurrentSupportedHttp3Versions();
   ASSERT(!quic_versions.empty());
+  // 创建EnvoyQuicClientConnection
   auto connection = std::make_unique<EnvoyQuicClientConnection>(
       quic::QuicUtils::CreateRandomConnectionId(), server_addr, info_impl->conn_helper_,
       info_impl->alarm_factory_, quic_versions, local_addr, dispatcher, nullptr);
 
   // QUICHE client session always use the 1st version to start handshake.
+  // QUICHE client session总是使用第一版本来启动握手
   auto ret = std::make_unique<EnvoyQuicClientSession>(
       info_impl->quic_config_, quic_versions, std::move(connection), info_impl->server_id_,
       std::move(config), &info_impl->push_promise_index_, dispatcher, info_impl->buffer_limit_,

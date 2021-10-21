@@ -20,6 +20,7 @@ public:
 };
 
 // A client QuicConnection instance managing its own file events.
+// 一个客户端的QuicConnection实例，管理它自己的file events
 class EnvoyQuicClientConnection : public quic::QuicConnection,
                                   public QuicNetworkConnection,
                                   public Network::UdpPacketProcessor {

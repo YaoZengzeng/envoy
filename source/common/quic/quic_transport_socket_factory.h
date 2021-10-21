@@ -30,10 +30,13 @@ QuicTransportSocketFactoryStats generateStats(Stats::Scope& store, const std::st
 } // namespace
 
 // Base class for QUIC transport socket factory.
+// QUIC transport socket factory的基类
 // Because QUIC stack handles all L4 data, there is no need of a real transport
 // socket for QUIC in current implementation. This factory doesn't provides a
 // transport socket, instead, its derived class provides TLS context config for
 // server and client.
+// 因为QUIC协议栈处理所有的L4数据，因此在当前的实现中没有必要有一个真的transport socket，对于QUIC
+// 这个factory不提供transport socket，相反，它的继承类提供TLS context config用于server以及client
 class QuicTransportSocketFactoryBase : public Network::TransportSocketFactory,
                                        protected Logger::Loggable<Logger::Id::quic> {
 public:
@@ -103,6 +106,9 @@ public:
   // connection grid when upstream HTTP/3 fails over to TCP, and a raw SSL socket
   // is needed. In this case the QuicClientTransportSocketFactory falls over to
   // using the fallback factory.
+  // QuicClientTransportSocketFactory::createTransportSocket由connection grid使用
+  // 当upstream HTTP/3因为失败转向TCP，并且需要一个raw SSL socket
+  // 在这种情况下QuicClientTransportSocketFactory转而使用fallback factory
   Network::TransportSocketPtr
   createTransportSocket(Network::TransportSocketOptionsConstSharedPtr options) const override {
     return fallback_factory_->createTransportSocket(options);
@@ -120,6 +126,7 @@ protected:
 
 private:
   // The QUIC client transport socket can create TLS sockets for fallback to TCP.
+  // QUIC client的transport socket可以创建TLS sockets，回落到TCP
   std::unique_ptr<Extensions::TransportSockets::Tls::ClientSslSocketFactory> fallback_factory_;
 };
 
