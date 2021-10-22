@@ -212,6 +212,8 @@ public:
   /* Does a common header check ensuring required request headers are present.
    * Required request headers include :method header, :path for non-CONNECT requests, and
    * host/authority for HTTP/1.1 or CONNECT requests.
+   * 要求请求的headers中包含:method, 对于non-CONNECT的请求有:path，并且对于HTTP/1.1有host/authority
+   * 或者CONNECT请求
    * @return Status containing the result. If failed, message includes details on which header was
    * missing.
    */

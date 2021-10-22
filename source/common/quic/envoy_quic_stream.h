@@ -173,11 +173,15 @@ protected:
 private:
   // Keeps track of bytes buffered in the stream send buffer in QUICHE and reacts
   // upon crossing high and low watermarks.
+  // 追踪在QUICHE的stream send buffer中缓存的字节并且对高低水位做出反应
   // Its high watermark is also the buffer limit of stream read/write filters in
   // HCM.
+  // 它的高水位同时也是HCM中stream read/write filters的buffer limit
   // There is no receive buffer simulation because Quic stream's
   // OnBodyDataAvailable() hands all the ready-to-use request data from stream sequencer to HCM
   // directly and buffers them in filters if needed. Itself doesn't buffer request data.
+  // 没有对于receive buffer的模拟，因为Quic stream的OnBodyDataAvailable()将所有来自stream sequencer的
+  // 请求数据直接发送给HCM并且缓存它们在filters中，如果有必要的话，它自己不缓存请求数据
   EnvoyQuicSimulatedWatermarkBuffer send_buffer_simulation_;
 
   QuicFilterManagerConnectionImpl& filter_manager_connection_;

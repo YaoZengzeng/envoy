@@ -6,6 +6,7 @@ namespace Envoy {
 namespace Quic {
 
 // An interface for stream and connection to update send buffer watermark.
+// 一个接口用于stream和connection来更新send buffer watermark
 class SendBufferMonitor {
 public:
   virtual ~SendBufferMonitor() = default;
