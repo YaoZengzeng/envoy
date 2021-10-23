@@ -145,6 +145,7 @@ public:
   uint64_t id() const override { return codec_client_->id(); }
   HttpConnPoolImplBase& parent() { return *static_cast<HttpConnPoolImplBase*>(&parent_); }
 
+  // ActiveClient包含CodecClient
   Http::CodecClientPtr codec_client_;
 };
 

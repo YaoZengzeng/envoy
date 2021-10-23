@@ -161,6 +161,7 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
     // 增加connecting capacity来反映这个连接能够服务的streams
     state_.incrConnectingAndConnectedStreamCapacity(client->effectiveConcurrentStreamLimit());
     connecting_stream_capacity_ += client->effectiveConcurrentStreamLimit();
+    // 将创建的client移入list
     LinkedList::moveIntoList(std::move(client), owningList(client->state()));
     return can_create_connection ? ConnectionResult::CreatedNewConnection
                                  : ConnectionResult::CreatedButRateLimited;

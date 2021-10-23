@@ -345,6 +345,7 @@ void ConnectionManagerImpl::createCodec(Buffer::Instance& data) {
 Network::FilterStatus ConnectionManagerImpl::onData(Buffer::Instance& data, bool) {
   if (!codec_) {
     // Http3 codec should have been instantiated by now.
+    // Http3的解码器现在应该已经初始化了
     createCodec(data);
   }
 

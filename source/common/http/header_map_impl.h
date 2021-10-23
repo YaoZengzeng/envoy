@@ -470,11 +470,13 @@ protected:
 /**
  * Concrete implementation of RequestHeaderMap which allows for variable custom registered inline
  * headers.
+ * RequestHeaderMap的具体实现，它允许各种自定义注册的inline headers
  */
 class RequestHeaderMapImpl final : public TypedHeaderMapImpl<RequestHeaderMap>,
                                    public InlineStorage {
 public:
   static std::unique_ptr<RequestHeaderMapImpl> create() {
+    // 又申请了一块内存
     return std::unique_ptr<RequestHeaderMapImpl>(new (inlineHeadersSize()) RequestHeaderMapImpl());
   }
 

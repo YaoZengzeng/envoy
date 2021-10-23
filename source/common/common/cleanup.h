@@ -9,6 +9,7 @@ namespace Envoy {
 
 // RAII cleanup via functor.
 class Cleanup {
+// 相当于go当中的defer函数
 public:
   Cleanup(std::function<void()> f) : f_(std::move(f)), cancelled_(false) {}
   ~Cleanup() { f_(); }

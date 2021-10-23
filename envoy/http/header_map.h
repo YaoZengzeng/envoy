@@ -239,6 +239,7 @@ private:
 
 /**
  * Encapsulates an individual header entry (including both key and value).
+ * 封装单个的header entry（包括key以及value）
  */
 class HeaderEntry {
 public:
@@ -415,6 +416,7 @@ private:
 
 /**
  * Wraps a set of HTTP headers.
+ * 封装一组HTTP headers
  */
 class HeaderMap {
 public:
@@ -429,6 +431,7 @@ public:
   /**
    * Add a header via full move. This is the expected high performance paths for codecs populating
    * a map when receiving.
+   * 增加一个header通过完全的move，只是在接收的时候填充一个map期望的高性能路径
    * @param key supplies the header key.
    * @param value supplies the header value.
    */

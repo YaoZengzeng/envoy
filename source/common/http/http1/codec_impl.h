@@ -123,6 +123,7 @@ private:
 
   /**
    * Called to finalize a stream encode.
+   * 调用来结束一个stream的encode
    */
   void endEncode();
 
@@ -199,8 +200,10 @@ private:
 
 /**
  * Base class for HTTP/1.1 client and server connections.
+ * HTTP/1.1的client和server connectoin的基类
  * Handles the callbacks of http_parser with its own base routine and then
  * virtual dispatches to its subclasses.
+ * 用它的base routine来处理http_parser的callbacks，再用virtual分发到它的subclass
  */
 class ConnectionImpl : public virtual Connection,
                        protected Logger::Loggable<Logger::Id::http>,
@@ -209,6 +212,7 @@ class ConnectionImpl : public virtual Connection,
 public:
   /**
    * @return Network::Connection& the backing network connection.
+   * @返回Network::Connection&，即背后的网络连接
    */
   Network::Connection& connection() { return connection_; }
 
@@ -295,6 +299,7 @@ protected:
   /**
    * Called from onUrl, onHeaderFields and onHeaderValue to verify that the headers do not exceed
    * the configured max header size limit.
+   * 从onUrl，onHeaderFields和onHeaderValue调用来确认header没有超过配置的最大的header大小限制
    * @return A codecProtocolError status if headers exceed the size limit.
    */
   Status checkMaxHeadersSize();
@@ -369,6 +374,7 @@ private:
   void onDispatch(const Buffer::Instance& data);
 
   // ParserCallbacks.
+  // Parser的回调函数
   Status onHeaderField(const char* data, size_t length) override;
   Status onHeaderValue(const char* data, size_t length) override;
   Envoy::StatusOr<ParserStatus> onHeadersComplete() override;
@@ -384,6 +390,7 @@ private:
 
   /**
    * Push the accumulated body through the filter pipeline.
+   * 推送累计的body通过filter pipeline
    */
   void dispatchBufferedBody();
 
@@ -442,9 +449,13 @@ private:
   // Used to accumulate the HTTP message body during the current dispatch call. The accumulated body
   // is pushed through the filter pipeline either at the end of the current dispatch call, or when
   // the last byte of the body is processed (whichever happens first).
+  // 用于累计HTTP message body在当前的分发调用中，累计的body会通过filter pipeline，在当前的分发调用的最后
+  // 或者在body的最后一个字节被处理之后（根据哪个先发生）
   Buffer::OwnedImpl buffered_body_;
   // Buffer used to encode the HTTP message before moving it to the network connection's output
   // buffer. This buffer is always allocated, never nullptr.
+  // 缓存用于编码HTTP message，在将它移入到底层网络连接的output buffer之前，这个buffer总是分配好的，不会为
+  // nullptr
   Buffer::InstancePtr output_buffer_;
   Protocol protocol_{Protocol::Http11};
   const uint32_t max_headers_kb_;
@@ -529,9 +540,12 @@ private:
     return *absl::get<RequestHeaderMapPtr>(headers_or_trailers_);
   }
   void allocHeaders(StatefulHeaderKeyFormatterPtr&& formatter) override {
+    // headers_or_trailers_当前需要为nullptr
     ASSERT(nullptr == absl::get<RequestHeaderMapPtr>(headers_or_trailers_));
     ASSERT(!processing_trailers_);
+    // 创建headers
     auto headers = RequestHeaderMapImpl::create();
+    // 设置formatter
     headers->setFormatter(std::move(formatter));
     headers_or_trailers_.emplace<RequestHeaderMapPtr>(std::move(headers));
   }

@@ -106,6 +106,7 @@ void StreamEncoderImpl::encodeHeader(const char* key, uint32_t key_size, const c
 
   ASSERT(key_size > 0);
   const uint64_t old_buffer_length = connection_.buffer().length();
+  // 最终将数据拷贝到buffer中
   connection_.copyToBuffer(key, key_size);
   connection_.addCharToBuffer(':');
   connection_.addCharToBuffer(' ');
@@ -243,12 +244,14 @@ void StreamEncoderImpl::encodeHeadersBase(const RequestOrResponseHeaderMap& head
 void StreamEncoderImpl::encodeData(Buffer::Instance& data, bool end_stream) {
   // end_stream may be indicated with a zero length data buffer. If that is the case, so not
   // actually write the zero length buffer out.
+  // end_stream可能表示一个长度为零的data buffer，如果是这种情况，不要真正写入长度为零的字节
   if (data.length() > 0) {
     if (chunk_encoding_) {
       std::string chunk_header = absl::StrCat(absl::Hex(data.length()), CRLF);
       connection_.buffer().add(std::move(chunk_header));
     }
 
+    // 将data移动到http connection的buffer中
     connection_.buffer().move(data);
 
     if (chunk_encoding_) {
@@ -306,6 +309,7 @@ void StreamEncoderImpl::endEncode() {
   flushOutput(true);
   connection_.onEncodeComplete();
   // With CONNECT or TCP tunneling, half-closing the connection is used to signal end stream.
+  // 对于CONNECT或者TCP tunneling，半关闭连接用于表示结束stream
   if (connect_request_ || is_tcp_tunneling_) {
     connection_.connection().close(Network::ConnectionCloseType::FlushWriteAndDelay);
   }
@@ -341,9 +345,11 @@ uint64_t ConnectionImpl::flushOutput(bool end_encode) {
   if (end_encode) {
     // If this is an HTTP response in ServerConnectionImpl, track outbound responses for flood
     // protection
+    // 如果这是在ServerConnectionImpl中的一个HTTP response，追踪outbound reponses用于flood protection
     maybeAddSentinelBufferFragment(*output_buffer_);
   }
   const uint64_t bytes_encoded = output_buffer_->length();
+  // 调用底层的连接，将buffer写入
   connection().write(*output_buffer_, false);
   ASSERT(0UL == output_buffer_->length());
   return bytes_encoded;
@@ -454,6 +460,7 @@ Status RequestEncoderImpl::encodeHeaders(const RequestHeaderMap& headers, bool e
   }
 
   connection_.copyToBuffer(method->value().getStringView().data(), method->value().size());
+  // 将数据写入output buffer
   connection_.addCharToBuffer(' ');
   if (is_connect) {
     connection_.copyToBuffer(host->value().getStringView().data(), host->value().size());
@@ -497,6 +504,7 @@ ConnectionImpl::ConnectionImpl(Network::Connection& connection, CodecStats& stat
           "envoy.reloadable_features.send_strict_1xx_and_204_response_headers")),
       dispatching_(false), no_chunked_encoding_header_for_304_(Runtime::runtimeFeatureEnabled(
                                "envoy.reloadable_features.no_chunked_encoding_header_for_304")),
+      // 构建http connection的output buffer
       output_buffer_(connection.dispatcher().getWatermarkFactory().createBuffer(
           [&]() -> void { this->onBelowLowWatermark(); },
           [&]() -> void { this->onAboveHighWatermark(); },
@@ -507,6 +515,7 @@ ConnectionImpl::ConnectionImpl(Network::Connection& connection, CodecStats& stat
 }
 
 Status ConnectionImpl::completeLastHeader() {
+  // 处理完成最近一个的header
   ASSERT(dispatching_);
   ENVOY_CONN_LOG(trace, "completed header: key={} value={}", connection_,
                  current_header_field_.getStringView(), current_header_value_.getStringView());
@@ -531,11 +540,13 @@ Status ConnectionImpl::completeLastHeader() {
     }
     current_header_field_.inlineTransform([](char c) { return absl::ascii_tolower(c); });
 
+    // 将current_header_field_和current_header_value_移入headers_or_trailers
     headers_or_trailers.addViaMove(std::move(current_header_field_),
                                    std::move(current_header_value_));
   }
 
   // Check if the number of headers exceeds the limit.
+  // 检查headers的数目是否超过了限制
   if (headers_or_trailers.size() > max_headers_count_) {
     error_code_ = Http::Code::RequestHeaderFieldsTooLarge;
     RETURN_IF_ERROR(sendProtocolError(Http1ResponseCodeDetails::get().TooManyHeaders));
@@ -570,6 +581,7 @@ Status ConnectionImpl::checkMaxHeadersSize() {
 bool ConnectionImpl::maybeDirectDispatch(Buffer::Instance& data) {
   if (!handling_upgrade_) {
     // Only direct dispatch for Upgrade requests.
+    // 只有对于Upgrade请求才直接进行dispatch
     return false;
   }
 
@@ -584,6 +596,7 @@ void ConnectionImpl::onDispatch(const Buffer::Instance& data) {
 }
 
 Http::Status ClientConnectionImpl::dispatch(Buffer::Instance& data) {
+  // 调用底层ConnectionImpl的dispatch函数
   Http::Status status = ConnectionImpl::dispatch(data);
   if (status.ok() && data.length() > 0) {
     // The HTTP/1.1 codec pauses dispatch after a single response is complete. Extraneous data
@@ -595,10 +608,12 @@ Http::Status ClientConnectionImpl::dispatch(Buffer::Instance& data) {
 
 Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
   // Add self to the Dispatcher's tracked object stack.
+  // 将自己加入到Dispatcher的tracked object stack
   ScopeTrackerScopeState scope(this, connection_.dispatcher());
   ENVOY_CONN_LOG(trace, "parsing {} bytes", connection_, data.length());
   // Make sure that dispatching_ is set to false after dispatching, even when
   // http_parser exits early with an error code.
+  // 确认dispatching_设置为false在dispatching之后，即使http_parser因为有error code提前退出了
   Cleanup cleanup([this]() { dispatching_ = false; });
   ASSERT(!dispatching_);
   ASSERT(codec_status_.ok());
@@ -611,6 +626,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
   }
 
   // Always resume before dispatch.
+  // 在分发之前总是调用resume()重新开始
   parser_->resume();
 
   ssize_t total_parsed = 0;
@@ -625,6 +641,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
       }
       if (!dispatching_slice_already_drained_) {
         ASSERT(statusor_parsed.value() <= slice.len_);
+        // 将数据相应的数据从buffer中
         data.drain(statusor_parsed.value());
       }
 
@@ -632,11 +649,13 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
       if (parser_->getStatus() != ParserStatus::Success) {
         // Parse errors trigger an exception in dispatchSlice so we are guaranteed to be paused at
         // this point.
+        // 解析错误在dispatchSlice中触发了一个异常，因此我们保证在这里停止
         ASSERT(parser_->getStatus() == ParserStatus::Paused);
         break;
       }
     }
     current_dispatching_buffer_ = nullptr;
+    // 分发缓存的body
     dispatchBufferedBody();
   } else {
     auto result = dispatchSlice(nullptr, 0);
@@ -681,19 +700,23 @@ Status ConnectionImpl::onHeaderField(const char* data, size_t length) {
 
   // We previously already finished up the headers, these headers are
   // now trailers.
+  // 我们之前已经结束了对headers的处理，这些headers现在是trailers
   if (header_parsing_state_ == HeaderParsingState::Done) {
     if (!enableTrailers()) {
       // Ignore trailers.
+      // 忽略trailers
       return okStatus();
     }
     processing_trailers_ = true;
     header_parsing_state_ = HeaderParsingState::Field;
+    // 解析trailers
     allocTrailers();
   }
   if (header_parsing_state_ == HeaderParsingState::Value) {
     RETURN_IF_ERROR(completeLastHeader());
   }
 
+  // 扩展当前的header字段
   current_header_field_.append(data, length);
 
   return checkMaxHeadersSize();
@@ -832,16 +855,22 @@ StatusOr<ParserStatus> ConnectionImpl::onHeadersComplete() {
 }
 
 void ConnectionImpl::bufferBody(const char* data, size_t length) {
+  // 获取current_dispatching_buffer_的frontSlice
   auto slice = current_dispatching_buffer_->frontSlice();
+  // 如果要移动的数据，正好是current_dispatching_buffer_的第一个slice
   if (data == slice.mem_ && length == slice.len_) {
+    // 将body移动到buffered_body_中
     buffered_body_.move(*current_dispatching_buffer_, length);
+    // 如果正在分发的slice已经排干了
     dispatching_slice_already_drained_ = true;
   } else {
+    // 否则，移动到buffered_body_中
     buffered_body_.add(data, length);
   }
 }
 
 void ConnectionImpl::dispatchBufferedBody() {
+  // parser_的状态只能为Success或者Paused
   ASSERT(parser_->getStatus() == ParserStatus::Success ||
          parser_->getStatus() == ParserStatus::Paused);
   ASSERT(codec_status_.ok());
@@ -862,11 +891,13 @@ void ConnectionImpl::onChunkHeader(bool is_final_chunk) {
 StatusOr<ParserStatus> ConnectionImpl::onMessageComplete() {
   ENVOY_CONN_LOG(trace, "message complete", connection_);
 
+  // 分发缓存的body
   dispatchBufferedBody();
 
   if (handling_upgrade_) {
     // If this is an upgrade request, swallow the onMessageComplete. The
     // upgrade payload will be treated as stream body.
+    // 如果这是一个upgrade请求，吞下onMessageComplete，upgrade的负载会被看作是stream body
     ASSERT(!deferred_end_stream_headers_);
     ENVOY_CONN_LOG(trace, "Pausing parser due to upgrade.", connection_);
     return parser_->pause();
@@ -874,6 +905,7 @@ StatusOr<ParserStatus> ConnectionImpl::onMessageComplete() {
 
   // If true, this indicates we were processing trailers and must
   // move the last header into current_header_map_
+  // 如果为true，表明我们正在处理trailers并且必须移动最后的header到current_header_map_中
   if (header_parsing_state_ == HeaderParsingState::Value) {
     RETURN_IF_ERROR(completeLastHeader());
   }
@@ -886,9 +918,11 @@ Status ConnectionImpl::onMessageBegin() {
   // Make sure that if HTTP/1.0 and HTTP/1.1 requests share a connection Envoy correctly sets
   // protocol for each request. Envoy defaults to 1.1 but sets the protocol to 1.0 where applicable
   // in onHeadersCompleteBase
+  // 确保如果是HTTP/1.0或者HTTP/1.1请求，正确地共享一个connection Envoy，为每个请求设置了协议
   protocol_ = Protocol::Http11;
   processing_trailers_ = false;
   header_parsing_state_ = HeaderParsingState::Field;
+  // 申请headers
   allocHeaders(statefulFormatterFromSettings(codec_settings_));
   return onMessageBeginBase();
 }
@@ -1170,6 +1204,7 @@ Status ServerConnectionImpl::onUrl(const char* data, size_t length) {
 void ServerConnectionImpl::onBody(Buffer::Instance& data) {
   ASSERT(!deferred_end_stream_headers_);
   if (active_request_.has_value()) {
+    // 如果存在active_request_则调用它的decodeData()函数
     ENVOY_CONN_LOG(trace, "body size={}", connection_, data.length());
     active_request_.value().request_decoder_->decodeData(data, false);
   }
@@ -1181,6 +1216,7 @@ ParserStatus ServerConnectionImpl::onMessageCompleteBase() {
     auto& active_request = active_request_.value();
 
     if (active_request.request_decoder_) {
+      // 先将response encoder，即数据读取端，设置为read disable
       active_request.response_encoder_.readDisable(true);
     }
     active_request.remote_complete_ = true;
@@ -1197,12 +1233,15 @@ ParserStatus ServerConnectionImpl::onMessageCompleteBase() {
     }
 
     // Reset to ensure no information from one requests persists to the next.
+    // 重置来确保不会有信息从一个请求持久化到下一个
     headers_or_trailers_.emplace<RequestHeaderMapPtr>(nullptr);
   }
 
   // Always pause the parser so that the calling code can process 1 request at a time and apply
   // back pressure. However this means that the calling code needs to detect if there is more data
   // in the buffer and dispatch it again.
+  // 总是停止parser，这样调用代码可以每次处理一个请求并且施加back pressure
+  // 然而这意味着调用代码需要检测buffer中是否有更多的数据并且再次分发它
   return parser_->pause();
 }
 

@@ -78,8 +78,10 @@ public:
         },
         [](http_parser* parser) -> int {
           // A 0-byte chunk header is used to signal the end of the chunked body.
+          // 一个0字节的chunk header用于表示chunked body的结束
           // When this function is called, http-parser holds the size of the chunk in
           // parser->content_length. See
+          // 当这个函数被调用时，http-parser维护chunk的大小在parser->content_length中
           // https://github.com/nodejs/http-parser/blob/v2.9.3/http_parser.h#L336
           const bool is_final_chunk = (parser->content_length == 0);
           static_cast<ParserCallbacks*>(parser->data)->onChunkHeader(is_final_chunk);

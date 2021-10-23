@@ -58,6 +58,7 @@ public:
 
   /**
    * Called when header field data is received.
+   * 当接收到header的字段数据的时候被调用
    * @param data supplies the start address.
    * @param length supplies the length.
    * @return Status representing success or failure.
@@ -66,6 +67,7 @@ public:
 
   /**
    * Called when header value data is received.
+   * 当接收到header的value数据的时候被调用
    * @param data supplies the start address.
    * @param length supplies the length.
    * @return Status representing success or failure.

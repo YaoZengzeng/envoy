@@ -1280,6 +1280,7 @@ public:
  * 一个API用于发送信息到上层的TCP或者HTTP
  *
  * It is similar logically to RequestEncoder, only without the getStream interface.
+ * 逻辑上和RequestEncoder很类似，只是没有getStream接口
  */
 class GenericUpstream {
 public:

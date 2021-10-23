@@ -409,10 +409,12 @@ void UpstreamRequest::onPoolReady(
     const Network::Address::InstanceConstSharedPtr& upstream_local_address,
     const StreamInfo::StreamInfo& info, absl::optional<Http::Protocol> protocol) {
   // This may be called under an existing ScopeTrackerScopeState but it will unwind correctly.
+  // 这可能在一个已经存在的ScopeTrackerScopeState被调用，但是会立刻unwind
   ScopeTrackerScopeState scope(&parent_.callbacks()->scope(), parent_.callbacks()->dispatcher());
   ENVOY_STREAM_LOG(debug, "pool ready", *parent_.callbacks());
   upstream_ = std::move(upstream);
   // Have the upstream use the account of the downstream.
+  // 让upstream使用downstream的account
   upstream_->setAccount(parent_.callbacks()->account());
 
   if (parent_.requestVcluster()) {
@@ -461,6 +463,8 @@ void UpstreamRequest::onPoolReady(
   // Make sure the connection manager will inform the downstream watermark manager when the
   // downstream buffers are overrun. This may result in immediate watermark callbacks referencing
   // the encoder.
+  // 确保connection manager会通知downstream watermark manager，当downstream buffers已经超限了
+  // 这可能会导致立即的watermark callbacks，引用的encoder
   parent_.callbacks()->addDownstreamWatermarkCallbacks(downstream_watermark_manager_);
 
   calling_encode_headers_ = true;
@@ -496,6 +500,7 @@ void UpstreamRequest::onPoolReady(
     max_stream_duration_timer_->enableTimer(*max_stream_duration);
   }
 
+  // 最后调用encoder，真正写入header
   const Http::Status status =
       upstream_->encodeHeaders(*parent_.downstreamHeaders(), shouldSendEndStream());
   calling_encode_headers_ = false;
@@ -513,6 +518,7 @@ void UpstreamRequest::onPoolReady(
   }
 
   if (!paused_for_connect_) {
+    // 继续编码body以及trailers
     encodeBodyAndTrailers();
   }
 }
@@ -527,6 +533,7 @@ void UpstreamRequest::encodeBodyAndTrailers() {
     onResetStream(deferred_reset_reason_.value(), absl::string_view());
   } else {
     // Encode metadata after headers and before any other frame type.
+    // 在headers之后编码metadata，但是在任何其他frame type之前
     if (!downstream_metadata_map_vector_.empty()) {
       ENVOY_STREAM_LOG(debug, "Send metadata onPoolReady. {}", *parent_.callbacks(),
                        downstream_metadata_map_vector_);
