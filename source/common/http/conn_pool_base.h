@@ -23,10 +23,13 @@ struct HttpAttachContext : public Envoy::ConnectionPool::AttachContext {
 };
 
 // An implementation of Envoy::ConnectionPool::PendingStream for HTTP/1.1 and HTTP/2
+// 对于HTTP/1.1和HTTP/2的Envoy::ConnectionPool::PendingStream的实现
 class HttpPendingStream : public Envoy::ConnectionPool::PendingStream {
 public:
   // OnPoolSuccess for HTTP requires both the decoder and callbacks. OnPoolFailure
   // requires only the callbacks, but passes both for consistency.
+  // OnPoolSuccess对于HTTP需要decoder和callbacks，对于OnPoolFailure只需要callbacks,但是
+  // 为了一致性，同时进行传递
   HttpPendingStream(Envoy::ConnectionPool::ConnPoolImplBase& parent, Http::ResponseDecoder& decoder,
                     Http::ConnectionPool::Callbacks& callbacks)
       : Envoy::ConnectionPool::PendingStream(parent), context_(&decoder, &callbacks) {}
@@ -72,6 +75,7 @@ public:
   bool hasActiveConnections() const override;
 
   // Creates a new PendingStream and enqueues it into the queue.
+  // 创建一个新的PendingStream并且将它加入到队列中
   ConnectionPool::Cancellable*
   newPendingStream(Envoy::ConnectionPool::AttachContext& context) override;
   void onPoolFailure(const Upstream::HostDescriptionConstSharedPtr& host_description,
@@ -92,6 +96,7 @@ protected:
 };
 
 // An implementation of Envoy::ConnectionPool::ActiveClient for HTTP/1.1 and HTTP/2
+// 对于Envoy::ConnectionPool::ActiveClient的实现用于HTTP/1.1和HTTP/2
 class ActiveClient : public Envoy::ConnectionPool::ActiveClient {
 public:
   ActiveClient(HttpConnPoolImplBase& parent, uint32_t lifetime_stream_limit,
@@ -100,9 +105,12 @@ public:
                                             concurrent_stream_limit) {
     // The static cast makes sure we call the base class host() and not
     // HttpConnPoolImplBase::host which is of a different type.
+    // 静态转换确保我们调用基类host()而不是HttpConnPoolImplBase::host，它是不同的类型
     Upstream::Host::CreateConnectionData data =
+        // 调用host创建连接
         static_cast<Envoy::ConnectionPool::ConnPoolImplBase*>(&parent)->host()->createConnection(
             parent.dispatcher(), parent.socketOptions(), parent.transportSocketOptions());
+    // 创建完client connection之后就进行初始化，即创建CodecClient
     initialize(data, parent);
   }
 
@@ -115,9 +123,11 @@ public:
 
   void initialize(Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase& parent) {
     real_host_description_ = data.host_description_;
+    // 创建CodecClient
     codec_client_ = parent.createCodecClient(data);
     codec_client_->addConnectionCallbacks(*this);
     codec_client_->setConnectionStats(
+        // 设置Connection Stats
         {parent_.host()->cluster().stats().upstream_cx_rx_bytes_total_,
          parent_.host()->cluster().stats().upstream_cx_rx_bytes_buffered_,
          parent_.host()->cluster().stats().upstream_cx_tx_bytes_total_,

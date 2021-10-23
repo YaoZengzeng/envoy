@@ -14,6 +14,7 @@ namespace RawBuffer {
 
 Network::TransportSocketFactoryPtr UpstreamRawBufferSocketFactory::createTransportSocketFactory(
     const Protobuf::Message&, Server::Configuration::TransportSocketFactoryContext&) {
+  // 创建RawBufferSocketFactory
   return std::make_unique<Network::RawBufferSocketFactory>();
 }
 

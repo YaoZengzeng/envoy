@@ -94,6 +94,7 @@ ConnectionImpl::ConnectionImpl(Event::Dispatcher& dispatcher, ConnectionSocketPt
       dispatcher_, [this](uint32_t events) -> void { onFileEvent(events); }, trigger,
       Event::FileReadyType::Read | Event::FileReadyType::Write);
 
+  // 设置transport callbacks
   transport_socket_->setTransportSocketCallbacks(*this);
 
   // TODO(soulxu): generate the connection id inside the addressProvider directly,
@@ -849,6 +850,7 @@ ClientConnectionImpl::ClientConnectionImpl(
 
   // There are no meaningful socket options or source address semantics for
   // non-IP sockets, so skip.
+  // 没有有意义的socket options或者source address语义对于非IP的sockets，跳过
   if (socket_->connectionInfoProviderSharedPtr()->remoteAddress()->ip() == nullptr) {
     return;
   }
@@ -865,10 +867,12 @@ ClientConnectionImpl::ClientConnectionImpl(
   const Network::Address::InstanceConstSharedPtr* source = &source_address;
 
   if (socket_->connectionInfoProvider().localAddress()) {
+    // 优先使用connectionInfoProvider中指定的localAddress
     source = &socket_->connectionInfoProvider().localAddress();
   }
 
   if (*source != nullptr) {
+    // 如果指定了源地址，则进行bind
     Api::SysCallIntResult result = socket_->bind(*source);
     if (result.return_value_ < 0) {
       failure_reason_ = absl::StrCat("failed to bind to ", source->get()->asString(), ": ",
@@ -877,9 +881,12 @@ ClientConnectionImpl::ClientConnectionImpl(
       bind_error_ = true;
       // Set a special error state to ensure asynchronous close to give the owner of the
       // ConnectionImpl a chance to add callbacks and detect the "disconnect".
+      // 设置一个特殊的error state来确保异步的关闭，给ConnectionImpl的owner一个机会来添加callbacks
+      // 并且检测"disconnect"
       immediate_error_event_ = ConnectionEvent::LocalClose;
 
       // Trigger a write event to close this connection out-of-band.
+      // 触发一个write event来在这个带外关闭连接
       ioHandle().activateFileEvents(Event::FileReadyType::Write);
     }
   }
@@ -906,14 +913,17 @@ void ClientConnectionImpl::connect() {
   if (result.errno_ == SOCKET_ERROR_IN_PROGRESS) {
 #endif
     ASSERT(connecting_);
+    // 非阻塞，正在连接中
     ENVOY_CONN_LOG(debug, "connection in progress", *this);
   } else {
+    // 远端已经关闭了
     immediate_error_event_ = ConnectionEvent::RemoteClose;
     connecting_ = false;
     failure_reason_ = absl::StrCat("immediate connect error: ", result.errno_);
     ENVOY_CONN_LOG(debug, "{}", *this, failure_reason_);
 
     // Trigger a write event. This is needed on macOS and seems harmless on Linux.
+    // 触发一个写事件
     ioHandle().activateFileEvents(Event::FileReadyType::Write);
   }
 }

@@ -261,8 +261,10 @@ Network::TransportSocketFactory& HostDescriptionImpl::resolveTransportSocketFact
 Host::CreateConnectionData HostImpl::createConnection(
     Event::Dispatcher& dispatcher, const Network::ConnectionSocket::OptionsSharedPtr& options,
     Network::TransportSocketOptionsConstSharedPtr transport_socket_options) const {
+  // 调用真正的createConnection
   return {createConnection(dispatcher, cluster(), address(), addressList(),
                            transportSocketFactory(), options, transport_socket_options),
+          // host的自描述
           shared_from_this()};
 }
 
@@ -306,6 +308,7 @@ Network::ClientConnectionPtr HostImpl::createConnection(
     Network::TransportSocketOptionsConstSharedPtr transport_socket_options) {
   Network::ConnectionSocket::OptionsSharedPtr connection_options;
   if (cluster.clusterSocketOptions() != nullptr) {
+    // 如果cluster的配置中包含socket options
     if (options) {
       connection_options = std::make_shared<Network::ConnectionSocket::Options>();
       *connection_options = *options;
@@ -319,16 +322,22 @@ Network::ClientConnectionPtr HostImpl::createConnection(
   }
   ASSERT(!address->envoyInternalAddress());
   Network::ClientConnectionPtr connection =
+      // 如果地址的数目大于1
       address_list.size() > 1
+          // 创建HappyEyeballsConnectionImpl
           ? std::make_unique<Network::HappyEyeballsConnectionImpl>(
                 dispatcher, address_list, cluster.sourceAddress(), socket_factory,
                 transport_socket_options, connection_options)
+          // 如果地址数目为1，则直接创建ClientConnection
           : dispatcher.createClientConnection(
                 address, cluster.sourceAddress(),
+                // 创建transport socket
                 socket_factory.createTransportSocket(std::move(transport_socket_options)),
                 connection_options);
 
+  // 设置连接的buffer limit
   connection->setBufferLimits(cluster.perConnectionBufferLimitBytes());
+  // 在连接上设置network filter chain
   cluster.createNetworkFilterChain(*connection);
   return connection;
 }

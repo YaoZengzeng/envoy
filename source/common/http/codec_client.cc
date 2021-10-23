@@ -173,6 +173,7 @@ CodecClientProd::CodecClientProd(CodecType type, Network::ClientConnectionPtr&& 
                                  Random::RandomGenerator& random_generator)
     : CodecClient(type, std::move(connection), host, dispatcher) {
   switch (type) {
+  // 根据类型，分别实现HTTP1, HTTP2, HTTP3
   case CodecType::HTTP1: {
     codec_ = std::make_unique<Http1::ClientConnectionImpl>(
         *connection_, host->cluster().http1CodecStats(), *this, host->cluster().http1Settings(),
@@ -188,12 +189,15 @@ CodecClientProd::CodecClientProd(CodecType type, Network::ClientConnectionPtr&& 
   }
   case CodecType::HTTP3: {
 #ifdef ENVOY_ENABLE_QUIC
+    // 首先构建quic session
     auto& quic_session = dynamic_cast<Quic::EnvoyQuicClientSession&>(*connection_);
+    // 再用quic session创建QuicHttpClient
     codec_ = std::make_unique<Quic::QuicHttpClientConnectionImpl>(
         quic_session, *this, host->cluster().http3CodecStats(), host->cluster().http3Options(),
         Http::DEFAULT_MAX_REQUEST_HEADERS_KB, host->cluster().maxResponseHeadersCount());
     // Initialize the session after max request header size is changed in above http client
     // connection creation.
+    // 初始化session，在max request header size在上面http client connection创建时变更了之后
     quic_session.Initialize();
     break;
 #else

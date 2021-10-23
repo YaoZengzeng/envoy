@@ -39,6 +39,7 @@ enum class ConnectionBufferType { Read, Write };
 
 /**
  * Network level callbacks that happen on a connection.
+ * 发生在一个连接之上的网络级别的回调函数
  */
 class ConnectionCallbacks {
 public:

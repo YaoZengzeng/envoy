@@ -570,6 +570,7 @@ private:
 
 /**
  * Implementation of Http::ClientConnection for HTTP/1.1.
+ * 对于HTTP/1.1的Http::ClientConnection实现
  */
 class ClientConnectionImpl : public ClientConnection, public ConnectionImpl {
 public:

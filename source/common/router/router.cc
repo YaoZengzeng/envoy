@@ -382,6 +382,8 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   // Initialize the `modify_headers` function as a no-op (so we don't have to remember to check it
   // against nullptr before calling it), and feed it behavior later if/when we have cluster info
   // headers to append.
+  // 初始化'modify_headers'作为一个no-op（这样我们就不用在调用它之前检查它是否为nullptr）
+  // 当我们有cluster info headers扩展的时候再填充它
   std::function<void(Http::ResponseHeaderMap&)> modify_headers = [](Http::ResponseHeaderMap&) {};
 
   // Determine if there is a route entry or a direct response for the request.
@@ -437,6 +439,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
                       route_entry_->clusterName());
     };
   }
+  // 获取thread local cluster
   Upstream::ThreadLocalCluster* cluster =
       config_.cm_.getThreadLocalCluster(route_entry_->clusterName());
   if (!cluster) {
@@ -527,6 +530,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
     absl::string_view sni_value = parsed_authority.host_;
 
     if (should_set_sni && upstream_http_protocol_options.value().auto_sni()) {
+      // 设置UpstreamServerName
       callbacks_->streamInfo().filterState()->setData(
           Network::UpstreamServerName::key(),
           std::make_unique<Network::UpstreamServerName>(sni_value),
@@ -535,6 +539,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
 
     if (upstream_http_protocol_options.value().auto_san_validation()) {
       callbacks_->streamInfo().filterState()->setData(
+          // 设置UpstreamSubjectAltNames
           Network::UpstreamSubjectAltNames::key(),
           std::make_unique<Network::UpstreamSubjectAltNames>(
               std::vector<std::string>{std::string(sni_value)}),
@@ -553,6 +558,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
                                         Network::UpstreamSocketOptionsFilterState::key());
 
   if (has_options_from_downstream) {
+    // 获取downstream options
     auto downstream_options = downstreamConnection()
                                   ->streamInfo()
                                   .filterState()
@@ -572,6 +578,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   std::unique_ptr<GenericConnPool> generic_conn_pool = createConnPool(*cluster);
 
   if (!generic_conn_pool) {
+    // 没有健康的upstream
     sendNoHealthyUpstreamResponse();
     return Http::FilterHeadersStatus::StopIteration;
   }
@@ -580,6 +587,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   if (debug_config && debug_config->append_upstream_host_) {
     // The hostname and address will be appended to any local or upstream responses from this point,
     // possibly in addition to the cluster name.
+    // hostname和地址会被添加到任何的local或者upstream的responses中，从此以后，可能出了集群名称之外
     modify_headers = [modify_headers, debug_config, host](Http::ResponseHeaderMap& headers) {
       modify_headers(headers);
       headers.addCopy(
@@ -675,9 +683,11 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   // Hang onto the modify_headers function for later use in handling upstream responses.
   modify_headers_ = modify_headers;
 
+  // 构建Upstream Request
   UpstreamRequestPtr upstream_request =
       std::make_unique<UpstreamRequest>(*this, std::move(generic_conn_pool));
   LinkedList::moveIntoList(std::move(upstream_request), upstream_requests_);
+  // 调用upstream request的encodeHeaders，其实就是调用连接池创建newStream()
   upstream_requests_.front()->encodeHeaders(end_stream);
   if (end_stream) {
     onRequestComplete();
@@ -697,6 +707,7 @@ Filter::createConnPool(Upstream::ThreadLocalCluster& thread_local_cluster) {
                           cluster_->upstreamConfig().value().DebugString()));
   }
   if (!factory) {
+    // 获取一个通用的factory
     factory = &Envoy::Config::Utility::getAndCheckFactoryByName<GenericConnPoolFactory>(
         "envoy.filters.connection_pools.http.generic");
   }

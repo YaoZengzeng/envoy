@@ -23,6 +23,7 @@ Router::GenericConnPoolPtr GenericGenericConnPoolFactory::createGenericConnPool(
   // 构建HTTP连接池
   auto ret = std::make_unique<Upstreams::Http::Http::HttpConnPool>(
       thread_local_cluster, is_connect, route_entry, downstream_protocol, ctx);
+  // 返回值是否合法，如果pool_data_非nullptr才返回
   return (ret->valid() ? std::move(ret) : nullptr);
 }
 

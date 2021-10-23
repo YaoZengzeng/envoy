@@ -63,6 +63,7 @@ public:
 
   /**
    * Add a connection callback to the underlying network connection.
+   * 增加一个connection callback到底层的网络连接
    */
   void addConnectionCallbacks(Network::ConnectionCallbacks& cb) {
     connection_->addConnectionCallbacks(cb);
@@ -108,6 +109,8 @@ public:
    * Create a new stream. Note: The CodecClient will NOT buffer multiple requests for HTTP1
    * connections. Thus, calling newStream() before the previous request has been fully encoded
    * is an error. Pipelining is supported however.
+   * 创建一个新的stream，注意：CodecClient不会为HTTP1连接缓存多个requests，因此，在前一个请求被完全编码
+   * 之前调用newStream()是一个错误，但是Pilelining还是支持的，无论如何
    * @param response_decoder supplies the decoder to use for response callbacks.
    * @return StreamEncoder& the encoder to use for encoding the request.
    */
@@ -130,6 +133,7 @@ public:
   CodecType type() const { return type_; }
 
   // Note this is the L4 stream info, not L7.
+  // 注意这是L4的stream info，不是L7的
   const StreamInfo::StreamInfo& streamInfo() { return connection_->streamInfo(); }
 
 protected:
@@ -145,6 +149,7 @@ protected:
   /**
    * Connect to the host.
    * Needs to be called after codec_ is instantiated.
+   * 连接host，需要在codec_初始化之后被调用
    */
   void connect();
 

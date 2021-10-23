@@ -887,6 +887,7 @@ public:
    *         Different filters may handle this situation in different ways. The implementation
    *         of this routine is typically based on randomness and may not return the same answer
    *         on each call.
+   * @返回是否cluster当前正在维护模式并且不能被路由
    */
   virtual bool maintenanceMode() const PURE;
 
@@ -1010,6 +1011,7 @@ public:
 
   /**
    * Create network filters on a new upstream connection.
+   * 在一个新的upstream connection上创建network filters
    */
   virtual void createNetworkFilterChain(Network::Connection& connection) const PURE;
 

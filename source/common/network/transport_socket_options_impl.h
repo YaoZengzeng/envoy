@@ -83,6 +83,8 @@ public:
   /**
    * Construct TransportSocketOptions from StreamInfo::FilterState, using UpstreamServerName
    * and ApplicationProtocols key in the filter state.
+   * 从StreamInfo::FilterState构建TransportSocketOptions，在filter state中，使用key为UpstreamServerName
+   * 以及ApplicationProtocols
    * @returns TransportSocketOptionsConstSharedPtr a shared pointer to the transport socket options,
    * nullptr if nothing is in the filter state.
    */

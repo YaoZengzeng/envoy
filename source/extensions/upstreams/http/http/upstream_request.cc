@@ -27,10 +27,13 @@ namespace Http {
 namespace Http {
 
 void HttpConnPool::newStream(GenericConnectionPoolCallbacks* callbacks) {
+  // 设置callback_，这个callback_其实就是对于调用这个函数的UpstreamRequest的引用
   callbacks_ = callbacks;
   // It's possible for a reset to happen inline within the newStream() call. In this case, we
   // might get deleted inline as well. Only write the returned handle out if it is not nullptr to
   // deal with this case.
+  // 在调用newStream()的过程中也可能发生reset，在这种情况下，我们可能同时被删除，因此只写入返回的handle
+  // 只有为非nullptr时
   Envoy::Http::ConnectionPool::Cancellable* handle =
       pool_data_.value().newStream(callbacks->upstreamToDownstream(), *this);
   if (handle) {
@@ -39,6 +42,7 @@ void HttpConnPool::newStream(GenericConnectionPoolCallbacks* callbacks) {
 }
 
 bool HttpConnPool::cancelAnyPendingStream() {
+  // 取消任何peding的stream
   if (conn_pool_stream_handle_) {
     conn_pool_stream_handle_->cancel(ConnectionPool::CancelPolicy::Default);
     conn_pool_stream_handle_ = nullptr;

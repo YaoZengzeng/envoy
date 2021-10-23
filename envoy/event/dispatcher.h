@@ -205,6 +205,8 @@ public:
   /**
    * Creates an instance of Envoy's Network::ClientConnection. Does NOT initiate the connection;
    * the caller must then call connect() on the returned Network::ClientConnection.
+   * 创建Envoy的Network::ClientConnection的实例，不要初始化连接，因为caller之后必须在返回的Network::ClientConnection
+   * 之上调用connect()
    * @param address supplies the address to connect to.
    * @param source_address supplies an address to bind to or nullptr if no bind is necessary.
    * @param transport_socket supplies a transport socket to be used by the connection.

@@ -268,6 +268,7 @@ public:
   /**
    * @param response_flag the response flag. Each filter can set independent response flags. The
    * flags are accumulated.
+   * @参数response_flag，每个filter都能独立设置response flags，这个flags是累计式的
    */
   virtual void setResponseFlag(ResponseFlag response_flag) PURE;
 
@@ -478,6 +479,7 @@ public:
 
   /**
    * @return whether the request is a health check request or not.
+   * @返回请求是否是一个健康检查请求
    */
   virtual bool healthCheck() const PURE;
 

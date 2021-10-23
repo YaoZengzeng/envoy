@@ -1300,8 +1300,10 @@ RequestEncoder& ClientConnectionImpl::newStream(ResponseDecoder& response_decode
 
   ASSERT(!pending_response_.has_value());
   ASSERT(pending_response_done_);
+  // 移入pending_response_
   pending_response_.emplace(*this, std::move(bytes_meter_before_stream_), &response_decoder);
   pending_response_done_ = false;
+  // 返回pending_response_对应的request decoder
   return pending_response_.value().encoder_;
 }
 

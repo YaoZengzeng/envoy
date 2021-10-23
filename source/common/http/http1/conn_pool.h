@@ -13,6 +13,7 @@ namespace Http1 {
 
 /**
  * An active client for HTTP/1.1 connections.
+ * 对于HTTP/1.1连接的一个Active client
  */
 class ActiveClient : public Envoy::Http::ActiveClient {
 public:
@@ -33,6 +34,7 @@ public:
   }
   void releaseResources() override {
     parent_.dispatcher().deferredDelete(std::move(stream_wrapper_));
+    // 调用父类的releaseResources()方法
     Envoy::Http::ActiveClient::releaseResources();
   }
 

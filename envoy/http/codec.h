@@ -273,6 +273,7 @@ public:
 
   /**
    * Fires when a stream has been remote reset.
+   * 当一个stream已经被远端reset的时候调用
    * @param reason supplies the reset reason.
    * @param transport_failure_reason supplies underlying transport failure reason.
    */

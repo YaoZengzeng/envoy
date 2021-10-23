@@ -113,6 +113,8 @@ ConnPoolImplBase::ConnectionResult ConnPoolImplBase::tryCreateNewConnections() {
   // unhealthy, and connections are not immediately preconnected, it could be that
   // many connections are desired when the host becomes healthy again, but
   // overwhelming it with connections is not desirable.
+  // 在稳定状态下，不会超过3个连接被预先创建，如果hosts变为unhealthy，连接不会立即预先连接
+  // 当host重新变为健康时，可能会想要很多连接，但是超过了真正需要的连接
   for (int i = 0; i < 3; ++i) {
     result = tryCreateNewConnection();
     if (result != ConnectionResult::CreatedNewConnection) {
@@ -125,6 +127,7 @@ ConnPoolImplBase::ConnectionResult ConnPoolImplBase::tryCreateNewConnections() {
 ConnPoolImplBase::ConnectionResult
 ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
   // There are already enough CONNECTING connections for the number of queued streams.
+  // 已经有足够的CONNECTING连接，对于正在排队的streams
   if (!shouldCreateNewConnection(global_preconnect_ratio)) {
     ENVOY_LOG(trace, "not creating a new connection, shouldCreateNewConnection returned false.");
     return ConnectionResult::ShouldNotConnect;
@@ -138,9 +141,12 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
   // If we are at the connection circuit-breaker limit due to other upstreams having
   // too many open connections, and this upstream has no connections, always create one, to
   // prevent pending streams being queued to this upstream with no way to be processed.
+  // 如果我们处于连接的circuit-breaker limit，因为其他的upstreams已经有太多open connections
+  // 但是这个upstream没有连接，总是创建一个，防止这个upstream的pending streams没法处理
   if (can_create_connection ||
       (ready_clients_.empty() && busy_clients_.empty() && connecting_clients_.empty())) {
     ENVOY_LOG(debug, "creating a new connection");
+    // 初始化Active Client，最终调用连接池创建的时候的client的构造函数
     ActiveClientPtr client = instantiateActiveClient();
     if (client.get() == nullptr) {
       // 创建连接失败
@@ -152,6 +158,7 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
            client->effectiveConcurrentStreamLimit());
     ASSERT(client->real_host_description_);
     // Increase the connecting capacity to reflect the streams this connection can serve.
+    // 增加connecting capacity来反映这个连接能够服务的streams
     state_.incrConnectingAndConnectedStreamCapacity(client->effectiveConcurrentStreamLimit());
     connecting_stream_capacity_ += client->effectiveConcurrentStreamLimit();
     LinkedList::moveIntoList(std::move(client), owningList(client->state()));
@@ -159,6 +166,7 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
                                  : ConnectionResult::CreatedButRateLimited;
   } else {
     ENVOY_LOG(trace, "not creating a new connection: connection constrained");
+    // 被限制了
     return ConnectionResult::NoConnectionRateLimited;
   }
 }
@@ -169,6 +177,7 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
 
   if (!host_->cluster().resourceManager(priority_).requests().canCreate()) {
     ENVOY_LOG(debug, "max streams overflow");
+    // 如果已经超过了最大的streams数目
     onPoolFailure(client.real_host_description_, absl::string_view(),
                   ConnectionPool::PoolFailureReason::Overflow, context);
     host_->cluster().stats().upstream_rq_pending_overflow_.inc();
@@ -180,6 +189,7 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
   if (client.remaining_streams_ == 0) {
     ENVOY_CONN_LOG(debug, "maximum streams per connection, DRAINING", client);
     host_->cluster().stats().upstream_cx_max_requests_.inc();
+    // 将Active Client的状态转换为DRAINING
     transitionActiveClientState(client, Envoy::ConnectionPool::ActiveClient::State::DRAINING);
   } else if (client.numActiveStreams() + 1 >= client.concurrent_stream_limit_) {
     // As soon as the new stream is created, the client will be maxed out.
@@ -197,6 +207,7 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
   host_->cluster().stats().upstream_rq_active_.inc();
   host_->cluster().resourceManager(priority_).requests().inc();
 
+  // 最终调用pool ready
   onPoolReady(client, context);
 }
 
@@ -238,20 +249,24 @@ ConnectionPool::Cancellable* ConnPoolImplBase::newStreamImpl(AttachContext& cont
   if (!ready_clients_.empty()) {
     ActiveClient& client = *ready_clients_.front();
     ENVOY_CONN_LOG(debug, "using existing connection", client);
+    // 将stream和client相互关联
     attachStreamToClient(client, context);
     // Even if there's a ready client, we may want to preconnect to handle the next incoming stream.
+    // 即使有个ready client，我们可能想要提前连接来处理接下里的stream
     tryCreateNewConnections();
     return nullptr;
   }
 
   if (!host_->cluster().resourceManager(priority_).pendingRequests().canCreate()) {
     ENVOY_LOG(debug, "max pending streams overflow");
+    // 超过了能创建的最多的pending requests
     onPoolFailure(nullptr, absl::string_view(), ConnectionPool::PoolFailureReason::Overflow,
                   context);
     host_->cluster().stats().upstream_rq_pending_overflow_.inc();
     return nullptr;
   }
 
+  // 构建新的pending stream
   ConnectionPool::Cancellable* pending = newPendingStream(context);
   ENVOY_LOG(debug, "trying to create new connection");
   ENVOY_LOG(trace, fmt::format("{}", *this));
@@ -259,6 +274,8 @@ ConnectionPool::Cancellable* ConnPoolImplBase::newStreamImpl(AttachContext& cont
   auto old_capacity = connecting_stream_capacity_;
   // This must come after newPendingStream() because this function uses the
   // length of pending_streams_ to determine if a new connection is needed.
+  // tryCreateNewConnections()必须在newPendingStream()之后，因为这个函数
+  // 使用pending_streams_的长度来决定是否需要一个新的连接
   const ConnectionResult result = tryCreateNewConnections();
   // If there is not enough connecting capacity, the only reason to not
   // increase capacity is if the connection limits are exceeded.
@@ -270,6 +287,7 @@ ConnectionPool::Cancellable* ConnPoolImplBase::newStreamImpl(AttachContext& cont
   if (result == ConnectionResult::FailedToCreateConnection) {
     // This currently only happens for HTTP/3 if secrets aren't yet loaded.
     // Trigger connection failure.
+    // 这当前只会在HTTP/3发生，如果secrets没有被加载的话，触发连接失败
     pending->cancel(Envoy::ConnectionPool::CancelPolicy::CloseExcess);
     onPoolFailure(nullptr, absl::string_view(), ConnectionPool::PoolFailureReason::Overflow,
                   context);
@@ -322,10 +340,12 @@ void ConnPoolImplBase::transitionActiveClientState(ActiveClient& client,
   client.setState(new_state);
 
   // old_list and new_list can be equal when transitioning from BUSY to DRAINING.
+  // 当状态从BUSY转向DRAINING的时候，old_list和new_list可以是相等的
   //
   // The documentation for list.splice() (which is what moveBetweenLists() calls) is
   // unclear whether it is allowed for src and dst to be the same, so check here
   // since it is a no-op anyways.
+  // moveBetweenLists没有清楚描述是否允许src和dst相等，因此检查这是否是一个no-op
   if (&old_list != &new_list) {
     client.moveBetweenLists(old_list, new_list);
   }
@@ -513,6 +533,7 @@ PendingStream::~PendingStream() {
 }
 
 void PendingStream::cancel(Envoy::ConnectionPool::CancelPolicy policy) {
+  // 最终调用连接池取消pending stream
   parent_.onPendingStreamCancel(*this, policy);
 }
 
@@ -561,6 +582,7 @@ void ConnPoolImplBase::onPendingStreamCancel(PendingStream& stream,
   }
   if (policy == Envoy::ConnectionPool::CancelPolicy::CloseExcess && !connecting_clients_.empty() &&
       connectingConnectionIsExcess()) {
+    // 从connecting_clients_中选择最前面的一个，将状态转换为DRAINING并且关闭
     auto& client = *connecting_clients_.front();
     transitionActiveClientState(client, ActiveClient::State::DRAINING);
     client.close();

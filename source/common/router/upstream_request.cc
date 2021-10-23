@@ -303,10 +303,12 @@ void UpstreamRequest::onResetStream(Http::StreamResetReason reason,
     span_->setTag(Tracing::Tags::get().Error, Tracing::Tags::get().True);
     span_->setTag(Tracing::Tags::get().ErrorReason, Http::Utility::resetReasonToString(reason));
   }
+  // 清理request encoder
   clearRequestEncoder();
   awaiting_headers_ = false;
   if (!calling_encode_headers_) {
     stream_info_.setResponseFlag(Filter::streamResetReasonToResponseFlag(reason));
+    // 调用parent_的onUpstreamReset
     parent_.onUpstreamReset(reason, transport_failure_reason, *this);
   } else {
     deferred_reset_reason_ = reason;
@@ -397,6 +399,7 @@ void UpstreamRequest::onPoolFailure(ConnectionPool::PoolFailureReason reason,
   }
 
   // Mimic an upstream reset.
+  // 模仿一个upstream的重置
   onUpstreamHostSelected(host);
   onResetStream(reset_reason, transport_failure_reason);
 }
@@ -555,6 +558,7 @@ void UpstreamRequest::onStreamMaxDurationReached() {
 
 void UpstreamRequest::clearRequestEncoder() {
   // Before clearing the encoder, unsubscribe from callbacks.
+  // 在清理encoder之前，取消对于callbacks的订阅
   if (upstream_) {
     parent_.callbacks()->removeDownstreamWatermarkCallbacks(downstream_watermark_manager_);
   }

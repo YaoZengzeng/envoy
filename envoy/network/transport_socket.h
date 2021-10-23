@@ -87,6 +87,7 @@ public:
 /**
  * A transport socket that does actual read / write. It can also do some transformations on
  * the data (e.g. TLS).
+ * 一个transport socket真正进行读写，它同时也能在数据上做些转换，例如TLS
  */
 class TransportSocket {
 public:
@@ -95,6 +96,7 @@ public:
   /**
    * Called by connection once to initialize the transport socket callbacks that the transport
    * socket should use.
+   * 由conneciton调用一次来初始化transport socket callbacks，后面transport socket可以调用
    * @param callbacks supplies the callbacks instance.
    */
   virtual void setTransportSocketCallbacks(TransportSocketCallbacks& callbacks) PURE;
@@ -222,6 +224,7 @@ using TransportSocketOptionsConstSharedPtr = std::shared_ptr<const TransportSock
 
 /**
  * A factory for creating transport socket. It will be associated to filter chains and clusters.
+ * 一个factory用于创建transport socket，它会和filter chains以及clusters进行关联
  */
 class TransportSocketFactory {
 public:
@@ -229,6 +232,7 @@ public:
 
   /**
    * @return bool whether the transport socket implements secure transport.
+   * @返回transport socket是否支持了安全传输
    */
   virtual bool implementsSecureTransport() const PURE;
 

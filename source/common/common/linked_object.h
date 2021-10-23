@@ -75,6 +75,7 @@ public:
 
   /**
    * Remove this item from a list.
+   * 将这个item从一个list中移除
    * @param list supplies the list to remove from. This item should be in this list.
    */
   std::unique_ptr<T> removeFromList(ListType& list) {

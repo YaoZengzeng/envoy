@@ -18,6 +18,8 @@ class ConnPoolImplBase;
 
 // A placeholder struct for whatever data a given connection pool needs to
 // successfully attach and upstream connection to a downstream connection.
+// 一个占位符结构用于不论何种数据结构，一个给定的连接池需要连接一个upstream connection
+// 到downstream connection的结构
 struct AttachContext {
   // Add a virtual destructor to allow for the dynamic_cast ASSERT in typedContext.
   virtual ~AttachContext() = default;
@@ -25,6 +27,7 @@ struct AttachContext {
 
 // ActiveClient provides a base class for connection pool clients that handles connection timings
 // as well as managing the connection timeout.
+// ActiveClient提供了一个基类用于连接池的clients处理连接时序以及管理连接超时
 class ActiveClient : public LinkedObject<ActiveClient>,
                      public Network::ConnectionCallbacks,
                      public Event::DeferredDeletable,
@@ -79,11 +82,15 @@ public:
   virtual bool hadNegativeDeltaOnStreamClosed() { return false; }
 
   enum class State {
+    // 连接还未建立
     CONNECTING, // Connection is not yet established.
+    // 额外的stream能够立即被分发到这个连接
     READY,      // Additional streams may be immediately dispatched to this connection.
+    // 连接已经到达了concurrent stream limit
     BUSY,       // Connection is at its concurrent stream limit.
     DRAINING,   // No more streams can be dispatched to this connection, and it will be closed
     // when all streams complete.
+    // 连接被关闭了并且对象排队用于析构
     CLOSED // Connection is closed and object is queued for destruction.
   };
 
@@ -118,6 +125,7 @@ private:
 
 // PendingStream is the base class tracking streams for which a connection has been created but not
 // yet established.
+// PendingStream是一个基类追踪那些连接已经创建但是还没有established的连接
 class PendingStream : public LinkedObject<PendingStream>, public ConnectionPool::Cancellable {
 public:
   PendingStream(ConnPoolImplBase& parent);
@@ -128,6 +136,8 @@ public:
 
   // The context here returns a pointer to whatever context is provided with newStream(),
   // which will be passed back to the parent in onPoolReady or onPoolFailure.
+  // 这里的context返回一个指向任何context的指针，最初由newStream()提供
+  // 它会在onPoolReady和onPoolFailure的时候传回给parent
   virtual AttachContext& context() PURE;
 
   ConnPoolImplBase& parent_;
@@ -189,6 +199,8 @@ public:
 
   // Removes the PendingStream from the list of streams. Called when the PendingStream is
   // cancelled, e.g. when the stream is reset before a connection has been established.
+  // 从streams的列表中移除PendingStream，在PendingStream被取消的时候调用，当stream在连接建立完成之前
+  // 重置的时候被调用
   void onPendingStreamCancel(PendingStream& stream, Envoy::ConnectionPool::CancelPolicy policy);
 
   // Fails all pending streams, calling onPoolFailure on the associated callbacks.
@@ -269,16 +281,19 @@ protected:
 
   // Creates up to 3 connections, based on the preconnect ratio.
   // Returns the ConnectionResult of the last attempt.
+  // 创建至多3个连接，基于preconnect ratio，返回上一次尝试的ConnectionResult
   ConnectionResult tryCreateNewConnections();
 
   // Creates a new connection if there is sufficient demand, it is allowed by resourceManager, or
   // to avoid starving this pool.
+  // 创建一个新的连接，如果有足够的需求，它需要被resourceManager允许，不能让连接池starving
   // Demand is determined either by perUpstreamPreconnectRatio() or global_preconnect_ratio
   // if this is called by maybePreconnect()
   ConnectionResult tryCreateNewConnection(float global_preconnect_ratio = 0);
 
   // A helper function which determines if a canceled pending connection should
   // be closed as excess or not.
+  // 一个帮助函数用来决定一个canceled pending connection是否因为作为超额部分被关闭
   bool connectingConnectionIsExcess() const;
 
   // A helper function which determines if a new incoming stream should trigger
@@ -289,6 +304,7 @@ protected:
 
   ConnectionPool::Cancellable*
   addPendingStream(Envoy::ConnectionPool::PendingStreamPtr&& pending_stream) {
+    // 将pending stream放入队列中
     LinkedList::moveIntoList(std::move(pending_stream), pending_streams_);
     state_.incrPendingStreams(1);
     return pending_streams_.front().get();
@@ -324,10 +340,12 @@ protected:
   std::list<ActiveClientPtr> busy_clients_;
 
   // Clients that are not ready to handle additional streams because they are CONNECTING.
+  // Clients还未准备好处理额外的streams，因为他们正在CONNECTING
   std::list<ActiveClientPtr> connecting_clients_;
 
   // The number of streams that can be immediately dispatched
   // if all CONNECTING connections become connected.
+  // 那些可以立即用于分发的streams的数据，如果所有CONNECTING连接能变为connected的话
   uint32_t connecting_stream_capacity_{0};
 
 private:

@@ -285,6 +285,7 @@ public:
 
   /**
    * Get a Factory from the registry or return nullptr.
+   * 从registry获取一个Factory或者返回nullptr
    * @param message proto that contains fields 'name' and 'typed_config'.
    */
   template <class Factory, class ProtoMessage>

@@ -794,6 +794,7 @@ public:
 
   /**
    * @return uint32_t any route cap on bytes which should be buffered for shadowing or retries.
+   * @返回uint32_t，以字节衡量的route cap，可以缓存用于shadowing或者重试
    *         This is an upper bound so does not necessarily reflect the bytes which will be buffered
    *         as other limits may apply.
    *         Unlike some other buffer limits, 0 here indicates buffering should not be performed
@@ -1166,9 +1167,12 @@ class GenericUpstream;
 
 /**
  * An API for wrapping either an HTTP or a TCP connection pool.
+ * 一个API用来封装一个HTTP或者一个TCP连接池
  *
  * The GenericConnPool exists to create a GenericUpstream handle via a call to
  * newStream resulting in an eventual call to onPoolReady
+ * GenericConnPool存在用来创建一个GenericUpstream handle，通过调用newStream，最终
+ * 调用onPoolReady
  */
 class GenericConnPool {
 public:
@@ -1176,15 +1180,20 @@ public:
 
   /**
    * Called to create a new HTTP stream or TCP connection for "CONNECT streams".
+   * 调用创建一个新的HTTP stream或者TCP连接，对于"CONNECT streams"
    *
    * The implementation of the GenericConnPool will either call
    * GenericConnectionPoolCallbacks::onPoolReady
    * when a stream is available or GenericConnectionPoolCallbacks::onPoolFailure
    * if stream creation fails.
+   * 当有stream可用的时候，GenericConnPool的实现会调用GenericConnectionPoolCallbacks::onPoolReady
+   * 否则当stream创建失败的时候，调用GenericConnectionPoolCallbacks::onPoolFailure
    *
    * The caller is responsible for calling cancelAnyPendingStream() if stream
    * creation is no longer desired. newStream may only be called once per
    * GenericConnPool.
+   * 当不再需要创建stream的时候，caller负责代用cancelAnyPendingStream(),newStream对于每个GenericConnPool
+   * 可能只被调用一次
    *
    * @param callbacks callbacks to communicate stream failure or creation on.
    */
@@ -1202,15 +1211,18 @@ public:
 /**
  * An API for the interactions the upstream stream needs to have with the downstream stream
  * and/or router components
+ * 一个API用于提供upstream stream需要的交互，和downstream stream以及/或者router components
  */
 class UpstreamToDownstream : public Http::ResponseDecoder, public Http::StreamCallbacks {
 public:
   /**
    * @return return the routeEntry for the downstream stream.
+   * @返回downstream stream的routeEntry
    */
   virtual const RouteEntry& routeEntry() const PURE;
   /**
    * @return return the connection for the downstream stream.
+   * @返回downstream stream的连接
    */
   virtual const Network::Connection& connection() const PURE;
 };
@@ -1221,6 +1233,8 @@ public:
  * Just like the connection pool callbacks, the GenericConnectionPoolCallbacks
  * will either call onPoolReady when a GenericUpstream is ready, or
  * onPoolFailure if a connection/stream can not be established.
+ * GenericConnectionPoolCallbacks会在GenericUpstream ready的时候调用onPoolReady
+ * 或者在一个连接/stream不能建立的时候调用onPoolFailure
  */
 class GenericConnectionPoolCallbacks {
 public:
@@ -1263,6 +1277,7 @@ public:
 
 /**
  * An API for sending information to either a TCP or HTTP upstream.
+ * 一个API用于发送信息到上层的TCP或者HTTP
  *
  * It is similar logically to RequestEncoder, only without the getStream interface.
  */
@@ -1318,6 +1333,7 @@ using GenericConnPoolPtr = std::unique_ptr<GenericConnPool>;
 
 /*
  * A factory for creating generic connection pools.
+ * 一个工厂用于创建通用的连接池
  */
 class GenericConnPoolFactory : public Envoy::Config::TypedFactory {
 public:

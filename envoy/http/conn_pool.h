@@ -19,6 +19,7 @@ using Cancellable = ::Envoy::ConnectionPool::Cancellable;
 /**
  * Pool callbacks invoked in the context of a newStream() call, either synchronously or
  * asynchronously.
+ * Pool的回调函数，在一个newStream()的上下文当中调用，同步或者异步
  */
 class Callbacks {
 public:
@@ -36,6 +37,7 @@ public:
 
   /**
    * Called when a connection is available to process a request/response.
+   * 当有一个连接可用于处理request/response的时候被调用
    * @param encoder supplies the request encoder to use.
    * @param host supplies the description of the host that will carry the request. For logical
    *             connection pools the description may be different each time this is called.

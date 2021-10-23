@@ -13,17 +13,22 @@ namespace ConnectionPool {
 enum class CancelPolicy {
   // By default, canceled streams allow a pending connection to complete and become
   // available for a future stream.
+  // 默认情况下canceled streams允许一个pending connection结束并且供未来的stream使用
   Default,
   // When a stream is canceled, closes a pending connection if there will still be sufficient
   // connections to serve pending streams. CloseExcess is largely useful for callers that never
   // re-use connections (e.g. by closing rather than releasing connections). Using CloseExcess in
   // this situation guarantees that no idle connections will be held open by the conn pool awaiting
   // a connection stream.
+  // 当一个stream被cancel时，关闭一个pending connection，如果仍然有足够的连接用于服务pending streams
+  // CloseExcess对于那些不重用连接的callers很有用，在这种情况下使用CloseExcess保证没有空闲的连接会被连接池
+  // 维护用于等待一个connection stream
   CloseExcess,
 };
 
 /**
  * Handle that allows a pending connection or stream to be canceled before it is completed.
+ * Handle运行一个挂起的连接或者stream在完成之前结束
  */
 class Cancellable {
 public:

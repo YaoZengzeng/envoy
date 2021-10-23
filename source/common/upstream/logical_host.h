@@ -12,6 +12,7 @@ namespace Upstream {
 /**
  * A host implementation that can have its address changed in order to create temporal "real"
  * hosts.
+ * 一个host实现，它的地址能够改变为了创建暂时的"real" hosts
  */
 class LogicalHost : public HostImpl {
 public:

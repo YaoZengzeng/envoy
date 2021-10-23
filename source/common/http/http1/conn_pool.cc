@@ -95,6 +95,7 @@ bool ActiveClient::closingWithIncompleteStream() const {
 
 RequestEncoder& ActiveClient::newStreamEncoder(ResponseDecoder& response_decoder) {
   ASSERT(!stream_wrapper_);
+  // 构建stream_wrapper
   stream_wrapper_ = std::make_unique<StreamWrapper>(response_decoder, *this);
   return *stream_wrapper_;
 }
@@ -108,7 +109,9 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
   return std::make_unique<FixedHttpConnPoolImpl>(
       std::move(host), std::move(priority), dispatcher, options, transport_socket_options,
       random_generator, state,
+      // 包含了Active Client的创建方法
       [](HttpConnPoolImplBase* pool) { return std::make_unique<ActiveClient>(*pool); },
+      // 包含了Codec Client的创建方法
       [](Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase* pool) {
         CodecClientPtr codec{new CodecClientProd(CodecType::HTTP1, std::move(data.connection_),
                                                  data.host_description_, pool->dispatcher(),
