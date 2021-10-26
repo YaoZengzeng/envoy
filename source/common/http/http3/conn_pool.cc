@@ -80,6 +80,7 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
   // 返回一个Http3ConnPoolImpl
   return std::make_unique<Http3ConnPoolImpl>(
       host, priority, dispatcher, options, transport_socket_options, random_generator, state,
+      // 构建Active Client
       [&quic_stat_names,
        &scope](HttpConnPoolImplBase* pool) -> ::Envoy::ConnectionPool::ActiveClientPtr {
         ENVOY_LOG_TO_LOGGER(Envoy::Logger::Registry::getLog(Envoy::Logger::Id::pool), debug,
@@ -116,8 +117,8 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
         }
         return client;
       },
+      // 创建codec client
       [](Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase* pool) {
-        // 创建codec client
         CodecClientPtr codec{new CodecClientProd(CodecType::HTTP3, std::move(data.connection_),
                                                  data.host_description_, pool->dispatcher(),
                                                  pool->randomGenerator())};

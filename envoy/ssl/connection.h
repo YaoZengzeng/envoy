@@ -15,6 +15,7 @@ namespace Ssl {
 
 /**
  * Base connection interface for all SSL connections.
+ * 对于所有SSL连接的基础连接接口
  */
 class ConnectionInfo {
 public:

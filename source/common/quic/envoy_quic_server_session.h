@@ -97,6 +97,7 @@ protected:
 
   // quic::QuicSession
   // Overridden to create stream as encoder and associate it with an decoder.
+  // 覆盖用来创建stream作为encoder并且和decoder相关联
   quic::QuicSpdyStream* CreateIncomingStream(quic::QuicStreamId id) override;
   quic::QuicSpdyStream* CreateIncomingStream(quic::PendingStream* pending) override;
   quic::QuicSpdyStream* CreateOutgoingBidirectionalStream() override;

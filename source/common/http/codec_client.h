@@ -187,6 +187,7 @@ protected:
   // the previous, at least in tests.
   Upstream::HostDescriptionConstSharedPtr host_;
   Network::ClientConnectionPtr connection_;
+  // 客户端连接
   ClientConnectionPtr codec_;
   Event::TimerPtr idle_timer_;
   const absl::optional<std::chrono::milliseconds> idle_timeout_;

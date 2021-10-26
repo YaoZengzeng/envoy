@@ -9,6 +9,8 @@ namespace Quic {
 // Converts a QuicStream instance to EnvoyQuicStream instance. The current stream implementation
 // inherits from these two interfaces, with the former one providing Quic interface and the latter
 // providing Envoy interface.
+// 将一个QuicStream实例转换为EnvoyQuicStream实例，当前的stream实现继承自这两个接口
+// 前者提供Quic接口而后者提供Envoy接口
 EnvoyQuicStream* quicStreamToEnvoyStream(quic::QuicStream* stream) {
   return dynamic_cast<EnvoyQuicStream*>(stream);
 }
@@ -77,6 +79,7 @@ void QuicHttpClientConnectionImpl::goAway() {
 
 Http::RequestEncoder&
 QuicHttpClientConnectionImpl::newStream(Http::ResponseDecoder& response_decoder) {
+  // 调用quic_client_session_创建一个outgoing的双向stream，再转换回EnvoyQuicClientStream
   EnvoyQuicClientStream* stream =
       quicStreamToEnvoyClientStream(quic_client_session_.CreateOutgoingBidirectionalStream());
   ASSERT(stream != nullptr, "Fail to create QUIC stream.");

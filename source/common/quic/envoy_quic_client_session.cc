@@ -49,6 +49,7 @@ void EnvoyQuicClientSession::OnConnectionClosed(const quic::QuicConnectionCloseF
 }
 
 void EnvoyQuicClientSession::Initialize() {
+  // 初始化父类QuicSpdyClientSession
   quic::QuicSpdyClientSession::Initialize();
   initialized_ = true;
   network_connection_->setEnvoyConnection(*this);

@@ -14,6 +14,8 @@ namespace Quic {
 // QuicHttpConnectionImplBase instance is a thin QUIC codec just providing quic interface to HCM.
 // Owned by HCM and created during onNewConnection() if the network connection
 // is a QUIC connection.
+// QuicHttpConnectionImplBase实例是一个精简的QUIC编解码器，只是用于向HCM提供quic接口
+// 由HCM所有并且在onNewConnection()创建，如果网络连接是一个QUIC连接
 class QuicHttpConnectionImplBase : public virtual Http::Connection,
                                    protected Logger::Loggable<Logger::Id::quic> {
 public:
@@ -24,11 +26,13 @@ public:
   // Http::Connection
   Http::Status dispatch(Buffer::Instance& /*data*/) override {
     // Bypassed. QUIC connection already hands all data to streams.
+    // QUIC连接已经把所有数据交给了streams
     NOT_REACHED_GCOVR_EXCL_LINE;
   }
   Http::Protocol protocol() override { return Http::Protocol::Http3; }
   // Returns true if the session has data to send but queued in connection or
   // stream send buffer.
+  // 返回true，如果session有数据发送，但是在连接或者stream发送缓存中排队
   bool wantsToWrite() override;
 
 protected:

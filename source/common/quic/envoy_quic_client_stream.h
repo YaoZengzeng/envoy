@@ -73,6 +73,7 @@ private:
   // Deliver awaiting trailers if body has been delivered.
   void maybeDecodeTrailers();
 
+  // 设置对应的response decoder
   Http::ResponseDecoder* response_decoder_{nullptr};
 
   bool decoded_100_continue_{false};

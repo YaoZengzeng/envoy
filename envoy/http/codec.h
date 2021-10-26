@@ -109,6 +109,7 @@ public:
 /**
  * Stream encoder used for sending a request (client to server). Virtual inheritance is required
  * due to a parallel implementation split between the shared base class and the derived class.
+ * Stream encoder用于发送一个请求（客户端到服务端），需要虚拟继承因为共享的基类和派生类之间的并行实现
  */
 class RequestEncoder : public virtual StreamEncoder {
 public:
@@ -452,6 +453,7 @@ struct Http1Settings {
 
 /**
  * A connection (client or server) that owns multiple streams.
+ * 一个拥有多个streams的连接（client或者server）
  */
 class Connection {
 public:
@@ -459,32 +461,40 @@ public:
 
   /**
    * Dispatch incoming connection data.
+   * 分发获取到的连接数据
    * @param data supplies the data to dispatch. The codec will drain as many bytes as it processes.
+   * @参数data提供了分发的数据，codec会抽取尽量多的数据进行处理
    * @return Status indicating the status of the codec. Holds any errors encountered while
    * processing the incoming data.
+   * @返回Status表明codec的状态，保存了在处理incoming data中遇到的所有错误
    */
   virtual Status dispatch(Buffer::Instance& data) PURE;
 
   /**
    * Indicate "go away" to the remote. No new streams can be created beyond this point.
+   * 表明远端的"go away"，没有新的streams可以被创建，在这个点之后
    */
   virtual void goAway() PURE;
 
   /**
    * @return the protocol backing the connection. This can change if for example an HTTP/1.1
    *         connection gets an HTTP/1.0 request on it.
+   * @返回连接背后的协议，这是可以改变的，例如对于一个HTTP/1.1连接获取了背后的一个HTTP/1.0请求
    */
   virtual Protocol protocol() PURE;
 
   /**
    * Indicate a "shutdown notice" to the remote. This is a hint that the remote should not send
    * any new streams, but if streams do arrive that will not be reset.
+   * 表明对远端的一个关闭通知，这是一个提醒，远端不应该发送任何新的streams，但是如果streams真的来了，也不会
+   * 被重置
    */
   virtual void shutdownNotice() PURE;
 
   /**
    * @return bool whether the codec has data that it wants to write but cannot due to protocol
    *              reasons (e.g, needing window updates).
+   * @返回布尔值表示codec有想写的数据，但是不能，因为协议的原因（例如需要window updates）
    */
   virtual bool wantsToWrite() PURE;
 
@@ -551,7 +561,9 @@ using ServerConnectionPtr = std::unique_ptr<ServerConnection>;
 
 /**
  * A client side HTTP connection.
+ * 一个客户端的HTTP连接
  */
+// Connection重点是Dispatch方法
 class ClientConnection : public virtual Connection {
 public:
   /**

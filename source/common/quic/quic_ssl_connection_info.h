@@ -9,6 +9,8 @@ namespace Quic {
 
 // A wrapper of a QUIC session to be passed around as an indicator of ssl support and to provide
 // access to the SSL object in QUIC crypto stream.
+// 一个QUIC session的wrapper用于作为支持SSL的indicator到处传递并且在QUIC crypto stream中提供对于
+// SSL对象的访问
 class QuicSslConnectionInfo : public Extensions::TransportSockets::Tls::ConnectionInfoImplBase {
 public:
   QuicSslConnectionInfo(quic::QuicSession& session) : session_(session) {}

@@ -50,6 +50,7 @@ public:
 
   // Network::ClientConnection
   // Set up socket and start handshake.
+  // 创建socket并且开始握手
   void connect() override;
 
   // quic::QuicSession
