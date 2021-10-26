@@ -18,6 +18,7 @@ namespace Ssl {
 
 /**
  * Supplies the configuration for an SSL context.
+ * 提供配置，用于一个SSL context
  */
 class ContextConfig {
 public:
@@ -65,6 +66,8 @@ public:
   /**
    * @return true if the ContextConfig is able to provide secrets to create SSL context,
    * and false if dynamic secrets are expected but are not downloaded from SDS server yet.
+   * @返回true，如果ContextConfig能够提供secrets用于创建SSL context并且返回false，如果期望dynamic
+   * secrets，但是还没有从SDS server下载下来
    */
   virtual bool isReady() const PURE;
 
@@ -72,6 +75,8 @@ public:
    * Add secret callback into context config. When dynamic secrets are in use and new secrets
    * are downloaded from SDS server, this callback is invoked to update SSL context.
    * @param callback callback that is executed by context config.
+   * 增加secret callback到context config中，当使用动态的secrets并且从SDS server下载了新的secrets
+   * 这个callback就会调用用于更新SSL context
    */
   virtual void setSecretUpdateCallback(std::function<void()> callback) PURE;
 

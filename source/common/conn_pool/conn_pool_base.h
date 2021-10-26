@@ -189,6 +189,9 @@ public:
   // derived classes because the derived ActiveClient will downcast parent_ to a more
   // specific type of ConnPoolImplBase, but if the more specific part is already destructed
   // (due to bottom-up destructor ordering in c++) that access will be invalid.
+  // 关闭并且摧毁所有的连接，这必须在继承类的析构函数中调用，因为继承的ActiveClient会将parent_转换为
+  // 一个更特定的ConnPoolImplBase的类型，但是如果一个更特定类型的部分已经被析构了（因为c++中自下往上析构的特性）
+  // 这样的访问将是非法的
   void destructAllConnections();
 
   // Returns a new instance of ActiveClient.

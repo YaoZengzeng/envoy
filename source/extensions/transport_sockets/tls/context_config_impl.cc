@@ -251,6 +251,8 @@ Ssl::CertificateValidationContextConfigPtr ContextConfigImpl::getCombinedValidat
 void ContextConfigImpl::setSecretUpdateCallback(std::function<void()> callback) {
   // When any of tls_certificate_providers_ receives a new secret, this callback updates
   // ContextConfigImpl::tls_certificate_configs_ with new secret.
+  // 当任何的tls_certificate_providers_获取了一个新的secret，这个回调函数就会更新
+  // ContextConfigImpl::tls_certificate_configs_，用新的secret
   for (const auto& tls_certificate_provider : tls_certificate_providers_) {
     tc_update_callback_handles_.push_back(
         tls_certificate_provider->addUpdateCallback([this, callback]() {

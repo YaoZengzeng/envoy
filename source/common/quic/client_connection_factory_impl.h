@@ -25,6 +25,7 @@ struct PersistentQuicInfoImpl : public Http::PersistentQuicInfo {
                          const quic::QuicConfig& quic_config, uint32_t buffer_limit);
 
   // Returns the most recent crypto config from transport_socket_factory_;
+  // 返回从transport_socket_factory_获取的最近的crypto config
   std::shared_ptr<quic::QuicCryptoClientConfig> cryptoConfig();
 
   EnvoyQuicConnectionHelper conn_helper_;

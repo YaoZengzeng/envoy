@@ -46,6 +46,7 @@ QuicClientTransportSocketFactory::QuicClientTransportSocketFactory(
     Ssl::ClientContextConfigPtr config,
     Server::Configuration::TransportSocketFactoryContext& factory_context)
     : QuicTransportSocketFactoryBase(factory_context.scope(), "client"),
+      // 基于factory_context构建fallback_factory_
       fallback_factory_(std::make_unique<Extensions::TransportSockets::Tls::ClientSslSocketFactory>(
           std::move(config), factory_context.sslContextManager(), factory_context.scope())) {}
 

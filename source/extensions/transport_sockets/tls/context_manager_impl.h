@@ -21,6 +21,10 @@ namespace Tls {
  * thread). They can be released from any thread (and in practice are since cluster information can
  * be released from any thread). Context allocation/free is a very uncommon thing so we just do a
  * global lock to protect it all.
+ * SSL context manager有如下线程模型：
+ * Contexts可以由任何线程申请（虽然实际上，它们只在main thread中分配）
+ * 它们可以由任何thread释放（事实上是因为cluster信息可以在任何线程中释放），Context的申请/释放是一个非常
+ * 不频繁的操作，因此我们用一个全局锁来保护所有
  */
 class ContextManagerImpl final : public Envoy::Ssl::ContextManager {
 public:

@@ -191,10 +191,13 @@ MultiplexedActiveClientBase::MultiplexedActiveClientBase(HttpConnPoolImplBase& p
                                                          uint32_t max_concurrent_streams,
                                                          Stats::Counter& cx_total,
                                                          Upstream::Host::CreateConnectionData& data)
+    // 构建ActiveClient
     : Envoy::Http::ActiveClient(
           parent, maxStreamsPerConnection(parent.host()->cluster().maxRequestsPerConnection()),
           max_concurrent_streams, data) {
+  // 设置CodecClient的回调函数
   codec_client_->setCodecClientCallbacks(*this);
+  // 设置CodecConnection的回调函数
   codec_client_->setCodecConnectionCallbacks(*this);
   cx_total.inc();
 }

@@ -15,6 +15,7 @@ using CertificateDetailsPtr = std::unique_ptr<envoy::admin::v3::CertificateDetai
 
 /**
  * SSL Context is used as a template for SSL connection configuration.
+ * SSL Context用于SSL连接配置的模板
  */
 class Context {
 public:
@@ -43,6 +44,7 @@ public:
 };
 using ContextSharedPtr = std::shared_ptr<Context>;
 
+// ClientContext直接继承自Context
 class ClientContext : public virtual Context {};
 using ClientContextSharedPtr = std::shared_ptr<ClientContext>;
 

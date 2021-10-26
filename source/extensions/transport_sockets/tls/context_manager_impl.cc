@@ -40,6 +40,7 @@ ContextManagerImpl::createSslClientContext(Stats::Scope& scope,
                                            const Envoy::Ssl::ClientContextConfig& config,
                                            Envoy::Ssl::ClientContextSharedPtr old_context) {
   if (!config.isReady()) {
+    // 如果没有ready，直接返回nullptr
     return nullptr;
   }
 

@@ -363,6 +363,7 @@ using ListenerFilterFactoryCb = std::function<void(ListenerFilterManager& filter
 
 /**
  * Interface representing a single filter chain.
+ * 代表单个filter chain的接口
  */
 class FilterChain {
 public:
@@ -371,6 +372,7 @@ public:
   /**
    * @return const TransportSocketFactory& a transport socket factory to be used by the new
    * connection.
+   * @返回常量TransportSocketFactory&，一个transport socket factory供新的连接使用
    */
   virtual const TransportSocketFactory& transportSocketFactory() const PURE;
 

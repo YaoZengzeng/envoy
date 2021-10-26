@@ -46,6 +46,7 @@ void ConnPoolImplBase::destructAllConnections() {
   }
 
   // Make sure all clients are destroyed before we are destroyed.
+  // 在我们被摧毁之前，确保所有的clients都已经被摧毁了
   dispatcher_.clearDeferredDeleteList();
 }
 

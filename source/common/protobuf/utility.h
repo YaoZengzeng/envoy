@@ -18,6 +18,8 @@
 
 // Obtain the value of a wrapped field (e.g. google.protobuf.UInt32Value) if set. Otherwise, return
 // the default value.
+// 获取一个封装的字段的值（e.g. google.protobuf.UInt32Value），如果设置了的话
+// 否则返回默认值
 #define PROTOBUF_GET_WRAPPED_OR_DEFAULT(message, field_name, default_value)                        \
   ((message).has_##field_name() ? (message).field_name().value() : (default_value))
 

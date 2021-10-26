@@ -113,6 +113,7 @@ public:
 
   /**
    * @return the transport socket factory responsible for this host.
+   * @返回负责这个host的transport socket factory
    */
   virtual Network::TransportSocketFactory& transportSocketFactory() const PURE;
 
@@ -124,6 +125,8 @@ public:
   /**
    * @return a optional list of additional addresses which the host resolved to. These addresses
    *         may be used to create upstream connections if the primary address is unreachable.
+   * @返回一个可选的列表，这是host解析出的额外的地址，这些地址可能用于创建upstream connections，如果
+   * primary address不能访问的话
    */
   virtual const std::vector<Network::Address::InstanceConstSharedPtr>& addressList() const PURE;
 

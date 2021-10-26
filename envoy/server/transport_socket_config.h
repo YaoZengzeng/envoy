@@ -24,6 +24,7 @@ namespace Configuration {
 
 /**
  * Context passed to transport socket factory to access server resources.
+ * 传递给transport socket factory的Context用于访问server resources
  */
 class TransportSocketFactoryContext {
 public:

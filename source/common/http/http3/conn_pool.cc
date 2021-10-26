@@ -26,6 +26,7 @@ uint32_t getMaxStreams(const Upstream::ClusterInfo& cluster) {
 
 ActiveClient::ActiveClient(Envoy::Http::HttpConnPoolImplBase& parent,
                            Upstream::Host::CreateConnectionData& data)
+    // 构建MultiplexedActiveClient
     : MultiplexedActiveClientBase(parent, getMaxStreams(parent.host()->cluster()),
                                   parent.host()->cluster().stats().upstream_cx_http3_total_, data) {
 }
@@ -33,6 +34,7 @@ ActiveClient::ActiveClient(Envoy::Http::HttpConnPoolImplBase& parent,
 void Http3ConnPoolImpl::setQuicConfigFromClusterConfig(const Upstream::ClusterInfo& cluster,
                                                        quic::QuicConfig& quic_config) {
   // TODO(alyssawilk) use and test other defaults.
+  // 使用并且测试其他默认值
   quic::QuicTime::Delta crypto_timeout =
       quic::QuicTime::Delta::FromMilliseconds(cluster.connectTimeout().count());
   quic_config.set_max_time_before_crypto_handshake(crypto_timeout);
@@ -57,6 +59,7 @@ Http3ConnPoolImpl::Http3ConnPoolImpl(
     auto host_address = host->address();
     source_address = Network::Utility::getLocalAddress(host_address->ip()->version());
   }
+  // 从host获取transport Socket Factory
   Network::TransportSocketFactory& transport_socket_factory = host->transportSocketFactory();
   quic::QuicConfig quic_config;
   // 从cluster配置中获取quic config
@@ -68,6 +71,7 @@ Http3ConnPoolImpl::Http3ConnPoolImpl(
 }
 
 // Make sure all connections are torn down before quic_info_ is deleted.
+// 确保所有的连接在quic_info_被删除之前已经被拆除了
 Http3ConnPoolImpl::~Http3ConnPoolImpl() { destructAllConnections(); }
 
 ConnectionPool::InstancePtr
@@ -111,6 +115,7 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
         // Store a handle to connection as it will be moved during client construction.
         // 存储一个connection的handle，因为它会在client构建的时候被move
         Network::Connection& connection = *data.connection_;
+        // 将连接池和连接数据作为参数传入
         auto client = std::make_unique<ActiveClient>(*pool, data);
         if (connection.state() == Network::Connection::State::Closed) {
           return nullptr;
@@ -118,6 +123,7 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
         return client;
       },
       // 创建codec client
+      // ActiveClient在构建的时候会调用如下函数
       [](Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase* pool) {
         CodecClientPtr codec{new CodecClientProd(CodecType::HTTP3, std::move(data.connection_),
                                                  data.host_description_, pool->dispatcher(),

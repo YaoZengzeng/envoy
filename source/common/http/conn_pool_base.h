@@ -152,7 +152,8 @@ public:
 /* An implementation of Envoy::ConnectionPool::ConnPoolImplBase for HTTP/1 and HTTP/2
  * 一个Envoy::ConnPoolImplBase的实现，对于HTTP/1和HTTP/2
  */
-class FixedHttpConnPoolImpl : public HttpConnPoolImplBase {
+class 
+FixedHttpConnPoolImpl : public HttpConnPoolImplBase {
 public:
   using CreateClientFn =
       std::function<Envoy::ConnectionPool::ActiveClientPtr(HttpConnPoolImplBase* pool)>;

@@ -239,6 +239,7 @@ public:
   /**
    * @param options for creating the transport socket
    * @return Network::TransportSocketPtr a transport socket to be passed to connection.
+   * @返回Network::TransportSocketPtr，即一个transport socket用于传递给连接
    */
   virtual TransportSocketPtr
   createTransportSocket(TransportSocketOptionsConstSharedPtr options) const PURE;

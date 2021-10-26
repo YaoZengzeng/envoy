@@ -823,8 +823,10 @@ TEST_F(SslServerContextImplTicketTest, TicketKeySdsNotReady) {
   sds_secret_configs->mutable_sds_config();
   ServerContextConfigImpl server_context_config(tls_context, factory_context_);
   // When sds secret is not downloaded, config is not ready.
+  // 当sds secret没有下载下来的时候，config是不ready的
   EXPECT_FALSE(server_context_config.isReady());
   // Set various callbacks to config.
+  // 设置各种callbacks到config中
   NiceMock<Secret::MockSecretCallbacks> secret_callback;
   server_context_config.setSecretUpdateCallback(
       [&secret_callback]() { secret_callback.onAddOrUpdateSecret(); });

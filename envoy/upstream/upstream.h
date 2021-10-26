@@ -34,6 +34,7 @@ namespace Upstream {
 
 /**
  * An upstream host.
+ * Host继承了HostDescription
  */
 class Host : virtual public HostDescription {
 public:

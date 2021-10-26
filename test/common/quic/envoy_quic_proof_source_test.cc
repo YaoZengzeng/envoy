@@ -135,6 +135,7 @@ public:
   EnvoyQuicProofSourceTest()
       : server_address_(quic::QuicIpAddress::Loopback4(), 12345),
         client_address_(quic::QuicIpAddress::Loopback4(), 54321),
+        // mock一个新的context config
         mock_context_config_(new Ssl::MockServerContextConfig()),
         listener_stats_({ALL_LISTENER_STATS(POOL_COUNTER(listener_config_.listenerScope()),
                                             POOL_GAUGE(listener_config_.listenerScope()),
@@ -224,10 +225,12 @@ TEST_F(EnvoyQuicProofSourceTest, GetCertChainFailBadConfig) {
                                                 &cert_matched_sni));
 
   // Cert not ready.
+  // Cert还没有准备好
   EXPECT_CALL(filter_chain_manager_, findFilterChain(_))
       .WillOnce(Invoke([&](const Network::ConnectionSocket&) { return &filter_chain_; }));
   EXPECT_CALL(filter_chain_, transportSocketFactory())
       .WillOnce(ReturnRef(*transport_socket_factory_));
+  // isReady()会有一次返回false
   EXPECT_CALL(*mock_context_config_, isReady()).WillOnce(Return(false));
   EXPECT_EQ(nullptr, proof_source_.GetCertChain(server_address_, client_address_, hostname_,
                                                 &cert_matched_sni));

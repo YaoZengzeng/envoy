@@ -45,6 +45,7 @@ public:
     new Event::MockSchedulableCallback(&dispatcher_);
     Network::ConnectionSocket::OptionsSharedPtr options;
     Network::TransportSocketOptionsConstSharedPtr transport_options;
+    // 初始化pool_
     pool_ =
         allocateConnPool(dispatcher_, random_, host_, Upstream::ResourcePriority::Default, options,
                          transport_options, state_, simTime(), quic_stat_names_, store_);
@@ -69,12 +70,15 @@ public:
 };
 
 TEST_F(Http3ConnPoolImplTest, CreationWithBufferLimits) {
+  // 返回类Http3ConnPoolImplTest中的方法
   EXPECT_CALL(mockHost().cluster_, perConnectionBufferLimitBytes);
+  // 调用类Http3ConnPollImplTest的initialize方法
   initialize();
 }
 
 TEST_F(Http3ConnPoolImplTest, CreationWithConfig) {
   // Set a couple of options from setQuicConfigFromClusterConfig to make sure they are applied.
+  // 设置来自setQuicConfigFromClusterConfig的一系列options来确保它们都应用了
   auto* options = mockHost().cluster_.http3_options_.mutable_quic_protocol_options();
   options->mutable_max_concurrent_streams()->set_value(15);
   options->mutable_initial_stream_window_size()->set_value(65555);

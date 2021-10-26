@@ -25,11 +25,13 @@ getContext(Network::TransportSocketFactory& transport_socket_factory) {
 std::shared_ptr<quic::QuicCryptoClientConfig> PersistentQuicInfoImpl::cryptoConfig() {
   auto context = getContext(transport_socket_factory_);
   // If the secrets haven't been loaded, there is no crypto config.
+  // 如果secrets没有被加载，就没有crypto config
   if (context == nullptr) {
     return nullptr;
   }
 
   // If the secret has been updated, update the proof source.
+  // 如果secret已经被更新了，更新proof source
   if (context.get() != client_context_.get()) {
     client_context_ = context;
     client_config_ = std::make_shared<quic::QuicCryptoClientConfig>(
@@ -37,6 +39,7 @@ std::shared_ptr<quic::QuicCryptoClientConfig> PersistentQuicInfoImpl::cryptoConf
         std::make_unique<EnvoyQuicSessionCache>((time_source_)));
   }
   // Return the latest client config.
+  // 返回最新的client config
   return client_config_;
 }
 

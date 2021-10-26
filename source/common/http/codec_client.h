@@ -23,21 +23,25 @@ namespace Http {
 
 /**
  * Callbacks specific to a codec client.
+ * 特定于codec client的回调函数
  */
 class CodecClientCallbacks {
 public:
   virtual ~CodecClientCallbacks() = default;
 
   // Called in onPreDecodeComplete
+  // 在onPreDecodeComplate内被调用
   virtual void onStreamPreDecodeComplete() {}
 
   /**
    * Called every time an owned stream is destroyed, whether complete or not.
+   * 在一个owned stream被摧毁的时候被调用，不管是否完成
    */
   virtual void onStreamDestroy() PURE;
 
   /**
    * Called when a stream is reset by the client.
+   * 当stream被client重置的时候被调用
    * @param reason supplies the reset reason.
    */
   virtual void onStreamReset(StreamResetReason reason) PURE;
@@ -139,6 +143,7 @@ public:
 protected:
   /**
    * Create a codec client and connect to a remote host/port.
+   * 创建一个codec client并且连接到一个远程的host/port
    * @param type supplies the codec type.
    * @param connection supplies the connection to communicate on.
    * @param host supplies the owning host.

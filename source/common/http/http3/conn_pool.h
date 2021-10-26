@@ -43,6 +43,7 @@ public:
 
   // Set relevant fields in quic_config based on the cluster configuration
   // supplied in cluster.
+  // 设置quic_config的相关字段，基于cluster中提供的cluster配置
   static void setQuicConfigFromClusterConfig(const Upstream::ClusterInfo& cluster,
                                              quic::QuicConfig& quic_config);
 
