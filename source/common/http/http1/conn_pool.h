@@ -13,7 +13,7 @@ namespace Http1 {
 
 /**
  * An active client for HTTP/1.1 connections.
- * 对于HTTP/1.1连接的一个Active client
+ * 对于HTTP/1.1连接的一个Active client，继承了公共的Envoy::Http::ActiveClient
  */
 class ActiveClient : public Envoy::Http::ActiveClient {
 public:

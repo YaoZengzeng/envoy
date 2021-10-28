@@ -31,6 +31,7 @@ class ConnectionImpl;
 
 /**
  * Base class for HTTP/1.1 request and response encoders.
+ * 对于HTTP/1.1的request和response encoder的基类
  */
 class StreamEncoderImpl : public virtual StreamEncoder,
                           public Stream,
@@ -138,6 +139,7 @@ private:
 
 /**
  * HTTP/1.1 response encoder.
+ * HTTP/1.1的response encoder
  */
 class ResponseEncoderImpl : public StreamEncoderImpl, public ResponseEncoder {
 public:
@@ -258,6 +260,7 @@ public:
   }
 
   // Http::Connection
+  // Http::Connection要求实现dispatch方法
   Http::Status dispatch(Buffer::Instance& data) override;
   void goAway() override {} // Called during connection manager drain flow
   Protocol protocol() override { return protocol_; }
@@ -464,6 +467,7 @@ private:
 
 /**
  * Implementation of Http::ServerConnection for HTTP/1.1.
+ * 对于HTTP/1.1的Http::ServerConnection的实现
  */
 class ServerConnectionImpl : public ServerConnection, public ConnectionImpl {
 public:
@@ -477,6 +481,7 @@ public:
 protected:
   /**
    * An active HTTP/1.1 request.
+   * 一个活跃的HTTP/1.1请求
    */
   struct ActiveRequest {
     ActiveRequest(ServerConnectionImpl& connection, StreamInfo::BytesMeterSharedPtr&& bytes_meter)
@@ -486,6 +491,7 @@ protected:
     void dumpState(std::ostream& os, int indent_level) const;
     HeaderString request_url_;
     RequestDecoder* request_decoder_{};
+    // 构建一个ResponseEnocder
     ResponseEncoderImpl response_encoder_;
     bool remote_complete_{};
   };

@@ -332,6 +332,7 @@ Status ServerConnectionImpl::doFloodProtectionChecks() const {
   ASSERT(dispatching_);
   // Before processing another request, make sure that we are below the response flood protection
   // threshold.
+  // 在处理下一个请求之前，确保我们低于response flood保护的警戒线之下
   if (outbound_responses_ >= max_outbound_responses_) {
     ENVOY_CONN_LOG(trace, "error accepting request: too many pending responses queued",
                    connection_);
@@ -601,6 +602,7 @@ Http::Status ClientConnectionImpl::dispatch(Buffer::Instance& data) {
   if (status.ok() && data.length() > 0) {
     // The HTTP/1.1 codec pauses dispatch after a single response is complete. Extraneous data
     // after a response is complete indicates an error.
+    // HTTP/1.1 codec停止分发，当单个response完成之后，在response完成之后无关的数据都表明有错误
     return codecProtocolError("http/1.1 protocol error: extraneous data after response complete");
   }
   return status;
@@ -617,6 +619,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
   Cleanup cleanup([this]() { dispatching_ = false; });
   ASSERT(!dispatching_);
   ASSERT(codec_status_.ok());
+  // 没有残留的buffer_body_缓存
   ASSERT(buffered_body_.length() == 0);
 
   dispatching_ = true;
@@ -669,6 +672,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
 
   // If an upgrade has been handled and there is body data or early upgrade
   // payload to send on, send it on.
+  // 如果一个upgrade已经被处理了并且有body数据或者早期的upgrade payload用于分发，则分发之
   maybeDirectDispatch(data);
   return Http::okStatus();
 }
@@ -1176,16 +1180,21 @@ Envoy::StatusOr<ParserStatus> ServerConnectionImpl::onHeadersCompleteBase() {
 Status ServerConnectionImpl::onMessageBeginBase() {
   if (!resetStreamCalled()) {
     ASSERT(!active_request_.has_value());
+    // 购进一个Active Reqeust
     active_request_.emplace(*this, std::move(bytes_meter_before_stream_));
     auto& active_request = active_request_.value();
     if (resetStreamCalled()) {
+      // 在调用reset之后，不能创建新的streams
       return codecClientError("cannot create new streams after calling reset");
     }
+    // 调用connection manager创建新的stream
     active_request.request_decoder_ = &callbacks_.newStream(active_request.response_encoder_);
 
     // Check for pipelined request flood as we prepare to accept a new request.
     // Parse errors that happen prior to onMessageBegin result in stream termination, it is not
     // possible to overflow output buffers with early parse errors.
+    // 检查pipelined request flood，因为我们准备接受一个新的请求
+    // 在onMessageBegin之前的parse errors导致stream的终结，不可能用之前的parse errors溢出output buffer
     RETURN_IF_ERROR(doFloodProtectionChecks());
   }
   return okStatus();

@@ -55,6 +55,7 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
 
   std::list<ActiveReadFilterPtr>::iterator entry;
   if (!filter) {
+    // 在连接的streamInfo中加入接收的字节数
     connection_.streamInfo().addBytesReceived(buffer_source.getReadBuffer().buffer.length());
     entry = upstream_filters_.begin();
   } else {
@@ -114,6 +115,7 @@ FilterStatus FilterManagerImpl::onWrite(ActiveWriteFilter* filter,
   }
 
   // Report the final bytes written to the wire
+  // 汇报最终写入wire的字节数
   connection_.streamInfo().addBytesSent(buffer_source.getWriteBuffer().buffer.length());
   return FilterStatus::Continue;
 }

@@ -84,6 +84,7 @@ public:
 
   /**
    * Create a connection for this host.
+   * 为这个host创建一个连接
    * @param dispatcher supplies the owning dispatcher.
    * @param options supplies the socket options that will be set on the new connection.
    * @param transport_socket_options supplies the transport options that will be set on the new

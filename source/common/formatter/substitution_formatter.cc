@@ -54,6 +54,7 @@ const std::regex& getNewlinePattern() { CONSTRUCT_ON_FIRST_USE(std::regex, "\n")
 
 } // namespace
 
+// 默认的格式
 const std::string SubstitutionFormatUtils::DEFAULT_FORMAT =
     "[%START_TIME%] \"%REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL%\" "
     "%RESPONSE_CODE% %RESPONSE_FLAGS% %BYTES_RECEIVED% %BYTES_SENT% %DURATION% "
@@ -686,21 +687,25 @@ private:
 
 StreamInfoFormatter::StreamInfoFormatter(const std::string& field_name) {
   if (field_name == "REQUEST_DURATION") {
+    // 获取请求的时间
     field_extractor_ = std::make_unique<StreamInfoDurationFieldExtractor>(
         [](const StreamInfo::StreamInfo& stream_info) {
           return stream_info.lastDownstreamRxByteReceived();
         });
   } else if (field_name == "REQUEST_TX_DURATION") {
+    // 接收到请求到发送请求到上游的时间
     field_extractor_ = std::make_unique<StreamInfoDurationFieldExtractor>(
         [](const StreamInfo::StreamInfo& stream_info) {
           return stream_info.lastUpstreamTxByteSent();
         });
   } else if (field_name == "RESPONSE_DURATION") {
+    // 接收到请求到接收到上游回复的第一个字节的时间
     field_extractor_ = std::make_unique<StreamInfoDurationFieldExtractor>(
         [](const StreamInfo::StreamInfo& stream_info) {
           return stream_info.firstUpstreamRxByteReceived();
         });
   } else if (field_name == "RESPONSE_TX_DURATION") {
+    // 接收到第一个上游回复的第一个字节到将整个response发送回downstream的时间
     field_extractor_ = std::make_unique<StreamInfoDurationFieldExtractor>(
         [](const StreamInfo::StreamInfo& stream_info) {
           auto downstream = stream_info.lastDownstreamTxByteSent();

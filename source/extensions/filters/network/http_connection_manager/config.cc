@@ -713,6 +713,7 @@ HttpConnectionManagerConfig::createCodec(Network::Connection& connection,
     NOT_REACHED_GCOVR_EXCL_LINE;
 #endif
   case CodecType::AUTO:
+    // 自动检测协议版本
     return Http::ConnectionManagerUtility::autoCreateCodec(
         connection, data, callbacks, context_.scope(), context_.api().randomGenerator(),
         http1_codec_stats_, http2_codec_stats_, http1_settings_, http2_options_,

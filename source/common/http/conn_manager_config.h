@@ -227,6 +227,8 @@ public:
    * Called to create a codec for the connection manager. This function will be called when the
    * first byte of application data is received. This is done to support handling of ALPN, protocol
    * detection, etc.
+   * 调用来为connection manager创建一个codec，这个函数会在应用数据的第一个字节接收到时被调用
+   * 这用于支持ALPN，协议探测等等
    * @param connection supplies the owning connection.
    * @param data supplies the currently available read data.
    * @param callbacks supplies the callbacks to install into the codec.

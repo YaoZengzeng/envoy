@@ -75,8 +75,10 @@ private:
 
 /**
  * Connection enriched with methods for advanced cases, i.e. write data bypassing filter chain.
+ * 用于高级用例的方法填充的连接，写入数据直接bypass filter chain
  *
  * Since FilterManager is only user of those methods for now, the class is named after it.
+ * 因为现在只有FilterManager使用这些方法，这个类以它的名字命名
  */
 class FilterManagerConnection : public virtual Connection,
                                 public ReadBufferSource,
@@ -98,6 +100,7 @@ public:
 
 /**
  * This is a filter manager for TCP (L4) filters. It is split out for ease of testing.
+ * 一个filter manager用于TCP(L4) filter
  */
 class FilterManagerImpl {
 public:

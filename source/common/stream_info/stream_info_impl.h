@@ -128,6 +128,7 @@ struct StreamInfoImpl : public StreamInfo {
 
   void onRequestComplete() override {
     ASSERT(!final_time_);
+    // 设置final_time_
     final_time_ = time_source_.monotonicTime();
   }
 
@@ -313,8 +314,11 @@ struct StreamInfoImpl : public StreamInfo {
   const SystemTime start_time_;
   const MonotonicTime start_time_monotonic_;
 
+  // 从downstream收到请求的最后一个字节
   absl::optional<MonotonicTime> last_downstream_rx_byte_received;
+  // 发送给donwstream的第一个字节的时间
   absl::optional<MonotonicTime> first_downstream_tx_byte_sent_;
+  // 发送给downstream的最后一个字节的时间
   absl::optional<MonotonicTime> last_downstream_tx_byte_sent_;
   absl::optional<MonotonicTime> final_time_;
 

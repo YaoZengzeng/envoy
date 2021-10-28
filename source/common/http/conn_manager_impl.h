@@ -80,6 +80,7 @@ public:
   static const ResponseHeaderMap& continueHeader();
 
   // Currently the ConnectionManager creates a codec lazily when either:
+  // 当前ConnectionManager懒创建codec，对于H3在onConnection，对于H1和H2在onData
   //   a) onConnection for H3.
   //   b) onData for H1 and H2.
   // With the introduction of ApiListeners, neither event occurs. This function allows consumer code
@@ -153,6 +154,7 @@ private:
   /**
    * Wraps a single active stream on the connection. These are either full request/response pairs
    * or pushes.
+   * 在连接之上封装单个的active stream，要么是完整的request/response对，或者pushes
    */
   struct ActiveStream final : LinkedObject<ActiveStream>,
                               public Event::DeferredDeletable,
@@ -188,6 +190,7 @@ private:
     void decodeMetadata(MetadataMapPtr&&) override;
 
     // Http::RequestDecoder
+    // 对请求的进行解析
     void decodeHeaders(RequestHeaderMapPtr&& headers, bool end_stream) override;
     void decodeTrailers(RequestTrailerMapPtr&& trailers) override;
     StreamInfo::StreamInfo& streamInfo() override { return filter_manager_.streamInfo(); }
@@ -427,6 +430,7 @@ private:
   ConnectionManagerStats& stats_; // We store a reference here to avoid an extra stats() call on
                                   // the config in the hot path.
   ServerConnectionPtr codec_;
+  // 一系列的streams列表
   std::list<ActiveStreamPtr> streams_;
   Stats::TimespanPtr conn_length_;
   const Network::DrainDecision& drain_close_;

@@ -651,6 +651,7 @@ private:
 /**
  * FilterManager manages decoding a request through a series of decoding filter and the encoding
  * of the resulting response.
+ * FilterManager通过一系列的decoding filter对请求进行解码并且对response进行编码
  */
 class FilterManager : public ScopeTrackedObject,
                       FilterChainFactoryCallbacks,
@@ -667,6 +668,7 @@ public:
         connection_(connection), stream_id_(stream_id), account_(std::move(account)),
         proxy_100_continue_(proxy_100_continue), buffer_limit_(buffer_limit),
         filter_chain_factory_(filter_chain_factory), local_reply_(local_reply),
+        // 构建七层filter自己的streamInfo
         stream_info_(protocol, time_source, connection.connectionInfoProviderSharedPtr(),
                      parent_filter_state, filter_state_life_span) {}
   ~FilterManager() override {

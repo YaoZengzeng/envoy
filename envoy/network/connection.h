@@ -229,6 +229,8 @@ public:
    * Set the stats to update for various connection state changes. Note that for performance reasons
    * these stats are eventually consistent and may not always accurately represent the connection
    * state at any given point in time.
+   * 设置需要更新的stats，对于各种连接状态的改变，注意为了性能的原因，这些stats是最终一致的并且可能不是总是准确的
+   * 反映连接的状态，在任意的时间点
    */
   virtual void setConnectionStats(const ConnectionStats& stats) PURE;
 

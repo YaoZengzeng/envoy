@@ -156,6 +156,7 @@ public:
 
   /**
    * Encode trailers. This implicitly ends the stream.
+   * 对trailers进行编码，这往往意味着stream的结束
    * @param trailers supplies the trailers to encode.
    */
   virtual void encodeTrailers(const ResponseTrailerMap& trailers) PURE;

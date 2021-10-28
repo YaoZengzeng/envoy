@@ -629,6 +629,8 @@ public:
   /**
    * This routine is called before the access log handlers' log() is called. Filters can use this
    * callback to enrich the data passed in to the log handlers.
+   * 这个routine的调用在access log handlers的log()被调用之前，Filters可以使用这个callback来丰富传递给
+   * log handlers的数据
    */
   virtual void onStreamComplete() {}
 
@@ -1040,6 +1042,7 @@ public:
 
   /**
    * Add an access log handler that is called when the stream is destroyed.
+   * 增加一个access log handler，当stream被销毁时被调用
    * @param handler supplies the handler to add.
    */
   virtual void addAccessLogHandler(AccessLog::InstanceSharedPtr handler) PURE;

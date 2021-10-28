@@ -57,6 +57,7 @@ using AccessLogManagerPtr = std::unique_ptr<AccessLogManager>;
 
 /**
  * Interface for access log filters.
+ * 用于access log filters的接口
  */
 class Filter {
 public:
@@ -64,6 +65,7 @@ public:
 
   /**
    * Evaluate whether an access log should be written based on request and response data.
+   * 评估是否一个access log应该被写入，基于请求和回复数据
    * @return TRUE if the log should be written.
    */
   virtual bool evaluate(const StreamInfo::StreamInfo& info,
@@ -76,6 +78,7 @@ using FilterPtr = std::unique_ptr<Filter>;
 
 /**
  * Abstract access logger for requests and connections.
+ * 抽象的access logger用于请求以及连接
  */
 class Instance {
 public:
@@ -83,11 +86,13 @@ public:
 
   /**
    * Log a completed request.
+   * 日志记录一个完整的请求
    * @param request_headers supplies the incoming request headers after filtering.
    * @param response_headers supplies response headers.
    * @param response_trailers supplies response trailers.
    * @param stream_info supplies additional information about the request not
    * contained in the request headers.
+   * @参数stream_info提供了没有包含在request headers中的关于请求的额外的信息
    */
   virtual void log(const Http::RequestHeaderMap* request_headers,
                    const Http::ResponseHeaderMap* response_headers,

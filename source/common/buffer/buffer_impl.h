@@ -807,6 +807,7 @@ using BufferFragmentPtr = std::unique_ptr<BufferFragment>;
 /**
  * An implementation of BufferFragment where a releasor callback is called when the data is
  * no longer needed. Copies data into internal buffer.
+ * BufferFragment的一个实现，当数据不再需要的时候会有一个releasor callback被调用，将数据拷入internal buffer
  */
 class OwnedBufferFragmentImpl final : public BufferFragment, public InlineStorage {
 public:

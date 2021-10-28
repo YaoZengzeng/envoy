@@ -252,6 +252,7 @@ void ConnectionManagerImpl::doDeferredStreamDestroy(ActiveStream& stream) {
     stream.request_header_timer_ = nullptr;
   }
 
+  // 销毁stream的时候调用completeRequest()，在stream info中设置一些状态
   stream.completeRequest();
   stream.filter_manager_.onStreamComplete();
   stream.filter_manager_.log();
@@ -275,10 +276,13 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
 
   // Create account, wiring the stream to use it for tracking bytes.
   // If tracking is disabled, the wiring becomes a NOP.
+  // 创建account，关联stream，让它能用于追踪bytes
+  // 如果tracking被关闭了，则wiring为空操作
   auto& buffer_factory = read_callbacks_->connection().dispatcher().getWatermarkFactory();
   Buffer::BufferMemoryAccountSharedPtr downstream_stream_account =
       buffer_factory.createAccount(response_encoder.getStream());
   response_encoder.getStream().setAccount(downstream_stream_account);
+  // 创建一个新的Active Stream
   ActiveStreamPtr new_stream(new ActiveStream(*this, response_encoder.getStream().bufferLimit(),
                                               std::move(downstream_stream_account)));
 
@@ -297,6 +301,7 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
   }
 
   new_stream->state_.is_internally_created_ = is_internally_created;
+  // 在stream中设置response endoder
   new_stream->response_encoder_ = &response_encoder;
   new_stream->response_encoder_->getStream().addCallbacks(*new_stream);
   new_stream->response_encoder_->getStream().setFlushTimeout(new_stream->idle_timeout_ms_);
@@ -305,6 +310,7 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
   // Both HTTP/1.x and HTTP/2 codecs handle this in StreamCallbackHelper::addCallbacksHelper.
   ASSERT(read_callbacks_->connection().aboveHighWatermark() == false ||
          new_stream->filter_manager_.aboveHighWatermark());
+  // 将新建的new_stream移入streams_
   LinkedList::moveIntoList(std::move(new_stream), streams_);
   return **streams_.begin();
 }
@@ -323,6 +329,8 @@ void ConnectionManagerImpl::handleCodecError(absl::string_view error) {
 
 void ConnectionManagerImpl::createCodec(Buffer::Instance& data) {
   ASSERT(!codec_);
+  // 第三个参数是callback，包含一个函数，即newStream()
+  // 最终newStream是由ConnectionManagerImpl创建的
   codec_ = config_.createCodec(read_callbacks_->connection(), data, *this);
 
   switch (codec_->protocol()) {
@@ -366,12 +374,16 @@ Network::FilterStatus ConnectionManagerImpl::onData(Buffer::Instance& data, bool
     ASSERT(status.ok());
 
     // Processing incoming data may release outbound data so check for closure here as well.
+    // 处理incoming data可能释放outbound数据，因此在这里检查closure
     checkForDeferredClose();
 
     // The HTTP/1 codec will pause dispatch after a single message is complete. We want to
     // either redispatch if there are no streams and we have more data. If we have a single
     // complete non-WebSocket stream but have not responded yet we will pause socket reads
     // to apply back pressure.
+    // HTTP/1 codec会停止分发，在一个message完成之后，如果没有更多的stream并且我们有更多的数据
+    // 我们希望进行redispatch，如果我们一个完整的non-WebSocket stream但是还没有responsed，我们会
+    // 停止读取sockets来施加back pressure
     if (codec_->protocol() < Protocol::Http2) {
       if (read_callbacks_->connection().state() == Network::Connection::State::Open &&
           data.length() > 0 && streams_.empty()) {
@@ -381,6 +393,7 @@ Network::FilterStatus ConnectionManagerImpl::onData(Buffer::Instance& data, bool
   } while (redispatch);
 
   if (!read_callbacks_->connection().streamInfo().protocol()) {
+    // 设置protocol
     read_callbacks_->connection().streamInfo().protocol(codec_->protocol());
   }
 
@@ -612,7 +625,9 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
                                                   uint32_t buffer_limit,
                                                   Buffer::BufferMemoryAccountSharedPtr account)
     : connection_manager_(connection_manager),
+      // 生成stream id
       stream_id_(connection_manager.random_generator_.random()),
+      // 构建filter manager
       filter_manager_(*this, connection_manager_.read_callbacks_->connection().dispatcher(),
                       connection_manager_.read_callbacks_->connection(), stream_id_,
                       std::move(account), connection_manager_.config_.proxy100Continue(),
@@ -632,6 +647,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
          "Either routeConfigProvider or scopedRouteConfigProvider should be set in "
          "ConnectionManagerImpl.");
   for (const AccessLog::InstanceSharedPtr& access_log : connection_manager_.config_.accessLogs()) {
+    // 设置access log
     filter_manager_.addAccessLogHandler(access_log);
   }
 
@@ -654,6 +670,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
 
   connection_manager_.stats_.named_.downstream_rq_total_.inc();
   connection_manager_.stats_.named_.downstream_rq_active_.inc();
+  // 根据codec的协议，增加metrics
   if (connection_manager_.codec_->protocol() == Protocol::Http2) {
     connection_manager_.stats_.named_.downstream_rq_http2_total_.inc();
   } else if (connection_manager_.codec_->protocol() == Protocol::Http3) {
@@ -698,6 +715,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
 }
 
 void ConnectionManagerImpl::ActiveStream::completeRequest() {
+  // 当前请求结束时，设置streamInfo
   filter_manager_.streamInfo().onRequestComplete();
 
   if (connection_manager_.remote_close_) {
@@ -712,6 +730,7 @@ void ConnectionManagerImpl::ActiveStream::completeRequest() {
   }
 
   if (active_span_) {
+    // 设置finalizeDownstreamSpan
     Tracing::HttpTracerUtility::finalizeDownstreamSpan(
         *active_span_, request_headers_.get(), response_headers_.get(), response_trailers_.get(),
         filter_manager_.streamInfo(), *this);
@@ -867,6 +886,8 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   // We end the decode here only if the request is header only. If we convert the request to a
   // header only, the stream will be marked as done once a subsequent decodeData/decodeTrailers is
   // called with end_stream=true.
+  // 只有请求为header only的时候我们才会结束解码，如果我们将一个请求转换为header only
+  // 这个stream将被标记为done，之后的decodeData/decodeTrailers将以end_stream=true被调用
   filter_manager_.maybeEndDecode(end_stream);
 
   // Drop new requests when overloaded as soon as we have decoded the headers.
@@ -1129,6 +1150,7 @@ void ConnectionManagerImpl::ActiveStream::decodeData(Buffer::Instance& data, boo
   ScopeTrackerScopeState scope(this,
                                connection_manager_.read_callbacks_->connection().dispatcher());
   filter_manager_.maybeEndDecode(end_stream);
+  // 解码请求的时候调用BytesReceived，不包含header
   filter_manager_.streamInfo().addBytesReceived(data.length());
 
   filter_manager_.decodeData(data, end_stream);
@@ -1473,6 +1495,7 @@ void ConnectionManagerImpl::ActiveStream::encodeData(Buffer::Instance& data, boo
   ENVOY_STREAM_LOG(trace, "encoding data via codec (size={} end_stream={})", *this, data.length(),
                    end_stream);
 
+  // 发送给下游的字节数
   filter_manager_.streamInfo().addBytesSent(data.length());
   response_encoder_->encodeData(data, end_stream);
 }

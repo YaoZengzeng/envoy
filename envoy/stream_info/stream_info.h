@@ -202,6 +202,7 @@ using ResponseCodeDetails = ConstSingleton<ResponseCodeDetailValues>;
 struct UpstreamTiming {
   /**
    * Sets the time when the first byte of the request was sent upstream.
+   * 设置请求的第一个字节发送给upstream的时间
    */
   void onFirstUpstreamTxByteSent(TimeSource& time_source) {
     ASSERT(!first_upstream_tx_byte_sent_);
@@ -260,6 +261,7 @@ using BytesMeterSharedPtr = std::shared_ptr<BytesMeter>;
 
 /**
  * Additional information about a completed request for logging.
+ * 关于一个完整请求的额外信息，用于日志
  */
 class StreamInfo {
 public:
@@ -349,6 +351,7 @@ public:
 
   /**
    * @return the time that the first byte of the request was received.
+   * @返回接收到的请求的第一个字节的时间
    */
   virtual SystemTime startTime() const PURE;
 
@@ -361,6 +364,7 @@ public:
   /**
    * @return the duration between the last byte of the request was received and the start of the
    * request.
+   * @返回请求的最后一个字节和请求的初始之间的时间间隔
    */
   virtual absl::optional<std::chrono::nanoseconds> lastDownstreamRxByteReceived() const PURE;
 
@@ -398,6 +402,7 @@ public:
   /**
    * @return the duration between the last byte of the response is received from upstream and the
    * start of the request.
+   * @接收到请求到收到response最后一个字节的时间间隔
    */
   virtual absl::optional<std::chrono::nanoseconds> lastUpstreamRxByteReceived() const PURE;
   /**
@@ -426,12 +431,14 @@ public:
   /**
    * @return the total duration of the request (i.e., when the request's ActiveStream is destroyed)
    * and may be longer than lastDownstreamTxByteSent.
+   * @返回请求的完整时间（当请求的ActiveStream被摧毁的时候），可能比lastDownstreamTxByteSent更长
    */
   virtual absl::optional<std::chrono::nanoseconds> requestComplete() const PURE;
 
   /**
    * Sets the end time for the request. This method is called once the request has been fully
    * completed (i.e., when the request's ActiveStream is destroyed).
+   * 设置请求的结束时间，这个方法在请求完全结束时被调用（例如，在request的ActiveStream被摧毁的时候）
    */
   virtual void onRequestComplete() PURE;
 

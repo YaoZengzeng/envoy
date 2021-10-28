@@ -254,6 +254,7 @@ using UpstreamRequestPtr = std::unique_ptr<UpstreamRequest>;
 
 // The interface the UpstreamRequest has to interact with the router filter.
 // Split out primarily for unit test mocks.
+// UpstreamRequest用于和router filter交互的接口，分开用于单元测试
 class RouterFilterInterface {
 public:
   virtual ~RouterFilterInterface() = default;
