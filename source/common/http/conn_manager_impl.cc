@@ -1455,6 +1455,7 @@ void ConnectionManagerImpl::ActiveStream::encodeHeaders(ResponseHeaderMap& heade
     }
   }
 
+  // 如果配置了tracing
   if (connection_manager_.config_.tracingConfig()) {
     if (connection_manager_.config_.tracingConfig()->operation_name_ ==
         Tracing::OperationName::Ingress) {
@@ -1487,6 +1488,7 @@ void ConnectionManagerImpl::ActiveStream::encodeHeaders(ResponseHeaderMap& heade
                    headers);
 
   // Now actually encode via the codec.
+  // 现在真正开始通过codec进行encode
   filter_manager_.streamInfo().onFirstDownstreamTxByteSent();
   response_encoder_->encodeHeaders(headers, end_stream);
 }

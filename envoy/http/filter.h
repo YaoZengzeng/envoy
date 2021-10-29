@@ -181,6 +181,7 @@ enum class LocalErrorStatus {
 /**
  * The stream filter callbacks are passed to all filters to use for writing response data and
  * interacting with the underlying stream in general.
+ * stream filter回调函数传递给所有的filters用于写入response data以及和底层的stream交互
  */
 class StreamFilterCallbacks {
 public:
@@ -322,6 +323,8 @@ using RouteConfigUpdatedCallbackSharedPtr = std::shared_ptr<RouteConfigUpdatedCa
 /**
  * Stream decoder filter callbacks add additional callbacks that allow a decoding filter to restart
  * decoding if they decide to hold data (e.g. for buffering or rate limiting).
+ * Stream decoder filter的回调函数，增加额外的回调，允许一个decoding filter重新开始decoding，如果它们决定
+ * 维护数据（例如，用于buffering或者限流）
  */
 class StreamDecoderFilterCallbacks : public virtual StreamFilterCallbacks {
 public:
@@ -991,6 +994,7 @@ public:
 /**
  * These callbacks are provided by the connection manager to the factory so that the factory can
  * build the filter chain in an application specific way.
+ * 这些回调函数是由connection manager提供给factory的，这样factory就能以应用特定的方式构建filter chain
  */
 class FilterChainFactoryCallbacks {
 public:

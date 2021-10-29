@@ -407,6 +407,7 @@ ResponseHeaderMapOptRef ActiveStreamDecoderFilter::continueHeaders() const {
 
 void ActiveStreamDecoderFilter::encodeHeaders(ResponseHeaderMapPtr&& headers, bool end_stream,
                                               absl::string_view details) {
+  // 在stream_info_中设置response code details
   parent_.stream_info_.setResponseCodeDetails(details);
   parent_.filter_manager_callbacks_.setResponseHeaders(std::move(headers));
   parent_.encodeHeaders(nullptr, *parent_.filter_manager_callbacks_.responseHeaders(), end_stream);
@@ -452,6 +453,7 @@ void ActiveStreamDecoderFilter::requestDataTooLarge() {
 void FilterManager::addStreamDecoderFilterWorker(StreamDecoderFilterSharedPtr filter,
                                                  FilterMatchStateSharedPtr match_state,
                                                  bool dual_filter) {
+  // 封装出一个Active的StreamDecoderFilter
   ActiveStreamDecoderFilterPtr wrapper(
       new ActiveStreamDecoderFilter(*this, filter, match_state, dual_filter));
 
@@ -461,6 +463,7 @@ void FilterManager::addStreamDecoderFilterWorker(StreamDecoderFilterSharedPtr fi
     match_state->filter_ = filter.get();
   }
 
+  // 在decode filter中加上callback
   filter->setDecoderFilterCallbacks(*wrapper);
   // Note: configured decoder filters are appended to decoder_filters_.
   // This means that if filters are configured in the following order (assume all three filters are
@@ -470,6 +473,7 @@ void FilterManager::addStreamDecoderFilterWorker(StreamDecoderFilterSharedPtr fi
   //     - B
   //     - C
   // The decoder filter chain will iterate through filters A, B, C.
+  // 将wrapper加入decoder_filters_
   LinkedList::moveIntoListBack(std::move(wrapper), decoder_filters_);
 }
 
@@ -519,6 +523,7 @@ void FilterManager::decodeHeaders(ActiveStreamDecoderFilter* filter, RequestHead
       commonDecodePrefix(filter, FilterIterationStartState::AlwaysStartFromNext);
   std::list<ActiveStreamDecoderFilterPtr>::iterator continue_data_entry = decoder_filters_.end();
 
+  // 遍历decoder_filters_
   for (; entry != decoder_filters_.end(); entry++) {
     (*entry)->maybeEvaluateMatchTreeWithNewData(
         [&](auto& matching_data) { matching_data.onRequestHeaders(headers); });
@@ -1086,6 +1091,7 @@ void FilterManager::encodeHeaders(ActiveStreamEncoderFilter* filter, ResponseHea
       commonEncodePrefix(filter, end_stream, FilterIterationStartState::AlwaysStartFromNext);
   std::list<ActiveStreamEncoderFilterPtr>::iterator continue_data_entry = encoder_filters_.end();
 
+  // 对于reponse，遍历encoder filters
   for (; entry != encoder_filters_.end(); entry++) {
     (*entry)->maybeEvaluateMatchTreeWithNewData(
         [&headers](auto& matching_data) { matching_data.onResponseHeaders(headers); });
@@ -1140,9 +1146,11 @@ void FilterManager::encodeHeaders(ActiveStreamEncoderFilter* filter, ResponseHea
   // removing critical headers, but it will come with the implementation complexity.
   // See the previous attempt (#15658) for detail, and for now we choose to protect only against
   // filter chains.
+  // 检查上面的filter chain没有移除关键的headers或者设置畸形的headers值
   const auto status = HeaderUtility::checkRequiredResponseHeaders(headers);
   if (!status.ok()) {
     // If the check failed, then we reply with BadGateway, and stop the further processing.
+    // 如果检查失败，则回复BadGateway
     sendLocalReply(
         Http::Code::BadGateway, status.message(), nullptr, absl::nullopt,
         absl::StrCat(StreamInfo::ResponseCodeDetails::get().FilterRemovedRequiredResponseHeaders,
@@ -1150,8 +1158,10 @@ void FilterManager::encodeHeaders(ActiveStreamEncoderFilter* filter, ResponseHea
     return;
   }
 
+  // end_stream为true并且已经遍历完encoder_filters_了
   const bool modified_end_stream = (end_stream && continue_data_entry == encoder_filters_.end());
   state_.non_100_response_headers_encoded_ = true;
+  // 调用filter_manager_callbacks_的encodeHeader，即Connection Manager的encodeHeaders
   filter_manager_callbacks_.encodeHeaders(headers, modified_end_stream);
   maybeEndEncode(modified_end_stream);
 
@@ -1238,6 +1248,7 @@ void FilterManager::encodeData(ActiveStreamEncoderFilter* filter, Buffer::Instan
   auto trailers_added_entry = encoder_filters_.end();
 
   const bool trailers_exists_at_start = filter_manager_callbacks_.responseTrailers().has_value();
+  // 遍历encoder filters
   for (; entry != encoder_filters_.end(); entry++) {
     if ((*entry)->skipFilter()) {
       continue;

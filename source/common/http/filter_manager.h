@@ -83,6 +83,7 @@ public:
 
 /**
  * Base class wrapper for both stream encoder and decoder filters.
+ * 基类用于stream encoder和decoder filters的封装
  *
  * This class is responsible for performing matching and updating match data when a match tree is
  * configured for the associated filter. When not using a match tree, only minimal overhead (i.e.
@@ -191,6 +192,7 @@ struct ActiveStreamFilterBase : public virtual StreamFilterCallbacks,
     StopAllWatermark,    // Iteration has stopped for all frame types, and following data should
                          // be buffered until high watermark is reached.
   };
+  // parent是Filter Manager
   FilterManager& parent_;
   IterationState iteration_state_;
 
@@ -213,6 +215,7 @@ struct ActiveStreamFilterBase : public virtual StreamFilterCallbacks,
 
 /**
  * Wrapper for a stream decoder filter.
+ * 一个stream decoder filter的wrapper
  */
 struct ActiveStreamDecoderFilter : public ActiveStreamFilterBase,
                                    public StreamDecoderFilterCallbacks,
@@ -690,6 +693,7 @@ public:
 
   // Http::FilterChainFactoryCallbacks
   Event::Dispatcher& dispatcher() override { return dispatcher_; }
+  // 各个filter的factory会调用这个函数将filter加入
   void addStreamDecoderFilter(StreamDecoderFilterSharedPtr filter) override {
     addStreamDecoderFilterWorker(filter, nullptr, false);
     filters_.push_back(filter.get());
@@ -843,6 +847,7 @@ public:
   /**
    * If end_stream is true, marks encoding as complete. This is a noop if end_stream is false.
    * @param end_stream whether encoding is complete.
+   * 如果end_stream为true，将encoding标记为complete，如果end_stream为false，则这是一个noop
    */
   void maybeEndEncode(bool end_stream);
 

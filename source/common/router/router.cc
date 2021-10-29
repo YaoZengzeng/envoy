@@ -829,6 +829,7 @@ Http::FilterMetadataStatus Filter::decodeMetadata(Http::MetadataMap& metadata_ma
 }
 
 void Filter::setDecoderFilterCallbacks(Http::StreamDecoderFilterCallbacks& callbacks) {
+  // 设置decoder filter的callback
   callbacks_ = &callbacks;
   // As the decoder filter only pushes back via watermarks once data has reached
   // it, it can latch the current buffer limit and does not need to update the
@@ -878,6 +879,7 @@ void Filter::maybeDoShadowing() {
 
 void Filter::onRequestComplete() {
   // This should be called exactly once, when the downstream request has been received in full.
+  // 这应该只被调用一次，当downstream request已经被完整收到的时候
   ASSERT(!downstream_end_stream_);
   downstream_end_stream_ = true;
   Event::Dispatcher& dispatcher = callbacks_->dispatcher();
@@ -1328,6 +1330,8 @@ void Filter::onUpstreamHeaders(uint64_t response_code, Http::ResponseHeaderMapPt
 
   // Check if this upstream request was already retried, for instance after
   // hitting a per try timeout. Don't retry it if we already have.
+  // 检查这个upstream request是否已经重试了，比如在到达了一个per try timeout
+  // 不要再重试了，如果我们已经有了的话
   if (retry_state_) {
     if (upstream_request.retried()) {
       // We already retried this request (presumably for a per try timeout) so
@@ -1392,12 +1396,16 @@ void Filter::onUpstreamHeaders(uint64_t response_code, Http::ResponseHeaderMapPt
 
   // Only send upstream service time if we received the complete request and this is not a
   // premature response.
+  // 只有在我们接收完整的请求并且这不是一个早产的response的时候，我们才发送service time
   if (DateUtil::timePointValid(downstream_request_complete_time_)) {
     Event::Dispatcher& dispatcher = callbacks_->dispatcher();
+    // 当前时间就是接收到请求的时间
     MonotonicTime response_received_time = dispatcher.timeSource().monotonicTime();
     std::chrono::milliseconds ms = std::chrono::duration_cast<std::chrono::milliseconds>(
         response_received_time - downstream_request_complete_time_);
+    // 如果不压制envoy headers
     if (!config_.suppress_envoy_headers_) {
+      // 设置upstream service的处理事件，包括从upstream到本地的网络延时
       headers->setEnvoyUpstreamServiceTime(ms.count());
     }
   }
@@ -1435,6 +1443,8 @@ void Filter::onUpstreamHeaders(uint64_t response_code, Http::ResponseHeaderMapPt
     onUpstreamComplete(upstream_request);
   }
 
+  // 修改后再将header进行编码
+  // 最终调用的是filter manager的encodeHeaders
   callbacks_->encodeHeaders(std::move(headers), end_stream,
                             StreamInfo::ResponseCodeDetails::get().ViaUpstream);
 }
@@ -1446,6 +1456,7 @@ void Filter::onUpstreamData(Buffer::Instance& data, UpstreamRequest& upstream_re
   // streams.
   ASSERT(upstream_requests_.size() == 1);
   if (end_stream) {
+    // 如果end_stream为true，则表示stream结束
     // gRPC request termination without trailers is an error.
     if (upstream_request.grpcRqSuccessDeferred()) {
       upstream_request.upstreamHost()->stats().rq_error_.inc();
@@ -1453,6 +1464,7 @@ void Filter::onUpstreamData(Buffer::Instance& data, UpstreamRequest& upstream_re
     onUpstreamComplete(upstream_request);
   }
 
+  // 最终调用ConnectionManagerImpl::ActiveStream::encodeData
   callbacks_->encodeData(data, end_stream);
 }
 
@@ -1486,6 +1498,7 @@ void Filter::onUpstreamComplete(UpstreamRequest& upstream_request) {
   if (!downstream_end_stream_) {
     upstream_request.resetStream();
   }
+  // 在streamInfo中设置upstreamTiming
   callbacks_->streamInfo().setUpstreamTiming(final_upstream_request_->upstreamTiming());
 
   Event::Dispatcher& dispatcher = callbacks_->dispatcher();

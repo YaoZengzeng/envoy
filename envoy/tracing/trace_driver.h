@@ -53,6 +53,7 @@ using CustomTagMap = absl::flat_hash_map<std::string, CustomTagConstSharedPtr>;
 
 /**
  * Tracing configuration, it carries additional data needed to populate the span.
+ * Tracing的配置，它携带额外的需要的数据用于填充span
  */
 class Config {
 public:

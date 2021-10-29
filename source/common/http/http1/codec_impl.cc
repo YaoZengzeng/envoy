@@ -132,6 +132,7 @@ void ResponseEncoderImpl::encode100ContinueHeaders(const ResponseHeaderMap& head
   encodeHeaders(headers, false);
 }
 
+// 真正将header写入连接
 void StreamEncoderImpl::encodeHeadersBase(const RequestOrResponseHeaderMap& headers,
                                           absl::optional<uint64_t> status, bool end_stream,
                                           bool bodiless_request) {

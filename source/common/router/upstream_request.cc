@@ -181,6 +181,7 @@ void UpstreamRequest::decodeHeaders(Http::ResponseHeaderMapPtr&& headers, bool e
     paused_for_connect_ = false;
   }
 
+  // 增加一些定制的headers
   parent_.onUpstreamHeaders(response_code, std::move(headers), *this, end_stream);
 }
 
@@ -190,6 +191,7 @@ void UpstreamRequest::decodeData(Buffer::Instance& data, bool end_stream) {
   resetPerTryIdleTimer();
   maybeEndDecode(end_stream);
   stream_info_.addBytesReceived(data.length());
+  // 收到Data之后也传给onUpstreamData
   parent_.onUpstreamData(data, *this, end_stream);
 }
 

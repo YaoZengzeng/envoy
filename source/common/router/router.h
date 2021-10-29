@@ -548,6 +548,7 @@ private:
   std::list<UpstreamRequestPtr> upstream_requests_;
   // Tracks which upstream request "wins" and will have the corresponding
   // response forwarded downstream
+  // 追踪那个upstream request赢了并且会有相应的response转发到donwstream
   UpstreamRequest* final_upstream_request_;
   bool grpc_request_{};
   bool exclude_http_code_stats_ = false;
