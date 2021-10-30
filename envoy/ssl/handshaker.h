@@ -58,6 +58,7 @@ using HandshakerFactoryCb =
     std::function<HandshakerSharedPtr(bssl::UniquePtr<SSL>, int, HandshakeCallbacks*)>;
 
 // Callback for modifying an SSL_CTX.
+// 回调函数，用于修改一个SSL_CTX
 using SslCtxCb = std::function<void(SSL_CTX*)>;
 
 class HandshakerFactoryContext {

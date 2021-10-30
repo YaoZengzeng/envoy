@@ -117,6 +117,7 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
         Network::Connection& connection = *data.connection_;
         // 将连接池和连接数据作为参数传入
         auto client = std::make_unique<ActiveClient>(*pool, data);
+        // 当connection的状态为Closed时，则也返回nullptr
         if (connection.state() == Network::Connection::State::Closed) {
           return nullptr;
         }

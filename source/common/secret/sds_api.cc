@@ -68,6 +68,7 @@ void SdsApi::onWatchUpdate() {
     const uint64_t new_hash = next_hash;
     if (new_hash != files_hash_) {
       resolveSecret(files);
+      // 运行callbacks
       update_callback_manager_.runCallbacks();
       files_hash_ = new_hash;
     }

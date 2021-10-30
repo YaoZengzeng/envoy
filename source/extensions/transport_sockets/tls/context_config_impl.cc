@@ -256,13 +256,17 @@ void ContextConfigImpl::setSecretUpdateCallback(std::function<void()> callback) 
   for (const auto& tls_certificate_provider : tls_certificate_providers_) {
     tc_update_callback_handles_.push_back(
         tls_certificate_provider->addUpdateCallback([this, callback]() {
+          // 在tls_certificate_provider中添加回调函数
+          // 清空tls_certificate_configs_
           tls_certificate_configs_.clear();
           for (const auto& tls_certificate_provider : tls_certificate_providers_) {
             auto* secret = tls_certificate_provider->secret();
             if (secret != nullptr) {
+              // 只有secret不为nullptr才会将它加入tls_certificate_configs_
               tls_certificate_configs_.emplace_back(*secret, factory_context_, api_);
             }
           }
+          // 运行callback
           callback();
         }));
   }
@@ -272,6 +276,9 @@ void ContextConfigImpl::setSecretUpdateCallback(std::function<void()> callback) 
       // ContextConfigImpl::validation_context_config_ with a combined certificate validation
       // context. The combined certificate validation context is created by merging new secret
       // into default_cvc_.
+      // 一旦certificate_validation_context_provider_接受到新的secret，这个回调函数会更新
+      // ContextConfigImpl::validation_context_config_用combined certificate validation context
+      // combined certificate validation context通过将新的secret合入default_cvc_创建
       cvc_update_callback_handle_ =
           certificate_validation_context_provider_->addUpdateCallback([this, callback]() {
             validation_context_config_ = getCombinedValidationContextConfig(

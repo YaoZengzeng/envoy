@@ -359,6 +359,7 @@ ClientSslSocketFactory::ClientSslSocketFactory(Envoy::Ssl::ClientContextConfigPt
       config_(std::move(config)),
       // 构建ssl_ctx_
       ssl_ctx_(manager_.createSslClientContext(stats_scope_, *config_, nullptr)) {
+  // 设置SecretUpdateCallback
   config_->setSecretUpdateCallback([this]() { onAddOrUpdateSecret(); });
 }
 

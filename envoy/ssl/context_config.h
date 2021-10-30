@@ -28,6 +28,8 @@ public:
    * The list of supported protocols exposed via ALPN. Client connections will send these
    * protocols to the server. Server connections will use these protocols to select the next
    * protocol if the client supports ALPN.
+   * 通过ALPN暴露的一系列支持的协议，Client会发送这些协议到server，Server connections会使用这些协议
+   * 选择下一个协议，如果client支持ALPN
    */
   virtual const std::string& alpnProtocols() const PURE;
 
@@ -77,11 +79,13 @@ public:
    * @param callback callback that is executed by context config.
    * 增加secret callback到context config中，当使用动态的secrets并且从SDS server下载了新的secrets
    * 这个callback就会调用用于更新SSL context
+   * @参数callback由context config执行
    */
   virtual void setSecretUpdateCallback(std::function<void()> callback) PURE;
 
   /**
    * @return a callback which can be used to create Handshaker instances.
+   * @返回一个回调函数，可以用于创建Handshaker
    */
   virtual HandshakerFactoryCb createHandshaker() const PURE;
 
@@ -92,6 +96,7 @@ public:
 
   /**
    * @return a callback for configuring an SSL_CTX before use.
+   * @返回一个回调函数用于配置SSL_CTX，在使用之前
    */
   virtual SslCtxCb sslctxCb() const PURE;
 };

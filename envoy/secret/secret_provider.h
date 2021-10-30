@@ -14,6 +14,7 @@ namespace Secret {
 
 /**
  * A secret provider for each kind of secret.
+ * 对于每种secret的secret provider
  */
 template <class SecretType> class SecretProvider {
 public:
@@ -21,6 +22,7 @@ public:
 
   /**
    * @return the secret. Returns nullptr if the secret is not ready.
+   * @返回secret，如果secret不为ready，则返回nullptr
    */
   virtual const SecretType* secret() const PURE;
 
@@ -36,8 +38,10 @@ public:
 
   /**
    * Add secret update callback into secret provider.
+   * 增加secret update callback到secret provider
    * It is safe to call this method by main thread and callback is safe to be invoked
    * on main thread.
+   * 在main thread调用这个方法是安全的，同时在main thread调用callback也是安全的
    * @param callback callback that is executed by secret provider.
    * @return CallbackHandle the handle which can remove that update callback.
    */

@@ -45,6 +45,7 @@ struct SdsApiStats {
 
 /**
  * SDS API implementation that fetches secrets from SDS server via Subscription.
+ * SDS API的实现，通过Subscription从SDS server拉取secrets
  */
 class SdsApi : public Envoy::Config::SubscriptionBase<
                    envoy::extensions::transport_sockets::tls::v3::Secret> {
@@ -128,6 +129,7 @@ using GenericSecretSdsApiSharedPtr = std::shared_ptr<GenericSecretSdsApi>;
 
 /**
  * TlsCertificateSdsApi implementation maintains and updates dynamic TLS certificate secrets.
+ * TlsCertificateSdsApi的实现维护并且更新动态的TLS certificate secrets
  */
 class TlsCertificateSdsApi : public SdsApi, public TlsCertificateConfigProvider {
 public:
@@ -169,6 +171,7 @@ public:
     if (secret()) {
       callback();
     }
+    // 将callback加入到update_callback_manager_
     return update_callback_manager_.add(callback);
   }
   const Init::Target* initTarget() override { return &init_target_; }
@@ -207,6 +210,7 @@ private:
   TlsCertificatePtr sds_tls_certificate_secrets_;
   // TlsCertificate after reloading. Path based certificates are inlined for
   // future read consistency.
+  // 重载之后的TlsCertificate，对于后面的读一致性，基于路径的证书已经inlined
   TlsCertificatePtr resolved_tls_certificate_secrets_;
 };
 
@@ -383,6 +387,7 @@ private:
 
 /**
  * GenericSecretSdsApi implementation maintains and updates dynamic generic secret.
+ * GenericSecretSdsApi的实现维护并且更新动态的generic secret
  */
 class GenericSecretSdsApi : public SdsApi, public GenericSecretConfigProvider {
 public:
