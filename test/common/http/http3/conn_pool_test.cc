@@ -68,6 +68,16 @@ public:
   ConnectionPool::InstancePtr pool_;
 };
 
+class MockQuicClientTransportFactory : public Quic::QuicClientTransportSocketFactory {
+public:
+  MockQuicClientTransportSocketFactory(
+      Ssl::ClientContextConfigPtr config,
+      Server::Configuration::TransportSocketFactoryContext& factory_context)
+      : Quic::QuicClientTransportSocketFactory(config, factory_context) {}
+
+  MOCK_METHOD(Envoy::Ssl::ClientContextSharedPtr, sslCtx(), ());
+};
+
 TEST_F(Http3ConnPoolImplTest, CreationWithoutSecretsLoaded) {
   std::unique_ptr<Ssl::MockClientContextConfig> config(new NiceMock<Ssl::MockClientContextConfig>);
   EXPECT_CALL(*config, isReady()).WillRepeatedly(Return(false));
@@ -85,6 +95,24 @@ TEST_F(Http3ConnPoolImplTest, CreationWithoutSecretsLoaded) {
                        transport_options, state_, simTime(), quic_stat_names_, store_);
 
   EXPECT_EQ(static_cast<Http3ConnPoolImpl*>(pool.get())->instantiateActiveClient(), nullptr);
+}
+
+TEST_F(Http3ConnPoolImplTest, FailWithSecretsBecomeEmpty) {
+  MockQuicClientTransportSocketFactory factory(new MockQuicClientTransportFactory(std::unique_ptr<Envoy::Ssl::ClientContextConfig>(new NiceMock<Ssl::MockClientContextConfig>), context_));
+
+  Ssl::ClientContextSharedPtr ssl_context(new Ssl::MockClientContext());
+  EXPECT_CALL(factory, sslCtx()).WillOnce(Return(ssl_context)).WillOnce(Return(nullptr)).WillRepeatedly(Return(ssl_context));
+
+  EXPECT_CALL(mockHost(), address()).WillRepeatedly(Return(test_address_));
+  EXPECT_CALL(mockHost(), transportSocketFactory()).WillRepeatedly(testing::ReturnRef(factory));
+  new Event::MockSchedulableCallback(&dispatcher_);
+  Network::ConnectionSocket::OptionsSharedPtr options;
+  Network::TransportSocketOptionsConstSharedPtr transport_options;
+  ConnectionPool::InstancePtr pool =
+      allocateConnPool(dispatcher_, random_, host_, Upstream::ResourcePriority::Default, options,
+                       transport_options, state_, simTime(), quic_stat_names_, store_);
+
+  EXPECT_EQ(static_cast<Http3ConnPoolImpl*>(pool.get())->instantiateActiveClient(), nullptr);  
 }
 
 TEST_F(Http3ConnPoolImplTest, CreationWithBufferLimits) {
