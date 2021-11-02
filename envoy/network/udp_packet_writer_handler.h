@@ -39,6 +39,7 @@ public:
 
   /**
    * @brief Sends a packet via given UDP socket with specific source address.
+   * 通过给定的，有着特定源地址的UDP socket将一个packet发出
    *
    * @param buffer points to the buffer containing the packet
    * @param local_ip is the source address to be used to send. If it is null,

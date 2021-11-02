@@ -22,6 +22,7 @@ quic::WriteResult convertToQuicWriteResult(Api::IoCallUint64Result& result) {
 } // namespace
 
 EnvoyQuicPacketWriter::EnvoyQuicPacketWriter(Network::UdpPacketWriterPtr envoy_udp_packet_writer)
+    // 仅仅只是给envoy_udp_packet_writer_赋值
     : envoy_udp_packet_writer_(std::move(envoy_udp_packet_writer)) {}
 
 quic::WriteResult EnvoyQuicPacketWriter::WritePacket(const char* buffer, size_t buffer_len,

@@ -125,6 +125,7 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
       },
       // 创建codec client
       // ActiveClient在构建的时候会调用如下函数
+      // 上面的函数创建连接，这里的函数使用连接构建codec
       [](Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase* pool) {
         CodecClientPtr codec{new CodecClientProd(CodecType::HTTP3, std::move(data.connection_),
                                                  data.host_description_, pool->dispatcher(),

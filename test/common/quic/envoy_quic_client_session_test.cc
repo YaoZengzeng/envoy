@@ -76,12 +76,14 @@ public:
                                                         12345)),
         self_addr_(Network::Utility::getAddressWithPort(*Network::Utility::getIpv6LoopbackAddress(),
                                                         54321)),
+        // 构建EnvoyQuicClientConnection
         quic_connection_(new TestEnvoyQuicClientConnection(
             quic::test::TestConnectionId(), connection_helper_, alarm_factory_, writer_,
             quic_version_, *dispatcher_, createConnectionSocket(peer_addr_, self_addr_, nullptr))),
         crypto_config_(std::make_shared<quic::QuicCryptoClientConfig>(
             quic::test::crypto_test_utils::ProofVerifierForTesting())),
         quic_stat_names_(store_.symbolTable()),
+        // 构建envoy_quic_session_
         envoy_quic_session_(
             quic_config_, quic_version_,
             std::unique_ptr<TestEnvoyQuicClientConnection>(quic_connection_),
@@ -97,6 +99,7 @@ public:
 
     time_system_.advanceTimeWait(std::chrono::milliseconds(1));
     ON_CALL(writer_, WritePacket(_, _, _, _, _))
+        // 返回的Write Result总是为OK
         .WillByDefault(testing::Return(quic::WriteResult(quic::WRITE_STATUS_OK, 1)));
   }
 
@@ -105,6 +108,7 @@ public:
     setQuicConfigWithDefaultValues(envoy_quic_session_.config());
     envoy_quic_session_.OnConfigNegotiated();
     envoy_quic_session_.addConnectionCallbacks(network_connection_callbacks_);
+    // envoy_quic_session_设置stats
     envoy_quic_session_.setConnectionStats(
         {read_total_, read_current_, write_total_, write_current_, nullptr, nullptr});
     EXPECT_EQ(&read_total_, &quic_connection_->connectionStats().read_total_);
@@ -121,6 +125,7 @@ public:
 
   EnvoyQuicClientStream& sendGetRequest(Http::ResponseDecoder& response_decoder,
                                         Http::StreamCallbacks& stream_callbacks) {
+    // 构建stream
     auto& stream =
         dynamic_cast<EnvoyQuicClientStream&>(http_connection_.newStream(response_decoder));
     stream.getStream().addCallbacks(stream_callbacks);
@@ -128,6 +133,7 @@ public:
     std::string host("www.abc.com");
     Http::TestRequestHeaderMapImpl request_headers{
         {":authority", host}, {":method", "GET"}, {":path", "/"}};
+    // 对stream进行编码
     const auto result = stream.encodeHeaders(request_headers, true);
     ASSERT(result.ok());
     return stream;
@@ -140,6 +146,7 @@ protected:
   EnvoyQuicConnectionHelper connection_helper_;
   EnvoyQuicAlarmFactory alarm_factory_;
   quic::ParsedQuicVersionVector quic_version_;
+  // Mock的Packet Writer
   testing::NiceMock<quic::test::MockPacketWriter> writer_;
   Network::Address::InstanceConstSharedPtr peer_addr_;
   Network::Address::InstanceConstSharedPtr self_addr_;
@@ -149,6 +156,7 @@ protected:
   TestQuicCryptoClientStreamFactory crypto_stream_factory_;
   Stats::IsolatedStoreImpl store_;
   QuicStatNames quic_stat_names_;
+  // EnvoyQuicClientSession，类比于Network::ClientConnection
   EnvoyQuicClientSession envoy_quic_session_;
   Network::MockConnectionCallbacks network_connection_callbacks_;
   Http::MockServerConnectionCallbacks http_connection_callbacks_;
@@ -158,6 +166,7 @@ protected:
   testing::StrictMock<Stats::MockGauge> write_current_;
   Http::Http3::CodecStats stats_;
   envoy::config::core::v3::Http3ProtocolOptions http3_options_;
+  // QuicHttpClientConnectionImpl类比于Http::ClientConnection
   QuicHttpClientConnectionImpl http_connection_;
 };
 
@@ -171,6 +180,7 @@ TEST_F(EnvoyQuicClientSessionTest, NewStream) {
   headers.OnHeader(":status", "200");
   headers.OnHeaderBlockEnd(/*uncompressed_header_bytes=*/0, /*compressed_header_bytes=*/0);
   // Response headers should be propagated to decoder.
+  // Response headers应该被传播到decoder
   EXPECT_CALL(response_decoder, decodeHeaders_(_, /*end_stream=*/true))
       .WillOnce(Invoke([](const Http::ResponseHeaderMapPtr& decoded_headers, bool) {
         EXPECT_EQ("200", decoded_headers->getStatusValue());
@@ -180,6 +190,7 @@ TEST_F(EnvoyQuicClientSessionTest, NewStream) {
 
 TEST_F(EnvoyQuicClientSessionTest, PacketLimits) {
   // We always allow for reading packets, even if there's no stream.
+  // 我们总是期望读取packets，即使没有stream
   EXPECT_EQ(0, envoy_quic_session_.GetNumActiveStreams());
   EXPECT_EQ(16, envoy_quic_session_.numPacketsExpectedPerEventLoop());
 
@@ -198,6 +209,7 @@ TEST_F(EnvoyQuicClientSessionTest, PacketLimits) {
       }));
   stream.OnStreamHeaderList(/*fin=*/false, headers.uncompressed_header_bytes(), headers);
   // With one stream, still read 16 packets.
+  // 有一个stream，依然读取16个包
   EXPECT_EQ(1, envoy_quic_session_.GetNumActiveStreams());
   EXPECT_EQ(16, envoy_quic_session_.numPacketsExpectedPerEventLoop());
 
@@ -208,12 +220,14 @@ TEST_F(EnvoyQuicClientSessionTest, PacketLimits) {
       }));
   stream2.OnStreamHeaderList(/*fin=*/false, headers.uncompressed_header_bytes(), headers);
   // With 2 streams, read 32 packets.
+  // 有两个streams，读取32个包
   EXPECT_EQ(2, envoy_quic_session_.GetNumActiveStreams());
   EXPECT_EQ(32, envoy_quic_session_.numPacketsExpectedPerEventLoop());
 
   EXPECT_CALL(*quic_connection_,
               SendConnectionClosePacket(quic::QUIC_NO_ERROR, _, "Closed by application"));
   EXPECT_CALL(network_connection_callbacks_, onEvent(Network::ConnectionEvent::LocalClose));
+  // 关闭envoy session
   envoy_quic_session_.close(Network::ConnectionCloseType::NoFlush);
 }
 
@@ -226,6 +240,7 @@ TEST_F(EnvoyQuicClientSessionTest, OnResetFrame) {
   quic::QuicStreamId stream_id = stream.id();
   quic::QuicRstStreamFrame rst1(/*control_frame_id=*/1u, stream_id,
                                 quic::QUIC_ERROR_PROCESSING_STREAM, /*bytes_written=*/0u);
+  // 收到OnResetStream
   EXPECT_CALL(stream_callbacks, onResetStream(Http::StreamResetReason::RemoteReset, _));
   envoy_quic_session_.OnRstStream(rst1);
 
@@ -244,6 +259,7 @@ TEST_F(EnvoyQuicClientSessionTest, SendResetFrame) {
   quic::QuicStreamId stream_id = stream.id();
   EXPECT_CALL(stream_callbacks, onResetStream(Http::StreamResetReason::LocalReset, _));
   EXPECT_CALL(*quic_connection_, SendControlFrame(_));
+  // 发送Reset Stream
   envoy_quic_session_.ResetStream(stream_id, quic::QUIC_ERROR_PROCESSING_STREAM);
 
   EXPECT_EQ(
@@ -302,6 +318,7 @@ TEST_F(EnvoyQuicClientSessionTest, HandshakeTimesOutWithActiveStream) {
               SendConnectionClosePacket(quic::QUIC_HANDSHAKE_FAILED, _, "fake handshake time out"));
   EXPECT_CALL(network_connection_callbacks_, onEvent(Network::ConnectionEvent::LocalClose));
   EXPECT_CALL(stream_callbacks, onResetStream(Http::StreamResetReason::ConnectionFailure, _));
+  // 握手超时
   envoy_quic_session_.OnStreamError(quic::QUIC_HANDSHAKE_FAILED, "fake handshake time out");
   EXPECT_EQ(Network::Connection::State::Closed, envoy_quic_session_.state());
   EXPECT_TRUE(stream.write_side_closed() && stream.reading_stopped());

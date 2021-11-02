@@ -195,6 +195,7 @@ void Filter::initialize(Network::ReadFilterCallbacks& callbacks, bool set_connec
   // Need to disable reads so that we don't write to an upstream that might fail
   // in onData(). This will get re-enabled when the upstream connection is
   // established.
+  // 需要禁止读，这样我们就不会写入可能会在onData失败的upstream，当上游连接建立的时候，会re-enabled
   read_callbacks_->connection().readDisable(true);
 
   config_->stats().downstream_cx_total_.inc();

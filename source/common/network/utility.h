@@ -42,7 +42,9 @@ public:
   /**
    * Consume the packet read out of the socket with the information from UDP
    * header.
+   * 处理读取自socket的包，信息位于UDP header中
    * @param local_address is the destination address in the UDP header.
+   * @参数local_address是UDP header的目的地址
    * @param peer_address is the source address in the UDP header.
    * @param buffer contains the packet read.
    * @param receive_time is the time when the packet is read.
@@ -53,6 +55,7 @@ public:
 
   /**
    * Called whenever datagrams are dropped due to overflow or truncation.
+   * 当数据包因为overflow或或者truncation丢弃的时候被调用
    * @param dropped supplies the number of dropped datagrams.
    */
   virtual void onDatagramsDropped(uint32_t dropped) PURE;

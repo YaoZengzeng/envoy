@@ -171,6 +171,7 @@ CodecClientProd::CodecClientProd(CodecType type, Network::ClientConnectionPtr&& 
                                  Upstream::HostDescriptionConstSharedPtr host,
                                  Event::Dispatcher& dispatcher,
                                  Random::RandomGenerator& random_generator)
+    // 将connection作为参数传入，最后就变为后面使用的connection_参数
     : CodecClient(type, std::move(connection), host, dispatcher) {
   switch (type) {
   // 根据类型，分别实现HTTP1, HTTP2, HTTP3
@@ -190,6 +191,7 @@ CodecClientProd::CodecClientProd(CodecType type, Network::ClientConnectionPtr&& 
   case CodecType::HTTP3: {
 #ifdef ENVOY_ENABLE_QUIC
     // 首先构建quic session
+    // 将client network connection转换为EnvoyQuicClientSession
     auto& quic_session = dynamic_cast<Quic::EnvoyQuicClientSession&>(*connection_);
     // 再用quic session创建QuicHttpClient
     codec_ = std::make_unique<Quic::QuicHttpClientConnectionImpl>(

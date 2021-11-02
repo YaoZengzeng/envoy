@@ -88,9 +88,11 @@ public:
 
   /**
    * Write data to the connection bypassing filter chain.
+   * 将数据写入连接，bypass掉filter chain
    *
    * I.e., consider a scenario where iteration over the filter chain is stopped at some point
    * and later is resumed via a call to WriteFilterCallbacks::injectWriteDataToFilterChain().
+   * 考虑如下场景，当遍历filter chain并且停留在中间某个节点，之后继续通过调用WriteFilterCallbacks::injectionWriteDataToFilterChain()
    *
    * @param data supplies the data to write to the connection.
    * @param end_stream supplies whether this is the last byte to write on the connection.

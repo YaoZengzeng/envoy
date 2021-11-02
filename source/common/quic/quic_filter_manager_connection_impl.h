@@ -45,6 +45,7 @@ public:
   void addBytesSentCallback(Network::Connection::BytesSentCb /*cb*/) override {
     // TODO(danzh): implement to support proxy. This interface is only called from
     // TCP proxy code.
+    // 实现支持proxy，这个接口现在只被TCP proxy代码调用
     NOT_REACHED_GCOVR_EXCL_LINE;
   }
   void enableHalfClose(bool enabled) override;
@@ -56,7 +57,9 @@ public:
     // No-op. TCP_NODELAY doesn't apply to UDP.
   }
   // Neither readDisable nor detectEarlyCloseWhenReadDisabled are supported for QUIC.
+  // QUIC对于readDisable或者detectEarlyCloseWhenReadDisabled都不支持
   // Crash in debug mode if they are called.
+  // 如果它们在debug模式被调用，就会导致crash
   void readDisable(bool /*disable*/) override { ASSERT(false); }
   void detectEarlyCloseWhenReadDisabled(bool /*value*/) override { ASSERT(false); }
   bool readEnabled() const override { return true; }
@@ -78,6 +81,7 @@ public:
       ENVOY_CONN_LOG(error, "Quic connection has been detached.", *this);
       return;
     }
+    // 设置连接的stats
     network_connection_->setConnectionStats(stats);
   }
   Ssl::ConnectionInfoConstSharedPtr ssl() const override;
@@ -156,6 +160,7 @@ protected:
   virtual const quic::QuicConnection* quicConnection() const PURE;
   virtual quic::QuicConnection* quicConnection() PURE;
 
+  // 这个值其实在QuicFilterManagerConnectionImpl中
   QuicNetworkConnection* network_connection_{nullptr};
 
   OptRef<Http::Http3::CodecStats> codec_stats_;

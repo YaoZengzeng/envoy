@@ -22,6 +22,7 @@ public:
   virtual ~QuicNetworkConnection();
 
   // Called by EnvoyQuicSession::setConnectionStats().
+  // 设置连接的stats
   void setConnectionStats(const Network::Connection::ConnectionStats& stats) {
     connection_stats_ = std::make_unique<Network::Connection::ConnectionStats>(stats);
   }

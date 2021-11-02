@@ -96,12 +96,14 @@ protected:
   // QuicFilterManagerConnectionImpl
   bool hasDataToWrite() override;
   // Used by base class to access quic connection after initialization.
+  // 由基类使用，在初始化之后访问quic connection
   const quic::QuicConnection* quicConnection() const override;
   quic::QuicConnection* quicConnection() override;
 
 private:
   // These callbacks are owned by network filters and quic session should outlive
   // them.
+  // 这些回调函数由network filter所有并且quic session应比它们活得长
   Http::ConnectionCallbacks* http_connection_callbacks_{nullptr};
   // TODO(danzh) deprecate this field once server_id() is made const.
   const std::string host_name_;

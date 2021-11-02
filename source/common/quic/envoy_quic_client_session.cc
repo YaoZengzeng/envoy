@@ -33,11 +33,14 @@ EnvoyQuicClientSession::~EnvoyQuicClientSession() {
 absl::string_view EnvoyQuicClientSession::requestedServerName() const { return host_name_; }
 
 void EnvoyQuicClientSession::connect() {
+  // 动态类型转换为EnvoyQuicClientConnection
+  // 这个netwokr_connection_其实是在 QuicFilterManagerConnectionImpl 中
   dynamic_cast<EnvoyQuicClientConnection*>(network_connection_)
       ->setUpConnectionSocket(
           *static_cast<EnvoyQuicClientConnection*>(connection())->connectionSocket(), *this);
   // Start version negotiation and crypto handshake during which the connection may fail if server
   // doesn't support the one and only supported version.
+  // 启动版本协商以及加密握手，连接可能会失败，如果server不支持的当前仅支持的版本
   CryptoConnect();
 }
 
@@ -52,6 +55,7 @@ void EnvoyQuicClientSession::Initialize() {
   // 初始化父类QuicSpdyClientSession
   quic::QuicSpdyClientSession::Initialize();
   initialized_ = true;
+  // 在network connection中设置envoy connection
   network_connection_->setEnvoyConnection(*this);
 }
 

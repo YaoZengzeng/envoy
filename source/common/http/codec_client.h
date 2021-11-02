@@ -120,6 +120,7 @@ public:
    */
   RequestEncoder& newStream(ResponseDecoder& response_decoder);
 
+  // 设置network stats
   void setConnectionStats(const Network::Connection::ConnectionStats& stats) {
     connection_->setConnectionStats(stats);
   }

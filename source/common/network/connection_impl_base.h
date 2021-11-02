@@ -13,7 +13,9 @@ class ConnectionImplBase : public FilterManagerConnection,
 public:
   /**
    * Add a connection id to a hash key
+   * 增加一个连接id到一个hash key中
    * @param hash_key the current hash key -- the function will only append to this vector
+   * @参数hash_key是当前的hash key -- 这个函数会扩展这个vector
    * @param connection_id the 64-bit connection id
    */
   static void addIdToHashKey(std::vector<uint8_t>& hash_key, uint64_t connection_id);

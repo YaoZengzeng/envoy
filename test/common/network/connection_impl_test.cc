@@ -714,6 +714,7 @@ TEST_P(ConnectionImplTest, ReadDisable) {
 
 // The HTTP/1 codec handles pipelined connections by relying on readDisable(false) resulting in the
 // subsequent request being dispatched. Regression test this behavior.
+// HTTP/1的编解码器处理pipelined连接，依赖于readDisable(false)，导致后续的请求被分发，回归测试覆盖这个场景
 TEST_P(ConnectionImplTest, ReadEnableDispatches) {
   setUpBasicConnection();
   connect();

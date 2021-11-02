@@ -36,6 +36,7 @@ enum class FilterStatus {
 
 /**
  * Callbacks used by individual filter instances to communicate with the filter manager.
+ * 由单个的filter instances使用的回调函数和filter manager进行交互
  */
 class NetworkFilterCallbacks {
 public:
@@ -112,6 +113,7 @@ using WriteFilterSharedPtr = std::shared_ptr<WriteFilter>;
 
 /**
  * Callbacks used by individual read filter instances to communicate with the filter manager.
+ * 由单个的read filter实例使用的Callbacks，用来和filter manager进行交互
  */
 class ReadFilterCallbacks : public virtual NetworkFilterCallbacks {
 public:
@@ -191,6 +193,8 @@ public:
    * called by the filter manager a single time when the filter is first registered. Thus, any
    * construction that requires the backing connection should take place in the context of this
    * function.
+   * 初始化read filter callbacks用于和filter manager进行交互，它会由filter manager调用一次，当filter第一次注册的时候
+   * 因此，任何需要backing connection的构造，需要在这个函数的上下文中发生
    *
    * IMPORTANT: No outbound networking or complex processing should be done in this function.
    *            That should be done in the context of onNewConnection() if needed.

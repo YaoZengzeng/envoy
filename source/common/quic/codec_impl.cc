@@ -65,6 +65,7 @@ QuicHttpClientConnectionImpl::QuicHttpClientConnectionImpl(
     Http::Http3::CodecStats& stats,
     const envoy::config::core::v3::Http3ProtocolOptions& http3_options,
     const uint32_t max_request_headers_kb, const uint32_t max_response_headers_count)
+    // 构建QuicHttpConnectionImplBase，再构建quic_client_session_
     : QuicHttpConnectionImplBase(session, stats), quic_client_session_(session) {
   session.setCodecStats(stats);
   session.setHttp3Options(http3_options);

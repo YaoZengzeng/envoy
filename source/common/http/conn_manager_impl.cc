@@ -150,8 +150,11 @@ void ConnectionManagerImpl::initializeReadFilterCallbacks(Network::ReadFilterCal
 
   read_callbacks_->connection().setDelayedCloseTimeout(config_.delayedCloseTimeout());
 
+  // 回调，设置连接的stats，在函数initializeReadFilterCallbacks中
   read_callbacks_->connection().setConnectionStats(
+       // 从downstream接收到的数据
       {stats_.named_.downstream_cx_rx_bytes_total_, stats_.named_.downstream_cx_rx_bytes_buffered_,
+       // 发送给donwstream的数据
        stats_.named_.downstream_cx_tx_bytes_total_, stats_.named_.downstream_cx_tx_bytes_buffered_,
        nullptr, &stats_.named_.downstream_cx_delayed_close_timeout_});
 }

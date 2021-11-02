@@ -813,6 +813,7 @@ HttpConnectionManagerFactory::createHttpConnectionManagerFactoryFromProto(
 
   Utility::Singletons singletons = Utility::createSingletons(context);
 
+  // 创建filter配置
   auto filter_config = Utility::createConfig(
       proto_config, context, *singletons.date_provider_, *singletons.route_config_provider_manager_,
       *singletons.scoped_routes_config_provider_manager_, *singletons.http_tracer_manager_,
@@ -820,6 +821,7 @@ HttpConnectionManagerFactory::createHttpConnectionManagerFactoryFromProto(
 
   // This lambda captures the shared_ptrs created above, thus preserving the
   // reference count.
+  // 这个lambda获取上面创建的shared_ptrs，因此保留引用计数
   // Keep in mind the lambda capture list **doesn't** determine the destruction order, but it's fine
   // as these captured objects are also global singletons.
   return [singletons, filter_config, &context, &read_callbacks,
@@ -834,6 +836,7 @@ HttpConnectionManagerFactory::createHttpConnectionManagerFactoryFromProto(
 
     // This factory creates a new ConnectionManagerImpl in the absence of its usual environment as
     // an L4 filter, so this factory needs to take a few actions.
+    // 这个工厂创建一个新的ConnectionManagerImpl，作为一个L4 filter，因此这个函数需要采取一些动作
 
     // When a new connection is creating its filter chain it hydrates the factory with a filter
     // manager which provides the ConnectionManager with its "read_callbacks".
@@ -842,6 +845,8 @@ HttpConnectionManagerFactory::createHttpConnectionManagerFactoryFromProto(
     // When the connection first calls onData on the ConnectionManager, the ConnectionManager
     // creates a codec. Here we force create a codec as onData will not be called.
     Buffer::OwnedImpl dummy;
+    // 当连接第一次调用ConnectionManager的onData的时候，ConnectionManager创建一个codec，因此我们直接创建
+    // 一个codec，因为onData不会被创建
     conn_manager->createCodec(dummy);
 
     return conn_manager;
