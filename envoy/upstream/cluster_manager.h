@@ -109,10 +109,13 @@ struct ClusterConnectivityState {
   // Tracks the number of active streams for this ClusterManager.
   uint32_t active_streams_{};
   // Tracks the available stream capacity if all connecting connections were connected.
+  // 最终可用的stream capacity，如果所有connecting connections都已经连接上的话
   //
   // For example, if an H2 connection is started with concurrent stream limit of 100, this
   // goes up by 100. If the connection is established and 2 streams are in use, it
   // would be reduced to 98 (as 2 of the 100 are not available).
+  // 比如，一个H2连接开始的concurrent stream limit是100，这个值就为100，如果连接建立并且两个stream正在使用
+  // 它会下降到98（因为100中的2个已经不可用了）
   //
   // Note that if more HTTP/2 streams have been established than are allowed by
   // a late-received SETTINGS frame, this MAY BE NEGATIVE.

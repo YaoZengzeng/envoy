@@ -184,6 +184,7 @@ public:
   void drainConnectionsImpl(DrainBehavior drain_behavior);
   const Upstream::HostConstSharedPtr& host() const { return host_; }
   // Called if this pool is likely to be picked soon, to determine if it's worth preconnecting.
+  // 调用如果一个pool可能很快被选择，用来决定是否值得preconnecting
   bool maybePreconnectImpl(float global_preconnect_ratio);
 
   // Closes and destroys all connections. This must be called in the destructor of

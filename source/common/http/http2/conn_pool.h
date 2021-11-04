@@ -14,6 +14,7 @@ namespace Http2 {
 
 /**
  * Implementation of an active client for HTTP/2
+ * 对于HTTP/2的一个active client实现
  */
 class ActiveClient : public MultiplexedActiveClientBase {
 public:
@@ -22,6 +23,7 @@ public:
                Upstream::Host::CreateConnectionData& data);
 };
 
+// allocateConnPool函数对于每个版本的HTTP实现都有，直接调用即可
 ConnectionPool::InstancePtr
 allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_generator,
                  Upstream::HostConstSharedPtr host, Upstream::ResourcePriority priority,

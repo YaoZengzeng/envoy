@@ -51,6 +51,7 @@ public:
 
 /**
  * An instance of a generic connection pool.
+ * 一个通用的连接池的实例
  */
 class Instance : public Envoy::ConnectionPool::Instance, public Event::DeferredDeletable {
 public:
@@ -58,22 +59,31 @@ public:
 
   /**
    * Determines whether the connection pool is actively processing any requests.
+   * 确定连接池是否正在积极地处理任何连接
    * @return true if the connection pool has any pending requests or any active requests.
+   * @返回true，如果连接池有任何的pending requests或者active requests
    */
   virtual bool hasActiveConnections() const PURE;
 
   /**
    * Create a new stream on the pool.
+   * 在池子上创建一个新的stream
    * @param response_decoder supplies the decoder events to fire when the response is
    *                         available.
+   * @参数response_decoder提供了decoder events用于触发，当response可得时
    * @param cb supplies the callbacks to invoke when the connection is ready or has failed. The
    *           callbacks may be invoked immediately within the context of this call if there is a
    *           ready connection or an immediate failure. In this case, the routine returns nullptr.
+   * @参数cb提供了callbacks用于调用，当连接ready或者失败，callbacks可能会被立即调用，在这个调用的上下文
+   * 如果有一个ready connection或者一个immediate failure，在这种情况下，这个routine返回nullptr
    * @return Cancellable* If no connection is ready, the callback is not invoked, and a handle
    *                      is returned that can be used to cancel the request. Otherwise, one of the
    *                      callbacks is called and the routine returns nullptr. NOTE: Once a callback
    *                      is called, the handle is no longer valid and any further cancellation
    *                      should be done by resetting the stream.
+   * @返回一个Cancellable*，如果没有连接处于ready，callback没被调用，以及一个handle被返回用于取消请求，否则
+   * 其中一个callbacks被调用并且routine返回nullptr，一旦callback被调用，handle不再合法并且后续的cancellation需要通过
+   * 重置stream来实现
    * @warning Do not call cancel() from the callbacks, as the request is implicitly canceled when
    *          the callbacks are called.
    */

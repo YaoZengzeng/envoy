@@ -179,6 +179,7 @@ uint64_t maxStreamsPerConnection(uint64_t max_streams_config) {
 MultiplexedActiveClientBase::MultiplexedActiveClientBase(HttpConnPoolImplBase& parent,
                                                          uint32_t max_concurrent_streams,
                                                          Stats::Counter& cx_total)
+    // 构建ActiveClient，但是没有CreateConnectionData
     : Envoy::Http::ActiveClient(
           parent, maxStreamsPerConnection(parent.host()->cluster().maxRequestsPerConnection()),
           max_concurrent_streams) {

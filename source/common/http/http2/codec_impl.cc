@@ -1644,11 +1644,13 @@ ClientConnectionImpl::ClientConnectionImpl(
     const envoy::config::core::v3::Http2ProtocolOptions& http2_options,
     const uint32_t max_response_headers_kb, const uint32_t max_response_headers_count,
     Nghttp2SessionFactory& http2_session_factory)
+    // 构建HTTP Connection Impl
     : ConnectionImpl(connection, stats, random_generator, http2_options, max_response_headers_kb,
                      max_response_headers_count),
       callbacks_(callbacks), enable_upstream_http2_flood_checks_(Runtime::runtimeFeatureEnabled(
                                  "envoy.reloadable_features.upstream_http2_flood_checks")) {
   ClientHttp2Options client_http2_options(http2_options);
+  // 构建session
   session_ = http2_session_factory.create(http2_callbacks_.callbacks(), base(),
                                           client_http2_options.options());
   http2_session_factory.init(session_, base(), http2_options);

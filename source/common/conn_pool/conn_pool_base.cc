@@ -145,6 +145,7 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
   // 如果我们处于连接的circuit-breaker limit，因为其他的upstreams已经有太多open connections
   // 但是这个upstream没有连接，总是创建一个，防止这个upstream的pending streams没法处理
   if (can_create_connection ||
+      // clients都为空才能创建或者resource manager允许创建
       (ready_clients_.empty() && busy_clients_.empty() && connecting_clients_.empty())) {
     ENVOY_LOG(debug, "creating a new connection");
     // 初始化Active Client，最终调用连接池创建的时候的client的构造函数
@@ -162,9 +163,10 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
     // 增加connecting capacity来反映这个连接能够服务的streams
     state_.incrConnectingAndConnectedStreamCapacity(client->effectiveConcurrentStreamLimit());
     connecting_stream_capacity_ += client->effectiveConcurrentStreamLimit();
-    // 将创建的client移入list
+    // 将创建的client移入相应状态的list中
     LinkedList::moveIntoList(std::move(client), owningList(client->state()));
     return can_create_connection ? ConnectionResult::CreatedNewConnection
+                                  // 能创建，但是有限制
                                  : ConnectionResult::CreatedButRateLimited;
   } else {
     ENVOY_LOG(trace, "not creating a new connection: connection constrained");

@@ -92,6 +92,7 @@ ConnectionImpl::ConnectionImpl(Event::Dispatcher& dispatcher, ConnectionSocketPt
   // consume all available data.
   socket_->ioHandle().initializeFileEvent(
       dispatcher_, [this](uint32_t events) -> void { onFileEvent(events); }, trigger,
+      // 只对Read和Write进行监听？
       Event::FileReadyType::Read | Event::FileReadyType::Write);
 
   // 设置transport callbacks
@@ -242,15 +243,18 @@ void ConnectionImpl::closeSocket(ConnectionEvent close_type) {
   }
 
   // No need for a delayed close (if pending) now that the socket is being closed.
+  // 不需要delayed close（如果pending的话），现在socket正在关闭
   if (delayed_close_timer_) {
     delayed_close_timer_->disableTimer();
     delayed_close_timer_ = nullptr;
   }
 
   ENVOY_CONN_LOG(debug, "closing socket: {}", *this, static_cast<uint32_t>(close_type));
+  // 调用transport socket进行关闭
   transport_socket_->closeSocket(close_type);
 
   // Drain input and output buffers.
+  // 排干输入和输出的buffers
   updateReadBufferStats(0, 0);
   updateWriteBufferStats(0, 0);
 
@@ -258,13 +262,18 @@ void ConnectionImpl::closeSocket(ConnectionEvent close_type) {
   // The data won't be written out at this point, and where there are reference
   // counted buffer fragments, it helps avoid lifetime issues with the
   // connection outlasting the subscriber.
+  // 随着socket关闭，排干任何剩余的数据，数据在这个点不会写出
   write_buffer_->drain(write_buffer_->length());
 
+  // 重置connection_stats_
   connection_stats_.reset();
 
+  // 关闭包含的socket_
   socket_->close();
 
   // Call the base class directly as close() is called in the destructor.
+  // 直接调用基类，因为close()在析构函数被调用
+  // 主要是用于调用回调函数
   ConnectionImpl::raiseEvent(close_type);
 }
 
@@ -556,6 +565,7 @@ void ConnectionImpl::onFileEvent(uint32_t events) {
 
   if (immediate_error_event_ != ConnectionEvent::Connected) {
     if (bind_error_) {
+      // 如果是bind error
       ENVOY_CONN_LOG(debug, "raising bind error", *this);
       // Update stats here, rather than on bind failure, to give the caller a chance to
       // setConnectionStats.
@@ -563,6 +573,7 @@ void ConnectionImpl::onFileEvent(uint32_t events) {
         connection_stats_->bind_errors_->inc();
       }
     } else {
+      // 发生了immediate error
       ENVOY_CONN_LOG(debug, "raising immediate error", *this);
     }
     closeSocket(immediate_error_event_);
@@ -572,6 +583,7 @@ void ConnectionImpl::onFileEvent(uint32_t events) {
   if (events & Event::FileReadyType::Closed) {
     // We never ask for both early close and read at the same time. If we are reading, we want to
     // consume all available data.
+    // 我们从不同时请求early close和read，如果我们正在读取，我们希望消费所有可用的数据
     ASSERT(!(events & Event::FileReadyType::Read));
     ENVOY_CONN_LOG(debug, "remote early close", *this);
     closeSocket(ConnectionEvent::RemoteClose);
@@ -739,9 +751,11 @@ void ConnectionImpl::onWriteReady() {
 
 void ConnectionImpl::updateReadBufferStats(uint64_t num_read, uint64_t new_size) {
   if (!connection_stats_) {
+    // 如果ConnectionImpl为空，则直接返回
     return;
   }
 
+  // 更新buffer stats
   ConnectionImplUtility::updateBufferStats(num_read, new_size, last_read_buffer_size_,
                                            connection_stats_->read_total_,
                                            connection_stats_->read_current_);
@@ -858,6 +872,8 @@ ClientConnectionImpl::ClientConnectionImpl(
                                      envoy::config::core::v3::SocketOption::STATE_PREBIND)) {
     // Set a special error state to ensure asynchronous close to give the owner of the
     // ConnectionImpl a chance to add callbacks and detect the "disconnect".
+    // 设置特殊的error state用来确保异步的关闭，为了让ConnectionImpl的owner一个机会来增加callbacks
+    // 并且检测"disconnect"
     immediate_error_event_ = ConnectionEvent::LocalClose;
     // Trigger a write event to close this connection out-of-band.
     ioHandle().activateFileEvents(Event::FileReadyType::Write);
@@ -878,6 +894,7 @@ ClientConnectionImpl::ClientConnectionImpl(
       failure_reason_ = absl::StrCat("failed to bind to ", source->get()->asString(), ": ",
                                      errorDetails(result.errno_));
       ENVOY_LOG_MISC(debug, failure_reason_);
+      // 将bind_error_设置为true
       bind_error_ = true;
       // Set a special error state to ensure asynchronous close to give the owner of the
       // ConnectionImpl a chance to add callbacks and detect the "disconnect".
@@ -899,6 +916,7 @@ void ClientConnectionImpl::connect() {
       socket_->connect(socket_->connectionInfoProvider().remoteAddress());
   if (result.return_value_ == 0) {
     // write will become ready.
+    // write会变为ready
     ASSERT(connecting_);
     return;
   }

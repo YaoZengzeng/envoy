@@ -26,11 +26,13 @@ class HappyEyeballsConnectionImpl;
 
 /**
  * Utility functions for the connection implementation.
+ * 用于connection实现的工具函数
  */
 class ConnectionImplUtility {
 public:
   /**
    * Update the buffer stats for a connection.
+   * 更新链接的buffer stats
    * @param delta supplies the data read/written.
    * @param new_total supplies the final total buffer size.
    * @param previous_total supplies the previous final total buffer size. previous_total will be
@@ -166,6 +168,7 @@ protected:
   Buffer::InstancePtr read_buffer_;
   uint32_t read_buffer_limit_ = 0;
   bool connecting_{false};
+  // 初始值为Connected
   ConnectionEvent immediate_error_event_{ConnectionEvent::Connected};
   bool bind_error_{false};
   std::string failure_reason_;

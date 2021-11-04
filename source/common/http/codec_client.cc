@@ -53,6 +53,8 @@ void CodecClient::connect() {
   ASSERT(codec_ != nullptr);
   // In general, codecs are handed new not-yet-connected connections, but in the
   // case of ALPN, the codec may be handed an already connected connection.
+  // 一般情况下，codecs会被交给一个not-yet-connected的连接，但是在ALPN下，codec可能
+  // 会被交给一个已经connected的连接
   if (!connection_->connecting()) {
     ASSERT(connection_->state() == Network::Connection::State::Open);
     connected_ = true;
@@ -208,6 +210,8 @@ CodecClientProd::CodecClientProd(CodecType type, Network::ClientConnectionPtr&& 
 #endif
   }
   }
+
+  // 创建完连接之后，直接调用connect()
   connect();
 }
 

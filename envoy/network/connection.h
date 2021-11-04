@@ -25,6 +25,7 @@ namespace Network {
 
 /**
  * Events that occur on a connection.
+ * 在一个连接中发生的事件，只有RemoteClose，LocalClose, Connected三类
  */
 enum class ConnectionEvent {
   RemoteClose,
@@ -362,6 +363,7 @@ public:
   /**
    * Connect to a remote host. Errors or connection events are reported via the event callback
    * registered via addConnectionCallbacks().
+   * 连接到一个远端地址，错误或者连接事件通过addConnectionCallbacks()注册的event callback汇报
    */
   virtual void connect() PURE;
 };

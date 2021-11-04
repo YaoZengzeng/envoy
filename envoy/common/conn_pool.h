@@ -58,6 +58,7 @@ enum class DrainBehavior {
 
 /**
  * An instance of a generic connection pool.
+ * 一个通用的连接池的实例
  */
 class Instance {
 public:
@@ -92,6 +93,7 @@ public:
   /**
    * Creates an upstream connection, if existing connections do not meet both current and
    * anticipated load.
+   * 创建一个upstream连接，如果已经存在的连接不匹配当前的以及预期的负载
    *
    * @return true if a connection was preconnected, false otherwise.
    */

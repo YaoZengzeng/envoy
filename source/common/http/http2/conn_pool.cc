@@ -21,6 +21,7 @@ ActiveClient::ActiveClient(Envoy::Http::HttpConnPoolImplBase& parent,
                            Upstream::Host::CreateConnectionData& data)
     : MultiplexedActiveClientBase(
           parent, data, parent.host()->cluster().http2Options().max_concurrent_streams().value(),
+          // 最后一个参数为upstream_cx_http2_total_
           parent.host()->cluster().stats().upstream_cx_http2_total_) {}
 
 ConnectionPool::InstancePtr

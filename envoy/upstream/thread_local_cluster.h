@@ -24,6 +24,7 @@ public:
   Envoy::Http::ConnectionPool::Cancellable*
   newStream(Http::ResponseDecoder& response_decoder,
             Envoy::Http::ConnectionPool::Callbacks& callbacks) {
+    // 当调用newStream的时候先调用on_new_stream_，其实就是maybePreConnect
     on_new_stream_();
     return pool_->newStream(response_decoder, callbacks);
   }

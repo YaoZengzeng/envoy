@@ -178,6 +178,7 @@ public:
     return codec_fn_(data, this);
   }
 
+  // 也是有可能返回nullptr的
   Envoy::ConnectionPool::ActiveClientPtr instantiateActiveClient() override {
     // 创建ActiveClientPtr
     return client_fn_(this);

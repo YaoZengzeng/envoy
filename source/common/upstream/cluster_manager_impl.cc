@@ -919,9 +919,11 @@ void ClusterManagerImpl::maybePreconnect(
   for (int i = 0; i < 3; ++i) {
     // See if adding this one new connection
     // would put the cluster over desired capacity. If so, stop preconnecting.
+    // 查看增加这个新的连接是否会给cluster增加超过预期的capacity，如果是的话，停止preconnecting
     //
     // We anticipate the incoming stream here, because maybePreconnect is called
     // before a new stream is established.
+    // 我们预计这里有incoming stream，因为maybePreconnect会被调用，在一个新的stream被建立之前
     if (!ConnectionPool::ConnPoolImplBase::shouldConnect(
             state.pending_streams_, state.active_streams_,
             state.connecting_and_connected_stream_capacity_, peekahead_ratio, true)) {
