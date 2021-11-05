@@ -156,10 +156,12 @@ public:
         alarm_factory_(*dispatcher_, *connection_helper_.GetClock()),
         quic_version_({[]() { return quic::CurrentSupportedHttp3Versions()[0]; }()}),
         quic_stat_names_(listener_config_.listenerScope().symbolTable()),
+        // 构建quic_connection_
         quic_connection_(new MockEnvoyQuicServerConnection(
             connection_helper_, alarm_factory_, writer_, quic_version_, *listener_config_.socket_)),
         crypto_config_(quic::QuicCryptoServerConfig::TESTING, quic::QuicRandom::GetInstance(),
                        std::make_unique<TestProofSource>(), quic::KeyExchangeSource::Default()),
+        // 构建envoy_quic_session_
         envoy_quic_session_(quic_config_, quic_version_,
                             std::unique_ptr<MockEnvoyQuicServerConnection>(quic_connection_),
                             /*visitor=*/nullptr, &crypto_stream_helper_, &crypto_config_,
@@ -202,25 +204,35 @@ public:
 
   bool installReadFilter() {
     // Setup read filter.
+    // 创建read filter
     read_filter_ = std::make_shared<Network::MockReadFilter>(),
     envoy_quic_session_.addReadFilter(read_filter_);
     EXPECT_EQ(Http::Protocol::Http3,
               read_filter_->callbacks_->connection().streamInfo().protocol().value());
+    // session id和connection id相等
     EXPECT_EQ(envoy_quic_session_.id(), read_filter_->callbacks_->connection().id());
+    // envoy_quic_session_其实就是&read_filter_->callbacks_->connection()的返回值
     EXPECT_EQ(&envoy_quic_session_, &read_filter_->callbacks_->connection());
+    // 增加connection callback
     read_filter_->callbacks_->connection().addConnectionCallbacks(network_connection_callbacks_);
+    // 增加connection stats
     read_filter_->callbacks_->connection().setConnectionStats(
         {read_total_, read_current_, write_total_, write_current_, nullptr, nullptr});
+    // 地址相同
     EXPECT_EQ(&read_total_, &quic_connection_->connectionStats().read_total_);
+    // read_filter_最终会调用onNewConnection()函数
     EXPECT_CALL(*read_filter_, onNewConnection()).WillOnce(Invoke([this]() {
       // Create ServerConnection instance and setup callbacks for it.
+      // 创建ServerConnection实例并且为它设置callbacks
       http_connection_ = std::make_unique<QuicHttpServerConnectionImpl>(
           envoy_quic_session_, http_connection_callbacks_, stats_, http3_options_, 64 * 1024, 100,
           envoy::config::core::v3::HttpProtocolOptions::ALLOW);
       EXPECT_EQ(Http::Protocol::Http3, http_connection_->protocol());
       // Stop iteration to avoid calling getRead/WriteBuffer().
+      // 停止迭代来避免调用getRead/WriteBuffer()
       return Network::FilterStatus::StopIteration;
     }));
+    // 再初始化read filters，主要就是调用onNewConnection()建立http connection
     return envoy_quic_session_.initializeReadFilters();
   }
 
@@ -279,8 +291,10 @@ protected:
 
 TEST_F(EnvoyQuicServerSessionTest, NewStreamBeforeInitializingFilter) {
   quic::QuicStreamId stream_id = 4u;
+  // 试着创建stream
   EXPECT_ENVOY_BUG(envoy_quic_session_.GetOrCreateStream(stream_id),
                    fmt::format("attempts to create stream", envoy_quic_session_.id(), stream_id));
+  // 发送关闭连接的packet
   EXPECT_CALL(*quic_connection_,
               SendConnectionClosePacket(quic::QUIC_NO_ERROR, _, "Closed by application"));
   EXPECT_CALL(*quic_connection_, SendControlFrame(_))
@@ -290,21 +304,25 @@ TEST_F(EnvoyQuicServerSessionTest, NewStreamBeforeInitializingFilter) {
 }
 
 TEST_F(EnvoyQuicServerSessionTest, NewStream) {
+  // 安装read filter，初始化hcm，最终就是创建了一个http server connection impl
   installReadFilter();
 
   EXPECT_EQ(envoy_quic_session_.GetCryptoStream()->GetSsl(),
             static_cast<const QuicSslConnectionInfo&>(*envoy_quic_session_.ssl()).ssl());
   Http::MockRequestDecoder request_decoder;
+  // 调用newStream，本质上就是创建一个request_decoder
   EXPECT_CALL(http_connection_callbacks_, newStream(_, false))
       .WillOnce(testing::ReturnRef(request_decoder));
   quic::QuicStreamId stream_id = 4u;
   auto stream =
+      // 创建一个stream
       reinterpret_cast<quic::QuicSpdyStream*>(envoy_quic_session_.GetOrCreateStream(stream_id));
 
   // Basic checks.
   ASSERT_FALSE(envoy_quic_session_.startSecureTransport());
 
   // Receive a GET request on created stream.
+  // 在创建的stream上收到一个GET请求
   quic::QuicHeaderList headers;
   headers.OnHeaderBlockStart();
   std::string host("www.abc.com");
@@ -313,6 +331,7 @@ TEST_F(EnvoyQuicServerSessionTest, NewStream) {
   headers.OnHeader(":path", "/");
   headers.OnHeaderBlockEnd(/*uncompressed_header_bytes=*/0, /*compressed_header_bytes=*/0);
   // Request headers should be propagated to decoder.
+  // 请求的headers应该被传递到decoder中
   EXPECT_CALL(request_decoder, decodeHeaders_(_, /*end_stream=*/true))
       .WillOnce(Invoke([&host](const Http::RequestHeaderMapPtr& decoded_headers, bool) {
         EXPECT_EQ(host, decoded_headers->getHostValue());

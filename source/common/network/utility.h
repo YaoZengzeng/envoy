@@ -63,11 +63,13 @@ public:
   /**
    * The expected max size of the datagram to be read. If it's smaller than
    * the size of datagrams received, they will be dropped.
+   * 期望读取的最大大小，如果它小于收到的datagrams的字节数，那么它们将被丢弃
    */
   virtual uint64_t maxDatagramSize() const PURE;
 
   /**
    * An estimated number of packets to read in each read event.
+   * 在每个read event中期望被读取的包的数目
    */
   virtual size_t numPacketsExpectedPerEventLoop() const PURE;
 };
@@ -359,6 +361,7 @@ public:
 
   /**
    * Read a packet from a given UDP socket and pass the packet to given UdpPacketProcessor.
+   * 从一个给定的UDP socket读取一个包并且传递这个包到给定的UdpPacketProcessor
    * @param handle is the UDP socket to read from.
    * @param local_address is the socket's local address used to populate port.
    * @param udp_packet_processor is the callback to receive the packet.
@@ -377,6 +380,7 @@ public:
   /**
    * Read some packets from a given UDP socket and pass the packet to a given
    * UdpPacketProcessor. Read no more than MAX_NUM_PACKETS_PER_EVENT_LOOP packets.
+   * 从一个给定的UDP socket读取一些包并且传递这些包到给定的UdpPacketProcessor，不要读取多于MAX_NUM_PACKETS_PER_EVENT_LOOP个包
    * @param handle is the UDP socket to read from.
    * @param local_address is the socket's local address used to populate port.
    * @param udp_packet_processor is the callback to receive the packets.

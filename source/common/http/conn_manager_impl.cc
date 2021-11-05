@@ -111,6 +111,7 @@ const ResponseHeaderMap& ConnectionManagerImpl::continueHeader() {
   return *headers;
 }
 
+// 初始化read filter callbacks
 void ConnectionManagerImpl::initializeReadFilterCallbacks(Network::ReadFilterCallbacks& callbacks) {
   read_callbacks_ = &callbacks;
   stats_.named_.downstream_cx_total_.inc();
@@ -406,15 +407,19 @@ Network::FilterStatus ConnectionManagerImpl::onData(Buffer::Instance& data, bool
 Network::FilterStatus ConnectionManagerImpl::onNewConnection() {
   if (!read_callbacks_->connection().streamInfo().protocol()) {
     // For Non-QUIC traffic, continue passing data to filters.
+    // 对于非QUIC的流量，继续传递数据到filters
     return Network::FilterStatus::Continue;
   }
   // Only QUIC connection's stream_info_ specifies protocol.
+  // 只有QUIC连接的stream_info_指定protocol
   Buffer::OwnedImpl dummy;
   createCodec(dummy);
   ASSERT(codec_->protocol() == Protocol::Http3);
   // Stop iterating through each filters for QUIC. Currently a QUIC connection
   // only supports one filter, HCM, and bypasses the onData() interface. Because
   // QUICHE already handles de-multiplexing.
+  // 对于QUIC，停止遍历filters，当前一个QUIC连接只支持一个filter，即HCM并且跳过onData接口
+  // 因为QUICHE已经处理了解复用
   return Network::FilterStatus::StopIteration;
 }
 

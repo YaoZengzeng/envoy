@@ -36,6 +36,7 @@ Http::Status EnvoyQuicClientStream::encodeHeaders(const Http::RequestHeaderMap& 
                                                   bool end_stream) {
   // Required headers must be present. This can only happen by some erroneous processing after the
   // downstream codecs decode.
+  // 必须的headers一定要存在，这只可能在downstream解码器解码之后才可能存在
   RETURN_IF_ERROR(Http::HeaderUtility::checkRequiredRequestHeaders(headers));
 
   ENVOY_STREAM_LOG(debug, "encodeHeaders: (end_stream={}) {}.", *this, end_stream, headers);
@@ -44,6 +45,7 @@ Http::Status EnvoyQuicClientStream::encodeHeaders(const Http::RequestHeaderMap& 
   auto spdy_headers = envoyHeadersToSpdyHeaderBlock(headers);
   if (headers.Method()) {
     if (headers.Method()->value() == "CONNECT") {
+      // 如果方法是"CONNECT"
       // It is a bytestream connect and should have :path and :protocol set accordingly
       // As HTTP/1.1 does not require a path for CONNECT, we may have to add one
       // if shifting codecs. For now, default to "/" - this can be made
@@ -57,6 +59,7 @@ Http::Status EnvoyQuicClientStream::encodeHeaders(const Http::RequestHeaderMap& 
       sent_head_request_ = true;
     }
   }
+  // 写入headers
   WriteHeaders(std::move(spdy_headers), end_stream, nullptr);
   if (local_end_stream_) {
     onLocalEndStream();

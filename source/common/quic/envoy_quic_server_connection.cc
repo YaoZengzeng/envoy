@@ -14,9 +14,11 @@ EnvoyQuicServerConnection::EnvoyQuicServerConnection(
     quic::QuicPacketWriter* writer, bool owns_writer,
     const quic::ParsedQuicVersionVector& supported_versions,
     Network::ConnectionSocketPtr connection_socket)
+      // 构建QuicConnection
     : quic::QuicConnection(server_connection_id, initial_self_address, initial_peer_address,
                            &helper, &alarm_factory, writer, owns_writer,
                            quic::Perspective::IS_SERVER, supported_versions),
+      // 构建QuicNetworkConnection
       QuicNetworkConnection(std::move(connection_socket)) {}
 
 bool EnvoyQuicServerConnection::OnPacketHeader(const quic::QuicPacketHeader& header) {

@@ -24,6 +24,7 @@ public:
 
   // QuicNetworkConnection
   // Overridden to set connection_socket_ with initialized self address and retrieve filter chain.
+  // 覆盖用来设置有着初始化self address并且获取了filter chain的connection_socket_
   bool OnPacketHeader(const quic::QuicPacketHeader& header) override;
 
   // quic::QuicConnection

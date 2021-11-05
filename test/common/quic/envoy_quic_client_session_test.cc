@@ -86,11 +86,13 @@ public:
         // 构建envoy_quic_session_
         envoy_quic_session_(
             quic_config_, quic_version_,
+            // 构建quic connection
             std::unique_ptr<TestEnvoyQuicClientConnection>(quic_connection_),
             quic::QuicServerId("example.com", 443, false), crypto_config_, nullptr, *dispatcher_,
             /*send_buffer_limit*/ 1024 * 1024, crypto_stream_factory_, quic_stat_names_, store_),
         stats_({ALL_HTTP3_CODEC_STATS(POOL_COUNTER_PREFIX(store_, "http3."),
                                       POOL_GAUGE_PREFIX(store_, "http3."))}),
+        // 构建http connection
         http_connection_(envoy_quic_session_, http_connection_callbacks_, stats_, http3_options_,
                          64 * 1024, 100) {
     EXPECT_EQ(time_system_.systemTime(), envoy_quic_session_.streamInfo().startTime());
@@ -183,6 +185,7 @@ TEST_F(EnvoyQuicClientSessionTest, NewStream) {
   // Response headers应该被传播到decoder
   EXPECT_CALL(response_decoder, decodeHeaders_(_, /*end_stream=*/true))
       .WillOnce(Invoke([](const Http::ResponseHeaderMapPtr& decoded_headers, bool) {
+        // 期望返回200
         EXPECT_EQ("200", decoded_headers->getStatusValue());
       }));
   stream.OnStreamHeaderList(/*fin=*/true, headers.uncompressed_header_bytes(), headers);
@@ -343,11 +346,13 @@ TEST_F(EnvoyQuicClientSessionTest, ConnectionClosePopulatesQuicVersionStats) {
 }
 
 TEST_F(EnvoyQuicClientSessionTest, IncomingUnidirectionalReadStream) {
+  // 收到一个单向的read stream
   quic::QuicStreamId stream_id = 1u;
   quic::QuicStreamFrame stream_frame(stream_id, false, 0, "aaa");
   envoy_quic_session_.OnStreamFrame(stream_frame);
   EXPECT_FALSE(quic::test::QuicSessionPeer::IsStreamCreated(&envoy_quic_session_, stream_id));
   // IETF stream 3 is server initiated uni-directional stream.
+  // stream 3是服务端初始化的单向stream
   stream_id = 3u;
   auto payload = std::make_unique<char[]>(8);
   quic::QuicDataWriter payload_writer(8, payload.get());

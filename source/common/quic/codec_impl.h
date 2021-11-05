@@ -29,6 +29,7 @@ public:
     // QUIC连接已经把所有数据交给了streams
     NOT_REACHED_GCOVR_EXCL_LINE;
   }
+  // 直接返回Http3
   Http::Protocol protocol() override { return Http::Protocol::Http3; }
   // Returns true if the session has data to send but queued in connection or
   // stream send buffer.
@@ -36,6 +37,7 @@ public:
   bool wantsToWrite() override;
 
 protected:
+  // QuicFilterManagerConnectionImpl的实现
   QuicFilterManagerConnectionImpl& quic_session_;
   Http::Http3::CodecStats& stats_;
 };
@@ -71,9 +73,11 @@ public:
                                const uint32_t max_response_headers_count);
 
   // Http::ClientConnection
+  // Http::ClientConnection的接口
   Http::RequestEncoder& newStream(Http::ResponseDecoder& response_decoder) override;
 
   // Http::Connection
+  // Http::Connection的一些借口
   void goAway() override;
   void shutdownNotice() override {}
   void onUnderlyingConnectionAboveWriteBufferHighWatermark() override;

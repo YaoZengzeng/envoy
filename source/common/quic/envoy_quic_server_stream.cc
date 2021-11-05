@@ -25,10 +25,12 @@ EnvoyQuicServerStream::EnvoyQuicServerStream(
     const envoy::config::core::v3::Http3ProtocolOptions& http3_options,
     envoy::config::core::v3::HttpProtocolOptions::HeadersWithUnderscoresAction
         headers_with_underscores_action)
+      // 真正的quic spdy server stream base
     : quic::QuicSpdyServerStreamBase(id, session, type),
       EnvoyQuicStream(
           // Flow control receive window should be larger than 8k to fully utilize congestion
           // control window before it reaches the high watermark.
+          // 流控的接收窗口应该大于8K来完全利用拥塞控制创建，在达到high watermark之前
           static_cast<uint32_t>(GetReceiveWindow().value()), *filterManagerConnection(),
           [this]() { runLowWatermarkCallbacks(); }, [this]() { runHighWatermarkCallbacks(); },
           stats, http3_options),

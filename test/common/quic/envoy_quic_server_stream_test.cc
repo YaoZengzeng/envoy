@@ -58,11 +58,13 @@ public:
         stats_(
             {ALL_HTTP3_CODEC_STATS(POOL_COUNTER_PREFIX(listener_config_.listenerScope(), "http3."),
                                    POOL_GAUGE_PREFIX(listener_config_.listenerScope(), "http3."))}),
+        // 初始化一个新的quic server stream
         quic_stream_(new EnvoyQuicServerStream(
             stream_id_, &quic_session_, quic::BIDIRECTIONAL, stats_, http3_options_,
             envoy::config::core::v3::HttpProtocolOptions::ALLOW)),
         response_headers_{{":status", "200"}, {"response-key", "response-value"}},
         response_trailers_{{"trailer-key", "trailer-value"}} {
+    // 设置请求的decoder
     quic_stream_->setRequestDecoder(stream_decoder_);
     quic_stream_->addCallbacks(stream_callbacks_);
     quic::test::QuicConnectionPeer::SetAddressValidated(&quic_connection_);
@@ -82,6 +84,7 @@ public:
   }
 
   void SetUp() override {
+    // 初始化quic_session_
     quic_session_.Initialize();
     setQuicConfigWithDefaultValues(quic_session_.config());
     quic_connection_.SetEncrypter(
@@ -150,11 +153,14 @@ protected:
   quic::QuicConfig quic_config_;
   testing::NiceMock<Network::MockListenerConfig> listener_config_;
   Server::ListenerStats listener_stats_;
+  // 一个EnvoyQuicServerConnection
   testing::NiceMock<MockEnvoyQuicServerConnection> quic_connection_;
+  // 一个EnvoyQuicSession
   MockEnvoyQuicSession quic_session_;
   quic::QuicStreamId stream_id_;
   Http::Http3::CodecStats stats_;
   envoy::config::core::v3::Http3ProtocolOptions http3_options_;
+  // 一个EnvoyQuicServerStream
   EnvoyQuicServerStream* quic_stream_;
   Http::MockRequestDecoder stream_decoder_;
   Http::MockStreamCallbacks stream_callbacks_;
@@ -169,6 +175,7 @@ protected:
 TEST_F(EnvoyQuicServerStreamTest, GetRequestAndResponse) {
   EXPECT_CALL(stream_decoder_, decodeHeaders_(_, /*end_stream=*/false))
       .WillOnce(Invoke([this](const Http::RequestHeaderMapPtr& headers, bool) {
+        // 期望获取一些值
         EXPECT_EQ(host_, headers->getHostValue());
         EXPECT_EQ("/", headers->getPathValue());
         EXPECT_EQ(Http::Headers::get().MethodValues.Get, headers->getMethodValue());
@@ -187,10 +194,14 @@ TEST_F(EnvoyQuicServerStreamTest, GetRequestAndResponse) {
   spdy_headers[":path"] = "/";
   spdy_headers.AppendValueOrAddHeader("cookie", "a=b");
   spdy_headers.AppendValueOrAddHeader("cookie", "c=d");
+  // 构建负载
   std::string payload = spdyHeaderToHttp3StreamPayload(spdy_headers);
+  // 构建frame
   quic::QuicStreamFrame frame(stream_id_, true, 0, payload);
+  // 发送frame
   quic_stream_->OnStreamFrame(frame);
   EXPECT_TRUE(quic_stream_->FinishedReadingHeaders());
+  // 对response encoder进行编码
   quic_stream_->encodeHeaders(response_headers_, /*end_stream=*/true);
 }
 
@@ -600,6 +611,7 @@ TEST_F(EnvoyQuicServerStreamTest, ConnectionCloseAfterEndStreamEncoded) {
   quic_stream_->encodeHeaders(response_headers_, /*end_stream=*/true);
 }
 
+// 不支持的元数据
 TEST_F(EnvoyQuicServerStreamTest, MetadataNotSupported) {
   Http::MetadataMap metadata_map = {{"key", "value"}};
   Http::MetadataMapPtr metadata_map_ptr = std::make_unique<Http::MetadataMap>(metadata_map);

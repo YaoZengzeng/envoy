@@ -166,6 +166,7 @@ public:
 
 /**
  * A read path binary connection filter.
+ * 二进制连接filter的读路径
  */
 class ReadFilter {
 public:
@@ -184,6 +185,7 @@ public:
    * Called when a connection is first established. Filters should do one time long term processing
    * that needs to be done when a connection is established. Filter chain iteration can be stopped
    * if needed.
+   * 当一个连接第一次建立的时候被调用
    * @return status used by the filter manager to manage further filter iteration.
    */
   virtual FilterStatus onNewConnection() PURE;

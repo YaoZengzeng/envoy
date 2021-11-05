@@ -28,6 +28,8 @@ class EnvoyQuicClientConnection : public quic::QuicConnection,
 public:
   // A connection socket will be created with given |local_addr|. If binding
   // port not provided in |local_addr|, pick up a random port.
+  // 一个connection socket会用给定的|local_adr|创建，如果绑定端口没有在|local_addr|提供
+  // 选择一个随机端口
   EnvoyQuicClientConnection(const quic::QuicConnectionId& server_connection_id,
                             Network::Address::InstanceConstSharedPtr& initial_peer_address,
                             quic::QuicConnectionHelperInterface& helper,
@@ -61,10 +63,12 @@ public:
   }
 
   // Register file event and apply socket options.
+  // 注册file event并且应用socket options
   void setUpConnectionSocket(Network::ConnectionSocket& connection_socket,
                              OptRef<PacketsToReadDelegate> delegate);
 
   // Switch underlying socket with the given one. This is used in connection migration.
+  // 转换底层的socket到给定的新的socket，这用于连接迁移
   void switchConnectionSocket(Network::ConnectionSocketPtr&& connection_socket);
 
   // Potentially trigger migration.
@@ -72,6 +76,7 @@ public:
 
   // Called when port migration probing succeeds. Attempts to migrate this connection onto the new
   // socket extracted from context.
+  // 当端口迁移检测成功时被调用，试着将这个连接迁移到新的从context中抽取的socket
   void onPathValidationSuccess(std::unique_ptr<quic::QuicPathValidationContext> context);
 
   // Called when port migration probing fails. The probing socket from context will go out of scope

@@ -543,6 +543,7 @@ class ServerConnectionCallbacks : public virtual ConnectionCallbacks {
 public:
   /**
    * Invoked when a new request stream is initiated by the remote.
+   * 当一个新的request stream被remote初始化的时候被调用
    * @param response_encoder supplies the encoder to use for creating the response. The request and
    *                         response are backed by the same Stream object.
    * @param is_internally_created indicates if this stream was originated by a

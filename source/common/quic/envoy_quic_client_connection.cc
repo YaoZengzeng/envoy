@@ -66,6 +66,7 @@ void EnvoyQuicClientConnection::processPacket(
                                   /*owns_buffer=*/false, /*ttl=*/0, /*ttl_valid=*/false,
                                   /*packet_headers=*/nullptr, /*headers_length=*/0,
                                   /*owns_header_buffer*/ false);
+  // 调用QuicConnection，处理udp包
   ProcessUdpPacket(envoyIpAddressToQuicSocketAddress(local_address->ip()),
                    envoyIpAddressToQuicSocketAddress(peer_address->ip()), packet);
 }
@@ -90,6 +91,7 @@ void EnvoyQuicClientConnection::setUpConnectionSocket(Network::ConnectionSocket&
 
     if (!Network::Socket::applyOptions(connection_socket.options(), connection_socket,
                                        envoy::config::core::v3::SocketOption::STATE_LISTENING)) {
+      // 施加listening options失败
       ENVOY_CONN_LOG(error, "Fail to apply listening options", *this);
       connection_socket.close();
     }
@@ -213,6 +215,7 @@ void EnvoyQuicClientConnection::onFileEvent(uint32_t events,
     if (err == nullptr) {
       // In the case where the path validation fails, the probing socket will be closed and its IO
       // events are no longer interesting.
+      // 万一path validation失败，probing socket会被关闭并且它的IO事件将不再有趣
       if (!is_probing_socket || HasPendingPathValidation() ||
           connectionSocket().get() == &connection_socket) {
         connection_socket.ioHandle().activateFileEvents(Event::FileReadyType::Read);

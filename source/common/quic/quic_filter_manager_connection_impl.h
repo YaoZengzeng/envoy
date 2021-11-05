@@ -35,6 +35,7 @@ public:
                                   Event::Dispatcher& dispatcher, uint32_t send_buffer_limit);
   // Network::FilterManager
   // Overridden to delegate calls to filter_manager_.
+  // 覆盖用于将调用传递给filter_manager_
   void addWriteFilter(Network::WriteFilterSharedPtr filter) override;
   void addFilter(Network::FilterSharedPtr filter) override;
   void addReadFilter(Network::ReadFilterSharedPtr filter) override;
@@ -181,6 +182,10 @@ private:
   // filters are added, ConnectionManagerImpl should always be the last one.
   // Its onRead() is only called once to trigger ReadFilter::onNewConnection()
   // and the rest incoming data bypasses these filters.
+  // 当前ConnectionManagerImpl是唯一的filter，如果增加了更多的network filters，
+  // ConnectionManagerImpl应该总是最后一个
+  // 它的onRead()只被调用一次用于触发ReadFilter::onNewConnection()
+  // 之后的数据应该跳过这些filters
   std::unique_ptr<Network::FilterManagerImpl> filter_manager_;
 
   StreamInfo::StreamInfoImpl stream_info_;

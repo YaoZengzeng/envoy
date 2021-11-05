@@ -704,7 +704,9 @@ HttpConnectionManagerConfig::createCodec(Network::Connection& connection,
   }
   case CodecType::HTTP3:
 #ifdef ENVOY_ENABLE_QUIC
+    // 创建QuicHttpServerConnectionImpl
     return std::make_unique<Quic::QuicHttpServerConnectionImpl>(
+        // 动态类型转换为EnvoyQuicServerSession
         dynamic_cast<Quic::EnvoyQuicServerSession&>(connection), callbacks,
         Http::Http3::CodecStats::atomicGet(http3_codec_stats_, context_.scope()), http3_options_,
         maxRequestHeadersKb(), maxRequestHeadersCount(), headersWithUnderscoresAction());

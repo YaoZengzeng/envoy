@@ -50,6 +50,8 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
                                           ReadBufferSource& buffer_source) {
   // Filter could return status == FilterStatus::StopIteration immediately, close the connection and
   // use callback to call this function.
+  // Filter可以立即返回status == FilterStatus::StopIteration，关闭连接并且
+  // 使用callback来调用这个函数
   if (connection_.state() != Connection::State::Open) {
     return;
   }
@@ -65,10 +67,12 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
 
   for (; entry != upstream_filters_.end(); entry++) {
     if (!(*entry)->filter_) {
+      // filter为空，则直接跳过
       continue;
     }
     if (!(*entry)->initialized_) {
       (*entry)->initialized_ = true;
+      // filter未初始化，则直接调用onNewConnection()
       FilterStatus status = (*entry)->filter_->onNewConnection();
       if (status == FilterStatus::StopIteration || connection_.state() != Connection::State::Open) {
         return;
@@ -77,6 +81,7 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
 
     StreamBuffer read_buffer = buffer_source.getReadBuffer();
     if (read_buffer.buffer.length() > 0 || read_buffer.end_stream) {
+      // 调用onData函数
       FilterStatus status = (*entry)->filter_->onData(read_buffer.buffer, read_buffer.end_stream);
       if (status == FilterStatus::StopIteration || connection_.state() != Connection::State::Open) {
         return;
