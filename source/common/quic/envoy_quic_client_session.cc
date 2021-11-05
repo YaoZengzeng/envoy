@@ -36,6 +36,7 @@ void EnvoyQuicClientSession::connect() {
   // 动态类型转换为EnvoyQuicClientConnection
   // 这个netwokr_connection_其实是在 QuicFilterManagerConnectionImpl 中
   dynamic_cast<EnvoyQuicClientConnection*>(network_connection_)
+      // 真正建立连接，即FileEvent之类
       ->setUpConnectionSocket(
           *static_cast<EnvoyQuicClientConnection*>(connection())->connectionSocket(), *this);
   // Start version negotiation and crypto handshake during which the connection may fail if server

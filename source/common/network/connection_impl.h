@@ -34,12 +34,17 @@ public:
    * Update the buffer stats for a connection.
    * 更新链接的buffer stats
    * @param delta supplies the data read/written.
+   * @参数delta提供了读取/写入的数据
    * @param new_total supplies the final total buffer size.
+   * @参数new_total提供了最后的total buffer size
    * @param previous_total supplies the previous final total buffer size. previous_total will be
    *        updated to new_total when the call is complete.
+   * @参数previous_total提供了之前的最后的total buffer size，previous_total会更新到new_total，当调用完成之后
    * @param stat_total supplies the counter to increment with the delta.
+   * @参数stat_total提供了counter用来增加delta
    * @param stat_current supplies the gauge that should be updated with the delta of previous_total
    *        and new_total.
+   * @参数stat_current提供了gauge用来更新previous_total和new_tatal的差值
    */
   static void updateBufferStats(uint64_t delta, uint64_t new_total, uint64_t& previous_total,
                                 Stats::Counter& stat_total, Stats::Gauge& stat_current);

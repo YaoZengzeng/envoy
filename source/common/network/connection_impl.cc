@@ -627,6 +627,8 @@ void ConnectionImpl::onReadReady() {
   // the transport socket read resumption happens as requested; onReadReady() returns early without
   // reading from the transport if the read buffer is above high watermark at the start of the
   // method.
+  // 在调用doRead之前清理transport_wants_read_，这是唯一的方法确保transport socket按照要求恢复读
+  // onReadReady()更早返回，不从transport读取，如果read buffer已经在方法的开头超过了high watermark
   transport_wants_read_ = false;
   IoResult result = transport_socket_->doRead(*read_buffer_);
   uint64_t new_buffer_size = read_buffer_->length();

@@ -79,6 +79,7 @@ void EnvoyQuicClientConnection::setUpConnectionSocket(Network::ConnectionSocket&
                                                       OptRef<PacketsToReadDelegate> delegate) {
   delegate_ = delegate;
   if (connection_socket.ioHandle().isOpen()) {
+    // 初始化file event
     connection_socket.ioHandle().initializeFileEvent(
         dispatcher_,
         [this, &connection_socket](uint32_t events) -> void {
@@ -94,6 +95,7 @@ void EnvoyQuicClientConnection::setUpConnectionSocket(Network::ConnectionSocket&
     }
   }
   if (!connection_socket.ioHandle().isOpen()) {
+    // 关闭连接
     CloseConnection(quic::QUIC_CONNECTION_CANCELLED, "Fail to set up connection socket.",
                     quic::ConnectionCloseBehavior::SILENT_CLOSE);
   }
@@ -188,6 +190,7 @@ void EnvoyQuicClientConnection::onFileEvent(uint32_t events,
   ASSERT(events & (Event::FileReadyType::Read | Event::FileReadyType::Write));
 
   if (events & Event::FileReadyType::Write) {
+    // socket可写
     OnCanWrite();
   }
 
@@ -200,6 +203,7 @@ void EnvoyQuicClientConnection::onFileEvent(uint32_t events,
 
   // It's possible for a write event callback to close the connection, in such case ignore read
   // event processing.
+  // 有可能一个写事件回调会关闭连接，在这种情况下，忽略读事件的处理
   // TODO(mattklein123): Right now QUIC client is hard coded to use GRO because it is probably the
   // right default for QUIC. Determine whether this should be configurable or not.
   if (connected() && (events & Event::FileReadyType::Read)) {
