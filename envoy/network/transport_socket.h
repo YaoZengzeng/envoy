@@ -105,6 +105,8 @@ public:
    * @return std::string the protocol to use as selected by network level negotiation. (E.g., ALPN).
    *         If network level negotiation is not supported by the connection or no protocol
    *         has been negotiated the empty string is returned.
+   * @返回std::string，即通过网络层的协商选择使用的协议（例如，ALPN），如果网络级别的协商不由连接支持，或者
+   * 没有协议被协商，返回empty string
    */
   virtual std::string protocol() const PURE;
 
@@ -121,7 +123,9 @@ public:
 
   /**
    * Closes the transport socket.
+   * 关闭transport socket
    * @param event supplies the connection event that is closing the socket.
+   * @参数event提供了关闭socket的连接事件
    */
   virtual void closeSocket(Network::ConnectionEvent event) PURE;
 
@@ -141,6 +145,7 @@ public:
 
   /**
    * Called when underlying transport is established.
+   * 当底层的transport被建立的时候调用
    */
   virtual void onConnected() PURE;
 
@@ -151,10 +156,14 @@ public:
 
   /**
    * Instructs a transport socket to start using secure transport.
+   * 命令一个transport socket开始使用secure transport
    * It is up to the caller of this method to manage the coordination between the client
    * and server with regard to when to start secure transport. This is typically done via
    * some signal message. See STARTTLS for an example of such negotiation.
+   * 由这个方法的调用者来管理client和server的协同，关于什么时候开始secure transport
+   * 这通常由一些signal message来完成，查看STARTTLS作为这种协商的一个例子
    * Note: Not all transport sockets support such operation.
+   * 注意：不是所有transport sockets都支持这类操作
    * @return boolean indicating if the transport socket was able to start secure transport.
    */
   virtual bool startSecureTransport() PURE;

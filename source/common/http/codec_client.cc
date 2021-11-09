@@ -60,6 +60,7 @@ void CodecClient::connect() {
     connected_ = true;
   } else {
     ENVOY_CONN_LOG(debug, "connecting", *connection_);
+    // 直接调用底层连接的connect()函数
     connection_->connect();
   }
 }

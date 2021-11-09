@@ -67,6 +67,7 @@ void SslSocket::setTransportSocketCallbacks(Network::TransportSocketCallbacks& c
 
   // Associate this SSL connection with all the certificates (with their potentially different
   // private key methods).
+  // 将这个SSL连接和所有证书关联（他们可能有不同的private key方法）
   for (auto const& provider : ctx_->getPrivateKeyMethodProviders()) {
     provider->registerPrivateKeyMethod(rawSsl(), *this, callbacks_->connection().dispatcher());
   }
@@ -368,6 +369,8 @@ Network::TransportSocketPtr ClientSslSocketFactory::createTransportSocket(
   // onAddOrUpdateSecret() could be invoked in the middle of checking the existence of ssl_ctx and
   // creating SslSocket using ssl_ctx. Capture ssl_ctx_ into a local variable so that we check and
   // use the same ssl_ctx to create SslSocket.
+  // onAddOrUpdateSecret()可以在检查ssl_ctx的存在性以及用ssl_ctx创建SslSocket的时候被调用
+  // 捕获ssl_ctx_到一个局部地址，这样我们能检查并且使用同样的ssl_ctx来创建SslSocket
   Envoy::Ssl::ClientContextSharedPtr ssl_ctx;
   {
     absl::ReaderMutexLock l(&ssl_ctx_mu_);

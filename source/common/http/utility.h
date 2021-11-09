@@ -478,6 +478,7 @@ std::string queryParamsToString(const QueryParams& query_params);
 
 /**
  * Returns string representation of StreamResetReason.
+ * 返回StreamResetReason的字符串表示方法
  */
 const std::string resetReasonToString(const Http::StreamResetReason reset_reason);
 

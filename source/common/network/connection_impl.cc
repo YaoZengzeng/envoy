@@ -83,6 +83,7 @@ ConnectionImpl::ConnectionImpl(Event::Dispatcher& dispatcher, ConnectionSocketPt
       transport_wants_read_(false) {
 
   if (!connected) {
+    // 如果connected为false，则将connecting_
     connecting_ = true;
   }
 
@@ -596,6 +597,7 @@ void ConnectionImpl::onFileEvent(uint32_t events) {
 
   // It's possible for a write event callback to close the socket (which will cause fd_ to be -1).
   // In this case ignore read event processing.
+  // 写事件的回调函数可能会关闭socket（这会导致fd_变为-1），在这种情况下，忽略读事件的处理
   if (ioHandle().isOpen() && (events & Event::FileReadyType::Read)) {
     onReadReady();
   }
@@ -636,8 +638,10 @@ void ConnectionImpl::onReadReady() {
 
   // If this connection doesn't have half-close semantics, translate end_stream into
   // a connection close.
+  // 如果连接没有半关闭的语义，将end_stream转换为一个connection close
   if ((!enable_half_close_ && result.end_stream_read_)) {
     result.end_stream_read_ = false;
+    // 将action设置为Close
     result.action_ = PostIoAction::Close;
   }
 
@@ -651,6 +655,7 @@ void ConnectionImpl::onReadReady() {
   }
 
   // The read callback may have already closed the connection.
+  // 读回调可能已经关闭了连接
   if (result.action_ == PostIoAction::Close || bothSidesHalfClosed()) {
     ENVOY_CONN_LOG(debug, "remote close", *this);
     closeSocket(ConnectionEvent::RemoteClose);
@@ -678,6 +683,7 @@ void ConnectionImpl::onWriteReady() {
   ENVOY_CONN_LOG(trace, "write ready", *this);
 
   if (connecting_) {
+    // ConnectionImpl在初始化的时候，一般就将connecting_设置为false
     int error;
     socklen_t error_size = sizeof(error);
     RELEASE_ASSERT(

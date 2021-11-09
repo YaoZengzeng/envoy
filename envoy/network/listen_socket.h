@@ -22,6 +22,8 @@ namespace Network {
 /**
  * A socket passed to a connection. For server connections this represents the accepted socket, and
  * for client connections this represents the socket being connected to a remote address.
+ * 传递给一个连接的socket，对于server connections，这代表accepted socket，对于client connections，这代表
+ * 连接到一个remote地址的socket
  *
  * TODO(jrajahalme): Hide internals (e.g., fd) from listener filters by providing callbacks filters
  * may need (set/getsockopt(), peek(), recv(), etc.)

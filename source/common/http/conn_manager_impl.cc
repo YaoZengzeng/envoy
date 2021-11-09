@@ -429,12 +429,15 @@ void ConnectionManagerImpl::resetAllStreams(absl::optional<StreamInfo::ResponseF
     // Mimic a downstream reset in this case. We must also remove callbacks here. Though we are
     // about to close the connection and will disable further reads, it is possible that flushing
     // data out can cause stream callbacks to fire (e.g., low watermark callbacks).
+    // 模仿一个downstream reset在这种情况下，我们必须在这里也移除callbacks，尽管我们打算关闭连接并且禁止
+    // 进一步读取，但还是可能在将数据刷新出去导致stream callbacks被触发
     //
     // TODO(mattklein123): I tried to actually reset through the codec here, but ran into issues
     // with nghttp2 state and being unhappy about sending reset frames after the connection had
     // been terminated via GOAWAY. It might be possible to do something better here inside the h2
     // codec but there are no easy answers and this seems simpler.
     auto& stream = *streams_.front();
+    // 移除所有的callbacks
     stream.response_encoder_->getStream().removeCallbacks(stream);
     if (!stream.response_encoder_->getStream().responseDetails().empty()) {
       stream.filter_manager_.streamInfo().setResponseCodeDetails(
@@ -445,18 +448,21 @@ void ConnectionManagerImpl::resetAllStreams(absl::optional<StreamInfo::ResponseF
     if (response_flag.has_value()) {
       stream.filter_manager_.streamInfo().setResponseFlag(response_flag.value());
     }
+    // 重置所有的stream
     stream.onResetStream(StreamResetReason::ConnectionTermination, absl::string_view());
   }
 }
 
 void ConnectionManagerImpl::onEvent(Network::ConnectionEvent event) {
   if (event == Network::ConnectionEvent::LocalClose) {
+    // 如果是本地关闭
     stats_.named_.downstream_cx_destroy_local_.inc();
   }
 
   if (event == Network::ConnectionEvent::RemoteClose ||
       event == Network::ConnectionEvent::LocalClose) {
     if (event == Network::ConnectionEvent::RemoteClose) {
+      // 如果是远程关闭
       remote_close_ = true;
       stats_.named_.downstream_cx_destroy_remote_.inc();
     }
@@ -481,21 +487,25 @@ void ConnectionManagerImpl::doConnectionClose(
     absl::optional<Network::ConnectionCloseType> close_type,
     absl::optional<StreamInfo::ResponseFlag> response_flag, absl::string_view details) {
   if (connection_idle_timer_) {
+    // 重置connection idle timer
     connection_idle_timer_->disableTimer();
     connection_idle_timer_.reset();
   }
 
   if (connection_duration_timer_) {
+    // 重置connection duration timer
     connection_duration_timer_->disableTimer();
     connection_duration_timer_.reset();
   }
 
   if (drain_timer_) {
+    // 重置drain timer
     drain_timer_->disableTimer();
     drain_timer_.reset();
   }
 
   if (!streams_.empty()) {
+    // 获取连接事件类型
     const Network::ConnectionEvent event = close_type.has_value()
                                                ? Network::ConnectionEvent::LocalClose
                                                : Network::ConnectionEvent::RemoteClose;
@@ -511,6 +521,8 @@ void ConnectionManagerImpl::doConnectionClose(
     // Note that resetAllStreams() does not actually write anything to the wire. It just resets
     // all upstream streams and their filter stacks. Thus, there are no issues around recursive
     // entry.
+    // 注意resetAllStreams()不真正写入任何东西，它只是重置所有的upstreams以及它们的filter stacks
+    // 因此没有递归条目的问题
     resetAllStreams(response_flag, details);
   }
 

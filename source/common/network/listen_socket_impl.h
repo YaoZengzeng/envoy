@@ -229,10 +229,12 @@ private:
 };
 
 // ConnectionSocket used with client connections.
+// 用于客户端连接的ConnectionSocket
 class ClientSocketImpl : public ConnectionSocketImpl {
 public:
   ClientSocketImpl(const Address::InstanceConstSharedPtr& remote_address,
                    const OptionsSharedPtr& options)
+      // ioHandleForAddr()本质上其实就是针对目的地址，调用底层的socket系统调用
       : ConnectionSocketImpl(Network::ioHandleForAddr(Socket::Type::Stream, remote_address),
                              nullptr, remote_address) {
     if (options) {

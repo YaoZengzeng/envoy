@@ -46,6 +46,7 @@ InstanceConstSharedPtr addressFromSockAddrOrDie(const sockaddr_storage& ss, sock
 
 /**
  * Base class for all address types.
+ * 所有地址类型的基类
  */
 class InstanceBase : public Instance {
 public:

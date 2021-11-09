@@ -196,6 +196,7 @@ private:
 
 /**
  * Implementation of Upstream::Host.
+ * Upstream::Host的实现
  */
 class HostImpl : public HostDescriptionImpl,
                  public Host,

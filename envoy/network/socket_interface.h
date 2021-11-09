@@ -12,6 +12,7 @@ public:
 
   /**
    * Low level api to create a socket in the underlying host stack. Does not create a
+   * 底层api用于在底层的host stack创建一个socket
    * @ref Network::SocketImpl
    * @param type type of socket requested
    * @param addr_type type of address used with the socket
@@ -34,6 +35,7 @@ public:
 
   /**
    * Returns true if the given family is supported on this machine.
+   * 返回true，如果给定的family在这台机器上能支持
    * @param domain the IP family.
    */
   virtual bool ipFamilySupported(int domain) PURE;
@@ -43,6 +45,7 @@ using SocketInterfacePtr = std::unique_ptr<SocketInterface>;
 
 /**
  * Create IoHandle for given address.
+ * 用给定地址创建IoHandle
  * @param type type of socket to be requested
  * @param addr address that is gleaned for address type, version and socket interface name
  * @return @ref Network::IoHandlePtr that wraps the underlying socket file descriptor
