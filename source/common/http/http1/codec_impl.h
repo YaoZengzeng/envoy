@@ -229,6 +229,8 @@ public:
    * Called when resetStream() has been called on an active stream. In HTTP/1.1 the only
    * valid operation after this point is for the connection to get blown away, but we will not
    * fire any more callbacks in case some stack has to unwind.
+   * 当一个active stream上已经被调用resetStream()的时候被调用，在HTTP/1.1，在这之后唯一的合法操作是
+   * 让连接get blown away，但是我们不会触发任何callbacks，防止一些有些stack需要unwind
    */
   void onResetStreamBase(StreamResetReason reason);
 

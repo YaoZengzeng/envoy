@@ -23,6 +23,7 @@ public:
   ConnectionImplBase(Event::Dispatcher& dispatcher, uint64_t id);
 
   // Network::Connection
+  // 添加connection callbacks
   void addConnectionCallbacks(ConnectionCallbacks& cb) override;
   void removeConnectionCallbacks(ConnectionCallbacks& cb) override;
   Event::Dispatcher& dispatcher() override { return dispatcher_; }

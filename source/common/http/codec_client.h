@@ -91,16 +91,19 @@ public:
 
   /**
    * @return the underlying connection ID.
+   * @返回底层连接的ID
    */
   uint64_t id() const { return connection_->id(); }
 
   /**
    * @return the underlying codec protocol.
+   * @返回底层的编码协议
    */
   Protocol protocol() { return codec_->protocol(); }
 
   /**
    * @return the underlying connection error.
+   * @返回底层的连接错误
    */
   absl::string_view connectionFailureReason() { return connection_->transportFailureReason(); }
 
@@ -192,8 +195,10 @@ protected:
   // The order of host_, connection_, and codec_ matter as during destruction each can refer to
   // the previous, at least in tests.
   Upstream::HostDescriptionConstSharedPtr host_;
+  // 这里包含客户端连接的指针
   Network::ClientConnectionPtr connection_;
   // 客户端连接
+  // 在CodecClientProd中被初始化
   ClientConnectionPtr codec_;
   Event::TimerPtr idle_timer_;
   const absl::optional<std::chrono::milliseconds> idle_timeout_;
@@ -202,6 +207,7 @@ private:
   /**
    * Wrapper read filter to drive incoming connection data into the codec. We could potentially
    * support other filters in the future.
+   * read filter的Wrapper用来驱动将到来的连接数据到codec，在以后我们可能驱动其他的filters
    */
   struct CodecReadFilter : public Network::ReadFilterBaseImpl {
     CodecReadFilter(CodecClient& parent) : parent_(parent) {}

@@ -125,6 +125,7 @@ public:
     real_host_description_ = data.host_description_;
     // 创建CodecClient
     codec_client_ = parent.createCodecClient(data);
+    // 加入connection callback，当网络事件发生时会调用下面的onEvent函数
     codec_client_->addConnectionCallbacks(*this);
     codec_client_->setConnectionStats(
         // 设置Connection Stats
@@ -139,6 +140,8 @@ public:
   void close() override { codec_client_->close(); }
   virtual Http::RequestEncoder& newStreamEncoder(Http::ResponseDecoder& response_decoder) PURE;
   void onEvent(Network::ConnectionEvent event) override {
+    // 调用connection pool base的onConnectionEvent函数
+    // 当对端连接关闭时，最后会将这个ActiveClient进行析构
     parent_.onConnectionEvent(*this, codec_client_->connectionFailureReason(), event);
   }
   uint32_t numActiveStreams() const override { return codec_client_->numActiveRequests(); }

@@ -382,6 +382,7 @@ public:
 
 /**
  * Connection level callbacks.
+ * 连接级别的回调函数
  */
 class ConnectionCallbacks {
 public:

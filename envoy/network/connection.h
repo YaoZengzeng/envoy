@@ -48,6 +48,7 @@ public:
 
   /**
    * Callback for connection events.
+   * 对于连接事件的回调函数
    * @param events supplies the ConnectionEvent that occurred.
    */
   virtual void onEvent(ConnectionEvent event) PURE;
@@ -108,11 +109,13 @@ public:
 
   /**
    * Register callbacks that fire when connection events occur.
+   * 注册回调函数，当网络连接事件
    */
   virtual void addConnectionCallbacks(ConnectionCallbacks& cb) PURE;
 
   /**
    * Unregister callbacks which previously fired when connection events occur.
+   * 解注册当网络事件发生时的回调函数
    */
   virtual void removeConnectionCallbacks(ConnectionCallbacks& cb) PURE;
 

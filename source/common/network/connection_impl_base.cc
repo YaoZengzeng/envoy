@@ -53,6 +53,7 @@ void ConnectionImplBase::raiseConnectionEvent(ConnectionEvent event) {
     // TODO(mattklein123): If we close while raising a connected event we should not raise further
     // connected events.
     if (callback != nullptr) {
+      // 调用各个callback的onEvent函数
       callback->onEvent(event);
     }
   }

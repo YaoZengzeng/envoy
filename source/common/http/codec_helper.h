@@ -41,11 +41,14 @@ public:
   void runResetCallbacks(StreamResetReason reason) {
     // Reset callbacks are a special case, and the only StreamCallbacks allowed
     // to run after local_end_stream_.
+    // Reset callbacks是一个特殊的例子，唯一的StreamCallbacks允许在local_end_stream_之后
+    // 运行
     if (reset_callbacks_started_) {
       return;
     }
 
     reset_callbacks_started_ = true;
+    // 运行callbacks
     for (StreamCallbacks* callbacks : callbacks_) {
       if (callbacks) {
         callbacks->onResetStream(reason, absl::string_view());

@@ -113,6 +113,8 @@ ConnectionImpl::~ConnectionImpl() {
   // run. This generally must be done so that callbacks run in the correct context (vs. deferred
   // deletion). Hence the assert above. However, call close() here just to be completely sure that
   // the fd is closed and make it more likely that we crash from a bad close callback.
+  // 通常来说，我们假设owning code之前已经调用close()到运行的destructor
+  // 这通常必须完成，这样callbacks运行在正确的context中（vs, deferred deletion）
   close(ConnectionCloseType::NoFlush);
 }
 
@@ -145,6 +147,7 @@ void ConnectionImpl::close(ConnectionCloseType type) {
     if (data_to_write > 0) {
       // We aren't going to wait to flush, but try to write as much as we can if there is pending
       // data.
+      // 我们不打算等待flush，但是试着尽量多写入，如果还有pending data的话
       transport_socket_->doWrite(*write_buffer_, true);
     }
 
@@ -296,6 +299,7 @@ void ConnectionImpl::noDelay(bool enable) {
   }
 
   // Set NODELAY
+  // 设置NODELAY
   int new_value = enable;
   Api::SysCallIntResult result =
       socket_->setSocketOption(IPPROTO_TCP, TCP_NODELAY, &new_value, sizeof(new_value));

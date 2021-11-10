@@ -29,9 +29,12 @@ CodecClient::CodecClient(CodecType type, Network::ClientConnectionPtr&& connecti
     // Make sure upstream connections process data and then the FIN, rather than processing
     // TCP disconnects immediately. (see https://github.com/envoyproxy/envoy/issues/1679 for
     // details)
+    // 确保upstream连接处理数据之后再FIN，而不是立即处理TCP disconnects
     connection_->detectEarlyCloseWhenReadDisabled(false);
   }
+  // 在底层连接中加入回调函数，当连接事件发生时，会调用CodecClient的onEvent
   connection_->addConnectionCallbacks(*this);
+  // 在底层连接中加入read filter
   connection_->addReadFilter(Network::ReadFilterSharedPtr{new CodecReadFilter(*this)});
 
   if (idle_timeout_) {
@@ -41,14 +44,17 @@ CodecClient::CodecClient(CodecType type, Network::ClientConnectionPtr&& connecti
 
   // We just universally set no delay on connections. Theoretically we might at some point want
   // to make this configurable.
+  // 我们只是普遍地想在连接上设置no delay，理论上来说，以后我们可能将它变为可配置的
   connection_->noDelay(true);
 }
 
 CodecClient::~CodecClient() {
+  // CodecClient::connect()在整个生命周期内没有被调用
   ASSERT(connect_called_, "CodecClient::connect() is not called through out the life time.");
 }
 
 void CodecClient::connect() {
+  // 将connect_called_设置为true
   connect_called_ = true;
   ASSERT(codec_ != nullptr);
   // In general, codecs are handed new not-yet-connected connections, but in the
@@ -87,6 +93,7 @@ RequestEncoder& CodecClient::newStream(ResponseDecoder& response_decoder) {
 }
 
 void CodecClient::onEvent(Network::ConnectionEvent event) {
+  // CodecClient对于各种网络连接事件的处理
   if (event == Network::ConnectionEvent::Connected) {
     ENVOY_CONN_LOG(debug, "connected", *connection_);
     connected_ = true;
@@ -97,6 +104,7 @@ void CodecClient::onEvent(Network::ConnectionEvent event) {
   }
 
   // HTTP/1 can signal end of response by disconnecting. We need to handle that case.
+  // HTTP/1可以通过断连表示reponse的结束，我们需要处理这种情况
   if (type_ == CodecType::HTTP1 && event == Network::ConnectionEvent::RemoteClose &&
       !active_requests_.empty()) {
     Buffer::OwnedImpl empty;
@@ -105,8 +113,10 @@ void CodecClient::onEvent(Network::ConnectionEvent event) {
 
   if (event == Network::ConnectionEvent::RemoteClose ||
       event == Network::ConnectionEvent::LocalClose) {
+    // 断开连接，重置若干个pending requests
     ENVOY_CONN_LOG(debug, "disconnect. resetting {} pending requests", *connection_,
                    active_requests_.size());
+    // 关闭idle timer
     disableIdleTimer();
     idle_timer_.reset();
     StreamResetReason reason = StreamResetReason::ConnectionFailure;
@@ -114,6 +124,7 @@ void CodecClient::onEvent(Network::ConnectionEvent event) {
       reason = StreamResetReason::ConnectionTermination;
       if (protocol_error_) {
         reason = StreamResetReason::ProtocolError;
+        // 设置response flag
         connection_->streamInfo().setResponseFlag(StreamInfo::ResponseFlag::UpstreamProtocolError);
       }
     } else {
@@ -122,6 +133,7 @@ void CodecClient::onEvent(Network::ConnectionEvent event) {
     }
     while (!active_requests_.empty()) {
       // Fake resetting all active streams so that reset() callbacks get invoked.
+      // 假装重置所有的active streams，这样reset()回调函数就能被调用
       active_requests_.front()->encoder_->getStream().resetStream(reason);
     }
   }
@@ -179,6 +191,7 @@ CodecClientProd::CodecClientProd(CodecType type, Network::ClientConnectionPtr&& 
   switch (type) {
   // 根据类型，分别实现HTTP1, HTTP2, HTTP3
   case CodecType::HTTP1: {
+    // 构建codec_
     codec_ = std::make_unique<Http1::ClientConnectionImpl>(
         *connection_, host->cluster().http1CodecStats(), *this, host->cluster().http1Settings(),
         host->cluster().maxResponseHeadersCount());

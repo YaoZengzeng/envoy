@@ -114,6 +114,7 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
       [](HttpConnPoolImplBase* pool) { return std::make_unique<ActiveClient>(*pool); },
       // 包含了Codec Client的创建方法
       [](Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase* pool) {
+        // 将网络连接move()到了底层
         CodecClientPtr codec{new CodecClientProd(CodecType::HTTP1, std::move(data.connection_),
                                                  data.host_description_, pool->dispatcher(),
                                                  pool->randomGenerator())};

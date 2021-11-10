@@ -426,24 +426,29 @@ void ConnPoolImplBase::checkForIdleAndCloseIdleConnsIfDraining() {
   }
 }
 
+// 对于网络连接事件的处理
 void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view failure_reason,
                                          Network::ConnectionEvent event) {
   if (client.state() == ActiveClient::State::CONNECTING) {
+    // 如果client正在连接
     ASSERT(connecting_stream_capacity_ >= client.effectiveConcurrentStreamLimit());
     connecting_stream_capacity_ -= client.effectiveConcurrentStreamLimit();
   }
 
   if (client.connect_timer_) {
+    // 关闭并且重置connect timer
     client.connect_timer_->disableTimer();
     client.connect_timer_.reset();
   }
 
   if (event == Network::ConnectionEvent::RemoteClose ||
       event == Network::ConnectionEvent::LocalClose) {
+    // 如果是连接关闭事件
     state_.decrConnectingAndConnectedStreamCapacity(client.currentUnusedCapacity());
     // Make sure that onStreamClosed won't double count.
     client.remaining_streams_ = 0;
     // The client died.
+    // 当对端关闭时，会运行到这里
     ENVOY_CONN_LOG(debug, "client disconnected, failure reason: {}", client, failure_reason);
 
     Envoy::Upstream::reportUpstreamCxDestroy(host_, event);
@@ -480,6 +485,9 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
     // whether we can create a new connection. Normally this would happen when
     // client's destructor runs, but this object needs to be deferredDelete'd(), so
     // this forces part of its cleanup to happen now.
+    // 我们需要释放我们的resourceManager()资源，在检查下面我们是否可以创建新的连接之前
+    // 通常来说，这会在client的destructor运行之前发生，但是这个对象需要deferredDelete
+    // 因此这强制部分的cleanup在这里发生
     client.releaseResources();
 
     // Again, since we know this object is going to be deferredDelete'd(), we take
@@ -492,6 +500,7 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
       client.connection_duration_timer_.reset();
     }
 
+    // 将client移动到dispathcer_中删除
     dispatcher_.deferredDelete(client.removeFromList(owningList(client.state())));
 
     checkForIdleAndCloseIdleConnsIfDraining();
@@ -499,6 +508,7 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
     client.setState(ActiveClient::State::CLOSED);
 
     // If we have pending streams and we just lost a connection we should make a new one.
+    // 如果我们有pending streams并且我们刚刚丧失一个连接，我们应该创建一个新的
     if (!pending_streams_.empty()) {
       tryCreateNewConnections();
     }

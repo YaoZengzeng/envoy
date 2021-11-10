@@ -368,6 +368,7 @@ void ConnectionImpl::copyToBuffer(const char* data, uint64_t length) {
 }
 
 void StreamEncoderImpl::resetStream(StreamResetReason reason) {
+  // 调用底层的connection_执行onResetStreamBase
   connection_.onResetStreamBase(reason);
 }
 
@@ -935,6 +936,7 @@ Status ConnectionImpl::onMessageBegin() {
 void ConnectionImpl::onResetStreamBase(StreamResetReason reason) {
   ASSERT(!reset_stream_called_);
   reset_stream_called_ = true;
+  // 调用onResetStream
   onResetStream(reason);
 }
 
@@ -1256,7 +1258,9 @@ ParserStatus ServerConnectionImpl::onMessageCompleteBase() {
 }
 
 void ServerConnectionImpl::onResetStream(StreamResetReason reason) {
+  // 在response_encoder上运行Reset Callbacks
   active_request_.value().response_encoder_.runResetCallbacks(reason);
+  // 重置active_request_
   active_request_.reset();
 }
 

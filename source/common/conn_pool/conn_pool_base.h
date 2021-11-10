@@ -72,6 +72,7 @@ public:
   // Returns the ID of the underlying connection.
   virtual uint64_t id() const PURE;
   // Returns true if this closed with an incomplete stream, for stats tracking/ purposes.
+  // 返回true，如果它关闭了并且有一个incomplete stream，用于数据追踪的目的
   virtual bool closingWithIncompleteStream() const PURE;
   // Returns the number of active streams on this connection.
   virtual uint32_t numActiveStreams() const PURE;
