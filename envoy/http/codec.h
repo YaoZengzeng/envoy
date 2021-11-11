@@ -376,6 +376,7 @@ public:
 
   /**
    * @return value of SETTINGS_MAX_CONCURRENT_STREAMS, or absl::nullopt if it was not present.
+   * @返回SETTINGS_MAX_CONCURRENT_STREAMS的值，或者absl:nullopt，如果不存在的话
    */
   virtual const absl::optional<uint32_t>& maxConcurrentStreams() const PURE;
 };

@@ -695,9 +695,12 @@ void ConnectionImpl::onWriteReady() {
 
     if (error == 0) {
       ENVOY_CONN_LOG(debug, "connected", *this);
+      // 如果设置socket options没有发生错误，则表示连接上了
       connecting_ = false;
+      // 最终触发了一个Connected事件
       transport_socket_->onConnected();
       // It's possible that we closed during the connect callback.
+      // 也有可能我们在connect callback的时候关闭了
       if (state() != State::Open) {
         ENVOY_CONN_LOG(debug, "close during connected callback", *this);
         return;

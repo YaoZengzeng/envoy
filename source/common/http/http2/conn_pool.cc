@@ -14,6 +14,7 @@ namespace Http {
 namespace Http2 {
 ActiveClient::ActiveClient(HttpConnPoolImplBase& parent)
     : MultiplexedActiveClientBase(
+          // 总共三个参数
           parent, parent.host()->cluster().http2Options().max_concurrent_streams().value(),
           parent.host()->cluster().stats().upstream_cx_http2_total_) {}
 
@@ -32,6 +33,7 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
                  Upstream::ClusterConnectivityState& state) {
   return std::make_unique<FixedHttpConnPoolImpl>(
       host, priority, dispatcher, options, transport_socket_options, random_generator, state,
+      // HTTP2构建ActiveClient
       [](HttpConnPoolImplBase* pool) { return std::make_unique<ActiveClient>(*pool); },
       [](Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase* pool) {
         CodecClientPtr codec{new CodecClientProd(CodecType::HTTP2, std::move(data.connection_),

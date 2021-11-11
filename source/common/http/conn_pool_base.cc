@@ -79,6 +79,7 @@ HttpConnPoolImplBase::newPendingStream(Envoy::ConnectionPool::AttachContext& con
   return addPendingStream(std::move(pending_stream));
 }
 
+// 只有在pool ready的时候才会new stream
 void HttpConnPoolImplBase::onPoolReady(Envoy::ConnectionPool::ActiveClient& client,
                                        Envoy::ConnectionPool::AttachContext& context) {
   ActiveClient* http_client = static_cast<ActiveClient*>(&client);
@@ -112,27 +113,35 @@ void MultiplexedActiveClientBase::onGoAway(Http::GoAwayErrorCode) {
 
 // Adjust the concurrent stream limit if the negotiated concurrent stream limit
 // is lower than the local max configured streams.
+// 调整concurrent stream limit，如果协商的concurrent stream limit小于本地配置的最大的streams
 //
 // Note: if multiple streams are assigned to a connection before the settings
 // are received, they may still be reset by the peer. This could be avoided by
 // not considering http/2 connections connected until the SETTINGS frame is
 // received, but that would result in a latency penalty instead.
+// 注意：如果在收到settings之前，多个streams被赋予了一个连接，它仍然可能被peer重置
+// 这可以通过考虑http/2连接直到收到SETTINGS frame才真正建立，但是这回导致延时增加
 void MultiplexedActiveClientBase::onSettings(ReceivedSettings& settings) {
   if (settings.maxConcurrentStreams().has_value() &&
       settings.maxConcurrentStreams().value() < concurrent_stream_limit_) {
     int64_t old_unused_capacity = currentUnusedCapacity();
     // Given config limits old_unused_capacity should never exceed int32_t.
+    // 假定配置的limits old_unused_capacity不应该超过int32_t
     // TODO(alyssawilk) move remaining_streams_, concurrent_stream_limit_ and
     // currentUnusedCapacity() to be explicit int32_t
     ASSERT(std::numeric_limits<int32_t>::max() >= old_unused_capacity);
+    // 更新concurrent_stream_limit
     concurrent_stream_limit_ = settings.maxConcurrentStreams().value();
+    // 更新后的concurrent_stream_limit_肯定是变小了，所以delta肯定大于零
     int64_t delta = old_unused_capacity - currentUnusedCapacity();
     parent_.decrClusterStreamCapacity(delta);
+    // 减小stream capacity
     ENVOY_CONN_LOG(trace, "Decreasing stream capacity by {}", *codec_client_, delta);
     negative_capacity_ += delta;
   }
   // As we don't increase stream limits when maxConcurrentStreams goes up, treat
   // a stream limit of 0 as a GOAWAY.
+  // 当maxConcurrentStreams变大的时候，我们不会增加stream limits，把stream limit为0作为GOAWAY
   if (concurrent_stream_limit_ == 0) {
     parent_.transitionActiveClientState(*this, ActiveClient::State::DRAINING);
   }
@@ -173,6 +182,7 @@ void MultiplexedActiveClientBase::onStreamReset(Http::StreamResetReason reason) 
 }
 
 uint64_t maxStreamsPerConnection(uint64_t max_streams_config) {
+  // 如果没设置，则定义为默认的DEFAULT_MAX_STREAMS
   return (max_streams_config != 0) ? max_streams_config : DEFAULT_MAX_STREAMS;
 }
 

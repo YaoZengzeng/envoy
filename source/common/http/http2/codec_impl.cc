@@ -112,12 +112,14 @@ nghttp2_session* ProdNghttp2SessionFactory::create(const nghttp2_session_callbac
                                                    ConnectionImpl* connection,
                                                    const nghttp2_option* options) {
   nghttp2_session* session;
+  // 创建一个session，connection最后会传递给回调函数  
   nghttp2_session_client_new2(&session, callbacks, connection, options);
   return session;
 }
 
 void ProdNghttp2SessionFactory::init(nghttp2_session*, ConnectionImpl* connection,
                                      const envoy::config::core::v3::Http2ProtocolOptions& options) {
+  // 发送settings
   connection->sendSettings(options, true);
 }
 
@@ -130,6 +132,7 @@ template <typename T> static T* removeConst(const void* object) {
 }
 
 ConnectionImpl::StreamImpl::StreamImpl(ConnectionImpl& parent, uint32_t buffer_limit)
+      // 构建MultiplexedStreamImplBase的基类
     : MultiplexedStreamImplBase(parent.connection_.dispatcher()), parent_(parent),
       pending_recv_data_(parent_.connection_.dispatcher().getWatermarkFactory().createBuffer(
           [this]() -> void { this->pendingRecvBufferLowWatermark(); },
@@ -212,6 +215,7 @@ void ConnectionImpl::StreamImpl::encodeHeadersBase(const HeaderMap& headers, boo
   }
 
   local_end_stream_ = end_stream;
+  // 提交Headers
   submitHeaders(headers, end_stream ? nullptr : &provider);
   if (parent_.sendPendingFramesAndHandleError()) {
     // Intended to check through coverage that this error case is tested
@@ -467,11 +471,16 @@ void ConnectionImpl::StreamImpl::onDataSourceSend(const uint8_t* framehd, size_t
 
 void ConnectionImpl::ClientStreamImpl::submitHeaders(const HeaderMap& headers,
                                                      nghttp2_data_provider* provider) {
+  // stream_id必须为-1
   ASSERT(stream_id_ == -1);
   std::vector<nghttp2_nv> final_headers;
+  // 构建final headers
   buildHeaders(final_headers, headers);
+  // 发送请求，返回stream_id_
   stream_id_ = nghttp2_submit_request(parent_.session_, nullptr, final_headers.data(),
+                                                            // 将provider作为数据源提供
                                       final_headers.size(), provider, base());
+  // 此时stream_id_必须大于0
   ASSERT(stream_id_ > 0);
 }
 
@@ -514,6 +523,7 @@ void ConnectionImpl::StreamImpl::encodeDataHelper(Buffer::Instance& data, bool e
 
   local_end_stream_ = end_stream;
   parent_.stats_.pending_send_bytes_.add(data.length());
+  // 将数据移入pending_send_data_中
   pending_send_data_->move(data);
   if (data_deferred_) {
     int rc = nghttp2_session_resume_data(parent_.session_, stream_id_);
@@ -522,6 +532,7 @@ void ConnectionImpl::StreamImpl::encodeDataHelper(Buffer::Instance& data, bool e
     data_deferred_ = false;
   }
 
+  // 发送pending fraems并且处理错误
   if (parent_.sendPendingFramesAndHandleError()) {
     // Intended to check through coverage that this error case is tested
     return;
@@ -618,6 +629,7 @@ ConnectionImpl::ConnectionImpl(Network::Connection& connection, CodecStats& stat
           "envoy.reloadable_features.skip_dispatching_frames_for_closed_connection")),
       dispatching_(false), raised_goaway_(false), random_(random_generator),
       last_received_data_time_(connection_.dispatcher().timeSource().monotonicTime()) {
+  // 如果设置了keep alive
   if (http2_options.has_connection_keepalive()) {
     keepalive_interval_ = std::chrono::milliseconds(
         PROTOBUF_GET_MS_OR_DEFAULT(http2_options.connection_keepalive(), interval, 0));
@@ -652,6 +664,7 @@ void ConnectionImpl::sendKeepalive() {
   }
 
   // Include the current time as the payload to help with debugging.
+  // 包含当前的时间作为负载，用来帮助debug
   SystemTime now = connection_.dispatcher().timeSource().systemTime();
   uint64_t ms_since_epoch =
       std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
@@ -750,6 +763,7 @@ const ConnectionImpl::StreamImpl* ConnectionImpl::getStream(int32_t stream_id) c
 }
 
 ConnectionImpl::StreamImpl* ConnectionImpl::getStream(int32_t stream_id) {
+  // 获取stream user data
   StreamImpl* stream =
       static_cast<StreamImpl*>(nghttp2_session_get_stream_user_data(session_, stream_id));
   SLOW_ASSERT(stream != nullptr || !slowContainsStreamId(stream_id));
@@ -805,6 +819,7 @@ Status ConnectionImpl::protocolErrorForTest() {
 }
 
 Status ConnectionImpl::onBeforeFrameReceived(const nghttp2_frame_hd* hd) {
+  // 准备接受frame
   ENVOY_CONN_LOG(trace, "about to recv frame type={}, flags={}, stream_id={}", connection_,
                  static_cast<uint64_t>(hd->type), static_cast<uint64_t>(hd->flags), hd->stream_id);
   ASSERT(!skip_dispatching_frames_for_closed_connection_ ||
@@ -832,6 +847,7 @@ enum GoAwayErrorCode ngHttp2ErrorCodeToErrorCode(uint32_t code) noexcept {
   }
 }
 
+// 当收到frame时的处理函数
 Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
   ENVOY_CONN_LOG(trace, "recv frame type={}", connection_, static_cast<uint64_t>(frame->hd.type));
   ASSERT(!skip_dispatching_frames_for_closed_connection_ ||
@@ -869,6 +885,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
   }
 
   if (frame->hd.type == NGHTTP2_SETTINGS && frame->hd.flags == NGHTTP2_FLAG_NONE) {
+    // 对于SETTING frame的处理
     onSettings(frame->settings);
   }
 
@@ -1297,11 +1314,13 @@ void ConnectionImpl::sendSettings(
     const bool result =
         insertParameter({static_cast<int32_t>(it.identifier().value()), it.value().value()});
     ASSERT(result);
+    // 添加自定义的settings
     ENVOY_CONN_LOG(debug, "adding custom settings parameter with id {:#x} to {}", connection_,
                    it.identifier().value(), it.value().value());
   }
 
   // Insert named parameters.
+  // 插入有名字的参数
   settings.insert(
       settings.end(),
       {{NGHTTP2_SETTINGS_HEADER_TABLE_SIZE, http2_options.hpack_table_size().value()},
@@ -1313,6 +1332,7 @@ void ConnectionImpl::sendSettings(
     ASSERT(rc == 0);
   } else {
     // nghttp2_submit_settings need to be called at least once
+    // nghttp2_submit_settings至少应该被调用一次
     int rc = nghttp2_submit_settings(session_, NGHTTP2_FLAG_NONE, nullptr, 0);
     ASSERT(rc == 0);
   }
@@ -1320,6 +1340,7 @@ void ConnectionImpl::sendSettings(
   const uint32_t initial_connection_window_size =
       http2_options.initial_connection_window_size().value();
   // Increase connection window size up to our default size.
+  // 增加连接的窗口大小到默认值
   if (initial_connection_window_size != NGHTTP2_INITIAL_CONNECTION_WINDOW_SIZE) {
     ENVOY_CONN_LOG(debug, "updating connection-level initial window size to {}", connection_,
                    initial_connection_window_size);
@@ -1361,6 +1382,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks() {
   nghttp2_session_callbacks_set_send_callback(
       callbacks_,
       [](nghttp2_session*, const uint8_t* data, size_t length, int, void* user_data) -> ssize_t {
+        // 调用onSend函数
         return static_cast<ConnectionImpl*>(user_data)->onSend(data, length);
       });
 
@@ -1409,6 +1431,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks() {
 
   nghttp2_session_callbacks_set_on_frame_recv_callback(
       callbacks_, [](nghttp2_session*, const nghttp2_frame* frame, void* user_data) -> int {
+        // 对接收到的frame的回调处理函数
         auto status = static_cast<ConnectionImpl*>(user_data)->onFrameReceived(frame);
         return static_cast<ConnectionImpl*>(user_data)->setAndCheckNghttp2CallbackStatus(
             std::move(status));
@@ -1498,6 +1521,7 @@ ConnectionImpl::Http2Options::Http2Options(
   if (http2_options.allow_metadata()) {
     nghttp2_option_set_user_recv_extension_type(options_, METADATA_FRAME_TYPE);
   } else {
+    // codec不支持Metadata frame
     ENVOY_LOG(trace, "Codec does not have Metadata frame support.");
   }
 
@@ -1662,6 +1686,7 @@ ClientConnectionImpl::ClientConnectionImpl(
 RequestEncoder& ClientConnectionImpl::newStream(ResponseDecoder& decoder) {
   // If the connection has been idle long enough to trigger a ping, send one
   // ahead of creating the stream.
+  // 如果连接已经空闲足够久，需要触发一个ping，并且在创建stream之前先发送一个
   if (idle_session_requires_ping_interval_.count() != 0 &&
       (connection_.dispatcher().timeSource().monotonicTime() - lastReceivedDataTime() >
        idle_session_requires_ping_interval_)) {
@@ -1676,6 +1701,7 @@ RequestEncoder& ClientConnectionImpl::newStream(ResponseDecoder& decoder) {
     stream->runHighWatermarkCallbacks();
   }
   ClientStreamImpl& stream_ref = *stream;
+  // 将新建的stream移入active_streams_
   LinkedList::moveIntoList(std::move(stream), active_streams_);
   protocol_constraints_.incrementOpenedStreamCount();
   return stream_ref;
@@ -1683,12 +1709,14 @@ RequestEncoder& ClientConnectionImpl::newStream(ResponseDecoder& decoder) {
 
 Status ClientConnectionImpl::onBeginHeaders(const nghttp2_frame* frame) {
   // The client code explicitly does not currently support push promise.
+  // client当前显式地不支持push promise
   RELEASE_ASSERT(frame->hd.type == NGHTTP2_HEADERS, "");
   RELEASE_ASSERT(frame->headers.cat == NGHTTP2_HCAT_RESPONSE ||
                      frame->headers.cat == NGHTTP2_HCAT_HEADERS,
                  "");
   RETURN_IF_ERROR(trackInboundFrames(&frame->hd, frame->headers.padlen));
   if (frame->headers.cat == NGHTTP2_HCAT_HEADERS) {
+    // 获取stream
     StreamImpl* stream = getStream(frame->hd.stream_id);
     stream->allocTrailers();
   }

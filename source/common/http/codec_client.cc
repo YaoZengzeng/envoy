@@ -198,9 +198,11 @@ CodecClientProd::CodecClientProd(CodecType type, Network::ClientConnectionPtr&& 
     break;
   }
   case CodecType::HTTP2: {
+    // 最终创建的是HTTP2的ClientConnectionImpl
     codec_ = std::make_unique<Http2::ClientConnectionImpl>(
         *connection_, *this, host->cluster().http2CodecStats(), random_generator,
         host->cluster().http2Options(), Http::DEFAULT_MAX_REQUEST_HEADERS_KB,
+                                                  // 获取一个全局的ProdNghttp2SesssionFactory
         host->cluster().maxResponseHeadersCount(), Http2::ProdNghttp2SessionFactory::get());
     break;
   }

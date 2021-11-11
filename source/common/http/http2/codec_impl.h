@@ -75,17 +75,20 @@ public:
 class ConnectionImpl;
 
 // Abstract nghttp2_session factory. Used to enable injection of factories for testing.
+// 抽象nghttp2_session factory，用于使能注入factory用于测试
 class Nghttp2SessionFactory {
 public:
   using ConnectionImplType = ConnectionImpl;
   virtual ~Nghttp2SessionFactory() = default;
 
   // Returns a new nghttp2_session to be used with |connection|.
+  // 返回一个新的nghttp2_session用于连接
   virtual nghttp2_session* create(const nghttp2_session_callbacks* callbacks,
                                   ConnectionImplType* connection,
                                   const nghttp2_option* options) PURE;
 
   // Initializes the |session|.
+  // 初始化session
   virtual void init(nghttp2_session* session, ConnectionImplType* connection,
                     const envoy::config::core::v3::Http2ProtocolOptions& options) PURE;
 };
@@ -150,6 +153,7 @@ protected:
 
   /**
    * Wrapper for static nghttp2 callback dispatchers.
+   * 对于静态的nghttp2回调函数的dispatchers
    */
   class Http2Callbacks {
   public:
@@ -183,6 +187,7 @@ protected:
 
   /**
    * Base class for client and server side streams.
+   * 对于客户端和服务端的streams的基类
    */
   struct StreamImpl : public virtual StreamEncoder,
                       public LinkedObject<StreamImpl>,
@@ -286,6 +291,7 @@ protected:
 
     const StreamInfo::BytesMeterSharedPtr& bytesMeter() override { return bytes_meter_; }
     ConnectionImpl& parent_;
+    // 默认的stream_id_设置为-1
     int32_t stream_id_{-1};
     uint32_t unconsumed_bytes_{0};
     uint32_t read_disable_count_{0};
@@ -463,7 +469,9 @@ protected:
   void sendSettings(const envoy::config::core::v3::Http2ProtocolOptions& http2_options,
                     bool disable_push);
   // Callback triggered when the peer's SETTINGS frame is received.
+  // 当接收到对端的SETTINGS frame的时候，触发的回调
   virtual void onSettings(const nghttp2_settings& settings) {
+    // 转换成ReceivedSettingsImpl
     ReceivedSettingsImpl received_settings(settings);
     callbacks().onSettings(received_settings);
   }
@@ -498,6 +506,7 @@ protected:
   std::list<StreamImplPtr> active_streams_;
   // Tracks the stream id of the current stream we're processing.
   // This should only be set while we're in the context of dispatching to nghttp2.
+  // 追踪我们当前正在处理的stream的id，它应该只在我们分发到nghttp2的上下文中被设置
   absl::optional<int32_t> current_stream_id_;
   nghttp2_session* session_{};
   CodecStats& stats_;
@@ -532,6 +541,7 @@ protected:
   virtual void dumpStreams(std::ostream& os, int indent_level) const;
 
   // Send a keepalive ping, and set the idle timer for ping timeout.
+  // 发送一个keepalive ping，并且设置idle timer到ping timeout
   void sendKeepalive();
 
   const MonotonicTime& lastReceivedDataTime() { return last_received_data_time_; }

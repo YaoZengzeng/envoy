@@ -191,18 +191,21 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
 
   client.remaining_streams_--;
   if (client.remaining_streams_ == 0) {
+    // 达到了每个连接最大的streams数目
     ENVOY_CONN_LOG(debug, "maximum streams per connection, DRAINING", client);
     host_->cluster().stats().upstream_cx_max_requests_.inc();
     // 将Active Client的状态转换为DRAINING
     transitionActiveClientState(client, Envoy::ConnectionPool::ActiveClient::State::DRAINING);
   } else if (client.numActiveStreams() + 1 >= client.concurrent_stream_limit_) {
     // As soon as the new stream is created, the client will be maxed out.
+    // 只要新的stream创建了，client就会超过最大值
     transitionActiveClientState(client, Envoy::ConnectionPool::ActiveClient::State::BUSY);
   }
 
   // Decrement the capacity, as there's one less stream available for serving.
   state_.decrConnectingAndConnectedStreamCapacity(1);
   // Track the new active stream.
+  // 追踪新的active stream
   state_.incrActiveStreams(1);
   num_active_streams_++;
   host_->stats().rq_total_.inc();
@@ -217,6 +220,7 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
 
 void ConnPoolImplBase::onStreamClosed(Envoy::ConnectionPool::ActiveClient& client,
                                       bool delay_attaching_stream) {
+  // 摧毁stream
   ENVOY_CONN_LOG(debug, "destroying stream: {} remaining", client, client.numActiveStreams());
   ASSERT(num_active_streams_ > 0);
   // Reflect there's one less stream in flight.
@@ -227,16 +231,20 @@ void ConnPoolImplBase::onStreamClosed(Envoy::ConnectionPool::ActiveClient& clien
   host_->cluster().stats().upstream_rq_active_.dec();
   host_->cluster().resourceManager(priority_).requests().dec();
   // If the effective client capacity was limited by concurrency, increase connecting capacity.
+  // 如果有效的client capacity由concurrency限制，增加connecting capacity
   // If the effective client capacity was limited by max total streams, this will not result in an
   // increment as no capacity is freed up.
+  // 如果有效的client capacity由max total streams限制，这不会导致increment，因为没有capacity被释放
   if (client.remaining_streams_ > client.concurrent_stream_limit_ - client.numActiveStreams() - 1 ||
       had_negative_capacity) {
     state_.incrConnectingAndConnectedStreamCapacity(1);
   }
   if (client.state() == ActiveClient::State::DRAINING && client.numActiveStreams() == 0) {
     // Close out the draining client if we no longer have active streams.
+    // 关闭draining client，如果我们不再有active streams
     client.close();
   } else if (client.state() == ActiveClient::State::BUSY) {
+    // 如果是BUSY，则将它转为READY
     transitionActiveClientState(client, ActiveClient::State::READY);
     if (!delay_attaching_stream) {
       onUpstreamReady();
@@ -311,10 +319,12 @@ void ConnPoolImplBase::scheduleOnUpstreamReady() {
 }
 
 void ConnPoolImplBase::onUpstreamReady() {
+  // 当有pending的streams以及ready_clients_，则将两者进行关联
   while (!pending_streams_.empty() && !ready_clients_.empty()) {
     ActiveClientPtr& client = ready_clients_.front();
     ENVOY_CONN_LOG(debug, "attaching to next stream", *client);
     // Pending streams are pushed onto the front, so pull from the back.
+    // Pending strems从前端推入，因此从后端pull
     attachStreamToClient(*client, pending_streams_.back()->context());
     state_.decrPendingStreams(1);
     pending_streams_.pop_back();
@@ -446,6 +456,7 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
     // 如果是连接关闭事件
     state_.decrConnectingAndConnectedStreamCapacity(client.currentUnusedCapacity());
     // Make sure that onStreamClosed won't double count.
+    // 确保onStreamClosed不会重复计数
     client.remaining_streams_ = 0;
     // The client died.
     // 当对端关闭时，会运行到这里
@@ -515,10 +526,13 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
   } else if (event == Network::ConnectionEvent::Connected) {
     client.conn_connect_ms_->complete();
     client.conn_connect_ms_.reset();
+    // 之前的状态为CONNECTING，转变为READY
     ASSERT(client.state() == ActiveClient::State::CONNECTING);
+    // 直接将client的状态转变为了ready，但其实没有经过negotiation
     transitionActiveClientState(client, ActiveClient::State::READY);
 
     // Now that the active client is ready, set up a timer for max connection duration.
+    // 现在active client处于ready状态，设置一个timer用于max connection duration
     const absl::optional<std::chrono::milliseconds> max_connection_duration =
         client.parent_.host()->cluster().maxConnectionDuration();
     if (max_connection_duration.has_value()) {
@@ -529,6 +543,8 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
 
     // At this point, for the mixed ALPN pool, the client may be deleted. Do not
     // refer to client after this point.
+    // 在这点，对于混合的ALPN pool，client可能被删除，在这之后不要引用client
+    // 一般的onConnected()函数什么都不做
     onConnected(client);
     onUpstreamReady();
     checkForIdleAndCloseIdleConnsIfDraining();
@@ -609,6 +625,7 @@ void ConnPoolImplBase::onPendingStreamCancel(PendingStream& stream,
 namespace {
 // Translate zero to UINT64_MAX so that the zero/unlimited case doesn't
 // have to be handled specially.
+// 将零转换为UINT64_MAX，这样zero/unlimited情况就不用单独处理了
 uint32_t translateZeroToUnlimited(uint32_t limit) {
   return (limit != 0) ? limit : std::numeric_limits<uint32_t>::max();
 }
@@ -616,7 +633,9 @@ uint32_t translateZeroToUnlimited(uint32_t limit) {
 
 ActiveClient::ActiveClient(ConnPoolImplBase& parent, uint32_t lifetime_stream_limit,
                            uint32_t concurrent_stream_limit)
+                       // 第二个参数，即用户配置，其实max requests per connection转换为了remaining_streams_
     : parent_(parent), remaining_streams_(translateZeroToUnlimited(lifetime_stream_limit)),
+      // 将零转变为max
       concurrent_stream_limit_(translateZeroToUnlimited(concurrent_stream_limit)),
       connect_timer_(parent_.dispatcher().createTimer([this]() { onConnectTimeout(); })) {
   conn_connect_ms_ = std::make_unique<Stats::HistogramCompletableTimespanImpl>(

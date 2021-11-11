@@ -61,6 +61,7 @@ public:
   virtual absl::optional<Http::Protocol> protocol() const PURE;
 
   int64_t currentUnusedCapacity() const {
+    // 返回的值可能是一个负数？
     int64_t remaining_concurrent_streams =
         static_cast<int64_t>(concurrent_stream_limit_) - numActiveStreams();
 
@@ -75,6 +76,7 @@ public:
   // 返回true，如果它关闭了并且有一个incomplete stream，用于数据追踪的目的
   virtual bool closingWithIncompleteStream() const PURE;
   // Returns the number of active streams on this connection.
+  // 返回这个连接上处于active的streams的数目
   virtual uint32_t numActiveStreams() const PURE;
 
   // This function is called onStreamClosed to see if there was a negative delta
@@ -112,6 +114,7 @@ public:
 
   ConnPoolImplBase& parent_;
   uint32_t remaining_streams_;
+  // 当前stream的limit
   uint32_t concurrent_stream_limit_;
   Upstream::HostDescriptionConstSharedPtr real_host_description_;
   Stats::TimespanPtr conn_connect_ms_;
@@ -218,12 +221,14 @@ public:
   void closeIdleConnectionsForDrainingPool();
 
   // Changes the state_ of an ActiveClient and moves to the appropriate list.
+  // 改变一个ActiveClient的state_并且将它移动到合适的list
   void transitionActiveClientState(ActiveClient& client, ActiveClient::State new_state);
 
   void onConnectionEvent(ActiveClient& client, absl::string_view failure_reason,
                          Network::ConnectionEvent event);
 
   // See if the pool has gone idle. If we're draining, this will also close idle connections.
+  // 查看是否pool已经变为idle，如果我们正在draining，这也会同时关闭idle connections
   void checkForIdleAndCloseIdleConnsIfDraining();
 
   void scheduleOnUpstreamReady();
@@ -275,6 +280,7 @@ public:
   }
 
 protected:
+  // 默认的onConnected什么都不做
   virtual void onConnected(Envoy::ConnectionPool::ActiveClient&) {}
 
   enum class ConnectionResult {

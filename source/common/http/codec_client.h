@@ -109,6 +109,7 @@ public:
 
   /**
    * @return size_t the number of outstanding requests that have not completed or been reset.
+   * @返回发出的还没有完成或者被重置的请求的数目
    */
   size_t numActiveRequests() { return active_requests_.size(); }
 

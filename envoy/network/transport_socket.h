@@ -73,6 +73,7 @@ public:
   /**
    * Raise a connection event to the connection. This can be used by a secure socket (e.g. TLS)
    * to raise a connected event when handshake is done.
+   * 生成一个事件到连接，它可以被一个secure socket使用，在握手完成之后生成一个connected event
    * @param event supplies the connection event
    */
   virtual void raiseEvent(ConnectionEvent event) PURE;

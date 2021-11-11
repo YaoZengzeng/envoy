@@ -226,6 +226,8 @@ public:
   // As this is called once when the stream is closed, it's a good place to
   // update the counter as one stream has been "returned" and the negative
   // capacity should be reduced.
+  // 这是在stream关闭的时候被调用，这是一个好地方用来更新计数器，因为一个stream已经
+  // 被返回了并且negative capacity应该下降
   bool hadNegativeDeltaOnStreamClosed() override {
     int ret = negative_capacity_ != 0;
     if (negative_capacity_ > 0) {

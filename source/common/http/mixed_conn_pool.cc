@@ -30,6 +30,8 @@ void HttpConnPoolImplMixed::onConnected(Envoy::ConnectionPool::ActiveClient& cli
   // HTTP client is associated with that connection. When the first call returns, the
   // Network::Connection will inform the new callback (the HTTP client) that it
   // is connected. The early return is to ignore that second call.
+  // 当第一次调用返回时，Network::Connection会通知新的callback（即HTTP client）它已经连接上了
+  // early会直接忽略第二次调用
   if (client.protocol() != absl::nullopt) {
     return;
   }

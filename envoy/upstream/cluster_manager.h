@@ -76,6 +76,7 @@ using ClusterUpdateCallbacksHandlePtr = std::unique_ptr<ClusterUpdateCallbacksHa
 class ClusterManagerFactory;
 
 // These are per-cluster per-thread, so not "global" stats.
+// 这些的每个cluster，每个线程的，因此不是全局的stats
 struct ClusterConnectivityState {
   ~ClusterConnectivityState() {
     ASSERT(pending_streams_ == 0);
