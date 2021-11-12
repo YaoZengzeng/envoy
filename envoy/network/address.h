@@ -183,6 +183,7 @@ public:
   /**
    * @return the envoy internal address information IFF type() ==
    * Type::EnvoyInternal, otherwise nullptr.
+   * @如果type()为Type::EnvoyInternal，则返回envoy的internal address，否则返回nullptr
    */
   virtual const EnvoyInternalAddress* envoyInternalAddress() const PURE;
 

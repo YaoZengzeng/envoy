@@ -81,8 +81,11 @@ public:
 
   // This function is called onStreamClosed to see if there was a negative delta
   // and (if necessary) update associated bookkeeping.
+  // 这个函数在onStreamClosed的时候被调用，用来观察是否有negative delta，如果有必要的话，更新相关的bookkeeping
   // HTTP/1 and TCP pools can not have negative delta so the default implementation simply returns
   // false. The HTTP/2 connection pool can have this state, so overrides this function.
+  // 对于HTTP/1和TCP连接池不可能有negative delta，因此默认的实现是简单地返回false
+  // HTTP/2连接池会有这个状态，因此会覆盖这个函数
   virtual bool hadNegativeDeltaOnStreamClosed() { return false; }
 
   enum class State {
@@ -174,9 +177,13 @@ public:
   // Determines if prefetching is warranted based on the number of streams in
   // use, pending streams, anticipated and/or currently unused capacity, and
   // preconnect configuration.
+  // 决定是否预取，基于streams的数目，pending streams，预期的或者未使用的capacity
+  // 以及preconnect配置
   //
   // If anticipate_incoming_stream is true this assumes a call to newStream is
   // pending, which is true for global preconnect.
+  // 如果anticipate_incoming_stream为true，则这假设对于newStream的调用正在pending
+  // 对于全局的preconnect为true
   static bool shouldConnect(size_t pending_streams, size_t active_streams,
                             int64_t connecting_and_connected_capacity, float preconnect_ratio,
                             bool anticipate_incoming_stream = false);
@@ -349,6 +356,7 @@ protected:
   std::list<ActiveClientPtr> ready_clients_;
 
   // Clients that are not ready to handle additional streams due to being BUSY or DRAINING.
+  // 那些没有准备好处理额外streams的Clients，因为它处于BUSY或者DRAINING
   std::list<ActiveClientPtr> busy_clients_;
 
   // Clients that are not ready to handle additional streams because they are CONNECTING.

@@ -203,6 +203,7 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
   }
 
   // Decrement the capacity, as there's one less stream available for serving.
+  // 减小capacity，因为少了一个stream用于serving
   state_.decrConnectingAndConnectedStreamCapacity(1);
   // Track the new active stream.
   // 追踪新的active stream
@@ -224,6 +225,7 @@ void ConnPoolImplBase::onStreamClosed(Envoy::ConnectionPool::ActiveClient& clien
   ENVOY_CONN_LOG(debug, "destroying stream: {} remaining", client, client.numActiveStreams());
   ASSERT(num_active_streams_ > 0);
   // Reflect there's one less stream in flight.
+  // 反映出少了一个正在处理的stream
   bool had_negative_capacity = client.hadNegativeDeltaOnStreamClosed();
   state_.decrActiveStreams(1);
   num_active_streams_--;
@@ -338,6 +340,7 @@ std::list<ActiveClientPtr>& ConnPoolImplBase::owningList(ActiveClient::State sta
   case ActiveClient::State::READY:
     return ready_clients_;
   case ActiveClient::State::BUSY:
+    // BUSY和DRAINIG其实是同一个list
     return busy_clients_;
   case ActiveClient::State::DRAINING:
     return busy_clients_;
@@ -351,6 +354,7 @@ void ConnPoolImplBase::transitionActiveClientState(ActiveClient& client,
                                                    ActiveClient::State new_state) {
   auto& old_list = owningList(client.state());
   auto& new_list = owningList(new_state);
+  // 其实会给client设置状态
   client.setState(new_state);
 
   // old_list and new_list can be equal when transitioning from BUSY to DRAINING.
@@ -401,6 +405,9 @@ void ConnPoolImplBase::drainConnectionsImpl(DrainBehavior drain_behavior) {
   // closeIdleConnections() closes all connections in ready_clients_ with no active streams,
   // so all remaining entries in ready_clients_ are serving streams. Move them and all entries
   // in busy_clients_ to draining.
+  // closeIdleConnections()关闭所有在ready_clients_中但是没有active streams的连接
+  // 因此ready_clients_中剩余的entries都在服务streams，移除他们并且在busy_clients_中的所有entries都在
+  // draining
   while (!ready_clients_.empty()) {
     ENVOY_LOG_EVENT(debug, "draining_ready_client", "draining active client {} for cluster {}",
                     ready_clients_.front()->id(), host_->cluster().name());
@@ -409,6 +416,7 @@ void ConnPoolImplBase::drainConnectionsImpl(DrainBehavior drain_behavior) {
 
   // Changing busy_clients_ to DRAINING does not move them between lists,
   // so use a for-loop since the list is not mutated.
+  // 改变busy_clients_到DRAINING不会在lists之间移动，因此使用一个for循环，因为list没有改变
   ASSERT(&owningList(ActiveClient::State::DRAINING) == &busy_clients_);
   for (auto& busy_client : busy_clients_) {
     ENVOY_LOG_EVENT(debug, "draining_busy_client", "draining busy client {} for cluster {}",

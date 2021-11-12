@@ -209,6 +209,7 @@ public:
    * 之上调用connect()
    * @param address supplies the address to connect to.
    * @param source_address supplies an address to bind to or nullptr if no bind is necessary.
+   * @参数source_address提供了一个地址用于bind，或者nullptr如果不需要bind的话
    * @param transport_socket supplies a transport socket to be used by the connection.
    * @param options the socket options to be set on the underlying socket before anything is sent
    *        on the socket.

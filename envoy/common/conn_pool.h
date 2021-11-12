@@ -43,16 +43,21 @@ public:
 
 /**
  * Controls the behavior when draining a connection pool.
+ * 控制排干一个连接池的时候的行为
  */
 enum class DrainBehavior {
   // Starts draining a pool, by gracefully completing all requests and gracefully closing all
   // connections, in preparation for deletion. It is invalid to create new streams or
   // connections from this pool after draining a pool with this behavior.
+  // 开始排干一个池子，通过优雅地完成所有的请求并且优雅地关闭所有的连接，为删除做准备
+  // 在用这个动作排干一个池子之后，再在这个池子里创建新的streams或者连接是非法的
   DrainAndDelete,
   // Actively drain all existing connection pool connections. This can be used in cases where
   // the connection pool is not being destroyed, but the caller wishes to make sure that
   // all new streams take place on a new connection. For example, when a health check failure
   // occurs.
+  // 主动地排干所有已经存在的连接池连接，它可以在如下情景使用：连接池没有被摧毁，调用者希望新的streams在
+  // 一个新的连接发生，比如，发生了一个健康检查失败
   DrainExistingConnections,
 };
 

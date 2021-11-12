@@ -81,6 +81,7 @@ struct ClusterConnectivityState {
   ~ClusterConnectivityState() {
     ASSERT(pending_streams_ == 0);
     ASSERT(active_streams_ == 0);
+    // 在析构时确保所有的stats都为0
     ASSERT(connecting_and_connected_stream_capacity_ == 0);
   }
 
@@ -106,8 +107,10 @@ struct ClusterConnectivityState {
   void decrActiveStreams(uint32_t delta) { checkAndDecrement(active_streams_, delta); }
 
   // Tracks the number of pending streams for this ClusterManager.
+  // 追踪这个ClusterManager的pending streams的数目
   uint32_t pending_streams_{};
   // Tracks the number of active streams for this ClusterManager.
+  // 追踪这个ClusterManager的active streams的数目
   uint32_t active_streams_{};
   // Tracks the available stream capacity if all connecting connections were connected.
   // 最终可用的stream capacity，如果所有connecting connections都已经连接上的话
@@ -120,7 +123,9 @@ struct ClusterConnectivityState {
   //
   // Note that if more HTTP/2 streams have been established than are allowed by
   // a late-received SETTINGS frame, this MAY BE NEGATIVE.
+  // 注意如果有超过最新收到的SETTINGS frame允许的HTTP/2 streams被创建，这个值可能为负数
   // Note this tracks the sum of multiple 32 bit stream capacities so must remain 64 bit.
+  // 因为它追踪多个32位的stream capacities的和，因此必须保持64位
   int64_t connecting_and_connected_stream_capacity_{};
 };
 

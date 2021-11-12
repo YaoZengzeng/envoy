@@ -136,6 +136,7 @@ public:
   HostStats& stats() const override { return stats_; }
   const std::string& hostnameForHealthChecks() const override { return health_checks_hostname_; }
   const std::string& hostname() const override { return hostname_; }
+  // 返回目标地址
   Network::Address::InstanceConstSharedPtr address() const override { return address_; }
   const std::vector<Network::Address::InstanceConstSharedPtr>& addressList() const override {
     return address_list_;

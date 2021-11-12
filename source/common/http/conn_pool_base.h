@@ -230,6 +230,7 @@ public:
   // 被返回了并且negative capacity应该下降
   bool hadNegativeDeltaOnStreamClosed() override {
     int ret = negative_capacity_ != 0;
+    // 当有一个stream被关闭时，返回一个negative_capacity_
     if (negative_capacity_ > 0) {
       negative_capacity_--;
     }
