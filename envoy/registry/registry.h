@@ -73,6 +73,8 @@ public:
  * BaseFactoryCategoryRegistry holds the static factory map for
  * FactoryCategoryRegistry, ensuring that friends of that class
  * cannot get non-const access to it.
+ * BaseFactoryCategoryRegistry维护静态的factory map用于FactoryCategoryRegistry
+ * 确保这个类的friends不会访问它的non-const
  */
 class BaseFactoryCategoryRegistry {
 protected:
@@ -88,6 +90,8 @@ protected:
  * FactoryCategoryRegistry registers factory registries by their
  * declared category. The category is exposed by a static category()
  * method on the factory base type.
+ * FactoryCategoryRegistry通过它们声明的category注册factory registries
+ * category通过factory基类的静态的category()方法暴露
  *
  * Only RegisterFactory instances are able to register factory registries.
  */

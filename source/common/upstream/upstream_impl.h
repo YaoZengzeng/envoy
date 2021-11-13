@@ -830,6 +830,7 @@ createTransportSocketFactory(const envoy::config::cluster::v3::Cluster& config,
 
 /**
  * Base class all primary clusters.
+ * 对于所有primary clusters的基类
  */
 class ClusterImplBase : public Cluster, protected Logger::Loggable<Logger::Id::upstream> {
 
@@ -1003,6 +1004,7 @@ using PriorityStateManagerPtr = std::unique_ptr<PriorityStateManager>;
 
 /**
  * Base for all dynamic cluster types.
+ * 所有动态cluster类型的基类
  */
 class BaseDynamicClusterImpl : public ClusterImplBase {
 protected:
@@ -1011,6 +1013,7 @@ protected:
   /**
    * Updates the host list of a single priority by reconciling the list of new hosts
    * with existing hosts.
+   * 更新单个优先级的hosts列表，通过调谐一个新的hosts列表和已经存在的hosts列表
    *
    * @param new_hosts the full lists of hosts in the new configuration.
    * @param current_priority_hosts the full lists of hosts for the priority to be updated. The list

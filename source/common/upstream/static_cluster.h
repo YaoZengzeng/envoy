@@ -11,6 +11,7 @@ namespace Upstream {
 /**
  * Implementation of Upstream::Cluster for static clusters (clusters that have a fixed number of
  * hosts with resolved IP addresses).
+ * 静态集群的Upstream::Cluster的实现，即那些有着固定数目并且IP地址被解析完成的clusters
  */
 class StaticClusterImpl : public ClusterImplBase {
 public:

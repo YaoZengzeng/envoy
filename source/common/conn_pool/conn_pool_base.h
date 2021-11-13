@@ -45,9 +45,11 @@ public:
   void onBelowWriteBufferLowWatermark() override {}
 
   // Called if the connection does not complete within the cluster's connectTimeout()
+  // 当连接没有在cluster的connectTimeout()之内完成时被调用
   void onConnectTimeout();
 
   // Called if the maximum connection duration is reached.
+  // 当达到了maximum connection duration的时候被调用
   void onConnectionDurationTimeout();
 
   // Returns the concurrent stream limit, accounting for if the total stream limit
@@ -106,6 +108,7 @@ public:
   void setState(State state) {
     // If the client is transitioning to draining, update the remaining
     // streams and pool and cluster capacity.
+    // 如果client转变为draining，更新remaining streams以及pool和cluster的capacity
     if (state == State::DRAINING) {
       drain();
     }
@@ -113,6 +116,7 @@ public:
   }
 
   // Sets the remaining streams to 0, and updates pool and cluster capacity.
+  // 设置remaining streams为0，并且更新pool和cluster的capacity
   virtual void drain();
 
   ConnPoolImplBase& parent_;

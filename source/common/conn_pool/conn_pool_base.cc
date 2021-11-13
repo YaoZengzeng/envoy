@@ -681,6 +681,7 @@ void ActiveClient::onConnectTimeout() {
 
 void ActiveClient::onConnectionDurationTimeout() {
   // The connection duration timer should only have started after we left the CONNECTING state.
+  // connection duration timer应该在我们离开CONNECTING状态的时候开始
   ENVOY_BUG(state_ != ActiveClient::State::CONNECTING,
             "max connection duration reached while connecting");
 
@@ -697,11 +698,14 @@ void ActiveClient::onConnectionDurationTimeout() {
 
   ENVOY_CONN_LOG(debug, "max connection duration reached, DRAINING", *this);
   parent_.host()->cluster().stats().upstream_cx_max_duration_reached_.inc();
+  // 将状态转换为DRAINING
   parent_.transitionActiveClientState(*this, Envoy::ConnectionPool::ActiveClient::State::DRAINING);
 
   // Close out the draining client if we no longer have active streams.
   // We have to do this here because there won't be an onStreamClosed (because there are
   // no active streams) to do it for us later.
+  // 关闭draining client，如果我们不再有active streams
+  // 我们必须这样做，因为已经不会再有onStreamClosed（因为已经没有active streams）为我们做这些了
   if (numActiveStreams() == 0) {
     close();
   }

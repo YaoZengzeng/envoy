@@ -43,6 +43,7 @@ namespace Upstream {
 
 /**
  * Production implementation of ClusterManagerFactory.
+ * ClusterManagerFactory的生产级实现
  */
 class ProdClusterManagerFactory : public ClusterManagerFactory {
 public:
@@ -138,6 +139,7 @@ public:
 /**
  * This is a helper class used during cluster management initialization. Dealing with primary
  * clusters, secondary clusters, and CDS, is quite complicated, so this makes it easier to test.
+ * 帮助类用于初始化cluster management，处理primary clusters, secondary cluster以及CDS
  */
 class ClusterManagerInitHelper : Logger::Loggable<Logger::Id::upstream> {
 public:
@@ -227,6 +229,8 @@ struct ClusterManagerStats {
 /**
  * Implementation of ClusterManager that reads from a proto configuration, maintains a central
  * cluster list, as well as thread local caches of each cluster and associated connection pools.
+ * CluterManager的实现，它从一个proto配置中读取，维护一个中心的cluster list，以及一个每个cluster的线程本地的缓存
+ * 以及相关的连接池
  */
 class ClusterManagerImpl : public ClusterManager, Logger::Loggable<Logger::Id::upstream> {
 public:

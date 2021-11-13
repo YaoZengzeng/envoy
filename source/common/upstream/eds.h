@@ -25,8 +25,10 @@ namespace Upstream {
 
 /**
  * Cluster implementation that reads host information from the Endpoint Discovery Service.
+ * Cluster的一个实现，从EDS中读取host信息
  */
 class EdsClusterImpl
+            // 继承自BaseDynamicClusterImpl
     : public BaseDynamicClusterImpl,
       Envoy::Config::SubscriptionBase<envoy::config::endpoint::v3::ClusterLoadAssignment> {
 public:

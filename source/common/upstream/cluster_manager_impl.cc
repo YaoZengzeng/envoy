@@ -152,6 +152,7 @@ void ClusterManagerInitHelper::initializeSecondaryClusters() {
 void ClusterManagerInitHelper::maybeFinishInitialize() {
   // Do not do anything if we are still doing the initial static load or if we are waiting for
   // CDS initialize.
+  // 什么都不要做，如果我们仍在进行初始化的static load或者如果我们在等待CDS初始化
   ENVOY_LOG(debug, "maybe finish initialize state: {}", enumToInt(state_));
   if (state_ == State::Loading || state_ == State::WaitingToStartCdsInitialization) {
     return;
@@ -232,6 +233,7 @@ void ClusterManagerInitHelper::setCds(CdsApi* cds) {
   if (cds_) {
     cds_->setInitializedCb([this]() -> void {
       ASSERT(state_ == State::WaitingToStartCdsInitialization);
+      // 状态设置为CdsInitialized
       state_ = State::CdsInitialized;
       maybeFinishInitialize();
     });
@@ -303,11 +305,14 @@ ClusterManagerImpl::ClusterManagerImpl(
     local_cluster_name_ = cm_config.local_cluster_name();
   }
 
+  // 从bootstrap中获取dynamic_resources
   const auto& dyn_resources = bootstrap.dynamic_resources();
 
   // Cluster loading happens in two phases: first all the primary clusters are loaded, and then all
   // the secondary clusters are loaded. As it currently stands all non-EDS clusters and EDS which
   // load endpoint definition from file are primary and
+  // 所有非EDS的cluster以及EDS从文件中加载endpoint definition的是primary，而通过REST, GRPC, DELTA_GRPC
+  // 加载的EDS clusters的secondary
   // (REST,GRPC,DELTA_GRPC) EDS clusters are secondary. This two phase
   // loading is done because in v2 configuration each EDS cluster individually sets up a
   // subscription. When this subscription is an API source the cluster will depend on a non-EDS
@@ -320,6 +325,7 @@ ClusterManagerImpl::ClusterManagerImpl(
   };
   // Build book-keeping for which clusters are primary. This is useful when we
   // invoke loadCluster() below and it needs the complete set of primaries.
+  // 对哪些clusters的primary做记录，这对于下面调用loadCluster()是很有用的，因为它需要完整的primaries集合
   for (const auto& cluster : bootstrap.static_resources().clusters()) {
     if (is_primary_cluster(cluster)) {
       primary_clusters_.insert(cluster.name());
@@ -336,6 +342,9 @@ ClusterManagerImpl::ClusterManagerImpl(
   // This is the only point where distinction between delta ADS and state-of-the-world ADS is made.
   // After here, we just have a GrpcMux interface held in ads_mux_, which hides
   // whether the backing implementation is delta or SotW.
+  // 现在建立ADS，如果需要的话，这可能依赖一个primary cluster
+  // 这是唯一的地方用以区分delta ADS和state-of-the-world ADS
+  // 在这之后，我们只有一个由ads_mux_所有的GrpcMux接口，它隐藏了背后的实现是delta还是SotW
   if (dyn_resources.has_ads_config()) {
     if (dyn_resources.ads_config().api_type() ==
         envoy::config::core::v3::ApiConfigSource::DELTA_GRPC) {
@@ -396,6 +405,7 @@ ClusterManagerImpl::ClusterManagerImpl(
   }
 
   // After ADS is initialized, load EDS static clusters as EDS config may potentially need ADS.
+  // 在ADS初始化之后，加载EDS的静态clusters，因为EDS的配置可能需要ADS
   for (const auto& cluster : bootstrap.static_resources().clusters()) {
     // Now load all the secondary clusters.
     if (cluster.type() == envoy::config::cluster::v3::Cluster::EDS &&
@@ -451,6 +461,7 @@ ClusterManagerImpl::ClusterManagerImpl(
   // clusters have already initialized. (E.g., if all static).
   init_helper_.onStaticLoadComplete();
 
+  // 启动ads_mux_
   ads_mux_->start();
 }
 
@@ -661,6 +672,7 @@ bool ClusterManagerImpl::addOrUpdateCluster(const envoy::config::cluster::v3::Cl
   const uint64_t new_hash = MessageUtil::hash(cluster);
   if (existing_warming_cluster != warming_clusters_.end()) {
     // If the cluster is the same as the warming cluster of the same name, block the update.
+    // 如果cluster和一个warming cluster有着相同的名字，阻止更新
     if (existing_warming_cluster->second->blockUpdate(new_hash)) {
       return false;
     }
@@ -1690,6 +1702,7 @@ void ClusterManagerImpl::ThreadLocalClusterManagerImpl::tcpConnPoolIsIdle(
 
 ClusterManagerPtr ProdClusterManagerFactory::clusterManagerFromProto(
     const envoy::config::bootstrap::v3::Bootstrap& bootstrap) {
+  // 构建cluster manager
   return ClusterManagerPtr{new ClusterManagerImpl(
       bootstrap, *this, stats_, tls_, context_.runtime(), context_.localInfo(), log_manager_,
       context_.mainThreadDispatcher(), context_.admin(), validation_context_, context_.api(),

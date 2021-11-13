@@ -370,6 +370,7 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
             options_.restartEpoch(), restarter_.baseId(), restarter_.version());
 
   ENVOY_LOG(info, "statically linked extensions:");
+  // 遍历注册的各种扩展
   for (const auto& ext : Envoy::Registry::FactoryCategoryRegistry::registeredFactories()) {
     ENVOY_LOG(info, "  {}: {}", ext.first, absl::StrJoin(ext.second->registeredNames(), ", "));
   }
@@ -390,6 +391,7 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   registerCustomInlineHeadersFromBootstrap(bootstrap_);
 
   ENVOY_LOG(info, "HTTP header map info:");
+  // 遍历各种request/reponse的header/trailer map
   for (const auto& info : Http::HeaderMapImplUtility::getAllHeaderMapImplInfo()) {
     ENVOY_LOG(info, "  {}: {} bytes: {}", info.name_, info.size_,
               absl::StrJoin(info.registered_headers_, ","));
@@ -447,6 +449,7 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
 
   // If user has set user_agent_name in the bootstrap config, use it.
   // Default to "envoy" if unset.
+  // 如果用户在bootstrap配置里设置了user_agent_name，使用它，否则默认使用"envoy"
   if (bootstrap_.node().user_agent_name().empty()) {
     bootstrap_.mutable_node()->set_user_agent_name("envoy");
   }

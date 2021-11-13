@@ -1070,6 +1070,8 @@ class HealthChecker;
 /**
  * An upstream cluster (group of hosts). This class is the "primary" singleton cluster used amongst
  * all forwarding threads/workers. Individual HostSets are used on the workers themselves.
+ * 一个upstream cluster (一系列的hosts)，这个类是"primary" singleton cluster用于所有的forwarding threads/workers
+ * 单独的HostSets在workers自身使用
  */
 class Cluster {
 public:
@@ -1098,9 +1100,12 @@ public:
   /**
    * Initialize the cluster. This will be called either immediately at creation or after all primary
    * clusters have been initialized (determined via initializePhase()).
+   * 初始化cluster，它要么在创建的时候立刻被调用或者在所有primary cluster初始化完成之后
    * @param callback supplies a callback that will be invoked after the cluster has undergone first
    *        time initialization. E.g., for a dynamic DNS cluster the initialize callback will be
    *        called when initial DNS resolution is complete.
+   * @参数callbacks提供了一个回调函数，会在cluster经过第一次初始化之后被调用，例如对于dynamci DNS cluster
+   * initialize callback会在初始的DNS解析完成之后被调用
    */
   virtual void initialize(std::function<void()> callback) PURE;
 
@@ -1108,6 +1113,7 @@ public:
    * @return the phase in which the cluster is initialized at boot. This mechanism is used such that
    *         clusters that depend on other clusters can correctly initialize. (E.g., an EDS cluster
    *         that depends on resolution of the EDS server itself).
+   *         这个机制用于依赖其他clusters的clusters能正确初始化（例如一个EDS cluster依赖EDS server自身的解析）
    */
   virtual InitializePhase initializePhase() const PURE;
 

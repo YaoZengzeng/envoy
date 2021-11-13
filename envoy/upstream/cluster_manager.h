@@ -132,16 +132,24 @@ struct ClusterConnectivityState {
 /**
  * Manages connection pools and load balancing for upstream clusters. The cluster manager is
  * persistent and shared among multiple ongoing requests/connections.
+ * ClusterManager管理upstream clusters的连接池以及负载均衡，cluster manager是持久的，在多个正在发生的
+ * 请求/连接之间共享
  * Cluster manager is initialized in two phases. In the first phase which begins at the construction
  * all primary clusters (i.e. with endpoint assignments provisioned statically in bootstrap,
  * discovered through DNS or file based CDS) are initialized. This phase may complete synchronously
  * with cluster manager construction iff all clusters are STATIC and without health checks
  * configured. At the completion of the first phase cluster manager invokes callback set through the
  * `setPrimaryClustersInitializedCb` method.
+ * Cluster manager分两个阶段初始化，第一个阶段从构造所有的primary集群（endpoint assignments是在bootstrap中静态
+ * 配置的，通过DNS或者基于文件的CDS发现的）开始，这个阶段可能和cluster manager的构造同步完成，如果所有的clusters
+ * 都是静态的并且没有配置健康检查，当第一阶段完成之后，cluster manager调用通过`setPrimaryClustersInitializedCb`
+ * 设置的回调函数
  * After the first phase has completed the server instance initializes services (i.e. RTDS) needed
  * to successfully deploy the rest of dynamic configuration.
+ * 当第一阶段完成，server实例初始化那些成功部署动态配置所需的服务（例如RTDS）
  * In the second phase all secondary clusters (with endpoint assignments provisioned by xDS servers)
  * are initialized and then the rest of the configuration provisioned through xDS.
+ * 在第二个阶段，所有secondary clusters（endpoints assignments通过xDS server生成）初始化完成，之后所有的配置通过XDS调配
  */
 class ClusterManager {
 public:
@@ -155,6 +163,7 @@ public:
    * 1) The hash of the config is used to determine if an already existing cluster has changed.
    *    Nothing is done if the hash matches the previously running configuration.
    * 2) Statically defined clusters (those present when Envoy starts) can not be updated via API.
+   * 2) 静态定义的clusters不能通过API更新
    *
    * @param cluster supplies the cluster configuration.
    * @param version_info supplies the xDS version of the cluster.
@@ -206,8 +215,10 @@ public:
 
   /**
    * @return ClusterInfoMap all current clusters including active and warming.
+   * @返回ClusterInfoMap，即当前所有的clusters，包括active和warming的
    *
    * NOTE: This method is only thread safe on the main thread. It should not be called elsewhere.
+   * 注意：这只在main thread中调用是线程安全的，不能在其他地方调用
    */
   virtual ClusterInfoMaps clusters() PURE;
 
@@ -375,6 +386,7 @@ public:
 
   /**
    * Allocate a cluster manager from configuration proto.
+   * 从配置的proto中创建一个cluster manager
    */
   virtual ClusterManagerPtr
   clusterManagerFromProto(const envoy::config::bootstrap::v3::Bootstrap& bootstrap) PURE;
@@ -414,6 +426,7 @@ public:
 
   /**
    * Create a CDS API provider from configuration proto.
+   * 从配置的proto中创建一个CDS API provider
    */
   virtual CdsApiPtr createCds(const envoy::config::core::v3::ConfigSource& cds_config,
                               const xds::core::v3::ResourceLocator* cds_resources_locator,

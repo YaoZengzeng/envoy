@@ -71,6 +71,7 @@ public:
 
 /**
  * Global admin HTTP endpoint for the server.
+ * 对于server，全局的admin HTTP endpoint
  */
 class Admin {
 public:

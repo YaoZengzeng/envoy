@@ -104,8 +104,10 @@ void MultiplexedActiveClientBase::onGoAway(Http::GoAwayErrorCode) {
   parent_.host()->cluster().stats().upstream_cx_close_notify_.inc();
   if (state() != ActiveClient::State::DRAINING) {
     if (codec_client_->numActiveRequests() == 0) {
+      // 如果client没有active的请求的话，直接将连接关闭
       codec_client_->close();
     } else {
+      // 否则将连接转移到DRAINING状态
       parent_.transitionActiveClientState(*this, ActiveClient::State::DRAINING);
     }
   }

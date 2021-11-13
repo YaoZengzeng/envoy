@@ -24,6 +24,9 @@ namespace Upstream {
  * address in the resolution set. However the logical owning host will not change. Any created
  * connections against this host will use the currently resolved IP. This means that a connection
  * pool using the logical host may end up with connections to many different real IPs.
+ * LogicalDnsCluster是一类这样的cluster，它创建一个logical host，其中封装了异步的DNS resolver, DNS resolver
+ * 会持续地进行解析，并且在解析的地址集合中换入第一个IP地址，然后逻辑拥有的host不会改变，任何创建的指向这个host的
+ * 连接会使用当前解析的IP，这意味着一个连接池，使用logical host可能最后有连接指向不同的真实IP地址
  *
  * This cluster type is useful for large web services that use DNS in a round robin fashion, such
  * that DNS resolution may repeatedly return different results. A single connection pool can be

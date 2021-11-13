@@ -12,6 +12,7 @@ namespace Upstream {
 /**
  * Implementation of Upstream::Cluster that does periodic DNS resolution and updates the host
  * member set if the DNS members change.
+ * Upstream::Cluster的实现，做阶段性的DNS解析并更新member set，如果DNS发送变更
  */
 class StrictDnsClusterImpl : public BaseDynamicClusterImpl {
 public:

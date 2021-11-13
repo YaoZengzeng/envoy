@@ -56,6 +56,8 @@ using OverloadActionStatsNames = ConstSingleton<OverloadActionStatsNameValues>;
  * The OverloadManager protects the Envoy instance from being overwhelmed by client
  * requests. It monitors a set of resources and notifies registered listeners if
  * configured thresholds for those resources have been exceeded.
+ * OverloadManager防止Envoy实例被client requests淹没，它监听一系列资源并且通知注册的listeners
+ * 如果这些资源配置的thresholds已经超过了
  */
 class OverloadManager {
 public:

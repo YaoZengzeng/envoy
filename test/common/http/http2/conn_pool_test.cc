@@ -76,6 +76,7 @@ public:
   Http2ConnPoolImplTest()
       : api_(Api::createApiForTest(stats_store_)),
         upstream_ready_cb_(new NiceMock<Event::MockSchedulableCallback>(&dispatcher_)),
+        // 构建连接池
         pool_(std::make_unique<TestConnPoolImpl>(dispatcher_, random_, host_,
                                                  Upstream::ResourcePriority::Default, nullptr,
                                                  nullptr, state_)) {
@@ -90,6 +91,7 @@ public:
 
   void createTestClients(int num_clients) {
     // Create N clients.
+    // 构建N个clients
     for (int i = 0; i < num_clients; ++i) {
       test_clients_.emplace_back();
       TestCodecClient& test_client = test_clients_.back();
@@ -127,10 +129,12 @@ public:
 
     // Loop through the last num_clients clients, setting up codec clients and
     // per-client mocks.
+    // 遍历最后的num_clients个clients，设置codec clients以及每个client的mock
     for (size_t i = test_clients_.size() - num_clients; i < test_clients_.size(); ++i) {
       TestCodecClient& test_client = test_clients_[i];
       auto cluster = std::make_shared<NiceMock<Upstream::MockClusterInfo>>();
       Network::ClientConnectionPtr connection{test_client.connection_};
+      // 构建codec client
       test_client.codec_client_ = new CodecClientForTest(
           CodecType::HTTP1, std::move(connection), test_client.codec_,
           [this](CodecClient*) -> void { onClientDestroy(); },
@@ -145,9 +149,11 @@ public:
     }
     // Finally (for InSequence tests) set up createCodecClient and make sure the
     // index is incremented to avoid returning the same client more than once.
+    // 最后，设置createCodecClient，确保index是递增的来避免多次返回同一个client
     EXPECT_CALL(*pool_, createCodecClient_(_))
         .Times(num_clients)
         .WillRepeatedly(Invoke([this](Upstream::Host::CreateConnectionData&) -> CodecClient* {
+          // 返回对应的test client
           return test_clients_[connection_index_++].codec_client_;
         }));
   }
@@ -164,6 +170,7 @@ public:
   }
 
   // Connects a pending connection for client with the given index.
+  // 为给定index的client连接一个pending connection
   void expectClientConnect(size_t index);
   // Connects a pending connection for client with the given index, asserting
   // that the provided request receives onPoolReady.
@@ -230,6 +237,7 @@ public:
       EXPECT_CALL(callbacks_.pool_ready_, ready());
       EXPECT_EQ(nullptr, test.pool_->newStream(decoder_, callbacks_));
     } else {
+      // 调用pool_构建新的stream
       handle_ = test.pool_->newStream(decoder_, callbacks_);
       EXPECT_NE(nullptr, handle_);
     }
@@ -1451,10 +1459,13 @@ TEST_F(Http2ConnPoolImplTest, DisconnectWithNegativeCapacity) {
   EXPECT_CALL(*test_clients_[0].codec_, newStream(_))
       .WillOnce(DoAll(SaveArgAddress(&r1.inner_decoder_), ReturnRef(r1.inner_encoder_)))
       .WillOnce(DoAll(SaveArgAddress(&r2.inner_decoder_), ReturnRef(r2.inner_encoder_)));
+  // 设置对应的pool_read_函数
   EXPECT_CALL(r1.callbacks_.pool_ready_, ready());
   EXPECT_CALL(r2.callbacks_.pool_ready_, ready());
   expectClientConnect(0);
   CHECK_STATE(2 /*active*/, 0 /*pending*/, 0 /*capacity*/);
+
+  EXPECT_EQ(pool_->owningList(Envoy::ConnectionPool::ActiveClient::State::READY).size(), 1);
 
   // Settings frame reducing capacity to one stream per connection results in -1 capacity.
   // 设置capacity到一个stream每个连接，导致-1的capacity
