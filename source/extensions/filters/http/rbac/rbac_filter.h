@@ -76,6 +76,7 @@ using RoleBasedAccessControlFilterConfigSharedPtr =
 
 /**
  * A filter that provides role-based access control authorization for HTTP requests.
+ * 一个filter提供对于HTTP请求的RBAC访问控制
  */
 class RoleBasedAccessControlFilter : public Http::StreamDecoderFilter,
                                      public Logger::Loggable<Logger::Id::rbac> {

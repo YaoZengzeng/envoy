@@ -40,6 +40,7 @@ public:
 
 private:
   // Checks whether the request matches any policies
+  // 检查请求是否和任何的polices匹配
   bool checkPolicyMatch(const Network::Connection& connection, const StreamInfo::StreamInfo& info,
                         const Envoy::Http::RequestHeaderMap& headers,
                         std::string* effective_policy_id) const;
