@@ -48,6 +48,7 @@ RoleBasedAccessControlRouteSpecificFilterConfig::RoleBasedAccessControlRouteSpec
 
 Http::FilterHeadersStatus
 RoleBasedAccessControlFilter::decodeHeaders(Http::RequestHeaderMap& headers, bool) {
+  // 打印请求信息
   ENVOY_LOG(
       debug,
       "checking request: requestedServerName: {}, sourceIP: {}, directRemoteIP: {}, remoteIP: {},"
@@ -65,6 +66,7 @@ RoleBasedAccessControlFilter::decodeHeaders(Http::RequestHeaderMap& headers, boo
                 ", subjectPeerCertificate: " +
                 callbacks_->connection()->ssl()->subjectPeerCertificate()
           : "none",
+      // 打印headers，打印dynamic metadata
       headers, callbacks_->streamInfo().dynamicMetadata().DebugString());
 
   std::string effective_policy_id;

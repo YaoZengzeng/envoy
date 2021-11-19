@@ -258,6 +258,7 @@ public:
 
   /**
    * Visitor class for setting socket options.
+   * 用于设置socket options的Visitor class
    */
   class Option {
   public:
@@ -265,8 +266,10 @@ public:
 
     /**
      * @param socket the socket on which to apply options.
+     * @参数socket是用于应用options的socket
      * @param state the current state of the socket. Significant for options that can only be
      *        set for some particular state of the socket.
+     * @参数state是socket的当前状态，对于那些只能应用于特定状态的socket的options是重要的
      * @return true if succeeded, false otherwise.
      */
     virtual bool setOption(Socket& socket,
@@ -281,9 +284,11 @@ public:
 
     /**
      * Contains details about what this option applies to a socket.
+     * 包含了这个option施加到socket中的细节
      */
     struct Details {
       SocketOptionName name_;
+      // 对于一个option的值的字符串表示
       std::string value_; ///< Binary string representation of an option's value.
 
       bool operator==(const Details& other) const {
@@ -302,6 +307,7 @@ public:
   };
 
   using OptionConstSharedPtr = std::shared_ptr<const Option>;
+  // Options是OptionConstSharedPtr的集合
   using Options = std::vector<OptionConstSharedPtr>;
   using OptionsSharedPtr = std::shared_ptr<Options>;
 

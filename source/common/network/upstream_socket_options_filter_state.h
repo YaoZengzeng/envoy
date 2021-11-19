@@ -9,6 +9,7 @@ namespace Network {
 
 /**
  * Redirect records to be used in connections.
+ * 在连接中使用的Redirect records
  */
 class UpstreamSocketOptionsFilterState : public StreamInfo::FilterState::Object {
 public:

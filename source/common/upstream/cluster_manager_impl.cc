@@ -1528,6 +1528,7 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImp
     // Inherit socket options from downstream connection, if set.
     // 从downstream connection继承socket options，如果配置了的话
     if (context->downstreamConnection()) {
+      // 将downstream connection的socket options加入到upstream_options中
       addOptionsIfNotNull(upstream_options, context->downstreamConnection()->socketOptions());
     }
     // 添加socket options
@@ -1545,11 +1546,13 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImp
 
   bool have_transport_socket_options = false;
   if (context && context->upstreamTransportSocketOptions()) {
+    // 如果有upstream transport socket options
     context->upstreamTransportSocketOptions()->hashKey(hash_key, host->transportSocketFactory());
     have_transport_socket_options = true;
   }
 
   // If configured, use the downstream connection id in pool hash key
+  // 如果配置了的话，在pool hash key中使用downstream的connection id
   if (cluster_info_->connectionPoolPerDownstreamConnection() && context &&
       context->downstreamConnection()) {
     context->downstreamConnection()->hashKey(hash_key);

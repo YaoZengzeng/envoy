@@ -997,6 +997,7 @@ public:
   /**
    *  @return whether to create a new connection pool for each downstream connection routed to
    *          the cluster
+   *  @返回是否为每一个路由到cluster的downstream connection创建一个新的连接池
    */
   virtual bool connectionPoolPerDownstreamConnection() const PURE;
 

@@ -203,6 +203,9 @@ protected:
  */
 class MultiplexedActiveClientBase : public CodecClientCallbacks,
                                     public Http::ConnectionCallbacks,
+                                    // 将Envoy::Http::ActiveClient作为基类实现
+                                    // Envoy::Http::ActiveClient又将Envoy::ConnectionPool::ActiveClient
+                                    // 作为基类实现
                                     public Envoy::Http::ActiveClient {
 public:
   MultiplexedActiveClientBase(HttpConnPoolImplBase& parent, uint32_t max_concurrent_streams,

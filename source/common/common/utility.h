@@ -222,6 +222,7 @@ public:
 
   /**
    * Callable struct that returns the hash representation of a case-insensitive string_view input.
+   * Callable struct用于返回大小写敏感的string_view输入的hash值表示
    * @param key supplies the string view.
    * @return uint64_t hash representation of the supplied string view.
    */

@@ -32,8 +32,10 @@ ConnPoolMap<KEY_TYPE, POOL_TYPE>::getPool(const KEY_TYPE& key, const PoolFactory
   }
   ResourceLimit& connPoolResource = host_->cluster().resourceManager(priority_).connectionPools();
   // We need a new pool. Check if we have room.
+  // 我们需要一个新的pool，检查我们是否有空间
   if (!connPoolResource.canCreate()) {
     // We're full. Try to free up a pool. If we can't, bail out.
+    // 我们满了，试着释放一个pool，如果不行，则逃脱
     if (!freeOnePool()) {
       host_->cluster().stats().upstream_cx_pool_overflow_.inc();
       return absl::nullopt;
@@ -50,6 +52,7 @@ ConnPoolMap<KEY_TYPE, POOL_TYPE>::getPool(const KEY_TYPE& key, const PoolFactory
   }
 
   // We have room for a new pool. Allocate one and let it know about any cached callbacks.
+  // 对于一个新的pool，我们有空间，申请一个并且让它知道任何缓存的callbacks
   auto new_pool = factory();
   connPoolResource.inc();
   for (const auto& cb : cached_callbacks_) {

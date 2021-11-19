@@ -441,6 +441,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   }
   // 获取thread local cluster
   Upstream::ThreadLocalCluster* cluster =
+      // 根据cluster name，找到对应的thread local cluster
       config_.cm_.getThreadLocalCluster(route_entry_->clusterName());
   if (!cluster) {
     config_.stats_.no_cluster_.inc();
@@ -504,6 +505,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   }
 
   // Fetch a connection pool for the upstream cluster.
+  // 为upstream cluster找到一个connection pool
   const auto& upstream_http_protocol_options = cluster_->upstreamHttpProtocolOptions();
 
   if (upstream_http_protocol_options.has_value() &&
@@ -566,8 +568,10 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
                                       Network::UpstreamSocketOptionsFilterState::key())
                                   .value();
     if (!upstream_options_) {
+      // 创建socket option
       upstream_options_ = std::make_shared<Network::Socket::Options>();
     }
+    // 扩展upstream_options_
     Network::Socket::appendOptions(upstream_options_, downstream_options);
   }
 

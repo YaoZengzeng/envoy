@@ -121,7 +121,7 @@ public:
 
   ConnPoolImplBase& parent_;
   uint32_t remaining_streams_;
-  // 当前stream的limit
+  // 当前stream的limit，属性是public，即都可以访问
   uint32_t concurrent_stream_limit_;
   Upstream::HostDescriptionConstSharedPtr real_host_description_;
   Stats::TimespanPtr conn_connect_ms_;

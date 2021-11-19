@@ -28,6 +28,7 @@ public:
     // is_connect必须为false
     ASSERT(!is_connect);
     pool_data_ =
+        // 调用thread_local_cluster创建httpConnPool
         thread_local_cluster.httpConnPool(route_entry.priority(), downstream_protocol, ctx);
   }
   ~HttpConnPool() override {

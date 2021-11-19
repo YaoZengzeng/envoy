@@ -224,7 +224,10 @@ public:
    * @param key supplies a vector of bytes to which the option should append hash key data that will
    *        be used to separate connections based on the option. Any data already in the key vector
    *        must not be modified.
+   * @参数key提供了一个bytes数组，option会给它扩展hash key data，它会基于option对区分连接
+   * @任何已经在数组中的数据都不能被修改
    * @param factory supplies the factor which will be used for creating the transport socket.
+   * @参数factory提供了factory用于创建transport socket
    */
   virtual void hashKey(std::vector<uint8_t>& key,
                        const Network::TransportSocketFactory& factory) const PURE;

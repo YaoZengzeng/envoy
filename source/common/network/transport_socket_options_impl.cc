@@ -40,6 +40,7 @@ void commonHashKey(const TransportSocketOptions& options, std::vector<std::uint8
 
   // Proxy protocol options should only be included in the hash if the upstream
   // socket intends to use them.
+  // Proxy protocol options只会在upstream socket需要使用它们的时候才会被包含在哈希中
   const auto& proxy_protocol_options = options.proxyProtocolOptions();
   if (proxy_protocol_options.has_value() && factory.usesProxyProtocolOptions()) {
     pushScalarToByteVector(
