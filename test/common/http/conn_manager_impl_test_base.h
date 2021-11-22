@@ -54,6 +54,7 @@ public:
   void setUpEncoderAndDecoder(bool request_with_data_and_trailers, bool decode_headers_stop_all);
 
   // Sends request headers, and stashes the new stream in decoder_;
+  // 发送请求的headers，并且在decoder_中藏匿stashes
   void startRequest(bool end_stream = false, absl::optional<std::string> body = absl::nullopt);
 
   Event::MockTimer* setUpTimer();

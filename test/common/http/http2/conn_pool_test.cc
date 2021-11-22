@@ -93,6 +93,7 @@ public:
     // Create N clients.
     // 构建N个clients
     for (int i = 0; i < num_clients; ++i) {
+      // 构建出来的clients都推入test_clients_
       test_clients_.emplace_back();
       TestCodecClient& test_client = test_clients_.back();
       test_client.connection_ = new NiceMock<Network::MockClientConnection>();
@@ -102,6 +103,7 @@ public:
     }
 
     // Outside the for loop, set the createTimer expectations.
+    // 在loop之外，设置createTimer的预期
     EXPECT_CALL(dispatcher_, createTimer_(_))
         .Times(num_clients)
         .WillRepeatedly(Invoke([this](Event::TimerCb cb) {
@@ -109,6 +111,7 @@ public:
           return test_clients_[timer_index_++].connect_timer_;
         }));
     // Loop again through the last num_clients entries to set enableTimer expectations.
+    // 遍历最后的num_clients个entries来设置enableTimer的预期
     // Ideally this could be done in the loop above but it breaks InSequence
     // assertions.
     for (size_t i = test_clients_.size() - num_clients; i < test_clients_.size(); ++i) {
@@ -121,6 +124,8 @@ public:
                                       absl::optional<uint32_t> buffer_limits = {}) {
     // Set the createClientConnection mocks. The createCodecClient_ invoke
     // below takes care of making sure connection_index_ is updated.
+    // 设置createClientConnection的mocks，下面调用的createCodecClient_会确保connection_index_被
+    // 正确更新
     EXPECT_CALL(dispatcher_, createClientConnection_(_, _, _, _))
         .Times(num_clients)
         .WillRepeatedly(InvokeWithoutArgs([this]() -> Network::ClientConnection* {
@@ -160,6 +165,7 @@ public:
 
   // Creates a new test client, expecting a new connection to be created and associated
   // with the new client.
+  // 创建一个新的test client，期望一个新的连接被创建并且和新的client相互关联
   void expectClientCreate(absl::optional<uint32_t> buffer_limits = {}) {
     createTestClients(1);
     expectConnectionSetupForClient(1, buffer_limits);
@@ -176,6 +182,7 @@ public:
   // that the provided request receives onPoolReady.
   void expectClientConnect(size_t index, ActiveTestRequest& r);
   // Asserts that onPoolReady is called on the request.
+  // 断言onPoolReady在请求上被调用
   void expectStreamConnect(size_t index, ActiveTestRequest& r);
 
   // Resets the connection belonging to the provided index, asserting that the
@@ -234,7 +241,9 @@ public:
     if (expect_connected) {
       EXPECT_CALL(*test.test_clients_[client_index].codec_, newStream(_))
           .WillOnce(DoAll(SaveArgAddress(&inner_decoder_), ReturnRef(inner_encoder_)));
+      // 将pool设置为ready
       EXPECT_CALL(callbacks_.pool_ready_, ready());
+      // 电泳newStream
       EXPECT_EQ(nullptr, test.pool_->newStream(decoder_, callbacks_));
     } else {
       // 调用pool_构建新的stream
@@ -256,6 +265,7 @@ void Http2ConnPoolImplTest::expectClientConnect(size_t index) {
 
 void Http2ConnPoolImplTest::expectClientConnect(size_t index, ActiveTestRequest& r) {
   expectStreamConnect(index, r);
+  // client收到一个Connected事件
   expectClientConnect(index);
 }
 
@@ -543,9 +553,11 @@ TEST_F(Http2ConnPoolImplTest, CloseExcessMixedMultiplexing) {
   InSequence s;
 
   // Create clients with in-order capacity:
+  // 创建具有按顺序容量的客户端
   // 3  2  6
   // Connection capacity is min(max requests per connection, max concurrent streams).
   // Use maxRequestsPerConnection here since max requests is tested above.
+  // 这里使用maxRequestsPerConnection，因为max requests已经在上面测试过了
   EXPECT_CALL(*cluster_, maxRequestsPerConnection).WillOnce(Return(3));
   expectClientCreate();
   ActiveTestRequest r1(*this, 0, false);
@@ -563,8 +575,10 @@ TEST_F(Http2ConnPoolImplTest, CloseExcessMixedMultiplexing) {
 
   // 6 requests, capacity [3, 2, 6] - the first cancel should tear down the client with [3]
   // since we destroy oldest first and [3, 2] can handle the remaining 5 requests.
+  // 我们先关闭最老的？
   {
     EXPECT_CALL(*this, onClientDestroy());
+    // 取消requests
     r1.handle_->cancel(Envoy::ConnectionPool::CancelPolicy::CloseExcess);
   }
 
@@ -580,6 +594,7 @@ TEST_F(Http2ConnPoolImplTest, CloseExcessMixedMultiplexing) {
   }
 
   // 3 requests, capacity [3]. Tear down the last channel when all 3 are canceled.
+  // 如果最后三个被关闭的话，关闭最后一个连接
   {
     EXPECT_CALL(*this, onClientDestroy()).Times(0);
     r4.handle_->cancel(Envoy::ConnectionPool::CancelPolicy::CloseExcess);
@@ -593,6 +608,7 @@ TEST_F(Http2ConnPoolImplTest, CloseExcessMixedMultiplexing) {
 
 /**
  * Verify that connections are drained when requested.
+ * 确认再被请求的时候，连接被排干
  */
 TEST_F(Http2ConnPoolImplTest, DrainConnections) {
   cluster_->resetResourceManager(2, 1024, 1024, 1, 1);
@@ -601,6 +617,8 @@ TEST_F(Http2ConnPoolImplTest, DrainConnections) {
   cluster_->max_requests_per_connection_ = 1;
 
   // Test drain connections call prior to any connections being created.
+  // 检测drain connections的调用在任何的连接被创建之前
+  // DrainExistingConnections排干所有已经存在的连接，但是不会删除Pool，新的请求会在新的连接构建stream
   pool_->drainConnections(Envoy::ConnectionPool::DrainBehavior::DrainExistingConnections);
 
   expectClientCreate();
@@ -614,6 +632,7 @@ TEST_F(Http2ConnPoolImplTest, DrainConnections) {
 
   // With max_streams == 1, the second request moves the first connection
   // to draining.
+  // 因为max_streams为1，第二个请求会将第一个连接转移为draining
   expectClientCreate();
   ActiveTestRequest r2(*this, 1, false);
   expectClientConnect(1, r2);
@@ -624,9 +643,11 @@ TEST_F(Http2ConnPoolImplTest, DrainConnections) {
           .ok());
 
   // This will move the second connection to draining.
+  // 这会将第二个连接变为draining
   pool_->drainConnections(Envoy::ConnectionPool::DrainBehavior::DrainExistingConnections);
 
   // This will destroy the 2 draining connections.
+  // 这会摧毁两个draining connections
   test_clients_[0].connection_->raiseEvent(Network::ConnectionEvent::RemoteClose);
   test_clients_[1].connection_->raiseEvent(Network::ConnectionEvent::RemoteClose);
   EXPECT_CALL(*this, onClientDestroy()).Times(2);
@@ -1323,6 +1344,7 @@ TEST_F(Http2ConnPoolImplTest, GoAway) {
   r1.inner_decoder_->decodeHeaders(
       ResponseHeaderMapPtr{new TestResponseHeaderMapImpl{{":status", "200"}}}, true);
 
+  // 生成一个GoAway
   test_clients_[0].codec_client_->raiseGoAway(Http::GoAwayErrorCode::NoError);
 
   expectClientCreate();

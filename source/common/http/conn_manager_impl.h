@@ -56,6 +56,8 @@ namespace Http {
  * Implementation of both ConnectionManager and ServerConnectionCallbacks. This is a
  * Network::Filter that can be installed on a connection that will perform HTTP protocol agnostic
  * handling of a connection and all requests/pushes that occur on a connection.
+ * ConnectionManager和ServerConnectionCallbacks的实现，这是一个Network::Filter，可以在一个连接上安装
+ * 它能对一个连接执行HTTP协议不可知的处理并且处理发生在该连接上的requests/pushes
  */
 class ConnectionManagerImpl : Logger::Loggable<Logger::Id::http>,
                               public Network::ReadFilter,

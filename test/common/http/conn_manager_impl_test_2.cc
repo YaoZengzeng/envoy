@@ -131,6 +131,7 @@ TEST_F(HttpConnectionManagerImplTest, DownstreamDisconnect) {
     return Http::okStatus();
   }));
 
+  // 希望createFilterChain不被调用
   EXPECT_CALL(filter_factory_, createFilterChain(_)).Times(0);
 
   // Kick off the incoming data.
@@ -138,6 +139,7 @@ TEST_F(HttpConnectionManagerImplTest, DownstreamDisconnect) {
   conn_manager_->onData(fake_input, false);
 
   // Now raise a remote disconnection, we should see the filter get reset called.
+  // 现在生成一个remote disconnection，我们应该看到filter被重置
   conn_manager_->onEvent(Network::ConnectionEvent::RemoteClose);
 }
 
@@ -314,6 +316,7 @@ TEST_F(HttpConnectionManagerImplTest, ConnectionDurationResponseFlag) {
   // Not used in the test.
   delete codec_;
 
+  // 设置了max_connection_durations_
   max_connection_duration_ = (std::chrono::milliseconds(10));
   Event::MockTimer* connection_duration_timer = setUpTimer();
   EXPECT_CALL(*connection_duration_timer, enableTimer(_, _));
@@ -351,6 +354,7 @@ TEST_F(HttpConnectionManagerImplTest, ConnectionDurationNoCodec) {
 
 TEST_F(HttpConnectionManagerImplTest, ConnectionDuration) {
   max_connection_duration_ = (std::chrono::milliseconds(10));
+  // 在http connection manager的initializeReadFilterCallbacks中被调用
   Event::MockTimer* connection_duration_timer = setUpTimer();
   EXPECT_CALL(*connection_duration_timer, enableTimer(_, _));
   setup(false, "");
@@ -361,6 +365,7 @@ TEST_F(HttpConnectionManagerImplTest, ConnectionDuration) {
         callbacks.addStreamDecoderFilter(StreamDecoderFilterSharedPtr{filter});
       }));
 
+  // decodeHeader直接返回StopIteration
   EXPECT_CALL(*filter, decodeHeaders(_, false))
       .WillOnce(Return(FilterHeadersStatus::StopIteration));
   EXPECT_CALL(*filter, decodeData(_, true))
@@ -371,10 +376,13 @@ TEST_F(HttpConnectionManagerImplTest, ConnectionDuration) {
 
   ResponseHeaderMapPtr response_headers{new TestResponseHeaderMapImpl{{":status", "200"}}};
   filter->callbacks_->streamInfo().setResponseCodeDetails("");
+  // 通过回调，调用encoderHeaders，将response header写入
   filter->callbacks_->encodeHeaders(std::move(response_headers), true, "details");
 
   Event::MockTimer* drain_timer = setUpTimer();
   EXPECT_CALL(*drain_timer, enableTimer(_, _));
+  // 调用connection_duration_timer的回调函数
+  // 即超时的回调函数
   connection_duration_timer->invokeCallback();
 
   EXPECT_CALL(*codec_, goAway());
@@ -382,8 +390,10 @@ TEST_F(HttpConnectionManagerImplTest, ConnectionDuration) {
               close(Network::ConnectionCloseType::FlushWriteAndDelay));
   EXPECT_CALL(*connection_duration_timer, disableTimer());
   EXPECT_CALL(*drain_timer, disableTimer());
+  // 调用drain timer的回调函数
   drain_timer->invokeCallback();
 
+  // 到达了max duration
   EXPECT_EQ(1U, stats_.named_.downstream_cx_max_duration_reached_.value());
 }
 
@@ -2186,8 +2196,10 @@ TEST_F(HttpConnectionManagerImplTest, DisableHttp1KeepAliveWhenOverloaded) {
 
 // Verify that HTTP2 connections will receive a GOAWAY message when the overload action is
 // triggered.
+// 确认HTTP2连接会收到一个GOAWAY的message，当触发了overload时
 TEST_F(HttpConnectionManagerImplTest, DisableHttp2KeepAliveWhenOverloaded) {
   Server::OverloadActionState disable_http_keep_alive = Server::OverloadActionState::saturated();
+  // 调用overload_manager_.overload_state_会返回disable_http_keep_alive
   ON_CALL(overload_manager_.overload_state_,
           getState(Server::OverloadActionNames::get().DisableHttpKeepAlive))
       .WillByDefault(ReturnRef(disable_http_keep_alive));
@@ -2199,6 +2211,7 @@ TEST_F(HttpConnectionManagerImplTest, DisableHttp2KeepAliveWhenOverloaded) {
   std::shared_ptr<MockStreamDecoderFilter> filter(new NiceMock<MockStreamDecoderFilter>());
   EXPECT_CALL(filter_factory_, createFilterChain(_))
       .WillOnce(Invoke([&](FilterChainFactoryCallbacks& callbacks) -> void {
+        // 增加Stream Decode Filter
         callbacks.addStreamDecoderFilter(StreamDecoderFilterSharedPtr{filter});
       }));
 

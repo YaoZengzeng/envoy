@@ -1799,6 +1799,7 @@ void reportUpstreamCxDestroy(const Upstream::HostDescriptionConstSharedPtr& host
                              Network::ConnectionEvent event) {
   host->cluster().stats().upstream_cx_destroy_.inc();
   if (event == Network::ConnectionEvent::RemoteClose) {
+    // 当事件为远程连接关闭时，增加upstream_cx_destroy_remote_
     host->cluster().stats().upstream_cx_destroy_remote_.inc();
   } else {
     host->cluster().stats().upstream_cx_destroy_local_.inc();

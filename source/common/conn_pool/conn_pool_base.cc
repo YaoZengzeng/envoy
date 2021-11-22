@@ -373,6 +373,7 @@ void ConnPoolImplBase::addIdleCallbackImpl(Instance::IdleCb cb) { idle_callbacks
 
 void ConnPoolImplBase::closeIdleConnectionsForDrainingPool() {
   // Create a separate list of elements to close to avoid mutate-while-iterating problems.
+  // 创建一个单独的list来关闭连接，从而避免mutate-while-iterating的问题
   std::list<ActiveClient*> to_close;
 
   for (auto& client : ready_clients_) {
@@ -382,12 +383,14 @@ void ConnPoolImplBase::closeIdleConnectionsForDrainingPool() {
   }
 
   if (pending_streams_.empty()) {
+    // 如果pending_streams_为空，则移除所有的connecting_client_?
     for (auto& client : connecting_clients_) {
       to_close.push_back(client.get());
     }
   }
 
   for (auto& entry : to_close) {
+    // 遍历clients，关闭连接
     ENVOY_LOG_EVENT(debug, "closing_idle_client", "closing idle client {} for cluster {}",
                     entry->id(), host_->cluster().name());
     entry->close();
@@ -400,6 +403,7 @@ void ConnPoolImplBase::drainConnectionsImpl(DrainBehavior drain_behavior) {
     checkForIdleAndCloseIdleConnsIfDraining();
     return;
   }
+  // 关闭连接池中的空闲连接
   closeIdleConnectionsForDrainingPool();
 
   // closeIdleConnections() closes all connections in ready_clients_ with no active streams,
@@ -436,6 +440,8 @@ void ConnPoolImplBase::checkForIdleAndCloseIdleConnsIfDraining() {
   }
 
   if (isIdleImpl()) {
+    // 即没有pending_streams，也没有任何的clients
+    // 调用idle callbacks
     ENVOY_LOG(debug, "invoking idle callbacks - is_draining_for_deletion_={}",
               is_draining_for_deletion_);
     for (const Instance::IdleCb& cb : idle_callbacks_) {
@@ -627,6 +633,7 @@ void ConnPoolImplBase::onPendingStreamCancel(PendingStream& stream,
   }
 
   host_->cluster().stats().upstream_rq_cancelled_.inc();
+  // 检查空闲并且关闭空闲的连接，如果正在Draining的话
   checkForIdleAndCloseIdleConnsIfDraining();
 }
 

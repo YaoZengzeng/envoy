@@ -874,6 +874,7 @@ TEST_F(Http1ConnPoolImplTest, MaxRequestsPerConnection) {
   cluster_->max_requests_per_connection_ = 1;
 
   // Request 1 should kick off a new connection.
+  // 请求1应该开始一个新的连接
   NiceMock<MockResponseDecoder> outer_decoder;
   ConnPoolCallbacks callbacks;
   conn_pool_->expectClientCreate();
@@ -897,6 +898,7 @@ TEST_F(Http1ConnPoolImplTest, MaxRequestsPerConnection) {
   CHECK_STATE(1 /*active*/, 0 /*pending*/, 0 /*capacity*/);
 
   // Response with 'connection: close' which should cause the connection to go away.
+  // 对'connection: close'的Response应该导致连接go away
   EXPECT_CALL(*conn_pool_, onClientDestroy());
   Http::ResponseHeaderMapPtr response_headers(new TestResponseHeaderMapImpl{{":status", "200"}});
   inner_decoder->decodeHeaders(std::move(response_headers), true);

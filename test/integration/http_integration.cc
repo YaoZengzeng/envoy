@@ -109,6 +109,7 @@ IntegrationStreamDecoderPtr
 IntegrationCodecClient::makeRequestWithBody(const Http::RequestHeaderMap& headers,
                                             const std::string& body) {
   auto response = std::make_unique<IntegrationStreamDecoder>(dispatcher_);
+  // 基于response构建Request Encoder
   Http::RequestEncoder& encoder = newStream(*response);
   encoder.getStream().addCallbacks(*response);
   encoder.encodeHeaders(headers, false).IgnoreError();

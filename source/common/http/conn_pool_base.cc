@@ -101,6 +101,7 @@ static const uint64_t DEFAULT_MAX_STREAMS = (1 << 29);
 
 void MultiplexedActiveClientBase::onGoAway(Http::GoAwayErrorCode) {
   ENVOY_CONN_LOG(debug, "remote goaway", *codec_client_);
+  // 调用goaway
   parent_.host()->cluster().stats().upstream_cx_close_notify_.inc();
   if (state() != ActiveClient::State::DRAINING) {
     if (codec_client_->numActiveRequests() == 0) {

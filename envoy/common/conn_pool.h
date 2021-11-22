@@ -86,6 +86,7 @@ public:
 
   /**
    * Drains the connections in a pool.
+   * 排干一个pool中的连接
    * @param drain_behavior A DrainBehavior that controls the behavior of the draining.
    */
   virtual void drainConnections(DrainBehavior drain_behavior) PURE;

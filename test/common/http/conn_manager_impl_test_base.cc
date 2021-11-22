@@ -18,6 +18,7 @@ HttpConnectionManagerImplTest::HttpConnectionManagerImplTest()
       access_logs_{AccessLog::InstanceSharedPtr{new Extensions::AccessLoggers::File::FileAccessLog(
           Filesystem::FilePathAndType{Filesystem::DestinationType::File, access_log_path_}, {},
           Formatter::SubstitutionFormatUtils::defaultSubstitutionFormatter(), log_manager_)}},
+      // 编解码器其实就是Server Connection
       codec_(new NiceMock<MockServerConnection>()),
       stats_({ALL_HTTP_CONN_MAN_STATS(POOL_COUNTER(fake_stats_), POOL_GAUGE(fake_stats_),
                                       POOL_HISTOGRAM(fake_stats_))},
@@ -54,14 +55,17 @@ void HttpConnectionManagerImplTest::setup(bool ssl, const std::string& server_na
                                           bool use_srds) {
   use_srds_ = use_srds;
   if (ssl) {
+    // 构建mock ssl connection
     ssl_connection_ = std::make_shared<Ssl::MockConnectionInfo>();
   }
 
   server_name_ = server_name;
+  // 返回ssl连接
   ON_CALL(filter_callbacks_.connection_, ssl()).WillByDefault(Return(ssl_connection_));
   ON_CALL(Const(filter_callbacks_.connection_), ssl()).WillByDefault(Return(ssl_connection_));
   ON_CALL(filter_callbacks_.connection_.dispatcher_, createScaledTypedTimer_)
       .WillByDefault([&](auto, auto callback) {
+        // 创建timer
         return filter_callbacks_.connection_.dispatcher_.createTimer(callback).release();
       });
   filter_callbacks_.connection_.stream_info_.downstream_connection_info_provider_->setLocalAddress(
@@ -74,6 +78,7 @@ void HttpConnectionManagerImplTest::setup(bool ssl, const std::string& server_na
       ->setRequestedServerName(server_name_);
   filter_callbacks_.connection_.stream_info_.downstream_connection_info_provider_->setSslConnection(
       ssl_connection_);
+  // 构建connection manager
   conn_manager_ = std::make_unique<ConnectionManagerImpl>(
       *this, drain_close_, random_, http_context_, runtime_, local_info_, cluster_manager_,
       overload_manager_, test_time_.timeSystem());
@@ -100,6 +105,7 @@ void HttpConnectionManagerImplTest::setupFilterChain(int num_decoder_filters,
                                                      int num_encoder_filters, int num_requests) {
   // NOTE: The length/repetition in this routine allows InSequence to work correctly in an outer
   // scope.
+  // 构建decoder filters和encoder filters
   for (int i = 0; i < num_decoder_filters * num_requests; i++) {
     decoder_filters_.push_back(new NiceMock<MockStreamDecoderFilter>());
   }
@@ -117,11 +123,13 @@ void HttpConnectionManagerImplTest::setupFilterChain(int num_decoder_filters,
             callbacks.addAccessLogHandler(log_handler_);
           }
           for (int i = 0; i < num_decoder_filters; i++) {
+            // 将stream decoder filter加入
             callbacks.addStreamDecoderFilter(
                 StreamDecoderFilterSharedPtr{decoder_filters_[req * num_decoder_filters + i]});
           }
 
           for (int i = 0; i < num_encoder_filters; i++) {
+            // 将stream encoder filter加入
             callbacks.addStreamEncoderFilter(
                 StreamEncoderFilterSharedPtr{encoder_filters_[req * num_encoder_filters + i]});
           }
@@ -186,23 +194,28 @@ void HttpConnectionManagerImplTest::setUpEncoderAndDecoder(bool request_with_dat
 void HttpConnectionManagerImplTest::startRequest(bool end_stream,
                                                  absl::optional<std::string> body) {
   EXPECT_CALL(*codec_, dispatch(_)).WillOnce(Invoke([&](Buffer::Instance&) -> Http::Status {
+    // 调用connection manager构建一个新的stream
     decoder_ = &conn_manager_->newStream(response_encoder_);
     RequestHeaderMapPtr headers{
         new TestRequestHeaderMapImpl{{":authority", "host"}, {":path", "/"}, {":method", "GET"}}};
+    // 先decode headers
     decoder_->decodeHeaders(std::move(headers), end_stream && !body.has_value());
     if (body.has_value()) {
       Buffer::OwnedImpl fake_data(body.value());
+      // 再decode数据
       decoder_->decodeData(fake_data, end_stream);
     }
     return Http::okStatus();
   }));
   Buffer::OwnedImpl fake_input;
+  // 最终调用onData函数
   conn_manager_->onData(fake_input, false);
 }
 
 Event::MockTimer* HttpConnectionManagerImplTest::setUpTimer() {
   // this timer belongs to whatever by whatever next creates a timer.
   // See Envoy::Event::MockTimer for details.
+  // 这个timer属于任何下一个创建timer的调用者
   return new Event::MockTimer(&filter_callbacks_.connection_.dispatcher_);
 }
 

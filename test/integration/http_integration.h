@@ -19,6 +19,7 @@ using ::Envoy::Http::Http2::Http2Frame;
 
 /**
  * HTTP codec client used during integration testing.
+ * 在集成测试中使用的HTTP codec client
  */
 class IntegrationCodecClient : public Http::CodecClientProd {
 public:

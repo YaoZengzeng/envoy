@@ -3550,9 +3550,11 @@ TEST_F(HttpConnectionManagerImplTest, DrainCloseRaceWithClose) {
   setup(false, "");
 
   EXPECT_CALL(*codec_, dispatch(_)).WillOnce(Invoke([&](Buffer::Instance&) -> Http::Status {
+    // 构建新的stream
     decoder_ = &conn_manager_->newStream(response_encoder_);
     RequestHeaderMapPtr headers{
         new TestRequestHeaderMapImpl{{":authority", "host"}, {":path", "/"}, {":method", "GET"}}};
+    // 并且调用decode headers
     decoder_->decodeHeaders(std::move(headers), true);
     return Http::okStatus();
   }));
@@ -3568,6 +3570,7 @@ TEST_F(HttpConnectionManagerImplTest, DrainCloseRaceWithClose) {
 
   ResponseHeaderMapPtr response_headers{new TestResponseHeaderMapImpl{{":status", "200"}}};
   EXPECT_CALL(drain_close_, drainClose()).WillOnce(Return(true));
+  // shutdownNotic()被调用一次
   EXPECT_CALL(*codec_, shutdownNotice());
   Event::MockTimer* drain_timer = setUpTimer();
   EXPECT_CALL(*drain_timer, enableTimer(_, _));
@@ -3577,14 +3580,19 @@ TEST_F(HttpConnectionManagerImplTest, DrainCloseRaceWithClose) {
 
   // Fake a protocol error that races with the drain timeout. This will cause a local close.
   // Also fake the local close not closing immediately.
+  // 虚拟一个protocol error，它会和drain timout冲突，这会导致一个local close
+  // 同时虚拟一个不会立即关闭的local close
+  // 返回codecProtocolError
   EXPECT_CALL(*codec_, dispatch(_)).WillOnce(Return(codecProtocolError("protocol error")));
   EXPECT_CALL(*drain_timer, disableTimer());
+  // 期望connection_ close()返回
   EXPECT_CALL(filter_callbacks_.connection_,
               close(Network::ConnectionCloseType::FlushWriteAndDelay))
       .WillOnce(Return());
   conn_manager_->onData(fake_input, false);
 
   // Now fire the close event which should have no effect as all close work has already been done.
+  // 现在触发close event，它应该没有任何影响，因为所有的关闭工作都已经完成了
   filter_callbacks_.connection_.raiseEvent(Network::ConnectionEvent::LocalClose);
 }
 
@@ -3644,6 +3652,7 @@ TEST_F(HttpConnectionManagerImplTest, DrainClose) {
   MockStreamDecoderFilter* filter = new NiceMock<MockStreamDecoderFilter>();
   EXPECT_CALL(filter_factory_, createFilterChain(_))
       .WillOnce(Invoke([&](FilterChainFactoryCallbacks& callbacks) -> void {
+        // 将stream decoder filter加入
         callbacks.addStreamDecoderFilter(StreamDecoderFilterSharedPtr{filter});
       }));
 

@@ -144,6 +144,7 @@ void ConnectionManagerImpl::initializeReadFilterCallbacks(Network::ReadFilterCal
   }
 
   if (config_.maxConnectionDuration()) {
+    // 如果设置了max connection duration timeout
     connection_duration_timer_ = read_callbacks_->connection().dispatcher().createTimer(
         [this]() -> void { onConnectionDurationTimeout(); });
     connection_duration_timer_->enableTimer(config_.maxConnectionDuration().value());
@@ -300,6 +301,7 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
       // Prevent erroneous debug log of closing due to incoming connection close header.
       drain_state_ = DrainState::Closing;
     } else {
+      // 开始启动drain
       startDrainSequence();
     }
     // 累计的请求数已经超过了每个连接最大的请求数
@@ -368,6 +370,7 @@ Network::FilterStatus ConnectionManagerImpl::onData(Buffer::Instance& data, bool
   do {
     redispatch = false;
 
+    // connection manager的onData直接调用codec_的dispatch函数
     const Status status = codec_->dispatch(data);
 
     if (isBufferFloodError(status) || isInboundFramesWithEmptyPayloadError(status)) {
@@ -548,19 +551,23 @@ void ConnectionManagerImpl::onIdleTimeout() {
     // write out buffered data one last time and issue a local close if successful.
     doConnectionClose(Network::ConnectionCloseType::FlushWrite, absl::nullopt, "");
   } else if (drain_state_ == DrainState::NotDraining) {
+    // 如果drain_state_为NotDraining才开始drain
     startDrainSequence();
   }
 }
 
 void ConnectionManagerImpl::onConnectionDurationTimeout() {
+  // 到达了最大的connection duration
   ENVOY_CONN_LOG(debug, "max connection duration reached", read_callbacks_->connection());
   stats_.named_.downstream_cx_max_duration_reached_.inc();
   if (!codec_) {
     // Attempt to write out buffered data one last time and issue a local close if successful.
+    // 尝试最后一次写出缓存的数据并且发出一个local close，如果成功的话
     doConnectionClose(Network::ConnectionCloseType::FlushWrite,
                       StreamInfo::ResponseFlag::DurationTimeout,
                       StreamInfo::ResponseCodeDetails::get().DurationTimeout);
   } else if (drain_state_ == DrainState::NotDraining) {
+    // 否则启动Draining程序
     startDrainSequence();
   }
 }

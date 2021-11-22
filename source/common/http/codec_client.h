@@ -86,6 +86,7 @@ public:
 
   /**
    * Send a codec level go away indication to the peer.
+   * 向对端发送一个codec级别的go away 
    */
   void goAway() { codec_->goAway(); }
 

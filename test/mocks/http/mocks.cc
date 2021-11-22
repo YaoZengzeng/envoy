@@ -122,6 +122,7 @@ MockStreamEncoderFilterCallbacks::~MockStreamEncoderFilterCallbacks() = default;
 MockStreamDecoderFilter::MockStreamDecoderFilter() {
   ON_CALL(*this, setDecoderFilterCallbacks(_))
       .WillByDefault(Invoke(
+          // 将callbacks赋值进去
           [this](StreamDecoderFilterCallbacks& callbacks) -> void { callbacks_ = &callbacks; }));
 }
 
