@@ -183,7 +183,9 @@ ConnectionManagerImpl::~ConnectionManagerImpl() {
 }
 
 void ConnectionManagerImpl::checkForDeferredClose() {
+  // 如果streams_为空
   if (drain_state_ == DrainState::Closing && streams_.empty() && !codec_->wantsToWrite()) {
+    // 断开连接
     doConnectionClose(Network::ConnectionCloseType::FlushWriteAndDelay, absl::nullopt,
                       StreamInfo::ResponseCodeDetails::get().DownstreamLocalDisconnect);
   }
@@ -300,6 +302,7 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
     } else {
       startDrainSequence();
     }
+    // 累计的请求数已经超过了每个连接最大的请求数
     ENVOY_CONN_LOG(debug, "max requests per connection reached", read_callbacks_->connection());
     stats_.named_.downstream_cx_max_requests_reached_.inc();
   }
@@ -527,6 +530,7 @@ void ConnectionManagerImpl::doConnectionClose(
   }
 
   if (close_type.has_value()) {
+    // 关闭连接
     read_callbacks_->connection().close(close_type.value());
   }
 }
@@ -563,6 +567,7 @@ void ConnectionManagerImpl::onConnectionDurationTimeout() {
 
 void ConnectionManagerImpl::onDrainTimeout() {
   ASSERT(drain_state_ != DrainState::NotDraining);
+  // 发送goAway
   codec_->goAway();
   drain_state_ = DrainState::Closing;
   checkForDeferredClose();
@@ -1205,8 +1210,10 @@ void ConnectionManagerImpl::startDrainSequence() {
   ASSERT(drain_state_ == DrainState::NotDraining);
   drain_state_ = DrainState::Draining;
   codec_->shutdownNotice();
+  // 设置onDrainTimeout()
   drain_timer_ = read_callbacks_->connection().dispatcher().createTimer(
       [this]() -> void { onDrainTimeout(); });
+  // 其实重置了drain_timer_
   drain_timer_->enableTimer(config_.drainTimeout());
 }
 

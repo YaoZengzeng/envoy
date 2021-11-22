@@ -398,6 +398,7 @@ private:
   /**
    * Check to see if the connection can be closed after gracefully waiting to send pending codec
    * data.
+   * 检查是否连接可用被关闭，在优雅地等待发送pending codec数据之后
    */
   void checkForDeferredClose();
 
