@@ -54,6 +54,7 @@ public:
 
   /**
    * Create a new connection from a socket accepted by the listener.
+   * 从listener收到的一个socket，创建一个新的连接
    */
   void newConnection(Network::ConnectionSocketPtr&& socket,
                      std::unique_ptr<StreamInfo::StreamInfo> stream_info);
@@ -84,11 +85,14 @@ public:
 
   void onSocketAccepted(std::unique_ptr<ActiveTcpSocket> active_socket) {
     // Create and run the filters
+    // 创建并且运行filters
     config_->filterChainFactory().createListenerFilterChain(*active_socket);
     active_socket->continueFilterChain(true);
 
     // Move active_socket to the sockets_ list if filter iteration needs to continue later.
     // Otherwise we let active_socket be destructed when it goes out of scope.
+    // 将active_socket移动到sockets_ list，如果filter的迭代还要继续
+    // 否则我们让active_socket被析构，当它超出范围的时候
     if (active_socket->iter_ != active_socket->accept_filters_.end()) {
       active_socket->startTimer();
       LinkedList::moveIntoListBack(std::move(active_socket), sockets_);

@@ -40,6 +40,7 @@ struct StreamInfoImpl : public StreamInfo {
       const Network::ConnectionInfoProviderSharedPtr& downstream_connection_info_provider,
       FilterState::LifeSpan life_span = FilterState::LifeSpan::FilterChain)
       : StreamInfoImpl(absl::nullopt, time_source, downstream_connection_info_provider,
+                       // 构建FilterStateImpl
                        std::make_shared<FilterStateImpl>(life_span)) {}
 
   StreamInfoImpl(

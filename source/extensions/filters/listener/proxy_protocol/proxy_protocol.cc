@@ -366,12 +366,14 @@ bool Filter::parseTlvs(const std::vector<uint8_t>& tlvs) {
     }
 
     // Only save to dynamic metadata if this type of TLV is needed.
+    // 只在需要这种类型的TLV的时候才加入到dynamic metadata
     auto key_value_pair = config_->isTlvTypeNeeded(tlv_type);
     if (nullptr != key_value_pair) {
       ProtobufWkt::Value metadata_value;
       metadata_value.set_string_value(reinterpret_cast<char const*>(tlvs.data() + idx),
                                       tlv_value_length);
 
+      // 构造metadata_key
       std::string metadata_key = key_value_pair->metadata_namespace().empty()
                                      ? "envoy.filters.listener.proxy_protocol"
                                      : key_value_pair->metadata_namespace();
@@ -379,6 +381,7 @@ bool Filter::parseTlvs(const std::vector<uint8_t>& tlvs) {
       ProtobufWkt::Struct metadata(
           (*cb_->dynamicMetadata().mutable_filter_metadata())[metadata_key]);
       metadata.mutable_fields()->insert({key_value_pair->key(), metadata_value});
+      // 设置dynamicMetadata
       cb_->setDynamicMetadata(metadata_key, metadata);
     } else {
       ENVOY_LOG(trace, "proxy_protocol: Skip TLV of type {} since it's not needed", tlv_type);

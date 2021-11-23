@@ -39,7 +39,9 @@ void ActiveStreamListenerBase::newConnection(Network::ConnectionSocketPtr&& sock
     socket->close();
     return;
   }
+  // 在stream_info中设置FilterChainName
   stream_info->setFilterChainName(filter_chain->name());
+  // 构建transport socket
   auto transport_socket = filter_chain->transportSocketFactory().createTransportSocket(nullptr);
   auto server_conn_ptr = dispatcher().createServerConnection(
       std::move(socket), std::move(transport_socket), *stream_info);
@@ -50,6 +52,7 @@ void ActiveStreamListenerBase::newConnection(Network::ConnectionSocketPtr&& sock
   }
   server_conn_ptr->setBufferLimits(config_->perConnectionBufferLimitBytes());
   RELEASE_ASSERT(server_conn_ptr->connectionInfoProvider().remoteAddress() != nullptr, "");
+  // 构建network filter chain
   const bool empty_filter_chain = !config_->filterChainFactory().createNetworkFilterChain(
       *server_conn_ptr, filter_chain->networkFilterFactories());
   if (empty_filter_chain) {

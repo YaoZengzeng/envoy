@@ -41,7 +41,9 @@ public:
 
   // FilterState
   void setData(absl::string_view data_name, std::shared_ptr<Object> data,
+               // 第三个值是状态
                FilterState::StateType state_type,
+               // 第四个值是生命周期
                FilterState::LifeSpan life_span = FilterState::LifeSpan::FilterChain) override;
   bool hasDataWithName(absl::string_view) const override;
   const Object* getDataReadOnlyGeneric(absl::string_view data_name) const override;

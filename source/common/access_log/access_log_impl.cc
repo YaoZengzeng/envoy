@@ -293,6 +293,7 @@ bool MetadataFilter::evaluate(const StreamInfo::StreamInfo& info, const Http::Re
       Envoy::Config::Metadata::metadataValue(&info.dynamicMetadata(), filter_, path_);
   // If the key corresponds to a set value in dynamic metadata, return true if the value matches the
   // the configured 'MetadataMatcher' value and false otherwise
+  // 如果Key对应dynamic metadata中的value，返回true，如果value匹配皮遏制的MetadataMatcher，佛足额返回false
   if (present_matcher_->match(value)) {
     return value_matcher_ && value_matcher_->match(value);
   }

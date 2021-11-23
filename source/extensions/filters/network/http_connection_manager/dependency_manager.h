@@ -21,6 +21,8 @@ public:
   /**
    * Register each filter in an http filter chain, using name and dependencies
    * from the filter factory. Filters must be registered in decode path order.
+   * 在一个http filter chain中注册每个filter，使用从filter factory获取的name以及dependencies
+   * Filters必须按照decode path的顺序被注册
    */
   void registerFilter(
       const std::string& filter_name,
@@ -42,6 +44,7 @@ public:
 
 private:
   // Mapping of filter names to dependencies, in decode path order.
+  // 将filter names映射到dependencies，按照decode path的顺序
   std::vector<std::pair<std::string,
                         envoy::extensions::filters::common::dependency::v3::FilterDependencies>>
       filter_chain_;

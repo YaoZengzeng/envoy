@@ -616,6 +616,7 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
   }
 }
 
+// 处理http filter
 void HttpConnectionManagerConfig::processFilter(
     const envoy::extensions::filters::network::http_connection_manager::v3::HttpFilter&
         proto_config,
@@ -632,6 +633,7 @@ void HttpConnectionManagerConfig::processFilter(
   }
 
   // Now see if there is a factory that will accept the config.
+  // 现在看看是否有一个factory会接收config
   auto* factory =
       Config::Utility::getAndCheckFactory<Server::Configuration::NamedHttpFilterConfigFactory>(
           proto_config, proto_config.is_optional());
@@ -645,6 +647,7 @@ void HttpConnectionManagerConfig::processFilter(
       proto_config, context_.messageValidationVisitor(), *factory);
   Http::FilterFactoryCb callback =
       factory->createFilterFactoryFromProto(*message, stats_prefix_, context_);
+  // 注册filters
   dependency_manager.registerFilter(factory->name(), *factory->dependencies());
   bool is_terminal = factory->isTerminalFilterByProto(*message, context_);
   Config::Utility::validateTerminalFilters(proto_config.name(), factory->name(), filter_chain_type,

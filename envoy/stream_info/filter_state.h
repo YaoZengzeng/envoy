@@ -23,6 +23,8 @@ using FilterStateSharedPtr = std::shared_ptr<FilterState>;
 /**
  * FilterState represents dynamically generated information regarding a stream (TCP or HTTP level)
  * or a connection by various filters in Envoy. FilterState can be write-once or write-many.
+ * FilterState代表Envoy中的各个filters动态生成的信息，对于一个stream（TCP或者HTTP级别）或者一个连接
+ * FilterState可以是write-once或者write-many
  */
 class FilterState {
 public:
@@ -42,6 +44,7 @@ public:
   //
   // - Connection makes an object survive the entire duration of a connection.
   //   Any stream within this connection can see the same object.
+  // - Connection让一个对象能在一个连接的整个生命周期内存在，在这个连接中的任何stream可以看到相同的对象
   //
   // Note that order matters in this enum because it's assumed that life span grows as enum number
   // grows.

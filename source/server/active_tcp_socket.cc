@@ -17,6 +17,7 @@ ActiveTcpSocket::ActiveTcpSocket(ActiveStreamListenerBase& listener,
       // stream_info_在ActiveTcpSocket构建的时候生成
       stream_info_(std::make_unique<StreamInfo::StreamInfoImpl>(
           listener_.dispatcher().timeSource(), socket_->connectionInfoProviderSharedPtr(),
+          // LifeSpan是整个连接
           StreamInfo::FilterState::LifeSpan::Connection)) {
   listener_.stats_.downstream_pre_cx_active_.inc();
 }
@@ -81,6 +82,7 @@ void ActiveTcpSocket::continueFilterChain(bool success) {
     }
 
     for (; iter_ != accept_filters_.end(); iter_++) {
+      // 遍历listen filters由ActiveTcpSocket完成
       Network::FilterStatus status = (*iter_)->onAccept(*this);
       if (status == Network::FilterStatus::StopIteration) {
         // The filter is responsible for calling us again at a later time to continue the filter
@@ -96,6 +98,7 @@ void ActiveTcpSocket::continueFilterChain(bool success) {
       }
     }
     // Successfully ran all the accept filters.
+    // 成功运行了所有的accept filters
     if (no_error) {
       newConnection();
     } else {
@@ -138,6 +141,7 @@ void ActiveTcpSocket::newConnection() {
     new_listener.value().get().onAcceptWorker(std::move(socket_), false, false);
   } else {
     // Set default transport protocol if none of the listener filters did it.
+    // 设置默认的传输层协议，如果没有listener filters做了的话
     if (socket_->detectedTransportProtocol().empty()) {
       socket_->setDetectedTransportProtocol("raw_buffer");
     }
@@ -146,6 +150,7 @@ void ActiveTcpSocket::newConnection() {
     socket_->ioHandle().resetFileEvents();
     accept_filters_.clear();
     // Create a new connection on this listener.
+    // 在这个listener创建一个新的连接
     listener_.newConnection(std::move(socket_), std::move(stream_info_));
   }
 }

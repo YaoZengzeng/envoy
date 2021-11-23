@@ -22,6 +22,7 @@ class ActiveStreamListenerBase;
 
 /**
  * Wrapper for an active accepted socket owned by the active tcp listener.
+ * 对于一个active accepted socket的封装，由active tcp listener所有
  */
 struct ActiveTcpSocket : public Network::ListenerFilterManager,
                          public Network::ListenerFilterCallbacks,
