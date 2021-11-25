@@ -269,6 +269,7 @@ public:
   /**
    * @return streamInfo for logging purposes. Individual filter may add specific information to be
    * put into the access log.
+   * @返回streamInfo用于日志，不同的filter可能加入额外的特定信息用于加到access log中
    */
   virtual StreamInfo::StreamInfo& streamInfo() PURE;
 

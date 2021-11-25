@@ -13,6 +13,7 @@ void FilterStateImpl::setData(absl::string_view data_name, std::shared_ptr<Objec
           "FilterState::setData<T> called twice with conflicting life_span on the same data_name.");
     }
     maybeCreateParent(ParentAccessMode::ReadWrite);
+    // 如果lifespan大于life_span_，则存储在parent_中
     parent_->setData(data_name, data, state_type, life_span);
     return;
   }
