@@ -537,6 +537,7 @@ public:
    * one filter can produce a named data object. List data objects can be updated by multiple
    * filters (append only). Both object types can be consumed by multiple filters.
    * @return the filter state associated with this request.
+   * filters可以在每个请求的基础上共享数据的对象，返回和这个请求相关的filter state
    */
   virtual const FilterStateSharedPtr& filterState() PURE;
   virtual const FilterState& filterState() const PURE;

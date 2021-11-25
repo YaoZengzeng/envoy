@@ -88,6 +88,8 @@ public:
  * This class is responsible for performing matching and updating match data when a match tree is
  * configured for the associated filter. When not using a match tree, only minimal overhead (i.e.
  * memory overhead of unused fields) should apply.
+ * 这个类负责执行匹配以及更新匹配数据，当一个match tree被配置用于相关的filter
+ * 当不使用一个match tree时，只有最小的损耗
  */
 struct ActiveStreamFilterBase : public virtual StreamFilterCallbacks,
                                 Logger::Loggable<Logger::Id::http> {
@@ -926,6 +928,7 @@ public:
   }
 
   // TODO(snowp): This should probably return a StreamInfo instead of the impl.
+  // 这个应该返回一个StreamInfo而不是impl
   StreamInfo::StreamInfoImpl& streamInfo() { return stream_info_; }
   const StreamInfo::StreamInfoImpl& streamInfo() const { return stream_info_; }
   void setDownstreamRemoteAddress(

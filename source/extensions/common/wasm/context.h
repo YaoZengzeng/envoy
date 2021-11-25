@@ -103,6 +103,7 @@ private:
 
 // A context which will be the target of callbacks for a particular session
 // e.g. a handler of a stream.
+// 一个context，它会变成一个特定的session的callbacks的target
 class Context : public proxy_wasm::ContextBase,
                 public Logger::Loggable<Logger::Id::wasm>,
                 public AccessLog::Instance,

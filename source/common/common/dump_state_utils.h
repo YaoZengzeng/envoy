@@ -8,6 +8,7 @@ namespace Envoy {
 // These are fairly ugly in an attempt to maximize the conditions where fatal error logging occurs,
 // i.e. under the Envoy signal handler if encountering a crash due to OOM, where allocating more
 // memory would likely lead to the crash handler itself causing a subsequent OOM.
+// 如果正在一个Envoy signal handler，如果是OOM造成crash，当申请更多的内存则可能会让crash handler自己造成后续的OOM
 
 #define DUMP_MEMBER(member) ", " #member ": " << (member)
 #define DUMP_MEMBER_AS(member, value) ", " #member ": " << (value)
@@ -22,6 +23,7 @@ namespace Envoy {
 // os (ostream)
 // indent_level (int)
 // spaces (const char *)
+// 如果这个member也有dumpState接口，则调用之
 #define DUMP_DETAILS(member)                                                                       \
   do {                                                                                             \
     os << spaces << #member ": ";                                                                  \

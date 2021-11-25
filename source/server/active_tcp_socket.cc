@@ -122,12 +122,15 @@ void ActiveTcpSocket::newConnection() {
   connected_ = true;
 
   // Check if the socket may need to be redirected to another listener.
+  // 检查socket是否需要重定向到另一个listener
   Network::BalancedConnectionHandlerOptRef new_listener;
 
   if (hand_off_restored_destination_connections_ &&
       socket_->connectionInfoProvider().localAddressRestored()) {
     // Find a listener associated with the original destination address.
+    // 找到一个和原生的目的地址相关的listener
     new_listener =
+        // listener的类型为ActiveStreamListenerBase
         listener_.getBalancedHandlerByAddress(*socket_->connectionInfoProvider().localAddress());
   }
   if (new_listener.has_value()) {
@@ -138,6 +141,7 @@ void ActiveTcpSocket::newConnection() {
     // Note also that we must account for the number of connections properly across both listeners.
     // TODO(mattklein123): See note in ~ActiveTcpSocket() related to making this accounting better.
     listener_.decNumConnections();
+    // 调用对应listener的onAcceptWork
     new_listener.value().get().onAcceptWorker(std::move(socket_), false, false);
   } else {
     // Set default transport protocol if none of the listener filters did it.

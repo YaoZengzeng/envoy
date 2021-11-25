@@ -28,6 +28,7 @@ public:
 
   // Make this object stack-only, it doesn't make sense for it
   // to be on the heap since it's tracking a stack of active operations.
+  // 让整个对象只在栈上，让它在堆上并不合理，因为它只追踪当前活跃操作的栈
   void* operator new(std::size_t) = delete;
 
 private:

@@ -613,6 +613,8 @@ Http::Status ClientConnectionImpl::dispatch(Buffer::Instance& data) {
 Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
   // Add self to the Dispatcher's tracked object stack.
   // 将自己加入到Dispatcher的tracked object stack
+  // connection_.dispatcher()本质上是一个Event::ScopeTracker
+  // 貌似这个scope变量也没有真正被使用
   ScopeTrackerScopeState scope(this, connection_.dispatcher());
   ENVOY_CONN_LOG(trace, "parsing {} bytes", connection_, data.length());
   // Make sure that dispatching_ is set to false after dispatching, even when

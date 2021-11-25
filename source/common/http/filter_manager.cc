@@ -59,6 +59,7 @@ void ActiveStreamFilterBase::commonContinue() {
   }
 
   // Set ScopeTrackerScopeState if there's no existing crash context.
+  // 设置ScopeTrackerScopeState，如果没有已经存在的crash context
   ScopeTrackedObjectStack encapsulated_object;
   absl::optional<ScopeTrackerScopeState> state;
   if (parent_.dispatcher_.trackedObjectStackIsEmpty()) {

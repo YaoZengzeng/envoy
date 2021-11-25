@@ -89,6 +89,7 @@ struct ActiveTcpSocket : public Network::ListenerFilterManager,
   StreamInfo::FilterState& filterState() override { return *stream_info_->filterState().get(); }
 
   // The owner of this ActiveTcpSocket.
+  // ActiveTcpSocket的所有者
   ActiveStreamListenerBase& listener_;
   Network::ConnectionSocketPtr socket_;
   const bool hand_off_restored_destination_connections_;

@@ -1623,6 +1623,7 @@ void ClientConnectionImpl::dumpStreams(std::ostream& os, int indent_level) const
   }
 }
 
+// 对http2 stream的状态进行dump
 void ConnectionImpl::StreamImpl::dumpState(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
   os << spaces << "ConnectionImpl::StreamImpl " << this << DUMP_MEMBER(stream_id_)
@@ -1633,6 +1634,7 @@ void ConnectionImpl::StreamImpl::dumpState(std::ostream& os, int indent_level) c
      << DUMP_MEMBER(pending_receive_buffer_high_watermark_called_)
      << DUMP_MEMBER(pending_send_buffer_high_watermark_called_)
      << DUMP_MEMBER(reset_due_to_messaging_error_)
+     // 将值作为string输出
      << DUMP_MEMBER_AS(cookies_, cookies_.getStringView());
 
   DUMP_DETAILS(pending_trailers_to_encode_);
@@ -1652,9 +1654,11 @@ void ConnectionImpl::ClientStreamImpl::dumpState(std::ostream& os, int indent_le
 
 void ConnectionImpl::ServerStreamImpl::dumpState(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
+  // dump stream的impl
   StreamImpl::dumpState(os, indent_level);
 
   // Dump header map
+  // 对Header map进行dump
   if (absl::holds_alternative<RequestHeaderMapPtr>(headers_or_trailers_)) {
     DUMP_DETAILS(absl::get<RequestHeaderMapPtr>(headers_or_trailers_));
   } else {

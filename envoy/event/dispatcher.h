@@ -78,6 +78,7 @@ public:
 
 /**
  * Minimal interface to support ScopeTrackedObjects.
+ * 支持ScopeTrackObjects的最小接口
  */
 class ScopeTracker {
 public:
@@ -86,9 +87,11 @@ public:
   /**
    * Appends a tracked object to the current stack of tracked objects operating
    * in the dispatcher.
+   * 将一个tracked object扩展到dispatcher当前的stack of tracked objects
    *
    * It's recommended to use ScopeTrackerScopeState to manage the object's tracking. If directly
    * invoking, there needs to be a subsequent call to popTrackedObject().
+   * 建议使用ScopedTrackerScopeState来管理对象的tracking，如果直接调用，后面需要调用popTrackedObject()
    */
   virtual void pushTrackedObject(const ScopeTrackedObject* object) PURE;
 

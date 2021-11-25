@@ -11,8 +11,11 @@ namespace Envoy {
  * can be registered to the dispatcher when they're active on the stack. If a
  * fatal error occurs while they were active, the dumpState method will be
  * called.
+ * 一个接口用于追踪scope of work，这个接口的实现者会注册到dispatcher，当它们在stack中处于活跃状态时
+ * 如果当它们在活跃状态时有一个fatal error发生了，dumpState方法会被调用
  *
  * Currently this is only used for the L4 network connection and L7 stream.
+ * 当前它只用于L4的网络连接以及L7的stream
  */
 class ScopeTrackedObject {
 public:
