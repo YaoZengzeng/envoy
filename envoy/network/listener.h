@@ -286,6 +286,7 @@ public:
 
   /**
    * Called whenever data is received by the underlying udp socket.
+   * 当从底层的udp socket接收到数据的时候被调用
    * TODO(danzh2010): Consider returning a value to indicate if more work is to
    * be done in the next event loop due to a limit on how much processing is
    * allowed in each event loop.
@@ -304,6 +305,8 @@ public:
    * Called when the underlying socket is ready for read, before onData() is
    * called. Called only once per event loop, even if followed by multiple
    * onData() calls.
+   * 当底层的socket准备好被读取的时候调用，在onData()被调用之前
+   * 在每个event loop只调用一次，即使后续有多个onData()调用
    *
    */
   virtual void onReadReady() PURE;

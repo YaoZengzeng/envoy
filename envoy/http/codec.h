@@ -195,6 +195,7 @@ public:
 /**
  * Stream decoder used for receiving a request (client to server). Virtual inheritance is required
  * due to a parallel implementation split between the shared base class and the derived class.
+ * Stream decoder用于接收一个请求（client到server）
  */
 class RequestDecoder : public virtual StreamDecoder {
 public:
@@ -456,7 +457,7 @@ struct Http1Settings {
 
 /**
  * A connection (client or server) that owns multiple streams.
- * 一个拥有多个streams的连接（client或者server）
+ * 一个拥有多个streams的连接（client或者server），由client和server共享的部分
  */
 class Connection {
 public:
@@ -547,11 +548,15 @@ public:
    * Invoked when a new request stream is initiated by the remote.
    * 当一个新的request stream被remote初始化的时候被调用
    * @param response_encoder supplies the encoder to use for creating the response. The request and
-   *                         response are backed by the same Stream object.
+   *                         response are backed by the same Stream object.\
+   * @参数response_encoder提供了encoder用于创建response，request和response背后是同一个Stream对象
    * @param is_internally_created indicates if this stream was originated by a
    *   client, or was created by Envoy, by example as part of an internal redirect.
+   * @参数is_internally_created表明这个stream是由一个client初始化还是由Envoy创建，例如作为一个internal redirect
+   * 的一部分
    * @return RequestDecoder& supplies the decoder callbacks to fire into for stream decoding
    *   events.
+   * @返回的RequestDecoder提供了decoder callbacks用于触发stream decoding事件
    */
   virtual RequestDecoder& newStream(ResponseEncoder& response_encoder,
                                     bool is_internally_created = false) PURE;

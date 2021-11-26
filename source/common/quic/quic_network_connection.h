@@ -28,6 +28,7 @@ public:
   }
 
   // Called in session Initialize().
+  // 在session的Initialize()被调用
   void setEnvoyConnection(Network::Connection& connection) { envoy_connection_ = &connection; }
 
   const Network::ConnectionSocketPtr& connectionSocket() const {
@@ -35,6 +36,7 @@ public:
   }
 
   // Needed for ENVOY_CONN_LOG.
+  // 用于ENVOY_CONN_LOG
   uint64_t id() const;
 
 protected:

@@ -264,6 +264,7 @@ public:
   /**
    * Get a Factory from the registry with a particular name (and templated type) with error checking
    * to ensure the name and factory are valid.
+   * 从registry获取一个Factory，用一个特定的名称（以及template类型），伴随着错误检查用来确保名字和factory是合法的
    * @param name string identifier for the particular implementation.
    * @return factory the factory requested or nullptr if it does not exist.
    */

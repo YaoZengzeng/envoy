@@ -28,12 +28,15 @@ QuicHttpServerConnectionImpl::QuicHttpServerConnectionImpl(
     envoy::config::core::v3::HttpProtocolOptions::HeadersWithUnderscoresAction
         headers_with_underscores_action)
       // 构建QuicHttpConnectionImplBase以及quic_server_session_
+      // 类似于HTTP1和HTTP2中的ConnectionImpl，其实还是包装的quic_session
     : QuicHttpConnectionImplBase(quic_session, stats), quic_server_session_(quic_session) {
   quic_session.setCodecStats(stats);
   quic_session.setHttp3Options(http3_options);
   quic_session.setHeadersWithUnderscoreAction(headers_with_underscores_action);
   quic_session.setHttpConnectionCallbacks(callbacks);
+  // 设置max incoming header count
   quic_session.setMaxIncomingHeadersCount(max_request_headers_count);
+  // 设置max inbound header list size
   quic_session.set_max_inbound_header_list_size(max_request_headers_kb * 1024u);
 }
 

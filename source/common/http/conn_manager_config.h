@@ -289,11 +289,13 @@ public:
 
   /**
    * @return maximum request headers size the connection manager will accept.
+   * @返回这个connection manager能接受的最大的request headers
    */
   virtual uint32_t maxRequestHeadersKb() const PURE;
 
   /**
    * @return maximum number of request headers the codecs will accept.
+   * @返回这个codecs能接受的最大的request headers的数目
    */
   virtual uint32_t maxRequestHeadersCount() const PURE;
 

@@ -114,6 +114,7 @@ public:
     return transport_socket_connect_timeout_;
   }
   const std::vector<Network::FilterFactoryCb>& networkFilterFactories() const override {
+    // 返回filters_factory_
     return filters_factory_;
   }
   void startDraining() override { factory_context_->startDraining(); }

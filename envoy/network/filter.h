@@ -391,6 +391,7 @@ public:
 
   /**
    * const std::vector<FilterFactoryCb>& a list of filters to be used by the new connection.
+   * 返回一系列用于新的连接的filters
    */
   virtual const std::vector<FilterFactoryCb>& networkFilterFactories() const PURE;
 
@@ -502,10 +503,14 @@ public:
 
   /**
    * Called to create the network filter chain.
+   * 被调用用于创建network filter chain
    * @param connection supplies the connection to create the chain on.
+   * @参数connection提供了创建chain的connection
    * @param filter_factories supplies a list of filter factories to create the chain from.
+   * @参数filter_factories提供了一系列的filter factories来创建chain
    * @return true if filter chain was created successfully. Otherwise
    *   false, e.g. filter chain is empty.
+   * @返回true，如果filter chain被成功创建，否则false，例如filter chain为空
    */
   virtual bool createNetworkFilterChain(Connection& connection,
                                         const std::vector<FilterFactoryCb>& filter_factories) PURE;

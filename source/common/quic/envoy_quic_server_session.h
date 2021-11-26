@@ -23,6 +23,7 @@ using FilterChainToConnectionMap =
 using ConnectionMapIter = std::list<std::reference_wrapper<Network::Connection>>::iterator;
 
 // Used to track the matching filter chain and its position in the filter chain to connection map.
+// 用于追踪匹配的filter chain以及它在connection map的filter chain对应的位置
 struct ConnectionMapPosition {
   ConnectionMapPosition(FilterChainToConnectionMap& connection_map,
                         const Network::FilterChain& filter_chain, ConnectionMapIter iterator)

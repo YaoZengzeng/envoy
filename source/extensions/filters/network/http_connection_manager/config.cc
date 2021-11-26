@@ -710,6 +710,7 @@ HttpConnectionManagerConfig::createCodec(Network::Connection& connection,
     // 创建QuicHttpServerConnectionImpl
     return std::make_unique<Quic::QuicHttpServerConnectionImpl>(
         // 动态类型转换为EnvoyQuicServerSession
+        // EnvoyQuicServerSession其实也实现了Network::Connection
         dynamic_cast<Quic::EnvoyQuicServerSession&>(connection), callbacks,
         Http::Http3::CodecStats::atomicGet(http3_codec_stats_, context_.scope()), http3_options_,
         maxRequestHeadersKb(), maxRequestHeadersCount(), headersWithUnderscoresAction());

@@ -1559,16 +1559,20 @@ void ConnectionImpl::dumpState(std::ostream& os, int indent_level) const {
   DUMP_DETAILS(&protocol_constraints_);
 
   // Dump either a targeted stream or several of the active streams.
+  // 对一个目标stream或者几个active streams进行Dump
   dumpStreams(os, indent_level);
 
   // Dump the active slice
+  // 对active slice进行dump
   if (current_slice_ == nullptr) {
     // No current slice, use macro for consistent formatting.
+    // 当前没有slice，使用宏来保持格式一致
     os << spaces << "current_slice_: null\n";
   } else {
     auto slice_view =
         absl::string_view(static_cast<const char*>(current_slice_->mem_), current_slice_->len_);
 
+    // 对slice进行dump
     os << spaces << "current slice length: " << slice_view.length() << " contents: \"";
     StringUtil::escapeToOstream(os, slice_view);
     os << "\"\n";
@@ -1786,6 +1790,7 @@ ServerConnectionImpl::ServerConnectionImpl(
     const uint32_t max_request_headers_kb, const uint32_t max_request_headers_count,
     envoy::config::core::v3::HttpProtocolOptions::HeadersWithUnderscoresAction
         headers_with_underscores_action)
+    // 自己实现的HTTP2 ConnectionImpl
     : ConnectionImpl(connection, stats, random_generator, http2_options, max_request_headers_kb,
                      max_request_headers_count),
       callbacks_(callbacks), headers_with_underscores_action_(headers_with_underscores_action) {

@@ -17,6 +17,7 @@ namespace Network {
 
 /**
  * Abstract connection handler.
+ * 对于connection handler的抽象
  */
 class ConnectionHandler {
 public:
@@ -42,6 +43,7 @@ public:
 
   /**
    * Adds a listener to the handler, optionally replacing the existing listener.
+   * 增加一个listener到handler，可选地用于替代已经存在的listener
    * @param overridden_listener tag of the existing listener. nullopt if no previous listener.
    * @param config listener configuration options.
    */
@@ -103,6 +105,7 @@ public:
 
   /**
    * Used by ConnectionHandler to manage listeners.
+   * 由ConnectionHandler用于管理listeners
    */
   class ActiveListener {
   public:
@@ -140,6 +143,7 @@ public:
 
     /**
      * Called when the given filter chains are about to be removed.
+     * 当给定的filter chains打算被移除的时候使用
      */
     virtual void onFilterChainDraining(
         const std::list<const Network::FilterChain*>& draining_filter_chains) PURE;
@@ -149,6 +153,7 @@ public:
 
   /**
    * Used by ConnectionHandler to manage UDP listeners.
+   * 由ConnectionHandler使用用于管理UDP listeners
    */
   class ActiveUdpListener : public virtual ActiveListener, public Network::UdpListenerCallbacks {
   public:

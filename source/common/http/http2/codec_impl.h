@@ -580,6 +580,9 @@ private:
   // case where there are multiple streams waiting for deferred reset. The stream id is also used to
   // remove streams from the map when they are closed in order to avoid calls to resetStreamWorker
   // after the stream has been removed from the active list.
+  // 那些正在挂起的deferred reset Streams，使用一个有序的map提供确定性，在个别情况下会有多个streams等待deferred
+  // reset，stream id同时被设置用于从map中移除stream，当它们被关闭时，为了避免对于resetStreamWorker的调用
+  // 在stream已经从active list移除之后
   std::map<int32_t, StreamImpl*> pending_deferred_reset_streams_;
   bool dispatching_ : 1;
   bool raised_goaway_ : 1;
@@ -645,6 +648,7 @@ public:
 
 private:
   // ConnectionImpl
+  // ConnectionImpl的实现
   ConnectionCallbacks& callbacks() override { return callbacks_; }
   Status onBeginHeaders(const nghttp2_frame* frame) override;
   int onHeader(const nghttp2_frame* frame, HeaderString&& name, HeaderString&& value) override;

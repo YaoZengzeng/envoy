@@ -19,6 +19,7 @@ EnvoyQuicServerSession::EnvoyQuicServerSession(
     EnvoyQuicCryptoServerStreamFactoryInterface& crypto_server_stream_factory)
     : quic::QuicServerSessionBase(config, supported_versions, connection.get(), visitor, helper,
                                   crypto_config, compressed_certs_cache),
+      // 构建QuicFilterManagerConnectionImpl
       QuicFilterManagerConnectionImpl(*connection, connection->connection_id(), dispatcher,
                                       send_buffer_limit),
       quic_connection_(std::move(connection)), quic_stat_names_(quic_stat_names),
@@ -106,8 +107,10 @@ void EnvoyQuicServerSession::OnConnectionClosed(const quic::QuicConnectionCloseF
 }
 
 void EnvoyQuicServerSession::Initialize() {
+  // 调用quic::QuicServerSessionBase的Initialize()方法
   quic::QuicServerSessionBase::Initialize();
   initialized_ = true;
+  // 在QuicNetworkConnection中设置EnvoyConnection
   quic_connection_->setEnvoyConnection(*this);
 }
 

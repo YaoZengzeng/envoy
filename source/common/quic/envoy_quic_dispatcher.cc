@@ -70,9 +70,11 @@ std::unique_ptr<quic::QuicSession> EnvoyQuicDispatcher::CreateQuicSession(
   const Network::FilterChain* filter_chain =
       listener_config_->filterChainManager().findFilterChain(*connection_socket);
 
+  // 构建Quic Server Connection，对于quic::QuicConnection的封装，四层连接
   auto quic_connection = std::make_unique<EnvoyQuicServerConnection>(
       server_connection_id, self_address, peer_address, *helper(), *alarm_factory(), writer(),
       /*owns_writer=*/false, quic::ParsedQuicVersionVector{version}, std::move(connection_socket));
+  // 构建Quic Server Session，对于quic::QuicServerSessionBase的封装，用于七层连接
   auto quic_session = std::make_unique<EnvoyQuicServerSession>(
       quic_config, quic::ParsedQuicVersionVector{version}, std::move(quic_connection), this,
       session_helper(), crypto_config(), compressed_certs_cache(), dispatcher_,
@@ -80,16 +82,19 @@ std::unique_ptr<quic::QuicSession> EnvoyQuicDispatcher::CreateQuicSession(
       listener_config_->listenerScope(), crypto_server_stream_factory_);
   if (filter_chain != nullptr) {
     // Setup filter chain before Initialize().
+    // 在初始化之前设置filter chain
     const bool has_filter_initialized =
         listener_config_->filterChainFactory().createNetworkFilterChain(
             *quic_session, filter_chain->networkFilterFactories());
     // QUIC listener must have HCM filter configured. Otherwise, stream creation later will fail.
+    // QUIC listener必须配置HCM filter，否则后续创建stream会失败
     ASSERT(has_filter_initialized);
     connections_by_filter_chain_[filter_chain].push_front(
         std::reference_wrapper<Network::Connection>(*quic_session));
     quic_session->storeConnectionMapPosition(connections_by_filter_chain_, *filter_chain,
                                              connections_by_filter_chain_[filter_chain].begin());
   }
+  // 初始化quic_session
   quic_session->Initialize();
   connection_handler_.incNumConnections();
   listener_stats_.downstream_cx_active_.inc();

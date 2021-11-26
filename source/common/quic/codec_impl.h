@@ -42,6 +42,8 @@ protected:
   Http::Http3::CodecStats& stats_;
 };
 
+// QuicHttpServerConnectionImpl实现了Http::ServerConnection
+// 虽然最终调用的quic_server_session_
 class QuicHttpServerConnectionImpl : public QuicHttpConnectionImplBase,
                                      public Http::ServerConnection {
 public:
