@@ -29,6 +29,7 @@ public:
   }
 };
 
+// EnvoyQuicDispatcher其实是对quic::QuicDispatcher的封装
 class EnvoyQuicDispatcher : public quic::QuicDispatcher {
 public:
   EnvoyQuicDispatcher(
@@ -51,6 +52,7 @@ public:
 
 protected:
   // quic::QuicDispatcher
+  // 覆盖了quic::QuicDispatcher方法
   std::unique_ptr<quic::QuicSession> CreateQuicSession(quic::QuicConnectionId server_connection_id,
                                                        const quic::QuicSocketAddress& self_address,
                                                        const quic::QuicSocketAddress& peer_address,

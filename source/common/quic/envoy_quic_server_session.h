@@ -109,10 +109,12 @@ protected:
   // QuicFilterManagerConnectionImpl
   bool hasDataToWrite() override;
   // Used by base class to access quic connection after initialization.
+  // 由基类使用，在初始化之后访问quic connection
   const quic::QuicConnection* quicConnection() const override;
   quic::QuicConnection* quicConnection() override;
 
 private:
+  // 设置request decoder
   void setUpRequestDecoder(EnvoyQuicServerStream& stream);
 
   std::unique_ptr<EnvoyQuicServerConnection> quic_connection_;

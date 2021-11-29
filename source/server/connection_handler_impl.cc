@@ -54,6 +54,7 @@ void ConnectionHandlerImpl::addListener(absl::optional<uint64_t> overridden_list
     details.typed_listener_ = *tcp_listener;
     details.listener_ = std::move(tcp_listener);
   } else {
+    // 如果是udp listener
     ASSERT(config.udpListenerConfig().has_value(), "UDP listener factory is not initialized.");
     ASSERT(worker_index_.has_value());
     ConnectionHandler::ActiveUdpListenerPtr udp_listener =

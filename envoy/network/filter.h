@@ -342,6 +342,7 @@ using ListenerFilterPtr = std::unique_ptr<ListenerFilter>;
 
 /**
  * Interface for filter callbacks and adding listener filters to a manager.
+ * 用于filter callbacks并且将listener filters加入到一个manager中的接口
  */
 class ListenerFilterManager {
 public:
@@ -351,6 +352,7 @@ public:
    * Add a filter to the listener. Filters are invoked in FIFO order (the filter added
    * first is called first).
    * @param listener_filter_matcher supplies the matcher to decide when filter is enabled.
+   * @参数listener_filter_matcher提供了filter什么时候使能的matcher
    * @param filter supplies the filter being added.
    */
   virtual void addAcceptFilter(const ListenerFilterMatcherSharedPtr& listener_filter_matcher,
@@ -415,6 +417,7 @@ using DrainableFilterChainSharedPtr = std::shared_ptr<DrainableFilterChain>;
 
 /**
  * Interface for searching through configured filter chains.
+ * 用于查找配置的filter chains的接口
  */
 class FilterChainManager {
 public:
@@ -422,7 +425,9 @@ public:
 
   /**
    * Find filter chain that's matching metadata from the new connection.
+   * 查找匹配新的连接的元数据的filter chain
    * @param socket supplies connection metadata that's going to be used for the filter chain lookup.
+   * @参数socket提供connection metadata用于在filter chain查找的时候使用
    * @return const FilterChain* filter chain to be used by the new connection,
    *         nullptr if no matching filter chain was found.
    */
@@ -432,6 +437,7 @@ public:
 /**
  * Callbacks used by individual UDP listener read filter instances to communicate with the filter
  * manager.
+ * 被单个UDP listener read filter实例使用的callbacks，用来和filter manager进行交互
  */
 class UdpReadFilterCallbacks {
 public:
@@ -496,6 +502,7 @@ using UdpListenerFilterFactoryCb = std::function<void(
 
 /**
  * Creates a chain of network filters for a new connection.
+ * 在一个新的连接上创建network filters chain
  */
 class FilterChainFactory {
 public:
@@ -518,15 +525,19 @@ public:
   /**
    * Called to create the listener filter chain.
    * @param listener supplies the listener to create the chain on.
+   * @参数listener提供了创建chain的listener
    * @return true if filter chain was created successfully. Otherwise false.
    */
   virtual bool createListenerFilterChain(ListenerFilterManager& listener) PURE;
 
   /**
    * Called to create a Udp Listener Filter Chain object
+   * 被调用于创建一个Udp Listener Filter Chain对象
    *
    * @param udp_listener supplies the listener to create the chain on.
+   * @参数udp_listener提供了listener用于创建chain
    * @param callbacks supplies the callbacks needed to create a filter.
+   * @参数callbacks提供了创建一个filter所需的callbacks
    */
   virtual void createUdpListenerFilterChain(UdpListenerFilterManager& udp_listener,
                                             UdpReadFilterCallbacks& callbacks) PURE;

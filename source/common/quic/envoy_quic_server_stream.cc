@@ -27,6 +27,7 @@ EnvoyQuicServerStream::EnvoyQuicServerStream(
         headers_with_underscores_action)
       // 真正的quic spdy server stream base
     : quic::QuicSpdyServerStreamBase(id, session, type),
+      // 构建EnvoyQuicStream
       EnvoyQuicStream(
           // Flow control receive window should be larger than 8k to fully utilize congestion
           // control window before it reaches the high watermark.

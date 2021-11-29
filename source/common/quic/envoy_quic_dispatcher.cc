@@ -34,6 +34,7 @@ EnvoyQuicDispatcher::EnvoyQuicDispatcher(
       crypto_server_stream_factory_(crypto_server_stream_factory) {
   // Set send buffer twice of max flow control window to ensure that stream send
   // buffer always takes all the data.
+  // 设置send buffer是flow control window最大值的两倍，来确保stream的发送缓存总能处理所有数据
   // The max amount of data buffered is the per-stream high watermark + the max
   // flow control window of upstream. The per-stream high watermark should be
   // smaller than max flow control window to make sure upper stream can be flow
@@ -65,8 +66,10 @@ std::unique_ptr<quic::QuicSession> EnvoyQuicDispatcher::CreateQuicSession(
   quic::QuicConfig quic_config = config();
   // TODO(danzh) use passed-in ALPN instead of hard-coded h3 after proof source interfaces takes in
   // ALPN.
+  // 构建connection socket
   Network::ConnectionSocketPtr connection_socket = createServerConnectionSocket(
       listen_socket_.ioHandle(), self_address, peer_address, std::string(sni), "h3");
+  // 根据connection_socket找到filter_chain
   const Network::FilterChain* filter_chain =
       listener_config_->filterChainManager().findFilterChain(*connection_socket);
 

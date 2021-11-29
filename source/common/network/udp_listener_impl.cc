@@ -31,8 +31,10 @@ namespace Network {
 UdpListenerImpl::UdpListenerImpl(Event::DispatcherImpl& dispatcher, SocketSharedPtr socket,
                                  UdpListenerCallbacks& cb, TimeSource& time_source,
                                  const envoy::config::core::v3::UdpSocketConfig& config)
+      // 构建基础的ListenerImpl
     : BaseListenerImpl(dispatcher, std::move(socket)), cb_(cb), time_source_(time_source),
       // Default prefer_gro to false for downstream server traffic.
+      // 对于downstream server的流量，默认将prefer_gro设置为false
       config_(config, false) {
   socket_->ioHandle().initializeFileEvent(
       dispatcher, [this](uint32_t events) -> void { onSocketEvent(events); },
@@ -64,13 +66,16 @@ void UdpListenerImpl::onSocketEvent(short flags) {
 
 void UdpListenerImpl::handleReadCallback() {
   ENVOY_UDP_LOG(trace, "handleReadCallback");
+  // 调用对应callback的onReadReady()函数
   cb_.onReadReady();
+  // 从socket读取packets
   const Api::IoErrorPtr result = Utility::readPacketsFromSocket(
       socket_->ioHandle(), *socket_->connectionInfoProvider().localAddress(), *this, time_source_,
       config_.prefer_gro_, packets_dropped_);
   if (result == nullptr) {
     // No error. The number of reads was limited by read rate. There are more packets to read.
     // Register to read more in the next event loop.
+    // 没有错误，读取的次数被read rate限制，还有更多的数据可以读取，注册在下一个evetn loop中读取更多
     socket_->ioHandle().activateFileEvents(Event::FileReadyType::Read);
     return;
   }
@@ -88,9 +93,11 @@ void UdpListenerImpl::processPacket(Address::InstanceConstSharedPtr local_addres
                                     Buffer::InstancePtr buffer, MonotonicTime receive_time) {
   // UDP listeners are always configured with the socket option that allows pulling the local
   // address. This should never be null.
+  // UDP listeners总是用相关的socket option配置，允许读取local address，这应该永远不为null
   ASSERT(local_address != nullptr);
   UdpRecvData recvData{
       {std::move(local_address), std::move(peer_address)}, std::move(buffer), receive_time};
+  // 最终调用callback的onData函数
   cb_.onData(std::move(recvData));
 }
 

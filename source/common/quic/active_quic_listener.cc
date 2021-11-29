@@ -47,6 +47,7 @@ ActiveQuicListener::ActiveQuicListener(
     EnvoyQuicProofSourceFactoryInterface& proof_source_factory)
     : Server::ActiveUdpListenerBase(
           worker_index, concurrency, parent, *listen_socket,
+          // 真正调用dispatcher创建UdpListener
           dispatcher.createUdpListener(
               listen_socket, *this,
               listener_config.udpListenerConfig()->config().downstream_socket_config()),
@@ -78,6 +79,7 @@ ActiveQuicListener::ActiveQuicListener(
                                    quic::QuicCryptoServerConfig::ConfigOptions());
   auto alarm_factory =
       std::make_unique<EnvoyQuicAlarmFactory>(dispatcher_, *connection_helper->GetClock());
+  // 构建EnvoyQuicDispatcher
   quic_dispatcher_ = std::make_unique<EnvoyQuicDispatcher>(
       crypto_config_.get(), quic_config, &version_manager_, std::move(connection_helper),
       std::move(alarm_factory), quic::kQuicDefaultConnectionIdLength, parent, *config_, stats_,
@@ -85,6 +87,7 @@ ActiveQuicListener::ActiveQuicListener(
       crypto_server_stream_factory_);
 
   // Create udp_packet_writer
+  // 创建udp_packet_writer
   Network::UdpPacketWriterPtr udp_packet_writer =
       listener_config.udpListenerConfig()->packetWriterFactory().createUdpPacketWriter(
           listen_socket_.ioHandle(), listener_config.listenerScope());
@@ -93,11 +96,16 @@ ActiveQuicListener::ActiveQuicListener(
   // Some packet writers (like `UdpGsoBatchWriter`) already directly implement
   // `quic::QuicPacketWriter` and can be used directly here. Other types need
   // `EnvoyQuicPacketWriter` as an adapter.
+  // 有的patet writers（例如`UdpGsoBatchWriter`）已经直接实现了`quic::QuicPacketWriter`
+  // 可以直接在这里使用，其他类型需要`EnvoyQuicPacketWriter`作为一个adapter
   auto* quic_packet_writer = dynamic_cast<quic::QuicPacketWriter*>(udp_packet_writer.get());
   if (quic_packet_writer != nullptr) {
+    // 直接用quic_packet_writer初始化
     quic_dispatcher_->InitializeWithWriter(quic_packet_writer);
+    // 释放udp_packet_writer
     udp_packet_writer.release();
   } else {
+    // 用udp_packet_wrtier初始化quic_dispatcher_
     quic_dispatcher_->InitializeWithWriter(new EnvoyQuicPacketWriter(std::move(udp_packet_writer)));
   }
 }
@@ -115,6 +123,7 @@ void ActiveQuicListener::onDataWorker(Network::UdpRecvData&& data) {
     return;
   }
 
+  // 将envoy的ip地址转换为quic的ip地址
   quic::QuicSocketAddress peer_address(
       envoyIpAddressToQuicSocketAddress(data.addresses_.peer_->ip()));
   quic::QuicSocketAddress self_address(
@@ -131,11 +140,14 @@ void ActiveQuicListener::onDataWorker(Network::UdpRecvData&& data) {
                                   /*owns_buffer=*/false, /*ttl=*/0, /*ttl_valid=*/false,
                                   /*packet_headers=*/nullptr, /*headers_length=*/0,
                                   /*owns_header_buffer*/ false);
+  // 调用quic dispatcher的ProcessPacket函数
+  // quic_dispatcher_的类型是EnvoyQuicDispatcher
   quic_dispatcher_->ProcessPacket(self_address, peer_address, packet);
 
   if (quic_dispatcher_->HasChlosBuffered()) {
     // If there are any buffered CHLOs, activate a read event for the next event loop to process
     // them.
+    // 如果还有缓存的CHLOs，在下一个event loop激活一个读事件用来处理他们
     udp_listener_->activateRead();
   }
 }
@@ -153,6 +165,7 @@ void ActiveQuicListener::onReadReady() {
   quic_dispatcher_->ProcessBufferedChlos(kNumSessionsToCreatePerLoop);
 
   // If there were more buffered than the limit, schedule again for the next event loop.
+  // 如果缓存超过了limit，则在下次event loop中再次调度
   if (quic_dispatcher_->HasChlosBuffered()) {
     udp_listener_->activateRead();
   }
@@ -249,6 +262,7 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
   uint64_t idle_network_timeout_ms =
       config.has_idle_timeout() ? DurationUtil::durationToMilliseconds(config.idle_timeout())
                                 : 300000;
+  // 设置quic config
   quic_config_.SetIdleNetworkTimeout(
       quic::QuicTime::Delta::FromMilliseconds(idle_network_timeout_ms));
   int32_t max_time_before_crypto_handshake_ms =
@@ -257,10 +271,12 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
           : 20000;
   quic_config_.set_max_time_before_crypto_handshake(
       quic::QuicTime::Delta::FromMilliseconds(max_time_before_crypto_handshake_ms));
+  // 最大的streams的数目
   int32_t max_streams =
       PROTOBUF_GET_WRAPPED_OR_DEFAULT(config.quic_protocol_options(), max_concurrent_streams, 100);
   quic_config_.SetMaxBidirectionalStreamsToSend(max_streams);
   quic_config_.SetMaxUnidirectionalStreamsToSend(max_streams);
+  // 配置Quic初始的流控窗口
   configQuicInitialFlowControlWindow(config.quic_protocol_options(), quic_config_);
 
   // Initialize crypto stream factory.
@@ -293,6 +309,7 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
   // This BPF filter reads the 1st word of QUIC connection id in the UDP payload and mods it by the
   // number of workers to get the socket index in the SO_REUSEPORT socket groups. QUIC packets
   // should be at least 9 bytes, with the 1st byte indicating one of the below QUIC packet headers:
+  // 这个BPF filter读取UDP payload中QUIC连接的第一个word并且用workers的数目取余，在SO_REUSEPORT中
   // 1) IETF QUIC long header: most significant bit is 1. The connection id starts from the 7th
   // byte.
   // 2) IETF QUIC short header: most significant bit is 0. The connection id starts from 2nd
@@ -324,12 +341,15 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
     if (concurrency_ > 1) {
       // Note that this option refers to the BPF program data above, which must live until the
       // option is used. The program is kept as a member variable for this purpose.
+      // 注意这里的option指向上面的BPF程序，它直到option被使用的时候必须存在，因此这段程序被作为一个成员变量
+      // 被保存
       prog_.len = filter_.size();
       prog_.filter = filter_.data();
       options_->push_back(std::make_shared<Network::SocketOptionImpl>(
           envoy::config::core::v3::SocketOption::STATE_BOUND, ENVOY_ATTACH_REUSEPORT_CBPF,
           absl::string_view(reinterpret_cast<char*>(&prog_), sizeof(prog_))));
     } else {
+      // 不应用BPF，因为concurrency为1
       ENVOY_LOG(info, "Not applying BPF because concurrency is 1");
     }
 
@@ -338,6 +358,7 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
 
 #else
   if (concurrency_ != 1) {
+    // 高效地将QUIC包路由到正确的worker不被Envoy支持
     ENVOY_LOG(warn, "Efficient routing of QUIC packets to the correct worker is not supported or "
                     "not implemented by Envoy on this platform. QUIC performance may be degraded.");
   }
@@ -348,6 +369,7 @@ Network::ConnectionHandler::ActiveUdpListenerPtr ActiveQuicListenerFactory::crea
     uint32_t worker_index, Network::UdpConnectionHandler& parent, Event::Dispatcher& disptacher,
     Network::ListenerConfig& config) {
   ASSERT(crypto_server_stream_factory_.has_value());
+  // 构建ActiveQuicListener
   return std::make_unique<ActiveQuicListener>(
       worker_index, concurrency_, disptacher, parent, config, quic_config_, kernel_worker_routing_,
       enabled_, quic_stat_names_, packets_to_read_to_connection_count_ratio_,

@@ -58,12 +58,14 @@ quic::QuicSpdyStream* EnvoyQuicServerSession::CreateIncomingStream(quic::QuicStr
                   this->id(), id));
     return nullptr;
   }
+  // 创建stream
   auto stream = new EnvoyQuicServerStream(id, this, quic::BIDIRECTIONAL, codec_stats_.value(),
                                           http3_options_.value(), headers_with_underscores_action_);
   ActivateStream(absl::WrapUnique(stream));
   if (aboveHighWatermark()) {
     stream->runHighWatermarkCallbacks();
   }
+  // 设置request decoder
   setUpRequestDecoder(*stream);
   return stream;
 }
@@ -71,6 +73,7 @@ quic::QuicSpdyStream* EnvoyQuicServerSession::CreateIncomingStream(quic::QuicStr
 quic::QuicSpdyStream*
 EnvoyQuicServerSession::CreateIncomingStream(quic::PendingStream* /*pending*/) {
   // Only client side server push stream should trigger this call.
+  // 只有客户端的server push stream应该触发这个调用
   NOT_REACHED_GCOVR_EXCL_LINE;
 }
 
@@ -133,6 +136,7 @@ quic::QuicConnection* EnvoyQuicServerSession::quicConnection() {
 
 void EnvoyQuicServerSession::OnTlsHandshakeComplete() {
   quic::QuicServerSessionBase::OnTlsHandshakeComplete();
+  // 激发一个ConnectionEvent::Connected方法
   raiseConnectionEvent(Network::ConnectionEvent::Connected);
 }
 

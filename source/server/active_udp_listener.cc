@@ -51,6 +51,7 @@ void ActiveUdpListenerBase::onData(Network::UdpRecvData&& data) {
   uint32_t dest = worker_index_;
 
   // For concurrency == 1, the packet will always go to the current worker.
+  // 如果concurrency == 1，packet总是发往当前的worker
   if (concurrency_ > 1) {
     dest = destination(data);
     ASSERT(dest < concurrency_);

@@ -364,6 +364,7 @@ private:
 
     // Note: The FM must outlive the above headers, as they are possibly accessed during filter
     // destruction.
+    // 注意：FM必须存活在上述headers之外，因为他没可能在filter析构的时候被调用
     FilterManager filter_manager_;
 
     Router::ConfigConstSharedPtr snapped_route_config_;

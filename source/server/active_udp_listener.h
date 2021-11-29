@@ -46,6 +46,7 @@ public:
 protected:
   uint32_t destination(const Network::UdpRecvData& /*data*/) const override {
     // By default, route to the current worker.
+    // 默认情况下，路由到当前的worker
     return worker_index_;
   }
 

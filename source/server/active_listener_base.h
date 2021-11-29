@@ -40,6 +40,7 @@ struct PerHandlerListenerStats {
 
 /**
  * Wrapper for an active listener owned by this handler.
+ * 封装一个active listener，由这个handler所有
  */
 class ActiveListenerImplBase : public virtual Network::ConnectionHandler::ActiveListener {
 public:

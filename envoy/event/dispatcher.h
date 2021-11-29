@@ -242,8 +242,10 @@ public:
 
   /**
    * Creates a logical udp listener on a specific port.
+   * 在特定的端口创建一个逻辑的udp listener
    * @param socket supplies the socket to listen on.
    * @param cb supplies the udp listener callbacks to invoke for listener events.
+   * @参数cb提供了udp listener callbacks，在listener events发生的时候回调
    * @param config provides the UDP socket configuration.
    * @return Network::ListenerPtr a new listener that is owned by the caller.
    */

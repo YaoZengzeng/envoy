@@ -15,6 +15,7 @@ QuicFilterManagerConnectionImpl::QuicFilterManagerConnectionImpl(
     // 18 bytes, so there might be collision when it's hashed to 8 bytes.
     : Network::ConnectionImplBase(dispatcher, /*id=*/connection_id.Hash()),
       network_connection_(&connection),
+      // 构建一个Network filter
       filter_manager_(
           std::make_unique<Network::FilterManagerImpl>(*this, *connection.connectionSocket())),
       stream_info_(dispatcher.timeSource(),

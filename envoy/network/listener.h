@@ -108,6 +108,7 @@ using UdpListenerConfigOptRef = OptRef<UdpListenerConfig>;
 
 /**
  * A configuration for an individual listener.
+ * 对于单个listener的配置
  */
 class ListenerConfig {
 public:
@@ -116,12 +117,14 @@ public:
   /**
    * @return FilterChainManager& the factory for adding and searching through configured
    *         filter chains.
+   * @返回FilterChainManager&，factory用于增加以及遍历配置的filter chains
    */
   virtual FilterChainManager& filterChainManager() PURE;
 
   /**
    * @return FilterChainFactory& the factory for setting up the filter chain on a new
    *         connection.
+   * @返回FilterChainFactory&，用于在一个新连接设置filter chain的factory
    */
   virtual FilterChainFactory& filterChainFactory() PURE;
 
@@ -141,6 +144,8 @@ public:
    * @return bool if a connection should be handed off to another Listener after the original
    *         destination address has been restored. 'true' when 'use_original_dst' flag in listener
    *         configuration is set, false otherwise.
+   * @返回布尔值表示是否一个连接应该被传递给另一个listener，在original destination address已经被恢复了之后
+   * 如果在listener的配置中设置了'use_original_dst'则返回'true'，否则返回false
    */
   virtual bool handOffRestoredDestinationConnections() const PURE;
 
@@ -186,6 +191,7 @@ public:
 
   /**
    * @return traffic direction of the listener.
+   * @返回listener的数据方向
    */
   virtual envoy::config::core::v3::TrafficDirection direction() const PURE;
 
@@ -241,6 +247,7 @@ public:
 
 /**
  * Utility struct that encapsulates the information from a udp socket's recvmmsg call.
+ * 工具结构用来封装从一个udp socket的recvmmsg调用获得的信息
  */
 struct UdpRecvData {
   struct LocalPeerAddresses {
@@ -313,6 +320,7 @@ public:
 
   /**
    * Called when the underlying socket is ready for write.
+   * 当底层的socket准备好写的时候被调用
    *
    * @param socket Underlying server socket for the listener.
    *
@@ -331,11 +339,13 @@ public:
   /**
    * Returns the pointer to the udp_packet_writer associated with the
    * UdpListenerCallback
+   * 返回和UdpListenerCallback相关的udp_packet_writer的指针
    */
   virtual UdpPacketWriter& udpPacketWriter() PURE;
 
   /**
    * Returns the index of this worker, in the range of [0, concurrency).
+   * 返回这个worker的索引
    */
   virtual uint32_t workerIndex() const PURE;
 
@@ -347,6 +357,7 @@ public:
 
   /**
    * Posts ``data`` to be delivered on this worker.
+   * 将``data``发送到这个worker
    */
   virtual void post(Network::UdpRecvData&& data) PURE;
 
@@ -393,6 +404,7 @@ public:
 
   /**
    * @return Event::Dispatcher& the dispatcher backing this listener.
+   * @返回在这个listener背后的dispatcher
    */
   virtual Event::Dispatcher& dispatcher() PURE;
 
@@ -404,6 +416,7 @@ public:
   /**
    * Send data through the underlying udp socket. If the send buffer of the socket FD is full, an
    * error code is returned.
+   * 通过底层的udp socket发送数据，如果socket FD的发送缓存满了，则返回一个error code
    * TODO(sumukhs): We do not currently handle max MTU size of the datagram. Determine if we could
    * expose the path MTU information to the caller.
    *
@@ -416,7 +429,9 @@ public:
 
   /**
    * Flushes out remaining buffered data since last call of send().
+   * flush out上次调用send()之后剩余缓存的数据
    * This is a no-op if the implementation doesn't buffer data while sending.
+   * 这是一个no-op，如果具体的实现在发送的时候不缓存任何数据
    *
    * @return the error code of the underlying flush api.
    */
@@ -424,6 +439,7 @@ public:
 
   /**
    * Make this listener readable at the beginning of the next event loop.
+   * 让整个listener可读，在下一个event loop开始的时候
    */
   virtual void activateRead() PURE;
 };
@@ -432,6 +448,7 @@ using UdpListenerPtr = std::unique_ptr<UdpListener>;
 
 /**
  * Handles delivering datagrams to the correct worker.
+ * 负责处理将datagrams发送到正确的worker
  */
 class UdpListenerWorkerRouter {
 public:
@@ -440,6 +457,7 @@ public:
   /**
    * Registers a worker's callbacks for this listener. This worker must accept
    * packets until it calls ``unregisterWorker``.
+   * 为这个listener注册一个worker的callbacks，这个worker必须接受packets，直到它调用``unregisterWorker``
    */
   virtual void registerWorkerForListener(UdpListenerCallbacks& listener) PURE;
 

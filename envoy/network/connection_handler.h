@@ -17,7 +17,7 @@ namespace Network {
 
 /**
  * Abstract connection handler.
- * 对于connection handler的抽象
+ * 对于connection handler的抽象，Connection Handler里能加入移除listener等各种操作
  */
 class ConnectionHandler {
 public:
@@ -162,6 +162,7 @@ public:
     /**
      * Returns the worker index that ``data`` should be delivered to. The return value must be in
      * the range [0, concurrency).
+     * 返回整个`data`应该被发送的worker index
      */
     virtual uint32_t destination(const Network::UdpRecvData& data) const PURE;
   };
@@ -198,6 +199,7 @@ public:
 
 /**
  * The connection handler from the view of a udp listener.
+ * 从一个udp listener视角看来的connection handler
  */
 class UdpConnectionHandler : public virtual ConnectionHandler {
 public:
@@ -205,12 +207,14 @@ public:
    * Get the ``UdpListenerCallbacks`` associated with ``listener_tag``. This will be
    * absl::nullopt for non-UDP listeners and for ``listener_tag`` values that have already been
    * removed.
+   * 获取和``listener_tag``相关的``UdpListenerCallbacks``
    */
   virtual UdpListenerCallbacksOptRef getUdpListenerCallbacks(uint64_t listener_tag) PURE;
 };
 
 /**
  * A registered factory interface to create different kinds of ActiveUdpListener.
+ * 一个注册的factory接口用来创建各种不同的ActiveUdpListener
  */
 class ActiveUdpListenerFactory {
 public:
@@ -218,12 +222,17 @@ public:
 
   /**
    * Creates an ActiveUdpListener object and a corresponding UdpListener
+   * 创建一个ActiveUdpListener对象以及一个对应的UdpListener，根据给定的配置
    * according to given config.
    * @param worker_index The index of the worker this listener is being created on.
+   * @参数worker_index是这个listener被创建的worker的索引
    * @param parent is the owner of the created ActiveListener objects.
+   * @参数parent是被创建的ActiveListener对象的owner
    * @param dispatcher is used to create actual UDP listener.
+   * @参数dispatcher用于创建真正的UDP listener
    * @param config provides information needed to create ActiveUdpListener and
    * UdpListener objects.
+   * @参数config提供信息用于创建ActiveUdpListener以及UdpListener对象
    * @return the ActiveUdpListener created.
    */
   virtual ConnectionHandler::ActiveUdpListenerPtr
@@ -232,6 +241,7 @@ public:
 
   /**
    * @return true if the UDP passing through listener doesn't form stateful connections.
+   * @返回true，如果通过listener的UDP不构成有状态连接
    */
   virtual bool isTransportConnectionless() const PURE;
 

@@ -73,6 +73,7 @@ public:
   /**
    * @return true if Batch Mode
    * @return false if PassThroughMode
+   * @返回true，如果这是Batch模式，否则是PassThrough模式
    */
   virtual bool isBatchMode() const PURE;
 

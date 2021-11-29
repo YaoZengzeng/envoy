@@ -10,6 +10,7 @@ namespace Network {
 
 /**
  * Base libevent implementation of Network::Listener.
+ * 对于Network::Listener的libevent实现
  */
 class BaseListenerImpl : public virtual Listener {
 public:
