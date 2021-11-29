@@ -138,6 +138,7 @@ public:
 /**
  * Stream encoder used for sending a response (server to client). Virtual inheritance is required
  * due to a parallel implementation split between the shared base class and the derived class.
+ * Stream encoder用于发送一个response（server发往client）
  */
 class ResponseEncoder : public virtual StreamEncoder {
 public:
@@ -150,6 +151,8 @@ public:
   /**
    * Encode headers, optionally indicating end of stream. Response headers must
    * have a valid :status set.
+   * 对headers进行编码，可选地表示stream的结束，Response headers必须有一个合法的:status字段
+   * 被设置
    * @param headers supplies the header map to encode.
    * @param end_stream supplies whether this is a header only response.
    */
@@ -165,6 +168,7 @@ public:
   /**
    * Indicates whether invalid HTTP messaging should be handled with a stream error or a connection
    * error.
+   * 表示是否非法的HTTP messaging应该用一个stream error还是一个connection error进行处理
    */
   virtual bool streamErrorOnInvalidHttpMessage() const PURE;
 };
@@ -172,6 +176,7 @@ public:
 /**
  * Decodes an HTTP stream. These are callbacks fired into a sink. This interface contains methods
  * common to both the request and response path.
+ * 解码一个HTTP stream，这些回调fired into a sink，这个接口包含的方法是request和response路径共有的
  * TODO(mattklein123): Consider removing the StreamDecoder interface entirely and just duplicating
  * the methods in both the request/response path for simplicity.
  */

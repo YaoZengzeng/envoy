@@ -35,6 +35,7 @@ bool FilterChainUtility::buildFilterChain(Network::FilterManager& filter_manager
     factory(filter_manager);
   }
 
+  // 最后初始化read filters
   return filter_manager.initializeReadFilters();
 }
 

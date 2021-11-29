@@ -60,6 +60,7 @@ protected:
 };
 
 // A filter which passes all data through with Continue status.
+// 一个filter，直接通过所有的data，状态为Continue
 class PassThroughFilter : public StreamFilter,
                           public PassThroughDecoderFilter,
                           public PassThroughEncoderFilter {};

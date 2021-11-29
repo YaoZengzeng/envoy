@@ -288,6 +288,7 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
   auto& buffer_factory = read_callbacks_->connection().dispatcher().getWatermarkFactory();
   Buffer::BufferMemoryAccountSharedPtr downstream_stream_account =
       buffer_factory.createAccount(response_encoder.getStream());
+  // 设置downstream account
   response_encoder.getStream().setAccount(downstream_stream_account);
   // 创建一个新的Active Stream
   ActiveStreamPtr new_stream(new ActiveStream(*this, response_encoder.getStream().bufferLimit(),
@@ -312,10 +313,12 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
   new_stream->state_.is_internally_created_ = is_internally_created;
   // 在stream中设置response endoder
   new_stream->response_encoder_ = &response_encoder;
+  // 在downstream的stream中设置callbacks
   new_stream->response_encoder_->getStream().addCallbacks(*new_stream);
   new_stream->response_encoder_->getStream().setFlushTimeout(new_stream->idle_timeout_ms_);
   new_stream->streamInfo().setDownstreamBytesMeter(response_encoder.getStream().bytesMeter());
   // If the network connection is backed up, the stream should be made aware of it on creation.
+  // 如果背后是network connection，stream应该意识到它的创建
   // Both HTTP/1.x and HTTP/2 codecs handle this in StreamCallbackHelper::addCallbacksHelper.
   ASSERT(read_callbacks_->connection().aboveHighWatermark() == false ||
          new_stream->filter_manager_.aboveHighWatermark());
@@ -660,14 +663,16 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
     : connection_manager_(connection_manager),
       // 生成stream id
       stream_id_(connection_manager.random_generator_.random()),
-      // 构建filter manager
+      // 构建filter manager，第一个参数为FilterManagerCallback
       filter_manager_(*this, connection_manager_.read_callbacks_->connection().dispatcher(),
                       connection_manager_.read_callbacks_->connection(), stream_id_,
                       std::move(account), connection_manager_.config_.proxy100Continue(),
                       buffer_limit, connection_manager_.config_.filterFactory(),
                       connection_manager_.config_.localReply(),
                       connection_manager_.codec_->protocol(), connection_manager_.timeSource(),
+                      // 将连接的filter state也作为参数传入？
                       connection_manager_.read_callbacks_->connection().streamInfo().filterState(),
+                      // 传入的LifeSpan为Connection
                       StreamInfo::FilterState::LifeSpan::Connection),
       request_response_timespan_(new Stats::HistogramCompletableTimespanImpl(
           connection_manager_.stats_.named_.downstream_rq_time_,
@@ -689,6 +694,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
 
   if (connection_manager_.config_.isRoutable() &&
       connection_manager.config_.routeConfigProvider() != nullptr) {
+    // 创建rds route config update provider
     route_config_update_requester_ =
         std::make_unique<ConnectionManagerImpl::RdsRouteConfigUpdateRequester>(
             connection_manager.config_.routeConfigProvider(), *this);
@@ -714,6 +720,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
 
   if (connection_manager_.config_.streamIdleTimeout().count()) {
     idle_timeout_ms_ = connection_manager_.config_.streamIdleTimeout();
+    // 创建stream_idle_timer_
     stream_idle_timer_ =
         connection_manager_.read_callbacks_->connection().dispatcher().createScaledTimer(
             Event::ScaledTimerType::HttpDownstreamIdleStreamTimeout,
@@ -722,6 +729,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
   }
 
   if (connection_manager_.config_.requestTimeout().count()) {
+    // 创建request_timer_
     std::chrono::milliseconds request_timeout = connection_manager_.config_.requestTimeout();
     request_timer_ = connection_manager.read_callbacks_->connection().dispatcher().createTimer(
         [this]() -> void { onRequestTimeout(); });
@@ -729,6 +737,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
   }
 
   if (connection_manager_.config_.requestHeadersTimeout().count()) {
+    // 创建request_header_timer_
     std::chrono::milliseconds request_headers_timeout =
         connection_manager_.config_.requestHeadersTimeout();
     request_header_timer_ =
@@ -739,6 +748,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
 
   const auto max_stream_duration = connection_manager_.config_.maxStreamDuration();
   if (max_stream_duration.has_value() && max_stream_duration.value().count()) {
+    // 创建max_stream_duration_timer_
     max_stream_duration_timer_ =
         connection_manager.read_callbacks_->connection().dispatcher().createTimer(
             [this]() -> void { onStreamMaxDurationReached(); });
@@ -875,10 +885,13 @@ uint32_t ConnectionManagerImpl::ActiveStream::localPort() {
 }
 
 // Ordering in this function is complicated, but important.
+// 这个函数的顺序非常复杂，但是很重要
 //
 // We want to do minimal work before selecting route and creating a filter
 // chain to maximize the number of requests which get custom filter behavior,
 // e.g. registering access logging.
+// 在选择路由和创建filter chain之前，我们想要做最少的工作，来最大化有自定义filter行为的filter chain
+// 例如注册access logging
 //
 // This must be balanced by doing sanity checking for invalid requests (one
 // can't route select properly without full headers), checking state required to
@@ -973,6 +986,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
 
   if (!request_headers_->Host()) {
     // Require host header. For HTTP/1.1 Host has already been translated to :authority.
+    // 需要host header，对于HTTP/1.1，Host已经转换为:authority
     sendLocalReply(Code::BadRequest, "", nullptr, absl::nullopt,
                    StreamInfo::ResponseCodeDetails::get().MissingHost);
     return;
@@ -1112,10 +1126,12 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   }
 
   // Check if tracing is enabled at all.
+  // 如果配置了tracing
   if (connection_manager_.config_.tracingConfig()) {
     traceRequest();
   }
 
+  // 最终调用filter_manager_的decodeHeaders
   filter_manager_.decodeHeaders(*request_headers_, end_stream);
 
   // Reset it here for both global and overridden cases.
@@ -1128,6 +1144,7 @@ void ConnectionManagerImpl::ActiveStream::traceRequest() {
   ConnectionManagerImpl::chargeTracingStats(tracing_decision.reason,
                                             connection_manager_.config_.tracingStats());
 
+  // 创建active_span_
   active_span_ = connection_manager_.tracer().startSpan(
       *this, *request_headers_, filter_manager_.streamInfo(), tracing_decision);
 

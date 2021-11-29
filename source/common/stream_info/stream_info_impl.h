@@ -53,6 +53,7 @@ struct StreamInfoImpl : public StreamInfo {
   StreamInfoImpl(
       Http::Protocol protocol, TimeSource& time_source,
       const Network::ConnectionInfoProviderSharedPtr& downstream_connection_info_provider,
+      // 参数里包含了parent_filter_state
       FilterStateSharedPtr parent_filter_state, FilterState::LifeSpan life_span)
       : StreamInfoImpl(
             protocol, time_source, downstream_connection_info_provider,

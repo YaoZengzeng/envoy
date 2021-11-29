@@ -19,6 +19,7 @@ struct StreamBuffer {
 
 /**
  * Interface used to obtain read buffers.
+ * 用于获取读缓存的接口
  */
 class ReadBufferSource {
 public:
@@ -26,6 +27,7 @@ public:
 
   /**
    * Fetch the read buffer for the source.
+   * 从source获取read buffer
    */
   virtual StreamBuffer getReadBuffer() PURE;
 };

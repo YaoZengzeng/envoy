@@ -17,12 +17,15 @@ QuicFilterManagerConnectionImpl::QuicFilterManagerConnectionImpl(
       network_connection_(&connection),
       // 构建一个Network filter
       filter_manager_(
+          // 构建一个Network::FilterManager
           std::make_unique<Network::FilterManagerImpl>(*this, *connection.connectionSocket())),
+      // 构建stream_info_
       stream_info_(dispatcher.timeSource(),
                    connection.connectionSocket()->connectionInfoProviderSharedPtr()),
       write_buffer_watermark_simulation_(
           send_buffer_limit / 2, send_buffer_limit, [this]() { onSendBufferLowWatermark(); },
           [this]() { onSendBufferHighWatermark(); }, ENVOY_LOGGER()) {
+  // 在stream_info_中设置protocol
   stream_info_.protocol(Http::Protocol::Http3);
 }
 
@@ -31,6 +34,7 @@ void QuicFilterManagerConnectionImpl::addWriteFilter(Network::WriteFilterSharedP
 }
 
 void QuicFilterManagerConnectionImpl::addFilter(Network::FilterSharedPtr filter) {
+  // 在创建的network filter manager中加入filter
   filter_manager_->addFilter(filter);
 }
 
@@ -69,10 +73,12 @@ bool QuicFilterManagerConnectionImpl::aboveHighWatermark() const {
 void QuicFilterManagerConnectionImpl::close(Network::ConnectionCloseType type) {
   if (network_connection_ == nullptr) {
     // Already detached from quic connection.
+    // 已经和quic connection取消关联了
     return;
   }
   if (!initialized_) {
     // Delay close till the first OnCanWrite() call.
+    // 推迟close，直到第一个OnCanWrite()被调用
     close_type_during_initialize_ = type;
     return;
   }
@@ -192,6 +198,7 @@ void QuicFilterManagerConnectionImpl::closeConnectionImmediately() {
   if (quicConnection() == nullptr) {
     return;
   }
+  // 调用quicConnection()的CloseConnection()对连接进行关闭
   quicConnection()->CloseConnection(quic::QUIC_NO_ERROR, "Closed by application",
                                     quic::ConnectionCloseBehavior::SEND_CONNECTION_CLOSE_PACKET);
 }

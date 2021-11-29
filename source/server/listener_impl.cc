@@ -719,6 +719,7 @@ Init::Manager& PerListenerFactoryContextImpl::initManager() { return listener_im
 bool ListenerImpl::createNetworkFilterChain(
     Network::Connection& connection,
     const std::vector<Network::FilterFactoryCb>& filter_factories) {
+  // 实际上第一个参数变成了Network::FilterManager
   return Configuration::FilterChainUtility::buildFilterChain(connection, filter_factories);
 }
 

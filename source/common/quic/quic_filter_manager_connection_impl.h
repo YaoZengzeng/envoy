@@ -100,6 +100,7 @@ public:
   }
   void write(Buffer::Instance& /*data*/, bool /*end_stream*/) override {
     // All writes should be handled by Quic internally.
+    // 所有的写操作都应该在内部由Quic处理
     NOT_REACHED_GCOVR_EXCL_LINE;
   }
   void setBufferLimits(uint32_t limit) override;
@@ -121,6 +122,7 @@ public:
   void rawWrite(Buffer::Instance& data, bool end_stream) override;
 
   // Network::ReadBufferSource
+  // ReadBuffer直接返回false?
   Network::StreamBuffer getReadBuffer() override { return {empty_buffer_, false}; }
   // Network::WriteBufferSource
   Network::StreamBuffer getWriteBuffer() override { NOT_REACHED_GCOVR_EXCL_LINE; }
@@ -196,6 +198,9 @@ private:
   // buffered cross all streams' send buffer. The state is evaluated and may be changed upon each
   // stream write. QUICHE doesn't buffer data in connection, all the data is buffered in stream's
   // send buffer.
+  // 保持连接的缓存状态，并且对所有stream的send buffer缓存了多少字节做出反应
+  // state会被评估并且在每次stream write之后发生改变，QUICHE不在连接中缓存数据，所有数据都缓存在stream
+  // 的send buffer
   EnvoyQuicSimulatedWatermarkBuffer write_buffer_watermark_simulation_;
   Buffer::OwnedImpl empty_buffer_;
   absl::optional<Network::ConnectionCloseType> close_type_during_initialize_;

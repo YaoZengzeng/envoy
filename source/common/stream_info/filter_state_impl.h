@@ -25,6 +25,7 @@ public:
    */
   FilterStateImpl(FilterStateSharedPtr ancestor, FilterState::LifeSpan life_span)
       : ancestor_(ancestor), life_span_(life_span) {
+    // 创建parent
     maybeCreateParent(ParentAccessMode::ReadOnly);
   }
 

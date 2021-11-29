@@ -40,6 +40,7 @@ void FilterManagerImpl::removeReadFilter(ReadFilterSharedPtr filter_to_remove) {
 
 bool FilterManagerImpl::initializeReadFilters() {
   if (upstream_filters_.empty()) {
+    // 如果upstream_filters_为空，则返回false
     return false;
   }
   onContinueReading(nullptr, connection_);

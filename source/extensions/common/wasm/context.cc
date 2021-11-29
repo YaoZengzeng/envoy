@@ -433,12 +433,14 @@ Context::findValue(absl::string_view name, Protobuf::Arena* arena, bool last) co
   using google::api::expr::runtime::CelProtoWrapper;
   using google::api::expr::runtime::CelValue;
 
+  // 获取请求的stream info
   const StreamInfo::StreamInfo* info = getConstRequestStreamInfo();
 
   // Convert into a dense token to enable a jump table implementation.
   auto part_token = property_tokens.find(name);
   if (part_token == property_tokens.end()) {
     if (info) {
+      // CelStateKeyPrefix的值为"wasm."
       std::string key = absl::StrCat(CelStateKeyPrefix, name);
       const CelState* state;
       if (info->filterState().hasData<CelState>(key)) {

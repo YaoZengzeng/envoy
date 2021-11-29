@@ -88,7 +88,10 @@ quic::QuicSpdyStream* EnvoyQuicServerSession::CreateOutgoingUnidirectionalStream
 
 void EnvoyQuicServerSession::setUpRequestDecoder(EnvoyQuicServerStream& stream) {
   ASSERT(http_connection_callbacks_ != nullptr);
+  // 创建一个新的request decoder
+  // 调用http connection manager，stream作为response_encoder传入
   Http::RequestDecoder& decoder = http_connection_callbacks_->newStream(stream);
+  // 在stream中设置request decoder
   stream.setRequestDecoder(decoder);
 }
 

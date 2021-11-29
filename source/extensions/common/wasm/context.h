@@ -133,6 +133,9 @@ public:
   // callback, log callback, network read filter callback, network write filter
   // callback. As long as any one of the callbacks is invoked, the value should be
   // available.
+  // 获取和这个请求相关的stream info，它按照以下顺序选择一个值：encoder callback, decoder callback
+  // log callback, network read filter callback, network write filter callback
+  // 只要其中任何一个callback被调用，这个值就是可用的
   const StreamInfo::StreamInfo* getConstRequestStreamInfo() const;
   StreamInfo::StreamInfo* getRequestStreamInfo() const;
 

@@ -64,12 +64,15 @@ private:
 
 /**
  * Utilities for creating a filter chain for a network connection.
+ * 工具类，用于在一个网络连接上创建一个filter chain
  */
 class FilterChainUtility {
 public:
   /**
    * Given a connection and a list of factories, create a new filter chain. Chain creation will
    * exit early if any filters immediately close the connection.
+   * 给定一个连接和一系列的factories，创建一个新的filter chain，Chain creation会尽快退出，如果任何的
+   * filters立即关闭了连接
    */
   static bool buildFilterChain(Network::FilterManager& filter_manager,
                                const std::vector<Network::FilterFactoryCb>& factories);

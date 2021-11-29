@@ -182,6 +182,7 @@ private:
     void encodeDataInternal(Buffer::Instance& data, bool end_stream);
 
     // Http::StreamCallbacks
+    // stream的回调函数
     void onResetStream(StreamResetReason reason,
                        absl::string_view transport_failure_reason) override;
     void onAboveWriteBufferHighWatermark() override;
@@ -218,6 +219,7 @@ private:
     }
 
     // FilterManagerCallbacks
+    // FilterManager的回调函数
     void encodeHeaders(ResponseHeaderMap& response_headers, bool end_stream) override;
     void encode100ContinueHeaders(ResponseHeaderMap& response_headers) override;
     void encodeData(Buffer::Instance& data, bool end_stream) override;

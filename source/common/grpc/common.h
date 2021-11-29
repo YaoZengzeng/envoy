@@ -39,8 +39,10 @@ public:
   /**
    * @param headers the headers to parse.
    * @return bool indicating whether the header is a gRPC request header.
+   * @返回bool，表示这个header是不是一个gRPC请求的header
    * Currently headers are considered gRPC request headers if they have the gRPC
    * content type, and have a path header.
+   * 当前的headers被认为是gRPC请求的headers，如果它们有gRPC content type以及有一个path header
    */
   static bool isGrpcRequestHeaders(const Http::RequestHeaderMap& headers);
 

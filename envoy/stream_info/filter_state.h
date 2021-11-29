@@ -35,12 +35,16 @@ public:
   // share the same FilterStateImpl as parent, which may recursively share parent with other
   // FilterStateImpl at the same life span. This interface is supposed to be accessed at the leaf
   // level (FilterChain) for objects with any desired longer life span.
+  // 这个接口实际上按照树的形式存储对象 - 多个有着更短的生命周期的FilterStateImpl可能共享同一个FilterStateImpl
+  // 作为parent，可能递归地和其他有着相同生命周期的FilterStateImpl共享同一个parent，
   //
   // - FilterChain has the shortest life span, which is as long as the filter chain lives.
   //
   // - Request is longer than FilterChain. When internal redirect is enabled, one
   //   downstream request may create multiple filter chains. Request allows an object to
   //   survive across filter chains for bookkeeping needs. This is not used for the upstream case.
+  // - Request比FilterChain更大，当internal redirect使能的时候，一个downstream requests可能创建多个
+  // filter chains，Requests允许一个对象存在于多个filter chains用于bookkeeping，这不用于upstream case
   //
   // - Connection makes an object survive the entire duration of a connection.
   //   Any stream within this connection can see the same object.
@@ -48,6 +52,7 @@ public:
   //
   // Note that order matters in this enum because it's assumed that life span grows as enum number
   // grows.
+  // 注意：顺序很重要，假设life span按照枚举数增长
   enum LifeSpan { FilterChain, Request, Connection, TopSpan = Connection };
 
   class Object {

@@ -93,16 +93,20 @@ bool FilterStateImpl::hasDataWithNameInternally(absl::string_view data_name) con
 
 void FilterStateImpl::maybeCreateParent(ParentAccessMode parent_access_mode) {
   if (parent_ != nullptr) {
+    // 已经创建了parent_，则直接返回
     return;
   }
   if (life_span_ >= FilterState::LifeSpan::TopSpan) {
+    // 如果是顶级的LifeSpan，则也返回
     return;
   }
   if (absl::holds_alternative<FilterStateSharedPtr>(ancestor_)) {
     FilterStateSharedPtr ancestor = absl::get<FilterStateSharedPtr>(ancestor_);
     if (ancestor == nullptr || ancestor->lifeSpan() != life_span_ + 1) {
+      // 如果ancestor为nullptr，或者不是直属的parent，则直接再构建一个FilterStateImpl
       parent_ = std::make_shared<FilterStateImpl>(ancestor, FilterState::LifeSpan(life_span_ + 1));
     } else {
+      // 否则直接将parent_设置为ancestor
       parent_ = ancestor;
     }
     return;
@@ -111,21 +115,27 @@ void FilterStateImpl::maybeCreateParent(ParentAccessMode parent_access_mode) {
   auto lazy_create_ancestor = absl::get<LazyCreateAncestor>(ancestor_);
   // If we're only going to read data from our parent, we don't need to create lazy ancestor,
   // because they're empty anyways.
+  // 如果我们想要从parent读取数据，我们不需要创建lazy ancestor，因为他们总是空的
   if (parent_access_mode == ParentAccessMode::ReadOnly && lazy_create_ancestor.first == nullptr) {
     return;
   }
 
   // Lazy ancestor is not our immediate parent.
+  // 如果Lazy ancestor不是我们的immediate parent
   if (lazy_create_ancestor.second != life_span_ + 1) {
+    // 递归创建parent_
     parent_ = std::make_shared<FilterStateImpl>(lazy_create_ancestor,
                                                 FilterState::LifeSpan(life_span_ + 1));
     return;
   }
   // Lazy parent is our immediate parent.
+  // Lazy parent是我们的immediate parent
   if (lazy_create_ancestor.first == nullptr) {
+    // 构建FilterStateImpl
     lazy_create_ancestor.first =
         std::make_shared<FilterStateImpl>(FilterState::LifeSpan(life_span_ + 1));
   }
+  // 设置parent为lazy_create-ancestor.first
   parent_ = lazy_create_ancestor.first;
 }
 

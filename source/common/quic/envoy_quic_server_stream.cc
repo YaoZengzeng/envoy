@@ -50,8 +50,10 @@ void EnvoyQuicServerStream::encode100ContinueHeaders(const Http::ResponseHeaderM
 void EnvoyQuicServerStream::encodeHeaders(const Http::ResponseHeaderMap& headers, bool end_stream) {
   ENVOY_STREAM_LOG(debug, "encodeHeaders (end_stream={}) {}.", *this, end_stream, headers);
   // This is counting not serialized bytes in the send buffer.
+  // 这用来统计在发送缓存中没有序列化的字节
   local_end_stream_ = end_stream;
   SendBufferMonitor::ScopedWatermarkBufferUpdater updater(this, this);
+  // 将envoy的headers转换为spdy的header block
   WriteHeaders(envoyHeadersToSpdyHeaderBlock(headers), end_stream, nullptr);
   if (local_end_stream_) {
     onLocalEndStream();

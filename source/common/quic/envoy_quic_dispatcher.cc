@@ -87,6 +87,7 @@ std::unique_ptr<quic::QuicSession> EnvoyQuicDispatcher::CreateQuicSession(
     // Setup filter chain before Initialize().
     // 在初始化之前设置filter chain
     const bool has_filter_initialized =
+        // 在quic_session上创建filter chain
         listener_config_->filterChainFactory().createNetworkFilterChain(
             *quic_session, filter_chain->networkFilterFactories());
     // QUIC listener must have HCM filter configured. Otherwise, stream creation later will fail.
@@ -94,6 +95,7 @@ std::unique_ptr<quic::QuicSession> EnvoyQuicDispatcher::CreateQuicSession(
     ASSERT(has_filter_initialized);
     connections_by_filter_chain_[filter_chain].push_front(
         std::reference_wrapper<Network::Connection>(*quic_session));
+    // connection和filter_chain之间的映射，将新的连接放在映射的最前面
     quic_session->storeConnectionMapPosition(connections_by_filter_chain_, *filter_chain,
                                              connections_by_filter_chain_[filter_chain].begin());
   }
@@ -118,16 +120,19 @@ quic::QuicConnectionId EnvoyQuicDispatcher::ReplaceLongServerConnectionId(
 
 void EnvoyQuicDispatcher::closeConnectionsWithFilterChain(
     const Network::FilterChain* filter_chain) {
+  // 根据filter chain，找到对应的连接
   auto iter = connections_by_filter_chain_.find(filter_chain);
   if (iter != connections_by_filter_chain_.end()) {
     std::list<std::reference_wrapper<Network::Connection>>& connections = iter->second;
     // Retain the number of connections in the list early because closing the connection will change
     // the size.
+    // 早点从list获取连接数，因为关闭连接会改变大小
     const size_t num_connections = connections.size();
     for (size_t i = 0; i < num_connections; ++i) {
       Network::Connection& connection = connections.front().get();
       // This will remove the connection from the list. And the last removal will remove connections
       // from the map as well.
+      // 这会从list中移除connection，最后的移除也会从map中移除连接
       connection.close(Network::ConnectionCloseType::NoFlush);
     }
     ASSERT(connections_by_filter_chain_.find(filter_chain) == connections_by_filter_chain_.end());

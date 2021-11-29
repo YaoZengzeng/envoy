@@ -368,6 +368,7 @@ using ActiveStreamEncoderFilterPtr = std::unique_ptr<ActiveStreamEncoderFilter>;
 
 /**
  * Callbacks invoked by the FilterManager to pass filter data/events back to the caller.
+ * 由FilterManager调用的回调函数来传递filter data/events到调用者
  */
 class FilterManagerCallbacks {
 public:
@@ -592,6 +593,7 @@ public:
  * XFF handling. This is required to avoid providing stream info with a non-const connection info
  * provider. Private inheritance from ConnectionInfoProvider is used to make sure users get the
  * address provider via the normal getter.
+ * 这个类允许HTTP stream info的remote address被覆盖
  */
 class OverridableRemoteConnectionInfoSetterStreamInfo : public StreamInfo::StreamInfoImpl,
                                                         private Network::ConnectionInfoProvider {
@@ -662,6 +664,7 @@ class FilterManager : public ScopeTrackedObject,
                       FilterChainFactoryCallbacks,
                       Logger::Loggable<Logger::Id::http> {
 public:
+  // 第一个参数是FilterManager的回调
   FilterManager(FilterManagerCallbacks& filter_manager_callbacks, Event::Dispatcher& dispatcher,
                 const Network::Connection& connection, uint64_t stream_id,
                 Buffer::BufferMemoryAccountSharedPtr account, bool proxy_100_continue,
@@ -673,7 +676,7 @@ public:
         connection_(connection), stream_id_(stream_id), account_(std::move(account)),
         proxy_100_continue_(proxy_100_continue), buffer_limit_(buffer_limit),
         filter_chain_factory_(filter_chain_factory), local_reply_(local_reply),
-        // 构建七层filter自己的streamInfo
+        // 构建七层filter自己的streamInfo，会传入一个parent_filter_state
         stream_info_(protocol, time_source, connection.connectionInfoProviderSharedPtr(),
                      parent_filter_state, filter_state_life_span) {}
   ~FilterManager() override {
@@ -886,6 +889,7 @@ public:
 
   /**
    * @return bool whether any above high watermark triggers are currently active
+   * @返回bool表示是否有任何above high watermark triggers处于active的状态
    */
   bool aboveHighWatermark() { return high_watermark_count_ != 0; }
 
@@ -897,6 +901,7 @@ public:
   void requestHeadersInitialized() {
     if (Http::Headers::get().MethodValues.Head ==
         filter_manager_callbacks_.requestHeaders()->getMethodValue()) {
+      // 这是一个head请求
       state_.is_head_request_ = true;
     }
     state_.is_grpc_request_ =

@@ -88,9 +88,11 @@ using ReservationSlicesOwnerPtr = std::unique_ptr<ReservationSlicesOwner>;
 
 /**
  * An interface for accounting for the usage for byte tracking in buffers.
+ * 一个接口用来统计追踪在buffers中的字节使用数
  *
  * Currently this is only used by L7 streams to track the amount of memory
  * allocated in buffers by the stream.
+ * 当前这只用于L7 streams来追踪这个stream在缓存中申请的内存数
  */
 class BufferMemoryAccount {
 public:
