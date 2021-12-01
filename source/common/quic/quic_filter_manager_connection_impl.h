@@ -130,6 +130,7 @@ public:
   // SendBufferMonitor
   // Update the book keeping of the aggregated buffered bytes cross all the
   // streams, and run watermark check.
+  // 更新跨越所有streams的aggregated buffered bytes的bookkeeping并且运行watermark检查
   void updateBytesBuffered(size_t old_buffered_bytes, size_t new_buffered_bytes) override;
 
   // Called after each write when a previous connection close call is postponed.

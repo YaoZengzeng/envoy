@@ -88,6 +88,7 @@ QuicHttpClientConnectionImpl::newStream(Http::ResponseDecoder& response_decoder)
   EnvoyQuicClientStream* stream =
       quicStreamToEnvoyClientStream(quic_client_session_.CreateOutgoingBidirectionalStream());
   ASSERT(stream != nullptr, "Fail to create QUIC stream.");
+  // 设置response decoder
   stream->setResponseDecoder(response_decoder);
   if (quic_client_session_.aboveHighWatermark()) {
     stream->runHighWatermarkCallbacks();

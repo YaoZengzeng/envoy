@@ -22,9 +22,11 @@ EnvoyQuicClientStream::EnvoyQuicClientStream(
     Http::Http3::CodecStats& stats,
     const envoy::config::core::v3::Http3ProtocolOptions& http3_options)
     : quic::QuicSpdyClientStream(id, client_session, type),
+      // 构建envoy quic stream
       EnvoyQuicStream(
           // Flow control receive window should be larger than 8k so that the send buffer can fully
           // utilize congestion control window before it reaches the high watermark.
+          // 流量控制的接收窗口应该大于8k，这样发送缓存可以充分利用拥塞控制窗口，在它到达high watermark之前
           static_cast<uint32_t>(GetReceiveWindow().value()), *filterManagerConnection(),
           [this]() { runLowWatermarkCallbacks(); }, [this]() { runHighWatermarkCallbacks(); },
           stats, http3_options) {
@@ -332,6 +334,7 @@ uint32_t EnvoyQuicClientStream::streamId() { return id(); }
 Network::Connection* EnvoyQuicClientStream::connection() { return filterManagerConnection(); }
 
 QuicFilterManagerConnectionImpl* EnvoyQuicClientStream::filterManagerConnection() {
+  // 将session转换为QuicFilterManagerConnectionImpl
   return dynamic_cast<QuicFilterManagerConnectionImpl*>(session());
 }
 

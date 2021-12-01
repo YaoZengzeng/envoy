@@ -10,7 +10,7 @@
 
 namespace Envoy {
 namespace Quic {
-P
+
 // Act as a Network::ClientConnection to ClientCodec.
 // 作为一个Network::ClientConnection，对于ClientCodec
 // TODO(danzh) This class doesn't need to inherit Network::FilterManager
@@ -72,6 +72,7 @@ public:
   size_t numPacketsExpectedPerEventLoop() override {
     // Do one round of reading per active stream, or to see if there's a new
     // active stream.
+    // 对每个active stream做一轮读取，或者查看是否有其他的active stream
     return std::max<size_t>(1, GetNumActiveStreams()) * Network::NUM_DATAGRAMS_PER_RECEIVE;
   }
 
@@ -82,6 +83,7 @@ public:
 
 protected:
   // quic::QuicSpdyClientSession
+  // 创建quic client stream
   std::unique_ptr<quic::QuicSpdyClientStream> CreateClientStream() override;
   // quic::QuicSpdySession
   quic::QuicSpdyStream* CreateIncomingStream(quic::QuicStreamId id) override;

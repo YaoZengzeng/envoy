@@ -725,6 +725,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
     current_stream_id_.reset();
   });
   last_received_data_time_ = connection_.dispatcher().timeSource().monotonicTime();
+  // 在遍历需要处理的slices之前
   for (const Buffer::RawSlice& slice : data.getRawSlices()) {
     current_slice_ = &slice;
     dispatching_ = true;
@@ -1583,7 +1584,9 @@ void ConnectionImpl::dumpStreams(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
 
   // Try to dump details for the current stream.
+  // 试着dump当前stream的细节
   // If none, dump a subset of our active streams.
+  // 如果没有的话，dump现在的active streams的一个子集
   os << spaces << "Number of active streams: " << active_streams_.size()
      << DUMP_OPTIONAL_MEMBER(current_stream_id_);
 
@@ -1595,6 +1598,7 @@ void ConnectionImpl::dumpStreams(std::ostream& os, int indent_level) const {
     os << " Dumping " << std::min<size_t>(25, active_streams_.size()) << " Active Streams:\n";
     size_t count = 0;
     for (auto& stream : active_streams_) {
+      // 遍历active streams进行dump
       DUMP_DETAILS(stream);
       if (++count >= 25) {
         break;

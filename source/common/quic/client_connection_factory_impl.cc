@@ -55,6 +55,7 @@ PersistentQuicInfoImpl::PersistentQuicInfoImpl(
   quiche::FlagRegistry::getInstance();
 }
 
+// 连接池的连接创建函数会调用这个方法
 std::unique_ptr<Network::ClientConnection>
 createQuicNetworkConnection(Http::PersistentQuicInfo& info, Event::Dispatcher& dispatcher,
                             Network::Address::InstanceConstSharedPtr server_addr,
@@ -72,6 +73,7 @@ createQuicNetworkConnection(Http::PersistentQuicInfo& info, Event::Dispatcher& d
   quic::ParsedQuicVersionVector quic_versions = quic::CurrentSupportedHttp3Versions();
   ASSERT(!quic_versions.empty());
   // 创建EnvoyQuicClientConnection
+  // 先构建quic client connection，再构建quic client session
   auto connection = std::make_unique<EnvoyQuicClientConnection>(
       quic::QuicUtils::CreateRandomConnectionId(), server_addr, info_impl->conn_helper_,
       info_impl->alarm_factory_, quic_versions, local_addr, dispatcher, nullptr);

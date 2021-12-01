@@ -447,6 +447,7 @@ private:
 
   /**
    * Additional state to dump on crash.
+   * 在崩溃时dump的额外信息
    */
   virtual void dumpAdditionalState(std::ostream& os, int indent_level) const PURE;
 

@@ -30,6 +30,7 @@ public:
 
 protected:
   // Update the monitor with the new buffered bytes and check watermark threshold.
+  // 用新的buffered bytes更新monitor并且检查watermark的阈值
   virtual void updateBytesBuffered(size_t old_buffered_bytes, size_t new_buffered_bytes) = 0;
 
   bool isDoingWatermarkAccounting() const { return is_doing_watermark_accounting_; }

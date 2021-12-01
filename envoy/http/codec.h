@@ -131,6 +131,7 @@ public:
 
   /**
    * Enable TCP Tunneling.
+   * 使能TCP Tunneling
    */
   virtual void enableTcpTunneling() PURE;
 };
@@ -303,12 +304,15 @@ public:
 
 /**
  * An HTTP stream (request, response, and push).
+ * 一个HTTP stream（request, response以及push）
  */
 class Stream : public StreamResetHandler {
 public:
   /**
    * Add stream callbacks.
+   * 增加stream callbacks
    * @param callbacks supplies the callbacks to fire on stream events.
+   * @参数callbacks提供了在stream events的时候被触发的回调函数
    */
   virtual void addCallbacks(StreamCallbacks& callbacks) PURE;
 
@@ -335,16 +339,20 @@ public:
   /**
    * Return the number of bytes this stream is allowed to buffer, or 0 if there is no limit
    * configured.
+   * 返回这个stream允许缓存的字节数，或者0，如果没有配置limit
    * @return uint32_t the stream's configured buffer limits.
    */
   virtual uint32_t bufferLimit() PURE;
 
   /**
    * @return string_view optionally return the reason behind codec level errors.
+   * @可选地返回string_view，返回编解码级别错误的原因
    *
    * This information is communicated via direct accessor rather than passed with the
    * CodecProtocolException so that the error can be associated only with the problematic stream and
    * not associated with every stream on the connection.
+   * 这个信息应该通过direct accessor而不是通过传递CodecProtocolException进行沟通，这样error就能只和
+   * 有问题的stream关联，而不需要和连接中的每个stream关联
    */
   virtual absl::string_view responseDetails() { return ""; }
 
@@ -358,17 +366,20 @@ public:
    * Set the flush timeout for the stream. At the codec level this is used to bound the amount of
    * time the codec will wait to flush body data pending open stream window. It does *not* count
    * small window updates as satisfying the idle timeout as this is a potential DoS vector.
+   * 为stream设置flush timeout，在codec级别，这是用于限定codec将body data进行flush的等待时间
    */
   virtual void setFlushTimeout(std::chrono::milliseconds timeout) PURE;
 
   /**
    * Sets the account for this stream, propagating it to all of its buffers.
    * @param the account to assign this stream.
+   * 设置这个stream的account，将它传递给所有它的buffer
    */
   virtual void setAccount(Buffer::BufferMemoryAccountSharedPtr account) PURE;
 
   /**
    * Get the bytes meter for this stream.
+   * 获取这个stream的bytes meter
    */
   virtual const StreamInfo::BytesMeterSharedPtr& bytesMeter() PURE;
 };

@@ -240,6 +240,7 @@ struct UpstreamTiming {
 };
 
 // Measure the number of bytes sent and received for a stream.
+// 统计在一个stream中发送以及接受的字节的数目
 struct BytesMeter {
   uint64_t wireBytesSent() const { return wire_bytes_sent_; }
   uint64_t wireBytesReceived() const { return wire_bytes_received_; }

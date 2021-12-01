@@ -944,6 +944,7 @@ void ConnectionImpl::onResetStreamBase(StreamResetReason reason) {
 
 void ConnectionImpl::dumpState(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
+  // 打印各个成员
   os << spaces << "Http1::ConnectionImpl " << this << DUMP_MEMBER(dispatching_)
      << DUMP_MEMBER(dispatching_slice_already_drained_) << DUMP_MEMBER(reset_stream_called_)
      << DUMP_MEMBER(handling_upgrade_) << DUMP_MEMBER(deferred_end_stream_headers_)
@@ -952,19 +953,25 @@ void ConnectionImpl::dumpState(std::ostream& os, int indent_level) const {
      << DUMP_MEMBER(no_chunked_encoding_header_for_304_) << DUMP_MEMBER(buffered_body_.length());
 
   // Dump header parsing state, and any progress on headers.
+  // 打印header的解析状态以及headers的任何进展
   os << DUMP_MEMBER(header_parsing_state_);
   os << DUMP_MEMBER_AS(current_header_field_, current_header_field_.getStringView());
   os << DUMP_MEMBER_AS(current_header_value_, current_header_value_.getStringView());
 
   // Dump Child
+  // 对child进行dump
   os << '\n';
   dumpAdditionalState(os, indent_level);
 
   // Dump the first slice of the dispatching buffer if not drained escaping
   // certain characters. We do this last as the slice could be rather large.
+  // 对dispatching buffer的第一个slice进行dump，如果没有drained escaping certain characters
+  // 我们最后做这个，因为它可能很大
   if (current_dispatching_buffer_ == nullptr || dispatching_slice_already_drained_) {
     // Buffer is either null or already drained (in the body).
     // Use the macro for consistent formatting.
+    // Buffer为null或者已经被排干（进入body中）
+    // 使用宏用于格式一致
     os << DUMP_NULLABLE_MEMBER(current_dispatching_buffer_, "drained");
     return;
   } else {
@@ -975,6 +982,8 @@ void ConnectionImpl::dumpState(std::ostream& os, int indent_level) const {
     // Dump buffer data escaping \r, \n, \t, ", ', and \.
     // This is not the most performant implementation, but we're crashing and
     // cannot allocate memory.
+    // 对buffer data进行dump，转义\r, \n, \t, ", ',以及\
+    // 这不是性能最好的实现，但是我们已经在crashing并且不能分配内存
     os << spaces << "current_dispatching_buffer_ front_slice length: " << front_slice.length()
        << " contents: \"";
     StringUtil::escapeToOstream(os, front_slice);
@@ -985,11 +994,13 @@ void ConnectionImpl::dumpState(std::ostream& os, int indent_level) const {
 void ServerConnectionImpl::dumpAdditionalState(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
 
+  // 对active_request_进行dump
   DUMP_DETAILS(active_request_);
   os << '\n';
 
   // Dump header map, it may be null if it was moved to the request, and
   // request_url.
+  // 对header map进行dump，它可能为null，如果它被移动到request，以及request_url
   if (absl::holds_alternative<RequestHeaderMapPtr>(headers_or_trailers_)) {
     DUMP_DETAILS(absl::get<RequestHeaderMapPtr>(headers_or_trailers_));
   } else {
@@ -1000,6 +1011,7 @@ void ServerConnectionImpl::dumpAdditionalState(std::ostream& os, int indent_leve
 void ClientConnectionImpl::dumpAdditionalState(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
   // Dump header map, it may be null if it was moved to the request.
+  // 对header map进行dump，它可能为null，如果它被移动到了request
   if (absl::holds_alternative<ResponseHeaderMapPtr>(headers_or_trailers_)) {
     DUMP_DETAILS(absl::get<ResponseHeaderMapPtr>(headers_or_trailers_));
   } else {
@@ -1007,9 +1019,11 @@ void ClientConnectionImpl::dumpAdditionalState(std::ostream& os, int indent_leve
   }
 
   // Dump the associated request.
+  // 对相关的request进行dump
   os << spaces << "Dumping corresponding downstream request:";
   if (pending_response_.has_value()) {
     os << '\n';
+    // 找出response decoder，其实就是downstream request
     const ResponseDecoder* decoder = pending_response_.value().decoder_;
     DUMP_DETAILS(decoder);
   } else {

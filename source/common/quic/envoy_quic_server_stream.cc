@@ -217,6 +217,7 @@ void EnvoyQuicServerStream::OnBodyAvailable() {
     updateReceivedContentBytes(buffer->length(), fin_read_and_no_trailers);
     if (stream_error() != quic::QUIC_STREAM_NO_ERROR) {
       // A stream error has occurred, stop processing.
+      // 已经产生了一个stream error,停止处理
       return;
     }
     // 调用request_decoder_的decodeData函数，即HTTP ActiveStream的decodeData函数
@@ -257,6 +258,7 @@ void EnvoyQuicServerStream::OnHeadersTooLarge() {
 void EnvoyQuicServerStream::maybeDecodeTrailers() {
   if (sequencer()->IsClosed() && !FinishedReadingTrailers()) {
     // Only decode trailers after finishing decoding body.
+    // 只在结束解析body之后才解析trailers
     end_stream_decoded_ = true;
     updateReceivedContentBytes(0, true);
     if (stream_error() != quic::QUIC_STREAM_NO_ERROR) {
@@ -264,6 +266,7 @@ void EnvoyQuicServerStream::maybeDecodeTrailers() {
       return;
     }
     quic::QuicRstStreamErrorCode rst = quic::QUIC_STREAM_NO_ERROR;
+    // 将spdy header block转换为envoy trailers
     auto trailers = spdyHeaderBlockToEnvoyTrailers<Http::RequestTrailerMapImpl>(
         received_trailers(), filterManagerConnection()->maxIncomingHeadersCount(), *this, details_,
         rst);
@@ -271,6 +274,7 @@ void EnvoyQuicServerStream::maybeDecodeTrailers() {
       onStreamError(close_connection_upon_invalid_header_, rst);
       return;
     }
+    // 调用reques_decoder_对trailers进行解析
     request_decoder_->decodeTrailers(std::move(trailers));
     MarkTrailersConsumed();
   }
@@ -278,21 +282,26 @@ void EnvoyQuicServerStream::maybeDecodeTrailers() {
 
 bool EnvoyQuicServerStream::OnStopSending(quic::QuicResetStreamError error) {
   // Only called in IETF Quic to close write side.
+  // 只在IETF Quic关闭写端的时候被调用
   ENVOY_STREAM_LOG(debug, "received STOP_SENDING with reset code={}", *this, error.internal_code());
   stats_.rx_reset_.inc();
   bool end_stream_encoded = local_end_stream_;
   // This call will close write.
+  // 这个调用会关闭写
   if (!quic::QuicSpdyServerStreamBase::OnStopSending(error)) {
     return false;
   }
   ASSERT(write_side_closed());
   // Also stop reading because the peer already didn't care about the response any more.
+  // 同时也关闭读，因为对端已经不关心response了
   if (!reading_stopped()) {
     StopReading();
   }
   if (!end_stream_encoded) {
     // If both directions are closed but end stream hasn't been encoded yet, notify reset callbacks.
     // Treat this as a remote reset, since the stream will be closed in both directions.
+    // 如果两个方向都关闭了，但是end stream还没有被编码，通知reset callbacks
+    // 将这作为一个remote reset，因为stream会在两个方向都关闭
     runResetCallbacks(quicRstErrorToEnvoyRemoteResetReason(error.internal_code()));
   }
   return true;
@@ -303,11 +312,13 @@ void EnvoyQuicServerStream::OnStreamReset(const quic::QuicRstStreamFrame& frame)
   stats_.rx_reset_.inc();
   bool end_stream_decoded_and_encoded = read_side_closed() && local_end_stream_;
   // This closes read side in IETF Quic, but doesn't close write side.
+  // 这里关闭了IETF Quic的读端，但是不会关闭写端
   quic::QuicSpdyServerStreamBase::OnStreamReset(frame);
   ASSERT(read_side_closed());
   if (write_side_closed() && !end_stream_decoded_and_encoded) {
     // If both directions are closed but upstream hasn't received or sent end stream, run reset
     // stream callback.
+    // 如果两个方向都关闭了，但是upstream还没有接收或者发送end stream，运行reset stream callback
     runResetCallbacks(quicRstErrorToEnvoyRemoteResetReason(frame.error_code));
   }
 }
@@ -317,6 +328,7 @@ void EnvoyQuicServerStream::ResetWithError(quic::QuicResetStreamError error) {
   stats_.tx_reset_.inc();
   if (!local_end_stream_) {
     // Upper layers expect calling resetStream() to immediately raise reset callbacks.
+    // 上层期望调用resetStream()来立即生成reset callbacks
     runResetCallbacks(quicRstErrorToEnvoyLocalResetReason(error.internal_code()));
   }
   quic::QuicSpdyServerStreamBase::ResetWithError(error);
@@ -326,6 +338,7 @@ void EnvoyQuicServerStream::OnConnectionClosed(quic::QuicErrorCode error,
                                                quic::ConnectionCloseSource source) {
   // Run reset callback before closing the stream so that the watermark change will not trigger
   // callbacks.
+  // 在关闭stream之前先运行reset callback，这样watermark的变更不会触发callbacks
   if (!local_end_stream_) {
     runResetCallbacks(source == quic::ConnectionCloseSource::FROM_SELF
                           ? quicErrorCodeToEnvoyLocalResetReason(error)
@@ -337,8 +350,10 @@ void EnvoyQuicServerStream::OnConnectionClosed(quic::QuicErrorCode error,
 void EnvoyQuicServerStream::CloseWriteSide() {
   // Clear the downstream since the stream should not write additional data
   // after this is called, e.g. cannot reset the stream.
+  // 清理donwstream，因为stream不应该写入额外的数据，在这个函数被调用之后，例如，不能重置stream
   // Only the downstream stream should clear the downstream of the
   // memory account.
+  // 只有downstream stream应该清理downstream的memory account
   //
   // There are cases where a corresponding upstream stream dtor might
   // be called, but the downstream stream isn't going to terminate soon
@@ -425,12 +440,15 @@ void EnvoyQuicServerStream::onPendingFlushTimer() {
   ASSERT(local_end_stream_ && !fin_sent());
   // Reset the stream locally. But no reset callbacks will be run because higher layers think the
   // stream is already finished.
+  // 本地重置stream，但是不调用reset callbacks，因为上层认为这个stream已经结束了
   Reset(quic::QUIC_STREAM_CANCELLED);
 }
 
 bool EnvoyQuicServerStream::hasPendingData() {
   // Quic stream sends headers and trailers on the same stream, and buffers them in the same sending
   // buffer if needed. So checking this buffer is sufficient.
+  // Quic stream在同一个stream中发送headers和trailers，并且将它们缓存在同一个sending buffer，如果需要的话
+  // 因此检查这个buffer是否足够
   return BufferedDataBytes() > 0;
 }
 

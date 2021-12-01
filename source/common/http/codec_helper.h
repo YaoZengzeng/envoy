@@ -102,6 +102,7 @@ public:
   void onLocalEndStream() {
     ASSERT(local_end_stream_);
     if (hasPendingData()) {
+      // 如果有缓存的数据，创建pending flush timer
       createPendingFlushTimer();
     }
   }

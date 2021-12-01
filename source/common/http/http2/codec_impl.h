@@ -575,6 +575,7 @@ private:
   virtual StreamResetReason getMessagingErrorResetReason() const PURE;
 
   // Tracks the current slice we're processing in the dispatch loop.
+  // 追踪dispatch loop中正在被处理的当前slice
   const Buffer::RawSlice* current_slice_ = nullptr;
   // Streams that are pending deferred reset. Using an ordered map provides determinism in the rare
   // case where there are multiple streams waiting for deferred reset. The stream id is also used to

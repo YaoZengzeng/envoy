@@ -410,8 +410,10 @@ public:
   /**
    * Outputs the string to the provided ostream, while escaping \n, \r, \t, and "
    * (double quote), ' (single quote), and \ (backslash) escaped.
+   * 将string输出到给定的ostream，同时转义\n, \r, \rt以及"， '和\
    * This may be particularly useful if you cannot allocate memory, and the
    * ostream being written to is backed by an entity that won't allocate memory.
+   * 这在你不想申请内存，并且写入的ostream后端有一个实体，不会申请内存的时候是很有用的，
    * @param os the ostream to output to.
    * @param view a string view to output
    */

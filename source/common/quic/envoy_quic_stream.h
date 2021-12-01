@@ -24,10 +24,12 @@ class EnvoyQuicStream : public virtual Http::StreamEncoder,
 public:
   // |buffer_limit| is the high watermark of the stream send buffer, and the low
   // watermark will be half of it.
+  // |buffer_limit|是stream的发送缓存的high watermakr，并且low watermark是它的一半
   EnvoyQuicStream(uint32_t buffer_limit, QuicFilterManagerConnectionImpl& filter_manager_connection,
                   std::function<void()> below_low_watermark,
                   std::function<void()> above_high_watermark, Http::Http3::CodecStats& stats,
                   const envoy::config::core::v3::Http3ProtocolOptions& http3_options)
+        // 构建Http::MultiplexedStreamImplBase
       : Http::MultiplexedStreamImplBase(filter_manager_connection.dispatcher()), stats_(stats),
         http3_options_(http3_options),
         send_buffer_simulation_(buffer_limit / 2, buffer_limit, std::move(below_low_watermark),
@@ -66,6 +68,8 @@ public:
     // stream will be spuriously unblocked and call OnDataAvailable(). This call shouldn't take any
     // effect because any available data should have been processed already upon arrival or they
     // were blocked by some condition other than flow control, i.e. Qpack decoding.
+    // 如果status短暂地从unblocked转换为blocked，之后又unblocked，quic stream会虚假地unblocked并且调用onDataAvailable()
+    // 这个调用不应产生任何效果，因为任何可用的数据都应该在接收的时候已经被处理了，或者他们应该除了flow control的其他原因阻塞了
     async_stream_blockage_change_->scheduleCallbackNextIteration();
   }
 
@@ -92,6 +96,7 @@ public:
     }
     // If buffered bytes changed, update stream and session's watermark book
     // keeping.
+    // 如果缓存的字节发生了变更，更新stream以及session的watermark bookkeeping
     if (new_buffered_bytes > old_buffered_bytes) {
       send_buffer_simulation_.checkHighWatermark(new_buffered_bytes);
     } else {
@@ -153,12 +158,16 @@ protected:
   // True once end of stream is propagated to Envoy. Envoy doesn't expect to be
   // notified more than once about end of stream. So once this is true, no need
   // to set it in the callback to Envoy stream any more.
+  // 当end of stream传递到Envoy的时候，设置为true，Envoy不期望超过一次地被通知到end of stream
+  // 因此一旦为true，则不需要再设置到Envoy stream的callback中
   bool end_stream_decoded_{false};
   // The latest state a QUIC stream blockage state change callback should look at. As
   // more readDisable() calls may happen between the callback is posted and it's
   // executed, the stream might be unblocked and blocked several times. If this
   // counter is 0, the callback should unblock the stream. Otherwise it should
   // block the stream.
+  // 一个QUIC stream blockaget state change callback应该观察的最新状态
+  // 如果计数为0，则callback应该对这个stream解除阻塞，否则它应该阻塞这个stream
   uint32_t read_disable_counter_{0u};
 
   Http::Http3::CodecStats& stats_;
@@ -189,6 +198,8 @@ private:
   // Used to block or unblock stream in the next event loop. QUICHE doesn't like stream blockage
   // state change in its own call stack. And Envoy upstream doesn't like quic stream to be unblocked
   // in its callstack either because the stream will push data right away.
+  // 用于在下一个event loop中阻塞或者非阻塞stream，QUICHE不喜欢stream blockage state在它自己的调用栈中变更
+  // Envoy upstream也不喜欢quic stream在它的调用者unblocked，因为stream会立刻push data
   Event::SchedulableCallbackPtr async_stream_blockage_change_;
 
   StreamInfo::BytesMeterSharedPtr bytes_meter_{std::make_shared<StreamInfo::BytesMeter>()};

@@ -67,10 +67,14 @@ public:
 
 /**
  * Type of connection close to perform.
+ * 执行的连接关闭的类型
  */
 enum class ConnectionCloseType {
+  // 在生成ConnectionEvent::LocalClose之前刷新pending write data
   FlushWrite, // Flush pending write data before raising ConnectionEvent::LocalClose
+  // 不刷新任何的pending data并且立即生成ConnectionEvent::LocalClose
   NoFlush,    // Do not flush any pending data and immediately raise ConnectionEvent::LocalClose
+  // 刷新pending write data，直到delayed_close_timeout被耗尽，才生成ConnectionEvent:LocalClose
   FlushWriteAndDelay // Flush pending write data and delay raising a ConnectionEvent::LocalClose
                      // until the delayed_close_timeout expires
 };

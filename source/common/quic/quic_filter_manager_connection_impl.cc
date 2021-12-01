@@ -13,6 +13,8 @@ QuicFilterManagerConnectionImpl::QuicFilterManagerConnectionImpl(
     Event::Dispatcher& dispatcher, uint32_t send_buffer_limit)
     // Using this for purpose other than logging is not safe. Because QUIC connection id can be
     // 18 bytes, so there might be collision when it's hashed to 8 bytes.
+    // 将它用于日志之外的目的是不安全的，因为QUIC的connection id可以为18个字节，因此当它被哈希到8字节时
+    // 可能会产生冲突
     : Network::ConnectionImplBase(dispatcher, /*id=*/connection_id.Hash()),
       network_connection_(&connection),
       // 构建一个Network filter

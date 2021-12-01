@@ -48,6 +48,7 @@ struct StreamInfoImpl : public StreamInfo {
       Http::Protocol protocol, TimeSource& time_source,
       const Network::ConnectionInfoProviderSharedPtr& downstream_connection_info_provider)
       : StreamInfoImpl(protocol, time_source, downstream_connection_info_provider,
+                       // 生命周期默认是filterChain
                        std::make_shared<FilterStateImpl>(FilterState::LifeSpan::FilterChain)) {}
 
   StreamInfoImpl(
