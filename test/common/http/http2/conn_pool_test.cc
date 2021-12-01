@@ -1434,6 +1434,43 @@ TEST_F(Http2ConnPoolImplTest, PreconnectWithoutMultiplexing) {
   closeAllClients();
 }
 
+TEST_F(Http2ConnPoolImplTest, IncreaseCapacityWithSettingsFrame) {
+  TestScopedRuntime scoped_runtime;
+  cluster_->http2_options_.mutable_max_concurrent_streams()->set_value(100);
+  ON_CALL(*cluster_, perUpstreamPreconnectRatio).WillByDefault(Return(1));
+
+  expectClientsCreate(1);
+  ActiveTestRequest r1(*this, 0, false);
+  // expectClientConnect(0);
+  // The initial capacity is determined by configured max_concurrent_streams.
+  CHECK_STATE(0 /*active*/, 1 /*pending*/, 100 /*capacity*/);
+  EXPECT_EQ(pool_->owningList(Envoy::ConnectionPool::ActiveClient::State::READY).size(), 1);
+
+  // Settings frame results in 0 capacity, the state of client transists from READY to BUSY.
+  NiceMock<MockReceivedSettings> settings;
+  settings.max_concurrent_streams_ = 0;
+  test_clients_[0].codec_client_->onSettings(settings);
+  CHECK_STATE(0 /*active*/, 0 /*pending*/, 0 /*capacity*/);
+  EXPECT_EQ(pool_->owningList(Envoy::ConnectionPool::ActiveClient::State::READY).size(), 0);
+
+  // Settings frame results in 10 capacity, the state of client transists from BUSY to READY.
+  settings.max_concurrent_streams_ = 10;
+  test_clients_[0].codec_client_->onSettings(settings);
+  CHECK_STATE(0 /*active*/, 0 /*pending*/, 10 /*capacity*/);
+  EXPECT_EQ(pool_->owningList(Envoy::ConnectionPool::ActiveClient::State::READY).size(), 1);
+
+  // Settings frame with capacity of 150 which will be restricted by configured max_concurrent_streams,
+  // then results in 100 capacity.
+  settings.max_concurrent_streams_ = 150;
+  test_clients_[0].codec_client_->onSettings(settings);
+  CHECK_STATE(0 /*active*/, 0 /*pending*/, 100 /*capacity*/);
+  EXPECT_EQ(pool_->owningList(Envoy::ConnectionPool::ActiveClient::State::READY).size(), 1);
+
+  // Close connection.
+  closeAllClients();
+  CHECK_STATE(0 /*active*/, 0 /*pending*/, 0 /*capacity*/);
+}
+
 TEST_F(Http2ConnPoolImplTest, DisconnectWithNegativeCapacity) {
   TestScopedRuntime scoped_runtime;
   cluster_->http2_options_.mutable_max_concurrent_streams()->set_value(6);
