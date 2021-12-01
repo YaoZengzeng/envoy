@@ -352,6 +352,7 @@ public:
   /**
    * Called whenever data is received on the underlying udp socket, on
    * the destination worker for the datagram according to ``destination()``.
+   * 到从底层的udp socket收到data的时候被调用，根据``destination()``找到的worker
    */
   virtual void onDataWorker(Network::UdpRecvData&& data) PURE;
 

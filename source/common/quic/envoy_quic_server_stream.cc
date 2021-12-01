@@ -145,17 +145,20 @@ void EnvoyQuicServerStream::OnInitialHeadersComplete(bool fin, size_t frame_len,
   if (read_side_closed()) {
     return;
   }
+  // 调用父类的OnInitialHeadersComplete函数
   quic::QuicSpdyServerStreamBase::OnInitialHeadersComplete(fin, frame_len, header_list);
   if (!headers_decompressed() || header_list.empty()) {
     onStreamError(absl::nullopt);
     return;
   }
 
+  // 接收到了headers
   ENVOY_STREAM_LOG(debug, "Received headers: {}.", *this, header_list.DebugString());
   if (fin) {
     end_stream_decoded_ = true;
   }
   quic::QuicRstStreamErrorCode rst = quic::QUIC_STREAM_NO_ERROR;
+  // 构建request header map
   std::unique_ptr<Http::RequestHeaderMapImpl> headers =
       quicHeadersToEnvoyHeaders<Http::RequestHeaderMapImpl>(
           header_list, *this, filterManagerConnection()->maxIncomingHeadersCount(), details_, rst);
@@ -170,12 +173,14 @@ void EnvoyQuicServerStream::OnInitialHeadersComplete(bool fin, size_t frame_len,
     onStreamError(absl::nullopt);
     return;
   }
+  // 调用request_decoder_的decodeHeaders函数
   request_decoder_->decodeHeaders(std::move(headers),
                                   /*end_stream=*/fin);
   ConsumeHeaderList();
 }
 
 void EnvoyQuicServerStream::OnBodyAvailable() {
+  // 确保已经读取完了body
   ASSERT(FinishedReadingHeaders());
   if (read_side_closed()) {
     return;
@@ -184,6 +189,7 @@ void EnvoyQuicServerStream::OnBodyAvailable() {
   Buffer::InstancePtr buffer = std::make_unique<Buffer::OwnedImpl>();
   // TODO(danzh): check Envoy per stream buffer limit.
   // Currently read out all the data.
+  // 检查envoy每个stream的buffer limit，现在读取出所有的数据
   while (HasBytesToRead()) {
     iovec iov;
     int num_regions = GetReadableRegions(&iov, 1);
@@ -200,6 +206,9 @@ void EnvoyQuicServerStream::OnBodyAvailable() {
   // but synthesized by stream itself upon receiving HEADERS with FIN or
   // TRAILERS, do not deliver end of stream here. Because either decodeHeaders
   // already delivered it or decodeTrailers will be called.
+  // 如果这个调用是由一个有着FIN的空frame触发的，它其实不是来自对端而是在stream自己收到有着FIN的HEADERS
+  // 或者TRAILERS的时候合成的，不要在这里发送end of stream，因为decodeHeader或者正在被传送或者
+  // decodeTrailers会被调用
   bool skip_decoding = (buffer->length() == 0 && !fin_read_and_no_trailers) || end_stream_decoded_;
   if (!skip_decoding) {
     if (fin_read_and_no_trailers) {
@@ -210,6 +219,7 @@ void EnvoyQuicServerStream::OnBodyAvailable() {
       // A stream error has occurred, stop processing.
       return;
     }
+    // 调用request_decoder_的decodeData函数，即HTTP ActiveStream的decodeData函数
     request_decoder_->decodeData(*buffer, fin_read_and_no_trailers);
   }
 
@@ -219,6 +229,7 @@ void EnvoyQuicServerStream::OnBodyAvailable() {
 
   // Trailers may arrived earlier and wait to be consumed after reading all the body. Consume it
   // here.
+  // Trailers可能来得更早并且等待消费，在读取了所有的body之后，在这里对它进行消费
   maybeDecodeTrailers();
 
   OnFinRead();
@@ -394,6 +405,7 @@ void EnvoyQuicServerStream::onStreamError(absl::optional<bool> should_close_conn
 
   bool close_connection_upon_invalid_header;
   if (should_close_connection != absl::nullopt) {
+    // 对于非法的header应该关闭连接
     close_connection_upon_invalid_header = should_close_connection.value();
   } else {
     close_connection_upon_invalid_header =

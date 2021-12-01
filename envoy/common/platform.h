@@ -70,6 +70,7 @@ typedef DWORD signal_t;            // NOLINT(modernize-use-using)
 typedef unsigned int sa_family_t;
 
 // Posix structure for scatter/gather I/O, not present on Windows.
+// Posix结构用于分散/聚集I/O，在Windows上没有这个接口
 struct iovec {
   void* iov_base;
   size_t iov_len;

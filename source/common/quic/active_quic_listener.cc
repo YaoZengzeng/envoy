@@ -136,6 +136,7 @@ void ActiveQuicListener::onDataWorker(Network::UdpRecvData&& data) {
   Buffer::RawSlice slice = data.buffer_->frontSlice();
   ASSERT(data.buffer_->length() == slice.len_);
   // TODO(danzh): pass in TTL and UDP header.
+  // 构建Quic Received Packet
   quic::QuicReceivedPacket packet(reinterpret_cast<char*>(slice.mem_), slice.len_, timestamp,
                                   /*owns_buffer=*/false, /*ttl=*/0, /*ttl_valid=*/false,
                                   /*packet_headers=*/nullptr, /*headers_length=*/0,
@@ -162,6 +163,7 @@ void ActiveQuicListener::onReadReady() {
     event_loops_with_buffered_chlo_for_test_++;
   }
 
+  // 调用dispatcher的ProcessBufferedChlos()
   quic_dispatcher_->ProcessBufferedChlos(kNumSessionsToCreatePerLoop);
 
   // If there were more buffered than the limit, schedule again for the next event loop.

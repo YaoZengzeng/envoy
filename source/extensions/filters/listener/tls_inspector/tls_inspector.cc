@@ -225,6 +225,7 @@ ParseState Filter::parseClientHello(const void* data, size_t len) {
       } else {
         config_->stats().alpn_not_found_.inc();
       }
+      // 调用socket的setDetectedTransportProtocol设置"tls"
       cb_->socket().setDetectedTransportProtocol("tls");
     } else {
       config_->stats().tls_not_found_.inc();

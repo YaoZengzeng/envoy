@@ -613,6 +613,7 @@ Api::IoCallUint64Result Utility::readFromSocket(IoHandle& handle,
                    gso_size);
 
     // Skip gso segmentation and proceed as a single payload.
+    // 跳过gso分割，作为单独的负载进行处理
     if (gso_size == 0u) {
       passPayloadToProcessor(
           result.return_value_, std::move(buffer), std::move(output.msg_[0].peer_address_),
