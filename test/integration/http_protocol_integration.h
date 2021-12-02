@@ -13,6 +13,7 @@ struct HttpProtocolTestParams {
 };
 
 // Allows easy testing of Envoy code for HTTP/HTTP2 upstream/downstream.
+// 让Envoy的代码针对HTTP/HTTP2的upstream/downstream的测试更简单
 //
 // Usage:
 //
@@ -37,6 +38,8 @@ public:
   //
   // Upstream and downstream protocols may be changed via the input vectors.
   // Address combinations are propagated from TestEnvironment::getIpVersionsForTest()
+  // Upstream和downstream的协议可以通过input vectors改变
+  // 地址组合可以通过TestEnvironment::getIpVersionsForTest()填充
   static std::vector<HttpProtocolTestParams> getProtocolTestParams(
       const std::vector<Http::CodecType>& downstream_protocols = {Http::CodecType::HTTP1,
                                                                   Http::CodecType::HTTP2},
@@ -51,6 +54,7 @@ public:
   HttpProtocolIntegrationTest()
       : HttpIntegrationTest(
             GetParam().downstream_protocol, GetParam().version,
+            // donwstream是quic
             ConfigHelper::httpProxyConfig(/*downstream_is_quic=*/GetParam().downstream_protocol ==
                                           Http::CodecType::HTTP3)) {}
 

@@ -87,6 +87,7 @@ using IntegrationCodecClientPtr = std::unique_ptr<IntegrationCodecClient>;
 
 /**
  * Test fixture for HTTP and HTTP/2 integration tests.
+ * 对于HTTP和HTTP2的Test fixture
  */
 class HttpIntegrationTest : public BaseIntegrationTest {
 public:
@@ -129,6 +130,7 @@ protected:
 
   // Sets downstream_protocol_ and alters the HTTP connection manager codec type in the
   // config_helper_.
+  // 设置downstream_protocol_并且调整config_helper_中的HTTP connection manager的codec type
   void setDownstreamProtocol(Http::CodecType type);
 
   // Enable the encoding/decoding of Http1 trailers downstream

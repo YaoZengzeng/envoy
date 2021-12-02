@@ -40,6 +40,7 @@ struct ApiFilesystemConfig {
 
 /**
  * Test fixture for all integration tests.
+ * 所有集成测试的Test fixture
  */
 class BaseIntegrationTest : protected Logger::Loggable<Logger::Id::testing> {
 public:
@@ -57,11 +58,13 @@ public:
   virtual ~BaseIntegrationTest() = default;
 
   // Initialize the basic proto configuration, create fake upstreams, and start Envoy.
+  // 初始化基础的proto配置，创建fake upstreams并且启动Envoy
   virtual void initialize();
   // Set up the fake upstream connections. This is called by initialize() and
   // is virtual to allow subclass overrides.
   virtual void createUpstreams();
   // Finalize the config and spin up an Envoy instance.
+  // 最终确定配置并且启动一个Envoy实例
   virtual void createEnvoy();
   // Sets upstream_protocol_ and alters the upstream protocol in the config_helper_
   void setUpstreamProtocol(Http::CodecType protocol);

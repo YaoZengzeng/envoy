@@ -124,6 +124,7 @@ public:
   // A basic configuration for L4 proxying.
   static std::string tcpProxyConfig();
   // A basic configuration for L7 proxying.
+  // 对于L7代理的基本配置
   static std::string httpProxyConfig(bool downstream_use_quic = false);
   // A basic configuration for L7 proxying with QUIC transport.
   static std::string quicHttpProxyConfig();
@@ -343,12 +344,15 @@ public:
 
 private:
   // Load the first HCM struct from the first listener into a parsed proto.
+  // 从第一个listener加载HCM结构到一个parsed proto
   bool loadHttpConnectionManager(HttpConnectionManager& hcm);
   // Take the contents of the provided HCM proto and stuff them into the first HCM
   // struct of the first listener.
+  // 根据提供的HCM proto的内容，将他们加入到第一个listener的HCM结构
   void storeHttpConnectionManager(const HttpConnectionManager& hcm);
 
   // Load the first FilterType struct from the first listener into a parsed proto.
+  // 从第一个listener加载第一个FilterType结构到parsed proto
   template <class FilterType> bool loadFilter(const std::string& name, FilterType& filter) {
     RELEASE_ASSERT(!finalized_, "");
     auto* filter_config = getFilterFromListener(name);

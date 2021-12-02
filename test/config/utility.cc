@@ -153,6 +153,7 @@ typed_config:
 
 std::string ConfigHelper::httpProxyConfig(bool downstream_use_quic) {
   if (downstream_use_quic) {
+    // 如果downstream是quic，使用quicHttpProxyConfig
     return quicHttpProxyConfig();
   }
   return absl::StrCat(baseConfig(), fmt::format(R"EOF(
@@ -191,6 +192,7 @@ std::string ConfigHelper::httpProxyConfig(bool downstream_use_quic) {
 // TODO(danzh): For better compatibility with HTTP integration test framework,
 // it's better to combine with HTTP_PROXY_CONFIG, and use config modifiers to
 // specify quic specific things.
+// 和HTTP_PROXY_CONFIG组合，使用config modifiers来指定quic特定的配置
 std::string ConfigHelper::quicHttpProxyConfig() {
   return absl::StrCat(baseUdpListenerConfig("127.0.0.1"), fmt::format(R"EOF(
     filter_chains:
@@ -1042,6 +1044,7 @@ void ConfigHelper::setClientCodec(envoy::extensions::filters::network::http_conn
   RELEASE_ASSERT(!finalized_, "");
   envoy::extensions::filters::network::http_connection_manager::v3::HttpConnectionManager
       hcm_config;
+  // 加载Http Connection Manager
   if (loadHttpConnectionManager(hcm_config)) {
     hcm_config.set_codec_type(type);
     storeHttpConnectionManager(hcm_config);

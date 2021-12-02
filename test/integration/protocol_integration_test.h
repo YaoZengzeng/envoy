@@ -6,6 +6,7 @@ namespace Envoy {
 
 // Tests for ProtocolIntegrationTest will be run with the full mesh of H1/H2
 // downstream and H1/H2 upstreams.
+// ProtocolIntegrationTest会在完整的mesh中运行，包括H1/H2的downstream和H1/H2的upstream
 class ProtocolIntegrationTest : public HttpProtocolIntegrationTest {
 public:
   void TearDown() override {
@@ -26,10 +27,12 @@ public:
 
 // Tests for DownstreamProtocolIntegrationTest will be run with all protocols
 // (H1/H2 downstream) but only H1 upstreams.
+// DownstreamProtocolIntegrationTest的测试会运行所有的downstream协议，但是只有H1的upstreams
 //
 // This is useful for things which will likely not differ based on upstream
 // behavior, for example "how does Envoy handle duplicate content lengths from
 // downstream"?
+// 这对于那些和upstream行为无关的事情是很有用的，比如"Envoy如何处理来自downstream的重复的content lengths"
 class DownstreamProtocolIntegrationTest : public HttpProtocolIntegrationTest {
 protected:
   template <class T> void changeHeadersForStopAllTests(T& headers, bool set_buffer_limit) {

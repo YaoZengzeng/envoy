@@ -303,11 +303,14 @@ HttpIntegrationTest::HttpIntegrationTest(Http::CodecType downstream_protocol,
                                          const InstanceConstSharedPtrFn& upstream_address_fn,
                                          Network::Address::IpVersion version,
                                          const std::string& config)
+      // 构建BaseIntegrationTest
     : BaseIntegrationTest(upstream_address_fn, version, config),
       downstream_protocol_(downstream_protocol), quic_stat_names_(stats_store_.symbolTable()) {
   // Legacy integration tests expect the default listener to be named "http" for
   // lookupPort calls.
+  // 之前的集成测试希望默认的listener被命名为"http"，用于lookupPort的调用
   config_helper_.renameListener("http");
+  // 设置client codec
   config_helper_.setClientCodec(typeToCodecType(downstream_protocol_));
 }
 
