@@ -1326,6 +1326,7 @@ void ConnectionImpl::sendSettings(
       settings.end(),
       {{NGHTTP2_SETTINGS_HEADER_TABLE_SIZE, http2_options.hpack_table_size().value()},
        {NGHTTP2_SETTINGS_ENABLE_CONNECT_PROTOCOL, http2_options.allow_connect()},
+       // 插入settings，将max concurrent streams
        {NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS, http2_options.max_concurrent_streams().value()},
        {NGHTTP2_SETTINGS_INITIAL_WINDOW_SIZE, http2_options.initial_stream_window_size().value()}});
   if (!settings.empty()) {
@@ -1506,6 +1507,8 @@ ConnectionImpl::Http2Options::Http2Options(
   // nghttp2 from keeping around closed streams for use during stream priority dependency graph
   // calculations. This saves a tremendous amount of memory in cases where there are a large
   // number of kept alive HTTP/2 connections.
+  // 当前不支持任何的stream priority，设置以下的option来防止nghttp2关闭，在stream priority的依赖图的计算中
+  // 这节省了大量内存，特别是当有着大量kept alive的HTTP/2的连接的时候
   nghttp2_option_set_no_closed_streams(options_, 1);
   nghttp2_option_set_no_auto_window_update(options_, 1);
 
@@ -1798,16 +1801,19 @@ ServerConnectionImpl::ServerConnectionImpl(
     : ConnectionImpl(connection, stats, random_generator, http2_options, max_request_headers_kb,
                      max_request_headers_count),
       callbacks_(callbacks), headers_with_underscores_action_(headers_with_underscores_action) {
+  // 构建http2 options
   Http2Options h2_options(http2_options);
 
   nghttp2_session_server_new2(&session_, http2_callbacks_.callbacks(), base(),
                               h2_options.options());
+  // 设置settings
   sendSettings(http2_options, false);
   allow_metadata_ = http2_options.allow_metadata();
 }
 
 Status ServerConnectionImpl::onBeginHeaders(const nghttp2_frame* frame) {
   // For a server connection, we should never get push promise frames.
+  // 对于一个server连接，我们不应该获取到push promise frames
   ASSERT(frame->hd.type == NGHTTP2_HEADERS);
   ASSERT(!skip_dispatching_frames_for_closed_connection_ ||
          connection_.state() == Network::Connection::State::Open);
@@ -1871,6 +1877,7 @@ ServerConnectionImpl::trackOutboundFrames(bool is_outbound_flood_monitored_contr
 
 Http::Status ServerConnectionImpl::dispatch(Buffer::Instance& data) {
   // Make sure downstream outbound queue was not flooded by the upstream frames.
+  // 确保downstream的outbound queue不应被upstream frames flooded
   RETURN_IF_ERROR(protocol_constraints_.checkOutboundFrameLimits());
   return ConnectionImpl::dispatch(data);
 }

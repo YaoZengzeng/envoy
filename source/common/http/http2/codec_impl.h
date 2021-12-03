@@ -168,6 +168,7 @@ protected:
 
   /**
    * Wrapper for static nghttp2 session options.
+   * 对于静态的nghttp2的session options的一个封装
    */
   class Http2Options {
   public:
