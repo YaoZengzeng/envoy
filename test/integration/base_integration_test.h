@@ -57,13 +57,17 @@ public:
   virtual ~BaseIntegrationTest() = default;
 
   // Initialize the basic proto configuration, create fake upstreams, and start Envoy.
+  // 初始化基本的proto配置，创建fake upstreams并且启动Envoy
   virtual void initialize();
   // Set up the fake upstream connections. This is called by initialize() and
   // is virtual to allow subclass overrides.
+  // 建立假的upstream连接，它由initialize()调用并且是个virtual类允许子类覆盖
   virtual void createUpstreams();
   // Finalize the config and spin up an Envoy instance.
+  // 完成配置并且启动一个Envoy实例
   virtual void createEnvoy();
   // Sets upstream_protocol_ and alters the upstream protocol in the config_helper_
+  // 设置upstream_protocol_并且在config_helpler_中调整upstream protocol
   void setUpstreamProtocol(Http::CodecType protocol);
   // Sets fake_upstreams_count_
   void setUpstreamCount(uint32_t count) { fake_upstreams_count_ = count; }
@@ -340,6 +344,7 @@ protected:
 
   // Right now half-close is set globally, not separately for upstream and
   // downstream.
+  // 现在half-close是全局设置的，而不是单独为upstream以及downstream设置
   void enableHalfClose(bool value) { upstream_config_.enable_half_close_ = value; }
 
   bool enableHalfClose() { return upstream_config_.enable_half_close_; }
@@ -449,6 +454,7 @@ protected:
 
 private:
   // Configuration for the fake upstream.
+  // 对于fake upstream的配置
   FakeUpstreamConfig upstream_config_{time_system_};
   // True if initialized() has been called.
   bool initialized_{};

@@ -59,6 +59,7 @@ class ClusterInfo;
 
 /**
  * A description of an upstream host.
+ * 一个upstream host的描述
  */
 class HostDescription {
 public:
@@ -86,6 +87,7 @@ public:
 
   /**
    * @return the cluster the host is a member of.
+   * @返回cluster，这个host是它的一个成员
    */
   virtual const ClusterInfo& cluster() const PURE;
 

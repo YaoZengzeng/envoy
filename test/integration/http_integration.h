@@ -19,6 +19,7 @@ using ::Envoy::Http::Http2::Http2Frame;
 
 /**
  * HTTP codec client used during integration testing.
+ * 在连接测试中使用的HTTP codec client
  */
 class IntegrationCodecClient : public Http::CodecClientProd {
 public:
@@ -123,6 +124,7 @@ protected:
 
   IntegrationCodecClientPtr makeHttpConnection(uint32_t port);
   // Makes a http connection object without checking its connected state.
+  // 构建一个http连接对象而不检查它的连接状态
   virtual IntegrationCodecClientPtr makeRawHttpConnection(
       Network::ClientConnectionPtr&& conn,
       absl::optional<envoy::config::core::v3::Http2ProtocolOptions> http2_options);
@@ -280,6 +282,7 @@ protected:
   // The client making requests to Envoy.
   IntegrationCodecClientPtr codec_client_;
   // A placeholder for the first upstream connection.
+  // 对于第一个upstream连接的占位符
   FakeHttpConnectionPtr fake_upstream_connection_;
   // A placeholder for the first request received at upstream.
   FakeStreamPtr upstream_request_;
@@ -298,9 +301,11 @@ protected:
 };
 
 // Helper class for integration tests using raw HTTP/2 frames
+// 帮助类，用于使用裸的HTTP/2 frames进行集成测试
 class Http2RawFrameIntegrationTest : public HttpIntegrationTest {
 public:
   Http2RawFrameIntegrationTest(Network::Address::IpVersion version)
+        // 将donwstream协议指定为HTTP2
       : HttpIntegrationTest(Http::CodecType::HTTP2, version) {}
 
 protected:

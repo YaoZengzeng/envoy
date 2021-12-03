@@ -100,9 +100,13 @@ void IntegrationCodecClient::flushWrite() {
 
 IntegrationStreamDecoderPtr
 IntegrationCodecClient::makeHeaderOnlyRequest(const Http::RequestHeaderMap& headers) {
+  // 构建一个stream decoder
   auto response = std::make_unique<IntegrationStreamDecoder>(dispatcher_);
+  // 构建一个新的stream
   Http::RequestEncoder& encoder = newStream(*response);
+  // 在encoder的stream中加入callbacks
   encoder.getStream().addCallbacks(*response);
+  // 进行encode headers
   encoder.encodeHeaders(headers, true).IgnoreError();
   flushWrite();
   return response;
@@ -257,6 +261,7 @@ IntegrationCodecClientPtr HttpIntegrationTest::makeHttpConnection(uint32_t port)
 IntegrationCodecClientPtr HttpIntegrationTest::makeRawHttpConnection(
     Network::ClientConnectionPtr&& conn,
     absl::optional<envoy::config::core::v3::Http2ProtocolOptions> http2_options) {
+  // 构建mock cluster
   std::shared_ptr<Upstream::MockClusterInfo> cluster{new NiceMock<Upstream::MockClusterInfo>()};
   cluster->max_response_headers_count_ = 200;
   if (!http2_options.has_value()) {
@@ -271,13 +276,16 @@ IntegrationCodecClientPtr HttpIntegrationTest::makeRawHttpConnection(
     cluster->http3_options_.set_allow_extended_connect(true);
 #endif
   }
+  // 对cluster的http config进行配置
   cluster->http2_options_ = http2_options.value();
   cluster->http1_settings_.enable_trailers_ = true;
+  // 构建一个host
   Upstream::HostDescriptionConstSharedPtr host_description{Upstream::makeTestHostDescription(
       cluster, fmt::format("tcp://{}:80", Network::Test::getLoopbackAddressUrlString(version_)),
       timeSystem())};
   // This call may fail in QUICHE because of INVALID_VERSION. QUIC connection doesn't support
   // in-connection version negotiation.
+  // 在QUICHE中可能因为INVALID_VERSION导致调用失败，QUIC connection不支持连接中的version negotiation
   auto codec = std::make_unique<IntegrationCodecClient>(*dispatcher_, random_, std::move(conn),
                                                         host_description, downstream_protocol_);
   if (downstream_protocol_ == Http::CodecType::HTTP3 && codec->disconnected()) {
@@ -317,7 +325,9 @@ HttpIntegrationTest::HttpIntegrationTest(Http::CodecType downstream_protocol,
       downstream_protocol_(downstream_protocol), quic_stat_names_(stats_store_.symbolTable()) {
   // Legacy integration tests expect the default listener to be named "http" for
   // lookupPort calls.
+  // 老的集成测试期望默认的listener被命名为"http"，用于lookupPort
   config_helper_.renameListener("http");
+  // 设置client的编解码器
   config_helper_.setClientCodec(typeToCodecType(downstream_protocol_));
 }
 
@@ -332,6 +342,7 @@ HttpIntegrationTest::~HttpIntegrationTest() { cleanupUpstreamAndDownstream(); }
 
 void HttpIntegrationTest::initialize() {
   if (downstream_protocol_ != Http::CodecType::HTTP3) {
+    // 如果downstream protocol不为HTTP3，则直接调用HTTP3初始化
     return BaseIntegrationTest::initialize();
   }
 #ifdef ENVOY_ENABLE_QUIC
@@ -1516,28 +1527,35 @@ void Http2RawFrameIntegrationTest::startHttp2Session() {
   ASSERT_TRUE(tcp_client_->write(Http2Frame::Preamble, false, false));
 
   // Send empty initial SETTINGS frame.
+  // 设置一个空的初始化的SETTINGS frame
   auto settings = Http2Frame::makeEmptySettingsFrame();
   ASSERT_TRUE(tcp_client_->write(std::string(settings), false, false));
 
   // Read initial SETTINGS frame from the server.
+  // 从server读取初始的SETTINGS frame
   readFrame();
 
   // Send an SETTINGS ACK.
+  // 发送一个SETTINGS ACK
   settings = Http2Frame::makeEmptySettingsFrame(Http2Frame::SettingsFlags::Ack);
   ASSERT_TRUE(tcp_client_->write(std::string(settings), false, false));
 
   // read pending SETTINGS and WINDOW_UPDATE frames
+  // 读取挂起的SETTINGS以及WINDOW_UPDATE frames
   readFrame();
   readFrame();
 }
 
 void Http2RawFrameIntegrationTest::beginSession() {
+  // 将downstream和upstream都设置为HTTP2
   setDownstreamProtocol(Http::CodecType::HTTP2);
   setUpstreamProtocol(Http::CodecType::HTTP2);
   // set lower outbound frame limits to make tests run faster
+  // 设置更小的outbound frame limits来让测试运行得更快
   config_helper_.setDownstreamOutboundFramesLimits(1000, 100);
   initialize();
   // Set up a raw connection to easily send requests without reading responses.
+  // 创建一个裸连接，从而方便发送请求但是不用读取responses
   auto options = std::make_shared<Network::Socket::Options>();
   options->emplace_back(std::make_shared<Network::SocketOptionImpl>(
       envoy::config::core::v3::SocketOption::STATE_PREBIND,

@@ -6,6 +6,7 @@ namespace Envoy {
 
 // Tests for ProtocolIntegrationTest will be run with the full mesh of H1/H2
 // downstream and H1/H2 upstreams.
+// 用于ProtocolIntegrationTest的测试，会在完整的H1/H2 downstream和H1/H2 upstreams运行
 class ProtocolIntegrationTest : public HttpProtocolIntegrationTest {
 public:
   void TearDown() override {

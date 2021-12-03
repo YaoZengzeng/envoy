@@ -222,6 +222,7 @@ AssertionResult FakeStream::waitForHeadersComplete(milliseconds timeout) {
 namespace {
 // Perform a wait on a condition while still allowing for periodic client dispatcher runs that
 // occur on the current thread.
+// 针对一个条件执行等待操作，同时允许client dispatcher阶段性运行，在当前的thread中
 bool waitForWithDispatcherRun(Event::TestTimeSystem& time_system, absl::Mutex& lock,
                               const std::function<bool()>& condition,
                               Event::Dispatcher& client_dispatcher, milliseconds timeout)
@@ -229,11 +230,13 @@ bool waitForWithDispatcherRun(Event::TestTimeSystem& time_system, absl::Mutex& l
   Event::TestTimeSystem::RealTimeBound bound(timeout);
   while (bound.withinBound()) {
     // Wake up every 5ms to run the client dispatcher.
+    // 每5ms唤醒一次，用于运行client dispatcher
     if (time_system.waitFor(lock, absl::Condition(&condition), 5ms)) {
       return true;
     }
 
     // Run the client dispatcher since we may need to process window updates, etc.
+    // 运行client dispatcher，因为我们可能需要处理window udpates
     client_dispatcher.run(Event::Dispatcher::RunType::NonBlock);
   }
   return false;
@@ -401,10 +404,14 @@ void FakeHttpConnection::updateConcurrentStreams(uint64_t max_streams) {
   ASSERT(type_ >= Http::CodecType::HTTP3);
 
 #ifdef ENVOY_ENABLE_QUIC
+  // 传递给连接的thread
   postToConnectionThread([this, max_streams]() {
+    // 转换为QuicHttpServerConnectionImpl
     auto codec = dynamic_cast<Quic::QuicHttpServerConnectionImpl*>(codec_.get());
+    // 设置max streams
     quic::test::QuicSessionPeer::SetMaxOpenIncomingBidirectionalStreams(&codec->quicServerSession(),
                                                                         max_streams);
+    // 发送max streams
     codec->quicServerSession().SendMaxStreams(1, false);
   });
 #else
@@ -463,6 +470,7 @@ AssertionResult FakeHttpConnection::waitForNewStream(Event::Dispatcher& client_d
   absl::MutexLock lock(&lock_);
   if (!waitForWithDispatcherRun(
           time_system_, lock_,
+          // 等待new_streams_不为空
           [this]() ABSL_EXCLUSIVE_LOCKS_REQUIRED(lock_) { return !new_streams_.empty(); },
           client_dispatcher, timeout)) {
     return AssertionFailure() << "Timed out waiting for new stream.";
@@ -531,11 +539,15 @@ FakeUpstream::FakeUpstream(Network::TransportSocketFactoryPtr&& transport_socket
       socket_factory_(std::make_unique<FakeListenSocketFactory>(socket_)),
       api_(Api::createApiForTest(stats_store_)), time_system_(config.time_system_),
       dispatcher_(api_->allocateDispatcher("fake_upstream")),
+      // 构建ConnectionHandlerImpl
       handler_(new Server::ConnectionHandlerImpl(*dispatcher_, 0)), config_(config),
       read_disable_on_new_connection_(true), enable_half_close_(config.enable_half_close_),
+      // 构建listener
       listener_(*this, http_type_ == Http::CodecType::HTTP3),
+      // 构建filter chain
       filter_chain_(Network::Test::createEmptyFilterChain(std::move(transport_socket_factory))),
       stats_scope_(stats_store_.createScope("test_server_scope")) {
+  // 启动fake server
   ENVOY_LOG(info, "starting fake server at {}. UDP={} codec={}", localAddress()->asString(),
             config.udp_fake_upstream_.has_value(), FakeHttpConnection::typeToString(http_type_));
   if (config.udp_fake_upstream_.has_value() &&
@@ -612,6 +624,8 @@ AssertionResult FakeUpstream::waitForHttpConnection(Event::Dispatcher& client_di
 
     // As noted in createNetworkFilterChain, HTTP3 FakeHttpConnections are not
     // lazily created, so HTTP3 needs a different wait path here.
+    // 如同在createNetworkFitlerChain中注释的那样，HTTP3的FakeHttpConnections不会lazily created
+    // 因此HTTP3需要一个不同的等待路径
     if (http_type_ == Http::CodecType::HTTP3) {
       if (quic_connections_.empty() &&
           !waitForWithDispatcherRun(

@@ -373,6 +373,7 @@ using SharedConnectionWrapperPtr = std::unique_ptr<SharedConnectionWrapper>;
 
 /**
  * Base class for both fake raw connections and fake HTTP connections.
+ * 同时用于fake connections和fake HTTP connections的base class
  */
 class FakeConnectionBase : public Logger::Loggable<Logger::Id::testing> {
 public:
@@ -424,6 +425,7 @@ protected:
 
 /**
  * Provides a fake HTTP connection for integration testing.
+ * 提供一个假的HTTP连接用于集成测试
  */
 class FakeHttpConnection : public Http::ServerConnectionCallbacks, public FakeConnectionBase {
 public:
@@ -465,6 +467,7 @@ public:
 
   // Update the maximum number of concurrent streams. This is currently only
   // supported for HTTP/3
+  // 更新concurrent stream的最大值，当前只支持HTTP3
   void updateConcurrentStreams(uint64_t max_streams);
 
 private:
@@ -581,9 +584,12 @@ struct FakeUpstreamConfig {
   Event::TestTimeSystem& time_system_;
   Http::CodecType upstream_protocol_{Http::CodecType::HTTP1};
   bool enable_half_close_{};
+  // udp的配置
   absl::optional<UdpConfig> udp_fake_upstream_;
+  // http2和http3的配置
   envoy::config::core::v3::Http2ProtocolOptions http2_options_;
   envoy::config::core::v3::Http3ProtocolOptions http3_options_;
+  // quic的配置
   envoy::config::listener::v3::QuicProtocolOptions quic_options_;
   uint32_t max_request_headers_kb_ = Http::DEFAULT_MAX_REQUEST_HEADERS_KB;
   uint32_t max_request_headers_count_ = Http::DEFAULT_MAX_HEADERS_COUNT;
@@ -593,8 +599,10 @@ struct FakeUpstreamConfig {
 
 /**
  * Provides a fake upstream server for integration testing.
+ * 提供一个fake upstream server用于集成测试
  */
 class FakeUpstream : Logger::Loggable<Logger::Id::testing>,
+                     // 基于Network::FilterChainManager和FilterChainFactory构建
                      public Network::FilterChainManager,
                      public Network::FilterChainFactory {
 public:
@@ -740,6 +748,7 @@ private:
     FakeUpstream& parent_;
   };
 
+  // Fake Listener
   class FakeListener : public Network::ListenerConfig {
   public:
     struct UdpListenerConfigImpl : public Network::UdpListenerConfig {
@@ -765,6 +774,7 @@ private:
         : parent_(parent), name_("fake_upstream"), init_manager_(nullptr) {
       if (is_quic) {
 #if defined(ENVOY_ENABLE_QUIC)
+        // 如果是quic的话，构建ActiveQuicListenerFactory
         udp_listener_config_.listener_factory_ = std::make_unique<Quic::ActiveQuicListenerFactory>(
             parent_.quic_options_, 1, parent_.quic_stat_names_);
         // Initialize QUICHE flags.
@@ -857,6 +867,7 @@ private:
   const bool enable_half_close_;
   FakeListener listener_;
   const Network::FilterChainSharedPtr filter_chain_;
+  // 收到的一系列udp数据
   std::list<Network::UdpRecvData> received_datagrams_ ABSL_GUARDED_BY(lock_);
   Stats::ScopePtr stats_scope_;
   Http::Http1::CodecStats::AtomicPtr http1_codec_stats_;

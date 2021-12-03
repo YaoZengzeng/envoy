@@ -276,6 +276,7 @@ using CodecClientPtr = std::unique_ptr<CodecClient>;
 
 /**
  * Production implementation that installs a real codec.
+ * 生产级别的实现用于安装一个真正的解码器
  */
 class CodecClientProd : public CodecClient {
 public:

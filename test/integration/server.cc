@@ -228,6 +228,7 @@ void IntegrationTestServerImpl::createAndRunEnvoyServer(
     if (process_object.has_value()) {
       process_context = std::make_unique<ProcessContextImpl>(process_object->get());
     }
+    // 构建了一个server实例并且运行
     Server::InstanceImpl server(init_manager, options, time_system, local_address, hooks, restarter,
                                 stat_store, access_log_lock, component_factory,
                                 std::move(random_generator), tls, Thread::threadFactoryForTest(),

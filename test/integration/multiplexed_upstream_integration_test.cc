@@ -37,6 +37,7 @@ public:
 INSTANTIATE_TEST_SUITE_P(Protocols, MultiplexedUpstreamIntegrationTest,
                          testing::ValuesIn(HttpProtocolIntegrationTest::getProtocolTestParams(
                              {Http::CodecType::HTTP2},
+                             // upstream为HTTP2和HTTP3
                              {Http::CodecType::HTTP2, Http::CodecType::HTTP3})),
                          HttpProtocolIntegrationTest::protocolTestParamsToString);
 
@@ -259,6 +260,7 @@ void MultiplexedUpstreamIntegrationTest::manySimultaneousRequests(uint32_t reque
     if (i % 2 == 0) {
       headers.addCopy(AutonomousStream::RESET_AFTER_REQUEST, "yes");
     }
+    // 发送请求
     auto encoder_decoder = codec_client_->startRequest(headers);
     encoders.push_back(&encoder_decoder.first);
     responses.push_back(std::move(encoder_decoder.second));
@@ -289,11 +291,13 @@ TEST_P(MultiplexedUpstreamIntegrationTest, TooManySimultaneousRequests) {
   manySimultaneousRequests(1024, 1024, 200);
 }
 
+// 多个同时的请求到达了upstream limit
 TEST_P(MultiplexedUpstreamIntegrationTest, ManySimultaneousRequestsTightUpstreamLimits) {
   if (upstreamProtocol() == Http::CodecType::HTTP2) {
     return;
   }
   envoy::config::core::v3::Http2ProtocolOptions config;
+  // 设置upstream server的max concurrent stream为1
   config.mutable_max_concurrent_streams()->set_value(1);
   mergeOptions(config);
   envoy::config::listener::v3::QuicProtocolOptions options;

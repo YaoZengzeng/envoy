@@ -31,14 +31,18 @@ class HttpProtocolIntegrationTest : public testing::TestWithParam<HttpProtocolTe
                                     public HttpIntegrationTest {
 public:
   // By default returns 8 combinations of
+  // 默认情况下返回8个组合
   // [HTTP  upstream / HTTP  downstream] x [Ipv4, IPv6]
   // [HTTP  upstream / HTTP2 downstream] x [IPv4, Ipv6]
   // [HTTP2 upstream / HTTP  downstream] x [Ipv4, IPv6]
   // [HTTP2 upstream / HTTP2 downstream] x [IPv4, Ipv6]
   //
   // Upstream and downstream protocols may be changed via the input vectors.
+  // Upstream和downstream的协议可以通过输入参数改变
   // Address combinations are propagated from TestEnvironment::getIpVersionsForTest()
+  // 地址的组合可以通过TestEnvironment::getIpVersionsForTest()组合
   static std::vector<HttpProtocolTestParams> getProtocolTestParams(
+      // 默认参数
       const std::vector<Http::CodecType>& downstream_protocols = {Http::CodecType::HTTP1,
                                                                   Http::CodecType::HTTP2},
       const std::vector<Http::CodecType>& upstream_protocols = {Http::CodecType::HTTP1,

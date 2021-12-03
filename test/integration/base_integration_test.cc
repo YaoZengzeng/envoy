@@ -83,6 +83,7 @@ Network::ClientConnectionPtr BaseIntegrationTest::makeClientConnection(uint32_t 
 
 Network::ClientConnectionPtr BaseIntegrationTest::makeClientConnectionWithOptions(
     uint32_t port, const Network::ConnectionSocket::OptionsSharedPtr& options) {
+  // 构建一个client connection
   Network::ClientConnectionPtr connection(dispatcher_->createClientConnection(
       Network::Utility::resolveUrl(
           fmt::format("tcp://{}:{}", Network::Test::getLoopbackAddressUrlString(version_), port)),
@@ -97,6 +98,7 @@ void BaseIntegrationTest::initialize() {
   RELEASE_ASSERT(Event::Libevent::Global::initialized(), "");
   initialized_ = true;
 
+  // 创建upstreams, xds upstreams以及envoy
   createUpstreams();
   createXdsUpstream();
   createEnvoy();
@@ -143,6 +145,7 @@ common_tls_context:
 
 void BaseIntegrationTest::createUpstreams() {
   for (uint32_t i = 0; i < fake_upstreams_count_; ++i) {
+    // 根据upstream_tls_选择tls context还是rawbuffer socket
     Network::TransportSocketFactoryPtr factory =
         upstream_tls_ ? createUpstreamTlsContext(upstreamConfig())
                       : Network::Test::createRawBufferSocketFactory();
@@ -151,6 +154,7 @@ void BaseIntegrationTest::createUpstreams() {
       fake_upstreams_.emplace_back(new AutonomousUpstream(
           std::move(factory), endpoint, upstreamConfig(), autonomous_allow_incomplete_streams_));
     } else {
+      // 构建fake_upstreams
       fake_upstreams_.emplace_back(
           new FakeUpstream(std::move(factory), endpoint, upstreamConfig()));
     }
@@ -180,6 +184,7 @@ void BaseIntegrationTest::createEnvoy() {
   // Note that finalize assumes that every fake_upstream_ must correspond to a bootstrap config
   // static entry. So, if you want to manually create a fake upstream without specifying it in the
   // config, you will need to do so *after* initialize() (which calls this function) is done.
+  // 假设每个fake_upstream_必须对应一个bootstrap config中的一个static entry
   config_helper_.finalize(ports);
 
   envoy::config::bootstrap::v3::Bootstrap bootstrap = config_helper_.bootstrap();
@@ -202,6 +207,7 @@ void BaseIntegrationTest::createEnvoy() {
   ENVOY_LOG_MISC(debug, "Running Envoy with configuration:\n{}",
                  MessageUtil::getYamlStringFromMessage(bootstrap));
 
+  // 将bootstrap写入路径
   const std::string bootstrap_path = TestEnvironment::writeStringToFileForTest(
       "bootstrap.pb", TestUtility::getProtobufBinaryStringFromMessage(bootstrap));
 
@@ -222,6 +228,7 @@ void BaseIntegrationTest::setUpstreamProtocol(Http::CodecType protocol) {
           RELEASE_ASSERT(bootstrap.mutable_static_resources()->clusters_size() >= 1, "");
           ConfigHelper::HttpProtocolOptions protocol_options;
           protocol_options.mutable_explicit_http_config()->mutable_http2_protocol_options();
+          // 设置protocol options
           ConfigHelper::setProtocolOptions(
               *bootstrap.mutable_static_resources()->mutable_clusters(0), protocol_options);
         });
@@ -236,8 +243,10 @@ void BaseIntegrationTest::setUpstreamProtocol(Http::CodecType protocol) {
         });
   } else {
     RELEASE_ASSERT(protocol == Http::CodecType::HTTP3, "");
+    // 设置fake upstream
     setUdpFakeUpstream(FakeUpstreamConfig::UdpConfig());
     upstream_tls_ = true;
+    // 第二个参数表示是否使用http3
     config_helper_.configureUpstreamTls(false, true);
     config_helper_.addConfigModifier(
         [&](envoy::config::bootstrap::v3::Bootstrap& bootstrap) -> void {
@@ -331,6 +340,7 @@ void BaseIntegrationTest::createGeneratedApiTestServer(
     const std::string& bootstrap_path, const std::vector<std::string>& port_names,
     Server::FieldValidationConfig validator_config, bool allow_lds_rejection) {
 
+  // 创建test server
   test_server_ = IntegrationTestServer::create(
       bootstrap_path, version_, on_server_ready_function_, on_server_init_function_,
       deterministic_value_, timeSystem(), *api_, defer_listener_finalization_, process_object_,

@@ -74,6 +74,7 @@ public:
 
 /**
  * Implementation of Upstream::HostDescription.
+ * Upstream::HostDescription的实现
  */
 class HostDescriptionImpl : virtual public HostDescription,
                             protected Logger::Loggable<Logger::Id::upstream> {

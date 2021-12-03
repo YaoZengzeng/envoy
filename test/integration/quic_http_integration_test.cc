@@ -147,10 +147,12 @@ private:
 };
 
 // A test that sets up its own client connection with customized quic version and connection ID.
+// 设置自己的客户端连接，有着自定义的quic版本和connection ID
 class QuicHttpIntegrationTest : public HttpIntegrationTest,
                                 public testing::TestWithParam<Network::Address::IpVersion> {
 public:
   QuicHttpIntegrationTest()
+      // 指定第一个参数为HTTP3，之后就会将envoy的listener变为quic listener
       : HttpIntegrationTest(Http::CodecType::HTTP3, GetParam(),
                             ConfigHelper::quicHttpProxyConfig()),
         supported_versions_(quic::CurrentSupportedHttp3Versions()), conn_helper_(*dispatcher_),
@@ -261,6 +263,7 @@ public:
                                           v3::HttpConnectionManager::HTTP3);
         });
 
+    // 调用HttpIntegrationTest的initialize()函数
     HttpIntegrationTest::initialize();
     // Latch quic_transport_socket_factory_ which is instantiated in initialize().
     transport_socket_factory_ =
@@ -840,28 +843,36 @@ TEST_P(QuicHttpIntegrationTest, Http3DownstreamKeepalive) {
 
 TEST_P(QuicHttpIntegrationTest, NoInitialStreams) {
   // Set the fake upstream to start with 0 streams available.
+  // 设置fake upstream是0个可用的streams
   setUpstreamProtocol(Http::CodecType::HTTP3);
   envoy::config::listener::v3::QuicProtocolOptions options;
   options.mutable_quic_protocol_options()->mutable_max_concurrent_streams()->set_value(0);
+  // 设置upstream_config_的quic_options_
   mergeOptions(options);
   initialize();
 
   // Create the client connection and send a request.
+  // 创建客户端连接并且发送一个请求
   codec_client_ = makeRawHttpConnection(makeClientConnection(lookupPort("http")), absl::nullopt);
   IntegrationStreamDecoderPtr response =
+      // 创建header only request
       codec_client_->makeHeaderOnlyRequest(default_request_headers_);
 
   // There should now be an upstream connection, but no upstream stream.
+  // 现在应该有一个upstream连接，但是没有upstream stream
   ASSERT_TRUE(fake_upstreams_[0]->waitForHttpConnection(*dispatcher_, fake_upstream_connection_));
   ASSERT_FALSE(fake_upstream_connection_->waitForNewStream(*dispatcher_, upstream_request_,
                                                            std::chrono::milliseconds(100)));
 
   // Update the upstream to have 1 stream available. Now Envoy should ship the
   // original request upstream.
+  // 将upstream更新到有一个可用的stream，现在Envoy应该向上游发送原始请求
   fake_upstream_connection_->updateConcurrentStreams(1);
+  // upstream连接等到新的stream，并且将最新的连接放到upstream_request_中
   ASSERT_TRUE(fake_upstream_connection_->waitForNewStream(*dispatcher_, upstream_request_));
 
   // Make sure the standard request/response pipeline works as expected.
+  // 确保标准的request/response pipeline按照预期工作
   upstream_request_->encodeHeaders(default_response_headers_, true);
   ASSERT_TRUE(response->waitForEndStream());
   EXPECT_TRUE(response->complete());
@@ -885,11 +896,13 @@ TEST_P(QuicHttpIntegrationTest, NoStreams) {
   initialize();
 
   // Create the client connection and send a request.
+  // 创建client连接并且发送一个请求
   codec_client_ = makeRawHttpConnection(makeClientConnection(lookupPort("http")), absl::nullopt);
   IntegrationStreamDecoderPtr response =
       codec_client_->makeHeaderOnlyRequest(default_request_headers_);
 
   // Make sure the time out closes the stream.
+  // 确保超时关闭了连接
   ASSERT_TRUE(response->waitForEndStream());
   EXPECT_TRUE(response->complete());
 }

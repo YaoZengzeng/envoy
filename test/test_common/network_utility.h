@@ -174,7 +174,9 @@ private:
 
 /**
  * Create an empty filter chain for testing purposes.
+ * 创建一个空的filter chain用于测试
  * @param transport_socket_factory transport socket factory to use when creating transport sockets.
+ * @参数transport_socket_factory是创建transport sockets时使用的transport socket factory
  * @return const FilterChainSharedPtr filter chain.
  */
 const FilterChainSharedPtr

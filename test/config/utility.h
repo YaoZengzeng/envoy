@@ -273,6 +273,7 @@ public:
 
   // Allows callers to easily modify the HttpConnectionManager configuration.
   // Modifiers will be applied just before ports are modified in finalize
+  // 允许调用者很容易地修改HttpConnectionManager的配置，Modifiers会最后应用，在ports最后修改之前
   void addConfigModifier(HttpModifierFunction function);
 
   // Allows callers to easily modify the filter named 'name' from the first filter chain from the
@@ -305,6 +306,7 @@ public:
   void applyConfigModifiers();
 
   // Configure Envoy to do TLS to upstream.
+  // 配置Envoy是否对上游使用TLS
   void configureUpstreamTls(bool use_alpn = false, bool http3 = false,
                             absl::optional<envoy::config::core::v3::AlternateProtocolsCacheOptions>
                                 alternate_protocol_cache_config = {});

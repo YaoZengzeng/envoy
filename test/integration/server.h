@@ -417,9 +417,11 @@ using IntegrationTestServerPtr = std::unique_ptr<IntegrationTestServer>;
 
 /**
  * Wrapper for running the real server for the purpose of integration tests.
+ * 对于一个正在运行的real server的封装，用于集成测试
  * This class is an Abstract Base Class and delegates ownership and management
  * of the actual envoy server to a derived class. See the documentation for
  * createAndRunEnvoyServer().
+ * 这个类是一个抽象的基类，它会将对于真正envoy server的所有权和管理权委托给继承类
  */
 class IntegrationTestServer : public Logger::Loggable<Logger::Id::testing>,
                               public ListenerHooks,
@@ -559,6 +561,7 @@ protected:
   // Create the running envoy server. This function will call serverReady() when the virtual
   // functions server(), statStore(), and adminAddress() may be called, but before the server
   // has been started.
+  // 创建running envoy server
   // The subclass is also responsible for tearing down this server in its destructor.
   virtual void createAndRunEnvoyServer(OptionsImpl& options, Event::TimeSystem& time_system,
                                        Network::Address::InstanceConstSharedPtr local_address,
@@ -571,6 +574,9 @@ protected:
   // Will be called by subclass on server thread when the server is ready to be accessed. The
   // server may not have been run yet, but all server access methods (server(), statStore(),
   // adminAddress()) will be available.
+  // 当server已经准备好被访问时，会被server thread之上的subclass调用
+  // server可能还没有运行，但是所有server的acess methods(server(), statStore(), adminAddress())都
+  // 可用了
   void serverReady();
 
 private:

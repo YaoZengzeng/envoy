@@ -1695,10 +1695,12 @@ TEST_P(ProtocolIntegrationTest, MissingStatus) {
     FakeRawConnectionPtr fake_upstream_connection;
     ASSERT_TRUE(fake_upstreams_[0]->waitForRawConnection(fake_upstream_connection));
     ASSERT(fake_upstream_connection != nullptr);
+    // 写入response
     ASSERT_TRUE(fake_upstream_connection->write("HTTP/1.1 OK\r\n", false));
     ASSERT_TRUE(fake_upstream_connection->waitForDisconnect());
   } else if (upstreamProtocol() == Http::CodecType::HTTP2) {
     FakeRawConnectionPtr fake_upstream_connection;
+    // 等待upstream收到一个连接，并且将连接赋值给fake_upstream_connection
     ASSERT_TRUE(fake_upstreams_[0]->waitForRawConnection(fake_upstream_connection));
     Http::Http2::Http2Frame::SettingsFlags settings_flags =
         static_cast<Http::Http2::Http2Frame::SettingsFlags>(0);
@@ -1706,9 +1708,11 @@ TEST_P(ProtocolIntegrationTest, MissingStatus) {
     // Ack settings
     settings_flags = static_cast<Http::Http2::Http2Frame::SettingsFlags>(1); // ack
     Http2Frame ack_frame = Http::Http2::Http2Frame::makeEmptySettingsFrame(settings_flags);
+    // 写入一个空的settings frame
     ASSERT(fake_upstream_connection->write(std::string(setting_frame))); // empty settings
     ASSERT(fake_upstream_connection->write(std::string(ack_frame)));     // ack setting
     Http::Http2::Http2Frame missing_status = Http::Http2::Http2Frame::makeHeadersFrameNoStatus(0);
+    // 写入missing_status的frame
     ASSERT_TRUE(fake_upstream_connection->write(std::string(missing_status)));
     ASSERT_TRUE(fake_upstream_connection->waitForDisconnect());
   } else {

@@ -41,9 +41,12 @@ public:
   void simultaneousRequest(int32_t request1_bytes, int32_t request2_bytes);
 };
 
+// 实例化测试集
 INSTANTIATE_TEST_SUITE_P(IpVersions, MultiplexedIntegrationTest,
                          testing::ValuesIn(HttpProtocolIntegrationTest::getProtocolTestParams(
+                             // downstream为HTTP2和HTTP3
                              {Http::CodecType::HTTP2, Http::CodecType::HTTP3},
+                             // upstream为HTTP1
                              {Http::CodecType::HTTP1})),
                          HttpProtocolIntegrationTest::protocolTestParamsToString);
 
@@ -1731,23 +1734,28 @@ TEST_P(Http2FrameIntegrationTest, SetDetailsTwice) {
   EXPECT_THAT(waitForAccessLog(access_log_name_), HasSubstr("too_many_headers"));
 }
 
+// upstream在GoAway之后写入MaxStreams
 TEST_P(Http2FrameIntegrationTest, UpstreamSettingsMaxStreamsAfterGoAway) {
   beginSession();
   FakeRawConnectionPtr fake_upstream_connection;
 
   const uint32_t client_stream_idx = 1;
   // Start a request request and wait for it to reach the upstream.
+  // 启动一个request并且等待它到达upstream
   sendFrame(Http2Frame::makePostRequest(client_stream_idx, "host", "/path/to/long/url"));
   ASSERT_TRUE(fake_upstreams_[0]->waitForRawConnection(fake_upstream_connection));
+  // 构建空的settings frame
   const Http2Frame settings_frame = Http2Frame::makeEmptySettingsFrame();
   ASSERT_TRUE(fake_upstream_connection->write(std::string(settings_frame)));
   test_server_->waitForGaugeEq("cluster.cluster_0.upstream_rq_active", 1);
 
   // Send RST_STREAM, GOAWAY and SETTINGS(0 max streams)
+  // 发送RST_STREAM, GOAWAY以及SETTINGS(0个max streams)
   const Http2Frame rst_stream =
       Http2Frame::makeResetStreamFrame(client_stream_idx, Http2Frame::ErrorCode::FlowControlError);
   const Http2Frame go_away_frame =
       Http2Frame::makeEmptyGoAwayFrame(12345, Http2Frame::ErrorCode::NoError);
+  // 构建max connections frame
   const Http2Frame settings_max_connections_frame = Http2Frame::makeSettingsFrame(
       Http2Frame::SettingsFlags::None, {{NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS, 0}});
   ;
@@ -1757,6 +1765,7 @@ TEST_P(Http2FrameIntegrationTest, UpstreamSettingsMaxStreamsAfterGoAway) {
   test_server_->waitForCounterGe("cluster.cluster_0.upstream_cx_close_notify", 1);
 
   // Cleanup.
+  // 关闭tcp连接
   tcp_client_->close();
 }
 
