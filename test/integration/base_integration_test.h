@@ -349,6 +349,7 @@ protected:
 
   bool enableHalfClose() { return upstream_config_.enable_half_close_; }
 
+  // 返回fake的Upstream配置
   const FakeUpstreamConfig& upstreamConfig() { return upstream_config_; }
   void setMaxRequestHeadersKb(uint32_t value) { upstream_config_.max_request_headers_kb_ = value; }
   void setMaxRequestHeadersCount(uint32_t value) {

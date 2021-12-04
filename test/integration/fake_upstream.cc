@@ -231,6 +231,7 @@ bool waitForWithDispatcherRun(Event::TestTimeSystem& time_system, absl::Mutex& l
   while (bound.withinBound()) {
     // Wake up every 5ms to run the client dispatcher.
     // 每5ms唤醒一次，用于运行client dispatcher
+    // 当条件为true时，则返回
     if (time_system.waitFor(lock, absl::Condition(&condition), 5ms)) {
       return true;
     }
@@ -458,6 +459,7 @@ AssertionResult FakeConnectionBase::waitForHalfClose(milliseconds timeout) {
 
 void FakeConnectionBase::postToConnectionThread(std::function<void()> cb) {
   ++pending_cbs_;
+  // 分发到对应的thread
   dispatcher_.post([this, cb]() {
     cb();
     --pending_cbs_;

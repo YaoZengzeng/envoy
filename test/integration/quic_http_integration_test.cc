@@ -862,6 +862,7 @@ TEST_P(QuicHttpIntegrationTest, NoInitialStreams) {
   // 现在应该有一个upstream连接，但是没有upstream stream
   ASSERT_TRUE(fake_upstreams_[0]->waitForHttpConnection(*dispatcher_, fake_upstream_connection_));
   ASSERT_FALSE(fake_upstream_connection_->waitForNewStream(*dispatcher_, upstream_request_,
+                                                           // 等待100毫秒
                                                            std::chrono::milliseconds(100)));
 
   // Update the upstream to have 1 stream available. Now Envoy should ship the

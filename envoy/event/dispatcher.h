@@ -66,6 +66,8 @@ public:
   /**
    * Posts a functor to the dispatcher. This is safe cross thread. The functor runs in the context
    * of the dispatcher event loop which may be on a different thread than the caller.
+   * 将一个functor发布到dispatcher，这能安全地跨线程，这个functorA运行在dispatcher的event loop的上下文中
+   * 这可能和调用者位于不同的线程中
    */
   virtual void post(PostCb callback) PURE;
 

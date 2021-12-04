@@ -10,6 +10,7 @@ namespace Event {
 
 /**
  * Callback wrapper that allows direct scheduling of callbacks in the event loop.
+ * Callback wrapper，运行在event loop直接调度callbacks
  */
 class SchedulableCallback {
 public:
@@ -18,6 +19,7 @@ public:
   /**
    * Schedule the callback so it runs in the current iteration of the event loop after all events
    * scheduled in the current event loop have had a chance to execute.
+   * 调度callback，因此它在event loop的当前迭代运行，在所有调度到当前的event loop的events有机会运行之后
    */
   virtual void scheduleCallbackCurrentIteration() PURE;
 
