@@ -1758,10 +1758,10 @@ TEST_P(Http2FrameIntegrationTest, UpstreamSettingsMaxStreamsAfterGoAway) {
   // 构建max connections frame
   const Http2Frame settings_max_connections_frame = Http2Frame::makeSettingsFrame(
       Http2Frame::SettingsFlags::None, {{NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS, 0}});
-  ;
   ASSERT_TRUE(fake_upstream_connection->write(std::string(rst_stream) + std::string(go_away_frame) +
                                               std::string(settings_max_connections_frame)));
 
+  // 确保upstream连接已经被close了
   test_server_->waitForCounterGe("cluster.cluster_0.upstream_cx_close_notify", 1);
 
   // Cleanup.

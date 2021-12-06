@@ -244,11 +244,13 @@ void MultiplexedUpstreamIntegrationTest::manySimultaneousRequests(uint32_t reque
   std::vector<Http::RequestEncoder*> encoders;
   std::vector<IntegrationStreamDecoderPtr> responses;
   std::vector<int> response_bytes;
+  // 将upstream自动回复设置为true
   autonomous_upstream_ = true;
   initialize();
 
   codec_client_ = makeHttpConnection(lookupPort("http"));
   for (uint32_t i = 0; i < num_requests; ++i) {
+    // 随机选择response的负载大小
     response_bytes.push_back(rand.random() % (max_response_bytes));
     auto headers = Http::TestRequestHeaderMapImpl{
         {":method", "POST"},
@@ -275,6 +277,7 @@ void MultiplexedUpstreamIntegrationTest::manySimultaneousRequests(uint32_t reque
       EXPECT_EQ(response_bytes[i], responses[i]->body().length());
     } else {
       // Upstream stream reset.
+      // Upstream stream会重置
       EXPECT_EQ("503", responses[i]->headers().getStatusValue());
     }
   }
@@ -316,6 +319,7 @@ TEST_P(MultiplexedUpstreamIntegrationTest, ManySimultaneousRequestsLaxUpstreamLi
   mergeOptions(options);
 
   if (upstreamProtocol() == Http::CodecType::HTTP3) {
+    // 如果upstream protocol为HTTP3
     config_helper_.addConfigModifier(
         [&](envoy::config::bootstrap::v3::Bootstrap& bootstrap) -> void {
           RELEASE_ASSERT(bootstrap.mutable_static_resources()->clusters_size() >= 1, "");
@@ -323,9 +327,11 @@ TEST_P(MultiplexedUpstreamIntegrationTest, ManySimultaneousRequestsLaxUpstreamLi
           protocol_options.mutable_explicit_http_config()
               ->mutable_http3_protocol_options()
               ->mutable_quic_protocol_options()
+              // 修改max concurrent streams
               ->mutable_max_concurrent_streams()
               ->set_value(10000);
           ConfigHelper::setProtocolOptions(
+              // 将protocol options设置到第一个cluster
               *bootstrap.mutable_static_resources()->mutable_clusters(0), protocol_options);
         });
   }
@@ -596,6 +602,7 @@ typed_config:
 TEST_P(MultiplexedUpstreamIntegrationTest, MultipleRequestsLowStreamLimit) {
   autonomous_upstream_ = true;
   envoy::config::core::v3::Http2ProtocolOptions config;
+  // 将max_concurrent_streams设置为1
   config.mutable_max_concurrent_streams()->set_value(1);
   mergeOptions(config);
 
@@ -604,20 +611,26 @@ TEST_P(MultiplexedUpstreamIntegrationTest, MultipleRequestsLowStreamLimit) {
 
   // Start sending the request, but ensure no end stream will be sent, so the
   // stream will stay in use.
+  // 启动发送请求，但是确保不会有end stream被发送，因此stream会保持使用
   auto response = codec_client_->makeHeaderOnlyRequest(
       Http::TestRequestHeaderMapImpl{{":method", "POST"},
                                      {":path", "/test/long/url"},
                                      {":scheme", "http"},
                                      {":authority", "host"},
+                                     // 确保stream不会结束
                                      {AutonomousStream::NO_END_STREAM, ""}});
   // Wait until the response is sent to ensure the SETTINGS frame has been read
   // by Envoy.
+  // 等待，直到response被发送确保SETTINGS frame已经被Envoy读取
   response->waitForHeaders();
 
   // Now send a second request and make sure it is processed. Previously it
   // would be queued on the original connection, as Envoy would ignore the
   // peer's SETTINGS frame and nghttp2 would then queue it, but now it should
   // result in a second connection and an immediate response.
+  // 现在发送第二个请求并且确保它被处理，之前它会在original connection中排队
+  // 因为Envoy会忽略来自peer的SETTIGNS frame并且nghttp2会让他排队，但是现在，他应该导致
+  // 第二个连接以及一个immediate response
   FakeStreamPtr upstream_request2;
   auto response2 = codec_client_->makeHeaderOnlyRequest(default_request_headers_);
   ASSERT_TRUE(response2->waitForEndStream());
@@ -629,24 +642,31 @@ TEST_P(MultiplexedUpstreamIntegrationTest, UpstreamGoaway) {
   codec_client_ = makeHttpConnection(lookupPort("http"));
 
   // Kick off the initial request and make sure it's received upstream.
+  // 启动初始请求并且确保它在upstream被收到
   auto response = codec_client_->makeHeaderOnlyRequest(default_request_headers_);
   waitForNextUpstreamRequest();
 
   // Send a goaway from upstream.
+  // 从upstream发送一个goaway
   fake_upstream_connection_->encodeGoAway();
   test_server_->waitForCounterGe("cluster.cluster_0.upstream_cx_close_notify", 1);
 
   // A new request should result in a new connection
+  // 一个新的请求应该导致一个新的连接
   auto response2 = codec_client_->makeHeaderOnlyRequest(default_request_headers_);
   FakeHttpConnectionPtr fake_upstream_connection2;
   FakeStreamPtr upstream_request2;
   ASSERT_TRUE(fake_upstreams_[0]->waitForHttpConnection(*dispatcher_, fake_upstream_connection2));
+  // 在新的connection中等待stream
   ASSERT_TRUE(fake_upstream_connection2->waitForNewStream(*dispatcher_, upstream_request2));
 
   // Clean up
+  // 关闭第二个连接
   ASSERT_TRUE(fake_upstream_connection2->close());
   ASSERT_TRUE(fake_upstream_connection2->waitForDisconnect());
+  // 重置fake_upstream_connection2
   fake_upstream_connection2.reset();
+  // 清理upstream和downstream
   cleanupUpstreamAndDownstream();
 }
 

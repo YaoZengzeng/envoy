@@ -9,6 +9,8 @@ class AutonomousUpstream;
 // A stream which automatically responds when the downstream request is
 // completely read. By default the response is 200: OK with 10 bytes of
 // payload. This behavior can be overridden with custom request headers defined below.
+// 一个会在donwstream请求完整读取之后自动回复的stream，more的response是200: OK，有着10个字节
+// 的负载，这个行为刻意用定义如下的自定义request headers定义
 class AutonomousStream : public FakeStream {
 public:
   // The number of response bytes to send. Payload is randomized.
@@ -20,12 +22,15 @@ public:
   static const char EXPECT_REQUEST_SIZE_BYTES[];
   // If set, the stream will reset when the request is complete, rather than
   // sending a response.
+  // 如果设置的话，stream会重置在请求完成之后，而不是发送一个response
   static const char RESET_AFTER_REQUEST[];
   // Prevents upstream from sending trailers.
   static const char NO_TRAILERS[];
   // Prevents upstream from finishing response.
+  // 防止upstream结束response
   static const char NO_END_STREAM[];
   // Closes the underlying connection after a given response is sent.
+  // 在给定的response被发送之后，关闭底层连接
   static const char CLOSE_AFTER_RESPONSE[];
 
   AutonomousStream(FakeHttpConnection& parent, Http::ResponseEncoder& encoder,

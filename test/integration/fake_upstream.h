@@ -460,6 +460,7 @@ public:
   void onGoAway(Http::GoAwayErrorCode code) override;
 
   // Should only be called for HTTP2 or above, sends a GOAWAY frame with NO_ERROR.
+  // 只应该在HTTP2及以上被调用，发送一个GOAWAY frame并且设置NO_ERROR
   void encodeGoAway();
 
   // Should only be called for HTTP2 or above, sends a GOAWAY frame with ENHANCE_YOUR_CALM.
@@ -770,6 +771,7 @@ private:
       Network::UdpListenerWorkerRouterImpl listener_worker_router_;
     };
 
+    // 构建FakeListener
     FakeListener(FakeUpstream& parent, bool is_quic = false)
         : parent_(parent), name_("fake_upstream"), init_manager_(nullptr) {
       if (is_quic) {
@@ -783,6 +785,7 @@ private:
         ASSERT(false, "Running a test that requires QUIC without compiling QUIC");
 #endif
       } else {
+        // 初始化udp_listener_config_的listener_factory_
         udp_listener_config_.listener_factory_ =
             std::make_unique<Server::ActiveRawUdpListenerFactory>(1);
       }

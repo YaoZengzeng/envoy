@@ -240,6 +240,7 @@ bool waitForWithDispatcherRun(Event::TestTimeSystem& time_system, absl::Mutex& l
     // 运行client dispatcher，因为我们可能需要处理window udpates
     client_dispatcher.run(Event::Dispatcher::RunType::NonBlock);
   }
+  // 在超时时间内没有完成，则返回false
   return false;
 }
 } // namespace
@@ -346,6 +347,7 @@ FakeHttpConnection::FakeHttpConnection(
   } else if (type == Http::CodecType::HTTP2) {
     envoy::config::core::v3::Http2ProtocolOptions http2_options = fake_upstream.http2Options();
     Http::Http2::CodecStats& stats = fake_upstream.http2CodecStats();
+    // 从upstream获取http2的option，再构建出一个HTTP2::ServerConnectionImpl
     codec_ = std::make_unique<Http::Http2::ServerConnectionImpl>(
         shared_connection_.connection(), *this, stats, random_, http2_options,
         max_request_headers_kb, max_request_headers_count, headers_with_underscores_action);
@@ -398,6 +400,7 @@ void FakeHttpConnection::onGoAway(Http::GoAwayErrorCode code) {
 void FakeHttpConnection::encodeGoAway() {
   ASSERT(type_ >= Http::CodecType::HTTP2);
 
+  // 发送到的对应的connection thread
   postToConnectionThread([this]() { codec_->goAway(); });
 }
 
@@ -412,7 +415,7 @@ void FakeHttpConnection::updateConcurrentStreams(uint64_t max_streams) {
     // 设置max streams
     quic::test::QuicSessionPeer::SetMaxOpenIncomingBidirectionalStreams(&codec->quicServerSession(),
                                                                         max_streams);
-    // 发送max streams
+    // 获取对应的quic server session发送max streams
     codec->quicServerSession().SendMaxStreams(1, false);
   });
 #else
@@ -433,6 +436,7 @@ void FakeHttpConnection::encodeProtocolError() {
 }
 
 AssertionResult FakeConnectionBase::waitForDisconnect(milliseconds timeout) {
+  // FakeConnectionBase等待连接关闭
   ENVOY_LOG(trace, "FakeConnectionBase waiting for disconnect");
   absl::MutexLock lock(&lock_);
   const auto reached = [this]() ABSL_EXCLUSIVE_LOCKS_REQUIRED(lock_) {
@@ -540,6 +544,7 @@ FakeUpstream::FakeUpstream(Network::TransportSocketFactoryPtr&& transport_socket
       socket_(Network::SocketSharedPtr(listen_socket.release())),
       socket_factory_(std::make_unique<FakeListenSocketFactory>(socket_)),
       api_(Api::createApiForTest(stats_store_)), time_system_(config.time_system_),
+      // 构建它自己的dispatcher
       dispatcher_(api_->allocateDispatcher("fake_upstream")),
       // 构建ConnectionHandlerImpl
       handler_(new Server::ConnectionHandlerImpl(*dispatcher_, 0)), config_(config),
@@ -606,8 +611,10 @@ void FakeUpstream::createUdpListenerFilterChain(Network::UdpListenerFilterManage
 
 void FakeUpstream::threadRoutine() {
   socket_factory_->doFinalPreWorkerInit();
+  // 在handler_中增加listener
   handler_->addListener(absl::nullopt, listener_);
   server_initialized_.setReady();
+  // 运行dispatcher
   dispatcher_->run(Event::Dispatcher::RunType::Block);
   handler_.reset();
   {
@@ -618,6 +625,7 @@ void FakeUpstream::threadRoutine() {
   }
 }
 
+// 等待一个http connection
 AssertionResult FakeUpstream::waitForHttpConnection(Event::Dispatcher& client_dispatcher,
                                                     FakeHttpConnectionPtr& connection,
                                                     milliseconds timeout) {
@@ -656,6 +664,7 @@ AssertionResult FakeUpstream::waitForHttpConnection(Event::Dispatcher& client_di
   }
   return runOnDispatcherThreadAndWait([&]() {
     absl::MutexLock lock(&lock_);
+    // 构建FakeHttpConnection
     connection = std::make_unique<FakeHttpConnection>(
         *this, consumeConnection(), http_type_, time_system_, config_.max_request_headers_kb_,
         config_.max_request_headers_count_, config_.headers_with_underscores_action_);
@@ -710,6 +719,7 @@ AssertionResult FakeUpstream::waitForRawConnection(FakeRawConnectionPtr& connect
     };
 
     ENVOY_LOG(debug, "waiting for raw connection");
+    // 等待raw connection
     if (!time_system_.waitFor(lock_, absl::Condition(&reached), timeout)) {
       return AssertionFailure() << "Timed out waiting for raw connection";
     }
@@ -720,6 +730,7 @@ AssertionResult FakeUpstream::waitForRawConnection(FakeRawConnectionPtr& connect
     connection = makeRawConnection(consumeConnection(), timeSystem());
     connection->initialize();
     // Skip enableHalfClose if the connection is already disconnected.
+    // 跳过enableHalfClose，如果connection已经disconnected
     if (connection->connected()) {
       connection->connection().enableHalfClose(enable_half_close_);
     }
@@ -729,6 +740,7 @@ AssertionResult FakeUpstream::waitForRawConnection(FakeRawConnectionPtr& connect
 
 SharedConnectionWrapper& FakeUpstream::consumeConnection() {
   ASSERT(!new_connections_.empty());
+  // 获取新的connections中最前面的一个connection
   auto* const connection_wrapper = new_connections_.front().get();
   // Skip the thread safety check if the network connection has already been freed since there's no
   // alternate way to get access to the dispatcher.
@@ -808,6 +820,7 @@ testing::AssertionResult FakeUpstream::rawWriteConnection(uint32_t index, const 
 
 void FakeUpstream::FakeListenSocketFactory::doFinalPreWorkerInit() {
   if (socket_->socketType() == Network::Socket::Type::Stream) {
+    // 对于STREAM类型的socket，直接进行监听
     ASSERT_EQ(0, socket_->ioHandle().listen(ENVOY_TCP_BACKLOG_SIZE).return_value_);
   } else {
     ASSERT(socket_->socketType() == Network::Socket::Type::Datagram);

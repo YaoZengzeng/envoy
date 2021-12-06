@@ -26,6 +26,7 @@ class ActiveInternalListener;
 /**
  * Server side connection handler. This is used both by workers as well as the
  * main thread for non-threaded listeners.
+ * Server端的connection handler，它同时用于workers以及main thread，对于non-threaded listeners
  */
 class ConnectionHandlerImpl : public Network::TcpConnectionHandler,
                               public Network::UdpConnectionHandler,

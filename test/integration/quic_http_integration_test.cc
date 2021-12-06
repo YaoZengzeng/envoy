@@ -211,6 +211,7 @@ public:
   }
 
   // Create Http3 codec client with the option not to wait for 1-RTT key establishment.
+  // 创建Http3的codec client，并且设置option，不等待1-RTT的key establishment
   IntegrationCodecClientPtr makeRawHttp3Connection(
       Network::ClientConnectionPtr&& conn,
       absl::optional<envoy::config::core::v3::Http2ProtocolOptions> http2_options,
@@ -875,7 +876,9 @@ TEST_P(QuicHttpIntegrationTest, NoInitialStreams) {
   // Make sure the standard request/response pipeline works as expected.
   // 确保标准的request/response pipeline按照预期工作
   upstream_request_->encodeHeaders(default_response_headers_, true);
+  // 等待stream结束
   ASSERT_TRUE(response->waitForEndStream());
+  // 确定response已经完成
   EXPECT_TRUE(response->complete());
   EXPECT_EQ("200", response->headers().getStatusValue());
 }

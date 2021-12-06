@@ -24,6 +24,7 @@ public:
 
   /**
    * Wait for a counter to >= a given value.
+   * 期望一个counter大于等于给定值
    * @param name counter name.
    * @param value target value.
    * @param timeout amount of time to wait before asserting false, or 0 for no timeout.

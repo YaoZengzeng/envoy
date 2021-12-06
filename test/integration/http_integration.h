@@ -180,6 +180,7 @@ protected:
                                 FakeHttpConnectionPtr& fake_upstream_connection);
 
   // Close |codec_client_| and |fake_upstream_connection_| cleanly.
+  // 干净地关闭|codec_client_|和|fake_upstream_connection_|
   void cleanupUpstreamAndDownstream();
 
   // Verifies the response_headers contains the expected_headers, and response body matches given
@@ -280,6 +281,7 @@ protected:
   // scope.
   std::unique_ptr<Http::PersistentQuicInfo> quic_connection_persistent_info_;
   // The client making requests to Envoy.
+  // 创建请求给Envoy的客户端
   IntegrationCodecClientPtr codec_client_;
   // A placeholder for the first upstream connection.
   // 对于第一个upstream连接的占位符

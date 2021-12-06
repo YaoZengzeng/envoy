@@ -28,6 +28,7 @@ template <typename Flag, typename... Flags> constexpr uint8_t orFlags(Flag first
 }
 
 // Rudimentary facility for building and parsing of HTTP2 frames for unit tests
+// 基本设施用于构建以及解析HTTP2 frames用于单元测试
 class Http2Frame {
   using DataContainer = std::vector<uint8_t>;
 

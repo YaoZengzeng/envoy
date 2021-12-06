@@ -20,6 +20,7 @@
 namespace Envoy {
 /**
  * Stream decoder wrapper used during integration testing.
+ * 在集成测试中使用的Stream decoder封装
  */
 class IntegrationStreamDecoder : public Http::ResponseDecoder, public Http::StreamCallbacks {
 public:

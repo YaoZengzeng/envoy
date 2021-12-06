@@ -134,6 +134,7 @@ ProdNghttp2SessionFactory::create(const nghttp2_session_callbacks* callbacks,
 
 void ProdNghttp2SessionFactory::init(ConnectionImpl* connection,
                                      const envoy::config::core::v3::Http2ProtocolOptions& options) {
+  // session初始化的时候设置Settings
   connection->sendSettings(options, true);
 }
 
@@ -716,6 +717,7 @@ ConnectionImpl::ConnectionImpl(Network::Connection& connection, CodecStats& stat
                                Random::RandomGenerator& random_generator,
                                const envoy::config::core::v3::Http2ProtocolOptions& http2_options,
                                const uint32_t max_headers_kb, const uint32_t max_headers_count)
+      // 是否使用http new codec wrapper，默认为false
     : use_new_codec_wrapper_(
           Runtime::runtimeFeatureEnabled("envoy.reloadable_features.http2_new_codec_wrapper")),
       http2_callbacks_(use_new_codec_wrapper_), stats_(stats), connection_(connection),
@@ -823,12 +825,14 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
   // Make sure that dispatching_ is set to false after dispatching, even when
   // ConnectionImpl::dispatch returns early or throws an exception (consider removing if there is a
   // single return after exception removal (#10878)).
+  // 确保在分发之后，dispatching_设置为false，即使ConnectionImpl::dispatch提前返回或者抛出异常
   Cleanup cleanup([this]() {
     dispatching_ = false;
     current_slice_ = nullptr;
     current_stream_id_.reset();
   });
   last_received_data_time_ = connection_.dispatcher().timeSource().monotonicTime();
+  // 遍历data slices
   for (const Buffer::RawSlice& slice : data.getRawSlices()) {
     current_slice_ = &slice;
     dispatching_ = true;
@@ -836,6 +840,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
     if (use_new_codec_wrapper_) {
       rc = adapter_->ProcessBytes(absl::string_view(static_cast<char*>(slice.mem_), slice.len_));
     } else {
+      // 调用nghttp2来对slice进行处理
       rc = nghttp2_session_mem_recv(session_, static_cast<const uint8_t*>(slice.mem_), slice.len_);
     }
     if (!nghttp2_callback_status_.ok()) {
@@ -845,6 +850,9 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
     // internal mechanisms. Most flood protection is done by Envoy's codec and this error
     // should never be returned. However it is handled here in case nghttp2 has some flood
     // protections that Envoy's codec does not have.
+    // 这个错误是在nghttp2库通过它的内部机制检测到一个frame flood的时候返回
+    // 大多数的flood protection由Envoy的codec完成并且这个错误不应该返回，但是为了防止存在nghttp2
+    // 处理但是Envoy的codec没处理的flood protection，
     if (rc == NGHTTP2_ERR_FLOODED) {
       return bufferFloodError(
           "Flooding was detected in this HTTP/2 session, and it must be closed");
@@ -1482,12 +1490,14 @@ void ConnectionImpl::sendSettingsHelperOld(
     if (it != settings.end()) {
       return false;
     }
+    // 将entry插入settings
     settings.push_back(entry);
     return true;
   };
 
   // Universally disable receiving push promise frames as we don't currently support
   // them. nghttp2 will fail the connection if the other side still sends them.
+  // 全局禁止接收push promise frames，因为我们当前不支持它，nghttp2会让连接fail，如果另一端还是发送它们
   // TODO(mattklein123): Remove this when we correctly proxy push promise.
   // NOTE: This is a special case with respect to custom parameter overrides in that server push is
   // not supported and therefore not end user configurable.
@@ -1506,10 +1516,12 @@ void ConnectionImpl::sendSettingsHelperOld(
   }
 
   // Insert named parameters.
+  // 插入有名字的参数
   settings.insert(
       settings.end(),
       {{NGHTTP2_SETTINGS_HEADER_TABLE_SIZE, http2_options.hpack_table_size().value()},
        {NGHTTP2_SETTINGS_ENABLE_CONNECT_PROTOCOL, http2_options.allow_connect()},
+       // 设置max concurrent streams
        {NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS, http2_options.max_concurrent_streams().value()},
        {NGHTTP2_SETTINGS_INITIAL_WINDOW_SIZE, http2_options.initial_stream_window_size().value()}});
   if (!settings.empty()) {
@@ -1527,12 +1539,14 @@ void ConnectionImpl::sendSettings(
   if (use_new_codec_wrapper_) {
     sendSettingsHelper(http2_options, disable_push);
   } else {
+    // 发送Settings
     sendSettingsHelperOld(http2_options, disable_push);
   }
 
   const uint32_t initial_connection_window_size =
       http2_options.initial_connection_window_size().value();
   // Increase connection window size up to our default size.
+  // 增加connection window size到我们的默认size
   if (initial_connection_window_size != NGHTTP2_INITIAL_CONNECTION_WINDOW_SIZE) {
     ENVOY_CONN_LOG(debug, "updating connection-level initial window size to {}", connection_,
                    initial_connection_window_size);
@@ -1540,6 +1554,7 @@ void ConnectionImpl::sendSettings(
       adapter_->SubmitWindowUpdate(0, initial_connection_window_size -
                                           NGHTTP2_INITIAL_CONNECTION_WINDOW_SIZE);
     } else {
+      // 发送window update
       int rc = nghttp2_submit_window_update(session_, NGHTTP2_FLAG_NONE, 0,
                                             initial_connection_window_size -
                                                 NGHTTP2_INITIAL_CONNECTION_WINDOW_SIZE);
@@ -1739,8 +1754,10 @@ ConnectionImpl::ClientHttp2Options::ClientHttp2Options(
     : Http2Options(http2_options) {
   // Temporarily disable initial max streams limit/protection, since we might want to create
   // more than 100 streams before receiving the HTTP/2 SETTINGS frame from the server.
+  // 暂时禁止初始的max stream的限制/保护，因为我们可能在接收到server的HTTP/2之前就创建超过100个streams
   //
   // TODO(PiotrSikora): remove this once multiple upstream connections or queuing are implemented.
+  // 设置默认的concurrent streams为100
   nghttp2_option_set_peer_max_concurrent_streams(
       options_, ::Envoy::Http2::Utility::OptionsLimits::DEFAULT_MAX_CONCURRENT_STREAMS);
 }
@@ -1966,6 +1983,7 @@ ServerConnectionImpl::ServerConnectionImpl(
     const uint32_t max_request_headers_kb, const uint32_t max_request_headers_count,
     envoy::config::core::v3::HttpProtocolOptions::HeadersWithUnderscoresAction
         headers_with_underscores_action)
+      // 创建底层的HTTP Connection
     : ConnectionImpl(connection, stats, random_generator, http2_options, max_request_headers_kb,
                      max_request_headers_count),
       callbacks_(callbacks), headers_with_underscores_action_(headers_with_underscores_action) {
@@ -1974,11 +1992,14 @@ ServerConnectionImpl::ServerConnectionImpl(
   if (use_new_codec_wrapper_) {
     visitor_ = std::make_unique<http2::adapter::CallbackVisitor>(
         http2::adapter::Perspective::kServer, *http2_callbacks_.callbacks(), base());
+    // 构建NgHttp2Adapter
     adapter_ = http2::adapter::NgHttp2Adapter::CreateServerAdapter(*visitor_, h2_options.options());
   } else {
+    // 设置session server options
     nghttp2_session_server_new2(&session_, http2_callbacks_.callbacks(), base(),
                                 h2_options.options());
   }
+  // 设置settings
   sendSettings(http2_options, false);
   allow_metadata_ = http2_options.allow_metadata();
 }
@@ -2046,6 +2067,7 @@ Status ServerConnectionImpl::trackInboundFrames(const nghttp2_frame_hd* hd,
 
 Http::Status ServerConnectionImpl::dispatch(Buffer::Instance& data) {
   // Make sure downstream outbound queue was not flooded by the upstream frames.
+  // 确保downstream的outbound queue不会被upstream frames冲垮
   RETURN_IF_ERROR(protocol_constraints_.checkOutboundFrameLimits());
   return ConnectionImpl::dispatch(data);
 }

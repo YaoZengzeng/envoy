@@ -146,6 +146,7 @@ TransportSocketFactoryPtr createRawBufferSocketFactory();
 /**
  * Implementation of Network::FilterChain with empty filter chain, but pluggable transport socket
  * factory.
+ * Network::FilterChain的实现，有着空的filter chain，但是还有一个可插拔的transport socket factory
  */
 class EmptyFilterChain : public FilterChain {
 public:

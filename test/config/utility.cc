@@ -820,6 +820,7 @@ void ConfigHelper::addRuntimeOverride(const std::string& key, const std::string&
 
 void ConfigHelper::setProtocolOptions(envoy::config::cluster::v3::Cluster& cluster,
                                       HttpProtocolOptions& protocol_options) {
+  // 设置cluster中的protocol option
   if (cluster.typed_extension_protocol_options().contains(
           "envoy.extensions.upstreams.http.v3.HttpProtocolOptions")) {
     HttpProtocolOptions old_options = MessageUtil::anyConvert<ConfigHelper::HttpProtocolOptions>(

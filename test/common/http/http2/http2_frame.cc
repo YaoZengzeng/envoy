@@ -126,6 +126,7 @@ Http2Frame Http2Frame::makePingFrame(absl::string_view data) {
 }
 
 Http2Frame Http2Frame::makeEmptySettingsFrame(SettingsFlags flags) {
+  // 构建Settings Frame
   return makeSettingsFrame(flags, {});
 }
 
@@ -358,7 +359,9 @@ Http2Frame Http2Frame::makeRequest(uint32_t stream_index, absl::string_view host
 
 Http2Frame Http2Frame::makePostRequest(uint32_t stream_index, absl::string_view host,
                                        absl::string_view path) {
+  // 构建HTTP2 frame
   Http2Frame frame;
+  // 填充内容
   frame.buildHeader(Type::Headers, 0, orFlags(HeadersFlags::EndHeaders),
                     makeNetworkOrderStreamId(stream_index));
   frame.appendStaticHeader(StaticHeaderIndex::MethodPost);

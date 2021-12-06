@@ -255,6 +255,7 @@ Network::ClientConnectionPtr HttpIntegrationTest::makeClientConnectionWithOption
 }
 
 IntegrationCodecClientPtr HttpIntegrationTest::makeHttpConnection(uint32_t port) {
+  // 构建client连接并且传入给makeHttpConnection
   return makeHttpConnection(makeClientConnection(port));
 }
 
@@ -301,6 +302,7 @@ IntegrationCodecClientPtr HttpIntegrationTest::makeRawHttpConnection(
 
 IntegrationCodecClientPtr
 HttpIntegrationTest::makeHttpConnection(Network::ClientConnectionPtr&& conn) {
+  // 构建raw http connection
   auto codec = makeRawHttpConnection(std::move(conn), absl::nullopt);
   EXPECT_TRUE(codec->connected()) << codec->connection()->transportFailureReason();
   return codec;
@@ -440,6 +442,8 @@ void HttpIntegrationTest::cleanupUpstreamAndDownstream() {
   // closing the client may result in a FIN being sent upstream, and FakeConnectionBase::close
   // will interpret that as an unexpected disconnect. The codec client is not
   // subject to the same failure mode.
+  // 首先关闭upstream connection，如果有一个outstanding request，关闭client可能导致一个FIN被发送到upstream
+  // 以及FakeConnectionBase::close会被解析为一个unexpected disconnect，codec client不受相同故障模式的约束
   if (fake_upstream_connection_) {
     AssertionResult result = fake_upstream_connection_->close();
     RELEASE_ASSERT(result, result.message());
@@ -517,15 +521,18 @@ HttpIntegrationTest::waitForNextUpstreamRequest(const std::vector<uint64_t>& ups
                                                 std::chrono::milliseconds connection_wait_timeout) {
   absl::optional<uint64_t> upstream_with_request;
   // If there is no upstream connection, wait for it to be established.
+  // 如果没有upstream connection，等待它建立
   if (!fake_upstream_connection_) {
     upstream_with_request = waitForNextUpstreamConnection(upstream_indices, connection_wait_timeout,
                                                           fake_upstream_connection_);
   }
   // Wait for the next stream on the upstream connection.
+  // 等待upstream connection的下一个stream
   AssertionResult result =
       fake_upstream_connection_->waitForNewStream(*dispatcher_, upstream_request_);
   RELEASE_ASSERT(result, result.message());
   // Wait for the stream to be completely received.
+  // 等待stream完全被接收
   result = upstream_request_->waitForEndStream(*dispatcher_);
   RELEASE_ASSERT(result, result.message());
 
@@ -1547,7 +1554,7 @@ void Http2RawFrameIntegrationTest::startHttp2Session() {
 }
 
 void Http2RawFrameIntegrationTest::beginSession() {
-  // 将downstream和upstream都设置为HTTP2
+  // 将envoy的downstream和upstream都设置为HTTP2
   setDownstreamProtocol(Http::CodecType::HTTP2);
   setUpstreamProtocol(Http::CodecType::HTTP2);
   // set lower outbound frame limits to make tests run faster

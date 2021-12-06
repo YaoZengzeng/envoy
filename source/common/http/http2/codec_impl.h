@@ -126,6 +126,7 @@ public:
 
 /**
  * Base class for HTTP/2 client and server codecs.
+ * HTTP/2的client和server的编解码器的基类
  */
 class ConnectionImpl : public virtual Connection,
                        protected Logger::Loggable<Logger::Id::http2>,
@@ -190,6 +191,7 @@ protected:
 
   /**
    * Wrapper for static nghttp2 session options.
+   * 对于静态的nghttp2 session options的封装
    */
   class Http2Options {
   public:
@@ -656,6 +658,7 @@ private:
 
 /**
  * HTTP/2 server connection codec.
+ * HTTP/2服务端连接的编解码器的实现
  */
 class ServerConnectionImpl : public ServerConnection, public ConnectionImpl {
 public:
@@ -685,6 +688,7 @@ private:
   // ClientConnectionImpl::checkProtocolConstraintsStatus method). The dispatch method on the
   // ServerConnectionImpl objects is called only when processing data from the downstream client in
   // the ConnectionManagerImpl::onData method.
+  // 覆盖dispatch方法的原因是只有在处理来自downstream client的数据的时候才做flood mitigation
   Http::Status dispatch(Buffer::Instance& data) override;
 
   ServerConnectionCallbacks& callbacks_;

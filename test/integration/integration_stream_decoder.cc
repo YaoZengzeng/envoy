@@ -34,6 +34,7 @@ void IntegrationStreamDecoder::waitFor1xxHeaders() {
 void IntegrationStreamDecoder::waitForHeaders() {
   if (!headers_.get()) {
     waiting_for_headers_ = true;
+    // 运行dispatcher_等待
     dispatcher_.run(Event::Dispatcher::RunType::Block);
   }
 }
@@ -58,10 +59,12 @@ AssertionResult IntegrationStreamDecoder::waitForEndStream(std::chrono::millisec
     timer->enableTimer(timeout);
     waiting_for_end_stream_ = true;
     dispatcher_.run(Event::Dispatcher::RunType::Block);
+    // saw_end_strem_应该被设置为true
     if (!saw_end_stream_) {
       // HTTP/1.1 may end stream by disconnecting.
       ENVOY_LOG_MISC(warn, "No explicit end stream detected.");
     }
+    // 时间不该超时
     if (timer_fired) {
       return AssertionFailure() << "Timed out waiting for end stream\n";
     }
