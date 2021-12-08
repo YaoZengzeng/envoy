@@ -46,6 +46,7 @@ FakeStream::FakeStream(FakeHttpConnection& parent, Http::ResponseEncoder& encode
 void FakeStream::decodeHeaders(Http::RequestHeaderMapPtr&& headers, bool end_stream) {
   absl::MutexLock lock(&lock_);
   headers_ = std::move(headers);
+  // 调用fake stream，进行decode header
   setEndStream(end_stream);
 }
 
@@ -275,6 +276,7 @@ AssertionResult FakeStream::waitForEndStream(Event::Dispatcher& client_dispatche
   absl::MutexLock lock(&lock_);
   if (!waitForWithDispatcherRun(
           time_system_, lock_,
+          // 等待end_stream_为true
           [this]() ABSL_EXCLUSIVE_LOCKS_REQUIRED(lock_) { return end_stream_; }, client_dispatcher,
           timeout)) {
     return AssertionFailure() << "Timed out waiting for end of stream.";
@@ -345,6 +347,7 @@ FakeHttpConnection::FakeHttpConnection(
         shared_connection_.connection(), stats, *this, http1_settings, max_request_headers_kb,
         max_request_headers_count, headers_with_underscores_action);
   } else if (type == Http::CodecType::HTTP2) {
+    // 调用FakeUpstream，获取http2 options
     envoy::config::core::v3::Http2ProtocolOptions http2_options = fake_upstream.http2Options();
     Http::Http2::CodecStats& stats = fake_upstream.http2CodecStats();
     // 从upstream获取http2的option，再构建出一个HTTP2::ServerConnectionImpl
@@ -363,6 +366,7 @@ FakeHttpConnection::FakeHttpConnection(
     ASSERT(false, "running a QUIC integration test without compiling QUIC");
 #endif
   }
+  // 在connection中增加一个read filter
   shared_connection_.connection().addReadFilter(
       Network::ReadFilterSharedPtr{new ReadFilter(*this)});
 }
@@ -386,6 +390,7 @@ AssertionResult FakeConnectionBase::readDisable(bool disable, std::chrono::milli
 
 Http::RequestDecoder& FakeHttpConnection::newStream(Http::ResponseEncoder& encoder, bool) {
   absl::MutexLock lock(&lock_);
+  // 调用它的newStream函数
   new_streams_.emplace_back(new FakeStream(*this, encoder, time_system_));
   return *new_streams_.back();
 }
@@ -542,16 +547,18 @@ FakeUpstream::FakeUpstream(Network::TransportSocketFactoryPtr&& transport_socket
     : http_type_(config.upstream_protocol_), http2_options_(config.http2_options_),
       http3_options_(config.http3_options_), quic_options_(config.quic_options_),
       socket_(Network::SocketSharedPtr(listen_socket.release())),
+      // 构建listener socket factory
       socket_factory_(std::make_unique<FakeListenSocketFactory>(socket_)),
       api_(Api::createApiForTest(stats_store_)), time_system_(config.time_system_),
       // 构建它自己的dispatcher
       dispatcher_(api_->allocateDispatcher("fake_upstream")),
       // 构建ConnectionHandlerImpl
       handler_(new Server::ConnectionHandlerImpl(*dispatcher_, 0)), config_(config),
+      // 将read_disable_on_new_connection_设置为true
       read_disable_on_new_connection_(true), enable_half_close_(config.enable_half_close_),
       // 构建listener
       listener_(*this, http_type_ == Http::CodecType::HTTP3),
-      // 构建filter chain
+      // 构建空的filter chain
       filter_chain_(Network::Test::createEmptyFilterChain(std::move(transport_socket_factory))),
       stats_scope_(stats_store_.createScope("test_server_scope")) {
   // 启动fake server
@@ -584,15 +591,19 @@ bool FakeUpstream::createNetworkFilterChain(Network::Connection& connection,
     // Disable early close detection to avoid closing the network connection before full
     // initialization is complete.
     connection.detectEarlyCloseWhenReadDisabled(false);
+    // 将read disable设置为true
     connection.readDisable(true);
   }
   auto connection_wrapper = std::make_unique<SharedConnectionWrapper>(connection);
 
+  // 将connection移动到new_connections_
   LinkedList::moveIntoListBack(std::move(connection_wrapper), new_connections_);
 
   // Normally we don't associate a logical network connection with a FakeHttpConnection  until
   // waitForHttpConnection is called, but QUIC needs to be set up as packets come in, so we do
   // not lazily create for HTTP/3
+  // 一般来说，在waitForHttpConnection被调用之前，我不会把一个逻辑的网络连接和一个FakeHttpConnection相关
+  // 但是QUIC需要在收到包的时候就创建，因此对于HTTP/3，我们不能lazily create
   if (http_type_ == Http::CodecType::HTTP3) {
     quic_connections_.push_back(std::make_unique<FakeHttpConnection>(
         *this, consumeConnection(), http_type_, time_system_, config_.max_request_headers_kb_,
@@ -640,11 +651,13 @@ AssertionResult FakeUpstream::waitForHttpConnection(Event::Dispatcher& client_di
       if (quic_connections_.empty() &&
           !waitForWithDispatcherRun(
               time_system_, lock_,
+              // 等待quic connections的建立
               [this]() ABSL_EXCLUSIVE_LOCKS_REQUIRED(lock_) { return !quic_connections_.empty(); },
               client_dispatcher, timeout)) {
         return AssertionFailure() << "Timed out waiting for new quic connection.";
       }
       if (!quic_connections_.empty()) {
+        // 返回quic connection
         connection = std::move(quic_connections_.front());
         quic_connections_.pop_front();
         return AssertionSuccess();
@@ -710,6 +723,7 @@ FakeUpstream::waitForHttpConnection(Event::Dispatcher& client_dispatcher,
   return AssertionFailure() << "Timed out waiting for HTTP connection.";
 }
 
+// 等待raw connection
 AssertionResult FakeUpstream::waitForRawConnection(FakeRawConnectionPtr& connection,
                                                    milliseconds timeout) {
   {
@@ -746,10 +760,12 @@ SharedConnectionWrapper& FakeUpstream::consumeConnection() {
   // alternate way to get access to the dispatcher.
   ASSERT(!connection_wrapper->connected() || connection_wrapper->dispatcher().isThreadSafe());
   connection_wrapper->setParented();
+  // 从new_connections_移动到consumed_connections_
   connection_wrapper->moveBetweenLists(new_connections_, consumed_connections_);
   if (read_disable_on_new_connection_ && connection_wrapper->connected() &&
       http_type_ != Http::CodecType::HTTP3) {
     // Re-enable read and early close detection.
+    // 重新能够读取并且做early close的检测
     auto& connection = connection_wrapper->connection();
     connection.detectEarlyCloseWhenReadDisabled(true);
     connection.readDisable(false);

@@ -739,8 +739,10 @@ ConnectionImpl::ConnectionImpl(Network::Connection& connection, CodecStats& stat
         http2_options.connection_keepalive(), interval_jitter, 15.0);
 
     if (keepalive_interval_.count() > 0) {
+      // 创建keepalive_send_timer_
       keepalive_send_timer_ = connection.dispatcher().createTimer([this]() { sendKeepalive(); });
     }
+    // 创建keepalive_timout_timer_
     keepalive_timeout_timer_ =
         connection.dispatcher().createTimer([this]() { onKeepaliveResponseTimeout(); });
 
@@ -931,6 +933,7 @@ void ConnectionImpl::shutdownNotice() {
   if (use_new_codec_wrapper_) {
     adapter_->SubmitShutdownNotice();
   } else {
+    // 发送shutdown_notice
     int rc = nghttp2_submit_shutdown_notice(session_);
     ASSERT(rc == 0);
   }
@@ -1159,8 +1162,10 @@ int ConnectionImpl::onInvalidFrame(int32_t stream_id, int error_code) {
                  stream_id);
 
   // Set details of error_code in the stream whenever we have one.
+  // 在details中设置error_code，不管何时我们有一个
   StreamImpl* stream = getStream(stream_id);
   if (stream != nullptr) {
+    // 在stream中设置details
     stream->setDetails(Http2ResponseCodeDetails::get().errorDetails(error_code));
   }
 
@@ -1179,6 +1184,8 @@ int ConnectionImpl::onInvalidFrame(int32_t stream_id, int error_code) {
     if (stream_error_on_invalid_http_messaging_) {
       // The stream is about to be closed due to an invalid header or messaging. Don't kill the
       // entire connection if one stream has bad headers or messaging.
+      // stream准备关闭，由于非法的header或者messaging，不要关闭整个连接，如果一个stream有bad headers或者
+      // messaging
       if (stream != nullptr) {
         // See comment below in onStreamClose() for why we do this.
         stream->reset_due_to_messaging_error_ = true;
@@ -1995,7 +2002,7 @@ ServerConnectionImpl::ServerConnectionImpl(
     // 构建NgHttp2Adapter
     adapter_ = http2::adapter::NgHttp2Adapter::CreateServerAdapter(*visitor_, h2_options.options());
   } else {
-    // 设置session server options
+    // 设置session server options，初始化session
     nghttp2_session_server_new2(&session_, http2_callbacks_.callbacks(), base(),
                                 h2_options.options());
   }

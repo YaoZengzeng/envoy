@@ -37,6 +37,7 @@ AutonomousStream::~AutonomousStream() {
 }
 
 // By default, automatically send a response when the request is complete.
+// 默认情况下，自动发送一个response，当request完成之后
 void AutonomousStream::setEndStream(bool end_stream) {
   FakeStream::setEndStream(end_stream);
   if (end_stream) {
@@ -45,6 +46,7 @@ void AutonomousStream::setEndStream(bool end_stream) {
 }
 
 // Check all the special headers and send a customized response based on them.
+// 检查所有特殊的headers并且基于它们发送自定义的headers
 void AutonomousStream::sendResponse() {
   Http::TestResponseHeaderMapImpl headers(*headers_);
   upstream_.setLastRequestHeaders(*headers_);
@@ -56,6 +58,7 @@ void AutonomousStream::sendResponse() {
   }
 
   if (!headers.get_(RESET_AFTER_REQUEST).empty()) {
+    // 如果headers中包含RESET_AFTER_REQUEST
     encodeResetStream();
     return;
   }
@@ -75,17 +78,21 @@ void AutonomousStream::sendResponse() {
     encodeMetadata(*pre_response_headers_metadata_);
   }
 
+  // 写入headers
   encodeHeaders(upstream_.responseHeaders(), headers_only_response);
   if (!headers_only_response) {
     for (int32_t i = 0; i < response_data_blocks; ++i) {
+      // 写入data
       encodeData(response_body_length,
                  i == (response_data_blocks - 1) && !send_trailers && end_stream);
     }
     if (send_trailers) {
+      // 写入trailers
       encodeTrailers(upstream_.responseTrailers());
     }
   }
   if (!headers.get_(CLOSE_AFTER_RESPONSE).empty()) {
+    // 调用post进行close
     parent_.connection().dispatcher().post(
         [this]() -> void { parent_.connection().close(Network::ConnectionCloseType::FlushWrite); });
     return;
@@ -96,6 +103,7 @@ AutonomousHttpConnection::AutonomousHttpConnection(AutonomousUpstream& autonomou
                                                    SharedConnectionWrapper& shared_connection,
                                                    Http::CodecType type,
                                                    AutonomousUpstream& upstream)
+      // 构建FakeHttpConnection
     : FakeHttpConnection(autonomous_upstream, shared_connection, type, upstream.timeSystem(),
                          Http::DEFAULT_MAX_REQUEST_HEADERS_KB, Http::DEFAULT_MAX_HEADERS_COUNT,
                          envoy::config::core::v3::HttpProtocolOptions::ALLOW),
@@ -104,6 +112,7 @@ AutonomousHttpConnection::AutonomousHttpConnection(AutonomousUpstream& autonomou
 Http::RequestDecoder& AutonomousHttpConnection::newStream(Http::ResponseEncoder& response_encoder,
                                                           bool) {
   auto stream =
+      // 直接创建AutonomousStream
       new AutonomousStream(*this, response_encoder, upstream_, upstream_.allow_incomplete_streams_);
   streams_.push_back(FakeStreamPtr{stream});
   return *(stream);
@@ -118,6 +127,7 @@ AutonomousUpstream::~AutonomousUpstream() {
 bool AutonomousUpstream::createNetworkFilterChain(Network::Connection& connection,
                                                   const std::vector<Network::FilterFactoryCb>&) {
   shared_connections_.emplace_back(new SharedConnectionWrapper(connection));
+  // 对于autonomousUpstream，直接创建HttpConnection
   AutonomousHttpConnectionPtr http_connection(
       new AutonomousHttpConnection(*this, *shared_connections_.back(), http_type_, *this));
   http_connection->initialize();

@@ -56,6 +56,7 @@ class FakeUpstream;
 
 /**
  * Provides a fake HTTP stream for integration testing.
+ * 提供一个fake HTTP stream用于集成测试
  */
 class FakeStream : public Http::RequestDecoder,
                    public Http::StreamCallbacks,
@@ -400,6 +401,7 @@ public:
 
   virtual void initialize() {
     absl::MutexLock lock(&lock_);
+    // 仅仅只是将initialized_设置为true
     initialized_ = true;
   }
   // The same caveats apply here as in SharedConnectionWrapper::connection().
@@ -457,6 +459,7 @@ public:
   // Http::ServerConnectionCallbacks
   Http::RequestDecoder& newStream(Http::ResponseEncoder& response_encoder, bool) override;
   // Should only be called for HTTP2 or above
+  // 只有HTTP2或者以上才能被调用
   void onGoAway(Http::GoAwayErrorCode code) override;
 
   // Should only be called for HTTP2 or above, sends a GOAWAY frame with NO_ERROR.
@@ -477,6 +480,7 @@ private:
 
     // Network::ReadFilter
     Network::FilterStatus onData(Buffer::Instance& data, bool) override {
+      // 调用parent，即FakeHttpConnection的codec_进行分发
       Http::Status status = parent_.codec_->dispatch(data);
 
       if (Http::isCodecProtocolError(status)) {
@@ -508,6 +512,7 @@ using FakeHttpConnectionPtr = std::unique_ptr<FakeHttpConnection>;
 
 /**
  * Fake raw connection for integration testing.
+ * 假的raw connection用于集成测试
  */
 class FakeRawConnection : public FakeConnectionBase {
 public:
@@ -646,6 +651,7 @@ public:
   }
 
   // Wait for one of the upstreams to receive a connection
+  // 等待其中一个upstreams接受到一个连接
   ABSL_MUST_USE_RESULT
   static testing::AssertionResult
   waitForHttpConnection(Event::Dispatcher& client_dispatcher,
@@ -752,6 +758,7 @@ private:
   // Fake Listener
   class FakeListener : public Network::ListenerConfig {
   public:
+    // 下面是UdpListenerConfigImpl的结构
     struct UdpListenerConfigImpl : public Network::UdpListenerConfig {
       UdpListenerConfigImpl()
           : writer_factory_(std::make_unique<Network::UdpDefaultWriterFactory>()),
@@ -771,7 +778,7 @@ private:
       Network::UdpListenerWorkerRouterImpl listener_worker_router_;
     };
 
-    // 构建FakeListener
+    // 构建FakeListener，只针对udp?
     FakeListener(FakeUpstream& parent, bool is_quic = false)
         : parent_(parent), name_("fake_upstream"), init_manager_(nullptr) {
       if (is_quic) {
@@ -795,6 +802,7 @@ private:
 
   private:
     // Network::ListenerConfig
+    // 返回的都是FakeUpstream
     Network::FilterChainManager& filterChainManager() override { return parent_; }
     Network::FilterChainFactory& filterChainFactory() override { return parent_; }
     Network::ListenSocketFactory& listenSocketFactory() override {
@@ -835,7 +843,7 @@ private:
     BasicResourceLimitImpl connection_resource_;
     const std::vector<AccessLog::InstanceSharedPtr> empty_access_logs_;
     std::unique_ptr<Init::Manager> init_manager_;
-  };
+  }; // FakeListener
 
   void threadRoutine();
   SharedConnectionWrapper& consumeConnection() ABSL_EXCLUSIVE_LOCKS_REQUIRED(lock_);

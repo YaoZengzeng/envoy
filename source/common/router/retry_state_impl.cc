@@ -401,6 +401,7 @@ bool RetryStateImpl::wouldRetryFromReset(const Http::StreamResetReason reset_rea
 
   if ((retry_on_ & RetryPolicy::RETRY_ON_REFUSED_STREAM) &&
       reset_reason == Http::StreamResetReason::RemoteRefusedStreamReset) {
+    // 会重试
     return true;
   }
 

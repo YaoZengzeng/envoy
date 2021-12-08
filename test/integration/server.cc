@@ -199,6 +199,7 @@ void IntegrationTestServer::threadRoutine(const Network::Address::IpVersion vers
     random_generator = std::make_unique<Random::RandomGeneratorImpl>();
   }
 
+  // 创建并且运行envoy server
   createAndRunEnvoyServer(options, time_system_, Network::Utility::getLocalAddress(version), *this,
                           lock, *this, std::move(random_generator), process_object,
                           watermark_factory);

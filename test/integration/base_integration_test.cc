@@ -156,6 +156,7 @@ void BaseIntegrationTest::createUpstreams() {
     } else {
       // 构建fake_upstreams
       fake_upstreams_.emplace_back(
+          // endpoint是对应的地址
           new FakeUpstream(std::move(factory), endpoint, upstreamConfig()));
     }
   }

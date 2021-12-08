@@ -103,6 +103,7 @@ public:
 
   /**
    * Used by ConnectionHandler to manage listeners.
+   * 由ConnectionHandler使用来管理listeners
    */
   class ActiveListener {
   public:

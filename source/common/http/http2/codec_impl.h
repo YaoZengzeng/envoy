@@ -541,6 +541,7 @@ protected:
   // This should only be set while we're in the context of dispatching to nghttp2.
   absl::optional<int32_t> current_stream_id_;
   // Used iff use_new_codec_wrapper_ is false.
+  // 如果use_new_codec_wrapper_为fasle的时候使用
   nghttp2_session* session_{};
   // Used iff use_new_codec_wrapper_ is true.
   std::unique_ptr<http2::adapter::Http2VisitorInterface> visitor_;

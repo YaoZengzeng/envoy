@@ -18,6 +18,7 @@ enum class StreamResetReason {
   // If a remote codec level reset was received on the stream.
   RemoteReset,
   // If a remote codec level refused stream reset was received on the stream (allowing for retry).
+  // 如果是一个远端编解码器级别的refulsed stream reset，允许重试
   RemoteRefusedStreamReset,
   // If the stream was locally reset by a connection pool due to an initial connection failure.
   ConnectionFailure,

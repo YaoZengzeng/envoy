@@ -500,8 +500,10 @@ absl::optional<uint64_t> HttpIntegrationTest::waitForNextUpstreamConnection(
   int upstream_index = 0;
   Event::TestTimeSystem::RealTimeBound bound(connection_wait_timeout);
   // Loop over the upstreams until the call times out or an upstream request is received.
+  // 遍历upstreams，直到用完call times或者收到upstream request
   while (!result) {
     upstream_index = upstream_index % upstream_indices.size();
+    // 等待http connection
     result = fake_upstreams_[upstream_indices[upstream_index]]->waitForHttpConnection(
         *dispatcher_, fake_upstream_connection, std::chrono::milliseconds(5));
     if (result) {
@@ -523,6 +525,7 @@ HttpIntegrationTest::waitForNextUpstreamRequest(const std::vector<uint64_t>& ups
   // If there is no upstream connection, wait for it to be established.
   // 如果没有upstream connection，等待它建立
   if (!fake_upstream_connection_) {
+    // 等待获取connection
     upstream_with_request = waitForNextUpstreamConnection(upstream_indices, connection_wait_timeout,
                                                           fake_upstream_connection_);
   }

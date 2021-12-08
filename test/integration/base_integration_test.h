@@ -435,6 +435,7 @@ protected:
   uint32_t concurrency_{1};
 
   // If true, use AutonomousUpstream for fake upstreams.
+  // 如果为true，则对fake upstreams使用AutonomousUpstream
   bool autonomous_upstream_{false};
 
   // If true, allow incomplete streams in AutonomousUpstream

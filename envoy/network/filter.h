@@ -504,6 +504,7 @@ public:
 
   /**
    * Called to create the listener filter chain.
+   * 被调用用于创建listener filter chain
    * @param listener supplies the listener to create the chain on.
    * @return true if filter chain was created successfully. Otherwise false.
    */
@@ -511,6 +512,7 @@ public:
 
   /**
    * Called to create a Udp Listener Filter Chain object
+   * 被调用用于创建udp listener filter chain
    *
    * @param udp_listener supplies the listener to create the chain on.
    * @param callbacks supplies the callbacks needed to create a filter.

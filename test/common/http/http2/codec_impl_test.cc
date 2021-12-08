@@ -143,6 +143,7 @@ public:
     client_ = std::make_unique<TestClientConnectionImpl>(
         client_connection_, client_callbacks_, client_stats_store_, client_http2_options_, random_,
         max_request_headers_kb_, max_response_headers_count_, ProdNghttp2SessionFactory::get());
+    // 构建TestServerConnectionImpl
     server_ = std::make_unique<TestServerConnectionImpl>(
         server_connection_, server_callbacks_, server_stats_store_, server_http2_options_, random_,
         max_request_headers_kb_, max_request_headers_count_, headers_with_underscores_action_);
@@ -263,6 +264,7 @@ public:
   }
 
   template <typename T>
+  // 提交settings
   void submitSettings(std::unique_ptr<T>& connection,
                       const std::list<std::pair<uint16_t, uint32_t>>& settings_values) {
     if (enable_new_codec_wrapper_) {
@@ -1954,6 +1956,7 @@ TEST_P(Http2CodecImplStreamLimitTest, LazyDecreaseMaxConcurrentStreamsConsumeErr
   EXPECT_TRUE(request_encoder_->encodeHeaders(request_headers, true).ok());
 
   // This causes the next stream creation to fail with a "invalid frame: Stream was refused" error.
+  // 这个让下一个stream的创建因为错误"invalid frame: Stream was refused"而失败
   submitSettings(server_, {{NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS, 1}});
 
   request_encoder_ = &client_->newStream(response_decoder_);
@@ -1979,6 +1982,7 @@ TEST_P(Http2CodecImplStreamLimitTest, LazyDecreaseMaxConcurrentStreamsIgnoreErro
   EXPECT_TRUE(request_encoder_->encodeHeaders(request_headers, true).ok());
 
   // This causes the next stream creation to fail with a "invalid frame: Stream was refused" error.
+  // server_的类型为TestServerConnectionImpl
   submitSettings(server_, {{NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS, 1}});
 
   request_encoder_ = &client_->newStream(response_decoder_);

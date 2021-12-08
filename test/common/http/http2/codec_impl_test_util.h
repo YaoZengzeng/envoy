@@ -39,6 +39,7 @@ public:
 protected:
   // Stores SETTINGS parameters contained in |settings_frame| to make them available via
   // getRemoteSettingsParameterValue().
+  // 存储包含在|settings_frame|中包含的SETTIGNS参数，让他们通过getRemoteSettingsParameterValue()可用
   void onSettingsFrame(const nghttp2_settings& settings_frame) {
     for (uint32_t i = 0; i < settings_frame.niv; ++i) {
       auto result = settings_.insert(
@@ -73,6 +74,7 @@ public:
       envoy::config::core::v3::HttpProtocolOptions::HeadersWithUnderscoresAction
           headers_with_underscores_action)
       : TestCodecStatsProvider(scope),
+        // 构建ServerConnectionImpl
         ServerConnectionImpl(connection, callbacks, http2CodecStats(), random, http2_options,
                              max_request_headers_kb, max_request_headers_count,
                              headers_with_underscores_action) {}

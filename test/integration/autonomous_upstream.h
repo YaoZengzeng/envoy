@@ -47,6 +47,7 @@ private:
 };
 
 // An upstream which creates AutonomousStreams for new incoming streams.
+// 一个upstream，对于新的incoming streams创建AutomousStream
 class AutonomousHttpConnection : public FakeHttpConnection {
 public:
   AutonomousHttpConnection(AutonomousUpstream& autonomous_upstream,
@@ -63,6 +64,7 @@ private:
 using AutonomousHttpConnectionPtr = std::unique_ptr<AutonomousHttpConnection>;
 
 // An upstream which creates AutonomousHttpConnection for new incoming connections.
+// 一个upstream，对于新来的连接创建AutonomouHttpConnection
 class AutonomousUpstream : public FakeUpstream {
 public:
   AutonomousUpstream(Network::TransportSocketFactoryPtr&& transport_socket_factory,
@@ -71,6 +73,7 @@ public:
       : FakeUpstream(std::move(transport_socket_factory), address, config),
         allow_incomplete_streams_(allow_incomplete_streams),
         response_trailers_(std::make_unique<Http::TestResponseTrailerMapImpl>()),
+        // 设置response header
         response_headers_(std::make_unique<Http::TestResponseHeaderMapImpl>(
             Http::TestResponseHeaderMapImpl({{":status", "200"}}))) {}
 

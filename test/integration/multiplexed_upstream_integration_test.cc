@@ -17,6 +17,7 @@ namespace Envoy {
 class MultiplexedUpstreamIntegrationTest : public HttpProtocolIntegrationTest {
 public:
   void initialize() override {
+    // 设置upstream_tls_为true
     upstream_tls_ = true;
     config_helper_.configureUpstreamTls(use_alpn_, upstreamProtocol() == Http::CodecType::HTTP3);
     HttpProtocolIntegrationTest::initialize();
@@ -644,6 +645,7 @@ TEST_P(MultiplexedUpstreamIntegrationTest, UpstreamGoaway) {
   // Kick off the initial request and make sure it's received upstream.
   // 启动初始请求并且确保它在upstream被收到
   auto response = codec_client_->makeHeaderOnlyRequest(default_request_headers_);
+  // 等待下一个upstream request
   waitForNextUpstreamRequest();
 
   // Send a goaway from upstream.
