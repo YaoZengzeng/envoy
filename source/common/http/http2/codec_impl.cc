@@ -419,6 +419,7 @@ void ConnectionImpl::ServerStreamImpl::decodeHeaders() {
   if (Http::Utility::isH2UpgradeRequest(*headers)) {
     Http::Utility::transformUpgradeRequestFromH2toH1(*headers);
   }
+  // 调用request_decoder_的decodeHeaders函数
   request_decoder_->decodeHeaders(std::move(headers), remote_end_stream_);
 }
 
@@ -872,6 +873,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
   data.drain(data.length());
 
   // Decoding incoming frames can generate outbound frames so flush pending.
+  // 对incoming frames进行解码会产生outbound frames，因此flush pending
   return sendPendingFrames();
 }
 
@@ -897,6 +899,8 @@ int ConnectionImpl::onData(int32_t stream_id, const uint8_t* data, size_t len) {
   StreamImpl* stream = getStream(stream_id);
   // If this results in buffering too much data, the watermark buffer will call
   // pendingRecvBufferHighWatermark, resulting in ++read_disable_count_
+  // 如果这导致缓存了太多数据，watermark buffer会调用pendingRecvBufferHighWatermark
+  // 导致++read_disable_count_
   stream->pending_recv_data_->add(data, len);
   // Update the window to the peer unless some consumer of this stream's data has hit a flow control
   // limit and disabled reads on this stream
@@ -968,6 +972,9 @@ Status ConnectionImpl::onBeforeFrameReceived(const nghttp2_frame_hd* hd) {
   // Track all the frames without padding here, since this is the only callback we receive
   // for some of them (e.g. CONTINUATION frame, frames sent on closed streams, etc.).
   // HEADERS frame is tracked in onBeginHeaders(), DATA frame is tracked in onFrameReceived().
+  // 追踪所有的frames，因为这可能对于一些frame来说是唯一的callback，（例如，CONTINUATION frame，在
+  // 关闭的streams发送的frames等等），HEADERS frame在onBeginHeaders()上追踪，DATA frame在onFrameReceived()
+  // 上追踪
   auto status = okStatus();
   if (hd->type != NGHTTP2_HEADERS && hd->type != NGHTTP2_DATA) {
     status = trackInboundFrames(hd, 0);
@@ -1050,6 +1057,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
     switch (frame->headers.cat) {
     case NGHTTP2_HCAT_RESPONSE:
     case NGHTTP2_HCAT_REQUEST: {
+      // 调用stream的decodeHeaders函数
       stream->decodeHeaders();
       break;
     }
@@ -1207,6 +1215,7 @@ int ConnectionImpl::onInvalidFrame(int32_t stream_id, int error_code) {
   }
 
   // Cause dispatch to return with an error code.
+  // 让dispatch返回一个error code
   return NGHTTP2_ERR_CALLBACK_FAILURE;
 }
 
@@ -1368,6 +1377,7 @@ int ConnectionImpl::saveHeader(const nghttp2_frame* frame, HeaderString&& name,
     return should_return.value();
   }
 
+  // 调用stream的saveHeader函数
   stream->saveHeader(std::move(name), std::move(value));
 
   if (stream->headers().byteSize() > max_headers_kb_ * 1024 ||
@@ -1616,6 +1626,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
   nghttp2_session_callbacks_set_on_begin_headers_callback(
       callbacks_, [](nghttp2_session*, const nghttp2_frame* frame, void* user_data) -> int {
         auto status = static_cast<ConnectionImpl*>(user_data)->onBeginHeaders(frame);
+        // 最后都会检查Status的callback
         return static_cast<ConnectionImpl*>(user_data)->setAndCheckNghttp2CallbackStatus(
             std::move(status));
       });
@@ -2027,10 +2038,12 @@ Status ServerConnectionImpl::onBeginHeaders(const nghttp2_frame* frame) {
     return okStatus();
   }
 
+  // 创建一个stream server作为response encoder
   ServerStreamImplPtr stream(new ServerStreamImpl(*this, per_stream_buffer_limit_));
   if (connection_.aboveHighWatermark()) {
     stream->runHighWatermarkCallbacks();
   }
+  // 设置stream中的request_decoder_
   stream->request_decoder_ = &callbacks_.newStream(*stream);
   stream->stream_id_ = frame->hd.stream_id;
   LinkedList::moveIntoList(std::move(stream), active_streams_);

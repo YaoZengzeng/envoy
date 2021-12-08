@@ -90,6 +90,7 @@ public:
 
   /**
    * @return Stream& the backing stream.
+   * @返回Stream&，即背后的stream
    */
   virtual Stream& getStream() PURE;
 
@@ -301,6 +302,7 @@ public:
   /**
    * Add stream callbacks.
    * @param callbacks supplies the callbacks to fire on stream events.
+   * @参数callbacks提供了在stream events发生时的回调函数
    */
   virtual void addCallbacks(StreamCallbacks& callbacks) PURE;
 
@@ -387,6 +389,7 @@ public:
 
   /**
    * Fires when the remote indicates "go away." No new streams should be created.
+   * 当远端发送一个"go away"的时候被触发，新的streams不应该被创建
    */
   virtual void onGoAway(GoAwayErrorCode error_code) PURE;
 
@@ -532,13 +535,16 @@ public:
 
 /**
  * Callbacks for server connections.
+ * server连接的回调函数
  */
 class ServerConnectionCallbacks : public virtual ConnectionCallbacks {
 public:
   /**
    * Invoked when a new request stream is initiated by the remote.
+   * 当一个新的request stream被远程初始化的时候调用
    * @param response_encoder supplies the encoder to use for creating the response. The request and
    *                         response are backed by the same Stream object.
+   * @参数response_encoder提供了encoder用于创建response，request和response背后都是同一个Stream对象
    * @param is_internally_created indicates if this stream was originated by a
    *   client, or was created by Envoy, by example as part of an internal redirect.
    * @return RequestDecoder& supplies the decoder callbacks to fire into for stream decoding

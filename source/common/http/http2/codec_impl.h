@@ -518,7 +518,9 @@ protected:
 
   /**
    * Save `status` into nghttp2_callback_status_.
+   * 将`status`保存到nghttp2_callback_status_
    * Return nghttp2 callback return code corresponding to `status`.
+   * 返回nghttp2 callback的返回码到`status`
    */
   int setAndCheckNghttp2CallbackStatus(Status&& status);
 

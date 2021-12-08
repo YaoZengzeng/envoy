@@ -25,8 +25,10 @@ const char AutonomousStream::CLOSE_AFTER_RESPONSE[] = "close_after_response";
 const char AutonomousStream::NO_TRAILERS[] = "no_trailers";
 const char AutonomousStream::NO_END_STREAM[] = "no_end_stream";
 
+// 将encoder也写入了
 AutonomousStream::AutonomousStream(FakeHttpConnection& parent, Http::ResponseEncoder& encoder,
-                                   AutonomousUpstream& upstream, bool allow_incomplete_streams)
+                                   AutonomousUpstream& upstream, bool allow_incomplete_streams)\
+      // 构建FakeStream
     : FakeStream(parent, encoder, upstream.timeSystem()), upstream_(upstream),
       allow_incomplete_streams_(allow_incomplete_streams) {}
 
@@ -49,6 +51,7 @@ void AutonomousStream::setEndStream(bool end_stream) {
 // 检查所有特殊的headers并且基于它们发送自定义的headers
 void AutonomousStream::sendResponse() {
   Http::TestResponseHeaderMapImpl headers(*headers_);
+  // 在upstream中设置headers_
   upstream_.setLastRequestHeaders(*headers_);
 
   int32_t request_body_length = -1;
@@ -176,6 +179,7 @@ Http::TestResponseTrailerMapImpl AutonomousUpstream::responseTrailers() {
 
 Http::TestResponseHeaderMapImpl AutonomousUpstream::responseHeaders() {
   Thread::LockGuard lock(headers_lock_);
+  // 返回的response header是写死的
   Http::TestResponseHeaderMapImpl return_headers = *response_headers_;
   return return_headers;
 }

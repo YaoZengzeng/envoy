@@ -40,6 +40,7 @@ namespace Envoy {
 FakeStream::FakeStream(FakeHttpConnection& parent, Http::ResponseEncoder& encoder,
                        Event::TestTimeSystem& time_system)
     : parent_(parent), encoder_(encoder), time_system_(time_system) {
+  // 将FakeStream作为callback传入
   encoder.getStream().addCallbacks(*this);
 }
 
@@ -47,6 +48,7 @@ void FakeStream::decodeHeaders(Http::RequestHeaderMapPtr&& headers, bool end_str
   absl::MutexLock lock(&lock_);
   headers_ = std::move(headers);
   // 调用fake stream，进行decode header
+  // 对于autonomous upstream在setEndStream中就会发送response
   setEndStream(end_stream);
 }
 
@@ -351,6 +353,8 @@ FakeHttpConnection::FakeHttpConnection(
     envoy::config::core::v3::Http2ProtocolOptions http2_options = fake_upstream.http2Options();
     Http::Http2::CodecStats& stats = fake_upstream.http2CodecStats();
     // 从upstream获取http2的option，再构建出一个HTTP2::ServerConnectionImpl
+    // *this作为ServerConnectionCallbacks传入，用于创建新的streams
+    // 对于正常的envoy来说，这个参数就是HTTP Conection Manager
     codec_ = std::make_unique<Http::Http2::ServerConnectionImpl>(
         shared_connection_.connection(), *this, stats, random_, http2_options,
         max_request_headers_kb, max_request_headers_count, headers_with_underscores_action);
