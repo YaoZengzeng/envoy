@@ -149,6 +149,8 @@ void MultiplexedActiveClientBase::onStreamDestroy() {
   // If we are destroying this stream because of a disconnect, do not check for drain here. We will
   // wait until the connection has been fully drained of streams and then check in the connection
   // event callback.
+  // 如果我们因为disconnect而摧毁这个stream，则不在这里检查drain，我们会等待直到connection已经排干了所有streams
+  // 之后再检查connection中的event callback
   if (!closed_with_active_rq_) {
     parent().checkForIdleAndCloseIdleConnsIfDraining();
   }

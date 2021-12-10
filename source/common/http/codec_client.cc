@@ -67,9 +67,11 @@ void CodecClient::close() { connection_->close(Network::ConnectionCloseType::NoF
 void CodecClient::deleteRequest(ActiveRequest& request) {
   connection_->dispatcher().deferredDelete(request.removeFromList(active_requests_));
   if (codec_client_callbacks_) {
+    // 调用onStreamDestroy
     codec_client_callbacks_->onStreamDestroy();
   }
   if (numActiveRequests() == 0) {
+    // 开始idle timer
     enableIdleTimer();
   }
 }
@@ -77,6 +79,7 @@ void CodecClient::deleteRequest(ActiveRequest& request) {
 RequestEncoder& CodecClient::newStream(ResponseDecoder& response_decoder) {
   ActiveRequestPtr request(new ActiveRequest(*this, response_decoder));
   request->encoder_ = &codec_->newStream(*request);
+  // 加上active request的回调函数
   request->encoder_->getStream().addCallbacks(*request);
   LinkedList::moveIntoList(std::move(request), active_requests_);
   disableIdleTimer();
@@ -140,6 +143,7 @@ void CodecClient::onReset(ActiveRequest& request, StreamResetReason reason) {
     codec_client_callbacks_->onStreamReset(reason);
   }
 
+  // 删除request
   deleteRequest(request);
 }
 

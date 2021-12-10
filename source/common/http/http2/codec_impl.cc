@@ -290,6 +290,7 @@ Status ConnectionImpl::ClientStreamImpl::encodeHeaders(const RequestHeaderMap& h
 void ConnectionImpl::ServerStreamImpl::encodeHeaders(const ResponseHeaderMap& headers,
                                                      bool end_stream) {
   // The contract is that client codecs must ensure that :status is present.
+  // 协议是client的codec必须确保:status存在
   ASSERT(headers.Status() != nullptr);
 
   // This must exist outside of the scope of isUpgrade as the underlying memory is
@@ -300,6 +301,7 @@ void ConnectionImpl::ServerStreamImpl::encodeHeaders(const ResponseHeaderMap& he
     Http::Utility::transformUpgradeResponseFromH1toH2(*modified_headers);
     encodeHeadersBase(*modified_headers, end_stream);
   } else {
+    // 提交response
     encodeHeadersBase(headers, end_stream);
   }
 }
@@ -1308,8 +1310,11 @@ int ConnectionImpl::onStreamClose(int32_t stream_id, uint32_t error_code) {
     pending_deferred_reset_streams_.erase(stream->stream_id_);
     connection_.dispatcher().deferredDelete(stream->removeFromList(active_streams_));
     // Any unconsumed data must be consumed before the stream is deleted.
+    // 任何未被消费的数据必须在stream被删除前被消费掉
     // nghttp2 does not appear to track this internally, and any stream deleted
     // with outstanding window will contribute to a slow connection-window leak.
+    // nghttp2看着不会在内部追踪这些，任何被删除的没有outstanding window的stream
+    // 都会贡献给slow connection-window leak
     if (use_new_codec_wrapper_) {
       adapter_->MarkDataConsumedForStream(stream_id, stream->unconsumed_bytes_);
       stream->unconsumed_bytes_ = 0;

@@ -392,6 +392,7 @@ AssertionResult FakeConnectionBase::readDisable(bool disable, std::chrono::milli
       [disable](Network::Connection& connection) { connection.readDisable(disable); }, timeout);
 }
 
+// ResponseEncoder其实的http connection manager
 Http::RequestDecoder& FakeHttpConnection::newStream(Http::ResponseEncoder& encoder, bool) {
   absl::MutexLock lock(&lock_);
   // 调用它的newStream函数

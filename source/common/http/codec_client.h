@@ -23,6 +23,7 @@ namespace Http {
 
 /**
  * Callbacks specific to a codec client.
+ * 特定于codec client的回调函数
  */
 class CodecClientCallbacks {
 public:
@@ -33,6 +34,7 @@ public:
 
   /**
    * Called every time an owned stream is destroyed, whether complete or not.
+   * 每次一个拥有的stream被摧毁时被调用，不管完成与否
    */
   virtual void onStreamDestroy() PURE;
 
@@ -46,6 +48,7 @@ public:
 /**
  * This is an HTTP client that multiple stream management and underlying connection management
  * across multiple HTTP codec types.
+ * 这是一个HTTP client用来管理多个stream以及底层的连接，跨越多种HTTP编解码器的类型
  */
 class CodecClient : protected Logger::Loggable<Logger::Id::client>,
                     public Http::ConnectionCallbacks,
@@ -217,6 +220,7 @@ private:
 
   /**
    * Wrapper for an outstanding request. Designed for handling stream multiplexing.
+   * 封装一个outstanding request，设计用于处理stream的多路复用
    */
   struct ActiveRequest : LinkedObject<ActiveRequest>,
                          public Event::DeferredDeletable,
@@ -227,6 +231,7 @@ private:
 
     // StreamCallbacks
     void onResetStream(StreamResetReason reason, absl::string_view) override {
+      // 调用parent执行onReset函数
       parent_.onReset(*this, reason);
     }
     void onAboveWriteBufferHighWatermark() override {}

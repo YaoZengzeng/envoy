@@ -276,8 +276,11 @@ public:
 
   /**
    * Fires when a stream has been remote reset.
+   * 当一个stream被remote关闭的时候触发
    * @param reason supplies the reset reason.
+   * @参数reason提供了重置的原因
    * @param transport_failure_reason supplies underlying transport failure reason.
+   * @参数transport_failure_reason提供了底层transport failure的原因
    */
   virtual void onResetStream(StreamResetReason reason,
                              absl::string_view transport_failure_reason) PURE;
