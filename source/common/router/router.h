@@ -225,6 +225,7 @@ public:
   TimeSource& timeSource() { return time_source_; }
 
   Stats::Scope& scope_;
+  // 包含了local_info
   const LocalInfo::LocalInfo& local_info_;
   Upstream::ClusterManager& cm_;
   Runtime::Loader& runtime_;
@@ -254,6 +255,7 @@ using UpstreamRequestPtr = std::unique_ptr<UpstreamRequest>;
 
 // The interface the UpstreamRequest has to interact with the router filter.
 // Split out primarily for unit test mocks.
+// UpstreamRequest用来和router filter进行交互的接口
 class RouterFilterInterface {
 public:
   virtual ~RouterFilterInterface() = default;

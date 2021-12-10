@@ -13,6 +13,7 @@ namespace LocalInfo {
 
 /**
  * Information about the local environment.
+ * 关于本地运行环境的信息
  */
 class LocalInfo {
 public:
@@ -45,6 +46,7 @@ public:
 
   /**
    * @return the full node identity presented to management servers.
+   * @返回management servers中完整的node identity
    */
   virtual const envoy::config::core::v3::Node& node() const PURE;
 

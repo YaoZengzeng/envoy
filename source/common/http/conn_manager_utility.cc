@@ -235,6 +235,7 @@ ConnectionManagerUtility::MutateRequestHeadersResult ConnectionManagerUtility::m
     // TODO(htuch): should this be under the config.userAgent() condition or in the outer scope?
     if (!local_info.nodeName().empty()) {
       // Following setReference() is safe because local info is constant for the life of the server.
+      // 下面的setReference()是安全的，因此local info在server的整个生命周期都是安全的
       request_headers.setReferenceEnvoyDownstreamServiceNode(local_info.nodeName());
     }
   }

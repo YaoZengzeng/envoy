@@ -38,6 +38,7 @@ class Metadata {
 public:
   /**
    * Lookup value of a key for a given filter in Metadata.
+   * 在Metada中找到一个给定filter的给定key
    * @param metadata reference.
    * @param filter name.
    * @param key for filter metadata.

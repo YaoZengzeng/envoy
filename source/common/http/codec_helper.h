@@ -93,6 +93,7 @@ public:
   // TODO(mattklein123): Optimally this would be done in the destructor but there are currently
   // deferred delete lifetime issues that need sorting out if the destructor of the stream is
   // going to be able to refer to the parent connection.
+  // 关闭stream idle timer
   virtual void destroy() { disarmStreamIdleTimer(); }
 
   void onLocalEndStream() {

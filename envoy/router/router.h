@@ -380,10 +380,13 @@ public:
 
   /**
    * Determine whether a request should be retried after a reset based on the reason for the reset.
+   * 决定一个请求是否应该被重试在一个reset之后，基于reset的原因
    * @param reset_reason supplies the reset reason.
    * @param callback supplies the callback that will be invoked when the retry should take place.
    *                 This is used to add timed backoff, etc. The callback will never be called
    *                 inline.
+   * @参数callback提供了会被调用的callback，当重试发生的时候，这用于增加一个timed backoff，这个回调不能
+   * 被内联调用
    * @return RetryStatus if a retry should take place. @param callback will be called at some point
    *         in the future. Otherwise a retry should not take place and the callback will never be
    *         called. Calling code should proceed with error handling.

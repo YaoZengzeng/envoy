@@ -295,6 +295,7 @@ public:
   /**
    * @return const envoy::config::core::v3::Metadata& the dynamic metadata associated with this
    * connection.
+   * @返回和这个连接相关的dynamic metadata
    */
   virtual envoy::config::core::v3::Metadata& dynamicMetadata() PURE;
   virtual const envoy::config::core::v3::Metadata& dynamicMetadata() const PURE;

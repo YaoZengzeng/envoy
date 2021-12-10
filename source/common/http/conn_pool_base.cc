@@ -143,6 +143,7 @@ void MultiplexedActiveClientBase::onSettings(ReceivedSettings& settings) {
 }
 
 void MultiplexedActiveClientBase::onStreamDestroy() {
+  // 调用parent，即connection pool，连接关闭事件
   parent().onStreamClosed(*this, false);
 
   // If we are destroying this stream because of a disconnect, do not check for drain here. We will

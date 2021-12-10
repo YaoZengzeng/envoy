@@ -582,6 +582,8 @@ void ConnectionImpl::StreamImpl::onPendingFlushTimer() {
   ASSERT(local_end_stream_ && !local_end_stream_sent_);
   // This will emit a reset frame for this stream and close the stream locally. No reset callbacks
   // will be run because higher layers think the stream is already finished.
+  // 这会为这个stream发射一个reset frame并且本地关闭stream，不会允许reset callback，因为上层会认为stream
+  // 已经结束了
   resetStreamWorker(StreamResetReason::LocalReset);
   if (parent_.sendPendingFramesAndHandleError()) {
     // Intended to check through coverage that this error case is tested
@@ -1182,6 +1184,7 @@ int ConnectionImpl::onInvalidFrame(int32_t stream_id, int error_code) {
     if (Runtime::runtimeFeatureEnabled(
             "envoy.reloadable_features.http2_consume_stream_refused_errors")) {
       stats_.stream_refused_errors_.inc();
+      // 对于invalid frame直接返回0
       return 0;
     }
     break;
@@ -1196,6 +1199,7 @@ int ConnectionImpl::onInvalidFrame(int32_t stream_id, int error_code) {
       // messaging
       if (stream != nullptr) {
         // See comment below in onStreamClose() for why we do this.
+        // 因为messaging error而重置
         stream->reset_due_to_messaging_error_ = true;
       }
       return 0;
@@ -1262,6 +1266,7 @@ ssize_t ConnectionImpl::onSend(const uint8_t* data, size_t length) {
 int ConnectionImpl::onStreamClose(int32_t stream_id, uint32_t error_code) {
   StreamImpl* stream = getStream(stream_id);
   if (stream) {
+    // stream关闭了
     ENVOY_CONN_LOG(debug, "stream closed: {}", connection_, error_code);
     if (!stream->remote_end_stream_ || !stream->local_end_stream_) {
       StreamResetReason reason;
@@ -1279,7 +1284,9 @@ int ConnectionImpl::onStreamClose(int32_t stream_id, uint32_t error_code) {
         reason = getMessagingErrorResetReason();
       } else {
         if (error_code == NGHTTP2_REFUSED_STREAM) {
+          // 如果error_code为REFUSED_STREAM
           reason = StreamResetReason::RemoteRefusedStreamReset;
+          // 在stream中设置details
           stream->setDetails(Http2ResponseCodeDetails::get().remote_refused);
         } else {
           if (error_code == NGHTTP2_CONNECT_ERROR) {
@@ -1294,6 +1301,7 @@ int ConnectionImpl::onStreamClose(int32_t stream_id, uint32_t error_code) {
       stream->runResetCallbacks(reason);
     }
 
+    // 对stream进行destroy
     stream->destroy();
     current_stream_id_.reset();
     // TODO(antoniovicente) Test coverage for onCloseStream before deferred reset handling happens.
@@ -1668,6 +1676,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
   nghttp2_session_callbacks_set_on_stream_close_callback(
       callbacks_,
       [](nghttp2_session*, int32_t stream_id, uint32_t error_code, void* user_data) -> int {
+        // 在stream关闭时的回调函数
         return static_cast<ConnectionImpl*>(user_data)->onStreamClose(stream_id, error_code);
       });
 

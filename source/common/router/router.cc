@@ -1100,6 +1100,8 @@ bool Filter::maybeRetryReset(Http::StreamResetReason reset_reason,
   // We don't retry if we already started the response, don't have a retry policy defined,
   // or if we've already retried this upstream request (currently only possible if a per
   // try timeout occurred and hedge_on_per_try_timeout is enabled).
+  // 我们不进行重试，如果我们已经开始了response，没有定义retry policy或者我们已经重试了这个upstream request
+  // （当前只有可能，如果发生了per try timeout以及hedge_on_per_try_timeout被使能的话）
   if (downstream_response_started_ || !retry_state_ || upstream_request.retried()) {
     return false;
   }
@@ -1115,6 +1117,7 @@ bool Filter::maybeRetryReset(Http::StreamResetReason reset_reason,
     }
 
     upstream_request.removeFromList(upstream_requests_);
+    // 应该进行重试
     return true;
   } else if (retry_status == RetryStatus::NoOverflow) {
     callbacks_->streamInfo().setResponseFlag(StreamInfo::ResponseFlag::UpstreamOverflow);
@@ -1139,6 +1142,7 @@ void Filter::onUpstreamReset(Http::StreamResetReason reset_reason,
   updateOutlierDetection(Upstream::Outlier::Result::LocalOriginConnectFailed, upstream_request,
                          absl::nullopt);
 
+  // 可能需要重试
   if (maybeRetryReset(reset_reason, upstream_request)) {
     return;
   }
@@ -1670,6 +1674,7 @@ void Filter::runRetryOptionsPredicates(UpstreamRequest& retriable_request) {
 }
 
 void Filter::doRetry() {
+  // 执行重试
   ENVOY_STREAM_LOG(debug, "performing retry", *callbacks_);
 
   is_retry_ = true;
@@ -1679,10 +1684,12 @@ void Filter::doRetry() {
   pending_retries_--;
 
   // Clusters can technically get removed by CDS during a retry. Make sure it still exists.
+  // Clusters可能在重试期间被CDS移除
   const auto cluster = config_.cm_.getThreadLocalCluster(route_entry_->clusterName());
   std::unique_ptr<GenericConnPool> generic_conn_pool;
   if (cluster != nullptr) {
     cluster_ = cluster->info();
+    // 如果cluster存在，则创建连接池
     generic_conn_pool = createConnPool(*cluster);
   }
 
