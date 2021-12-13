@@ -55,6 +55,7 @@ public:
   CodecFrameInjector(const std::string& injector_name);
 
   // Writes the data using the Http::Connection's nghttp2 session.
+  // 使用Http::Connection的nghttp2 session写入数据
   Http::Status write(const Frame& frame, Http::Connection& connection);
 
   envoy::config::core::v3::Http2ProtocolOptions options_;
@@ -78,11 +79,14 @@ public:
 
 // Holds mock and environment placeholders for an HTTP/2 server codec. Sets up expectations for
 // the behavior of callbacks and the request decoder.
+// 为一个HTTP2 server的编解码器维护mock以及环境的placeholder，为callbacks以及request decoder设置
+// 异常行为
 class ServerCodecFrameInjector : public CodecFrameInjector {
 public:
   ServerCodecFrameInjector();
 
   ::testing::NiceMock<Network::MockConnection> server_connection_;
+  // 都是mock的callbacks_，request_decoder以及server stream callbacks
   MockServerConnectionCallbacks server_callbacks_;
   Random::MockRandomGenerator random_;
   MockRequestDecoder request_decoder_;

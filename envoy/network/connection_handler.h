@@ -42,6 +42,7 @@ public:
 
   /**
    * Adds a listener to the handler, optionally replacing the existing listener.
+   * 在handler中增加一个listener，可选地替代已经存在的listener
    * @param overridden_listener tag of the existing listener. nullopt if no previous listener.
    * @param config listener configuration options.
    */

@@ -239,6 +239,7 @@ void ConnectionImpl::ServerStreamImpl::encode1xxHeaders(const ResponseHeaderMap&
 void ConnectionImpl::StreamImpl::encodeHeadersBase(const HeaderMap& headers, bool end_stream) {
   nghttp2_data_provider provider;
   if (!end_stream) {
+    // 如果end_stream为false的话，构建provider
     provider.source.ptr = this;
     provider.read_callback = [](nghttp2_session*, int32_t, uint8_t*, size_t length,
                                 uint32_t* data_flags, nghttp2_data_source* source,
@@ -566,6 +567,7 @@ void ConnectionImpl::ServerStreamImpl::submitHeaders(const HeaderMap& headers,
             return 0;
           });
     }
+    // 提交response
     parent_.adapter_->SubmitResponse(stream_id_, buildHeaders(headers),
                                      std::move(data_frame_source));
   } else {
@@ -641,6 +643,7 @@ void ConnectionImpl::ServerStreamImpl::resetStream(StreamResetReason reason) {
 
 void ConnectionImpl::StreamImpl::resetStream(StreamResetReason reason) {
   // Higher layers expect calling resetStream() to immediately raise reset callbacks.
+  // 高层希望调用resetStream()来立即生成reset callbacks
   runResetCallbacks(reason);
 
   // If we submit a reset, nghttp2 will cancel outbound frames that have not yet been sent.
@@ -725,6 +728,7 @@ ConnectionImpl::ConnectionImpl(Network::Connection& connection, CodecStats& stat
       // 是否使用http new codec wrapper，默认为false
     : use_new_codec_wrapper_(
           Runtime::runtimeFeatureEnabled("envoy.reloadable_features.http2_new_codec_wrapper")),
+      // 初始化http2_callbacks_
       http2_callbacks_(use_new_codec_wrapper_), stats_(stats), connection_(connection),
       max_headers_kb_(max_headers_kb), max_headers_count_(max_headers_count),
       per_stream_buffer_limit_(http2_options.initial_stream_window_size().value()),
@@ -2022,6 +2026,7 @@ ServerConnectionImpl::ServerConnectionImpl(
   Http2Options h2_options(http2_options);
 
   if (use_new_codec_wrapper_) {
+    // http2_callbacks_在ConnectionImpl处初始化
     visitor_ = std::make_unique<http2::adapter::CallbackVisitor>(
         http2::adapter::Perspective::kServer, *http2_callbacks_.callbacks(), base());
     // 构建NgHttp2Adapter

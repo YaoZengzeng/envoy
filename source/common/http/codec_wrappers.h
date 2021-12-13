@@ -17,6 +17,7 @@ public:
 
   void decodeHeaders(ResponseHeaderMapPtr&& headers, bool end_stream) override {
     if (end_stream) {
+      // 如果end_stream为true的话，调用onPreDecodeComplete将stream从callbacks中移除
       onPreDecodeComplete();
     }
 

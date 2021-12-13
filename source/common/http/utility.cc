@@ -150,6 +150,7 @@ initializeAndValidateOptions(const envoy::config::core::v3::Http2ProtocolOptions
     options_clone.mutable_hpack_table_size()->set_value(OptionsLimits::DEFAULT_HPACK_TABLE_SIZE);
   }
   ASSERT(options_clone.hpack_table_size().value() <= OptionsLimits::MAX_HPACK_TABLE_SIZE);
+  // 没有设置max_concurrent_streams()的话，则设置之
   if (!options_clone.has_max_concurrent_streams()) {
     options_clone.mutable_max_concurrent_streams()->set_value(
         OptionsLimits::DEFAULT_MAX_CONCURRENT_STREAMS);

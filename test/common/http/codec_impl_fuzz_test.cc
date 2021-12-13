@@ -69,10 +69,12 @@ envoy::config::core::v3::Http2ProtocolOptions
 fromHttp2Settings(const test::common::http::Http2Settings& settings) {
   envoy::config::core::v3::Http2ProtocolOptions options(
       ::Envoy::Http2::Utility::initializeAndValidateOptions(
+          // 构建一个空的http2 protocol options，初始化并且检查
           envoy::config::core::v3::Http2ProtocolOptions()));
   // We apply an offset and modulo interpretation to settings to ensure that
   // they are valid. Rejecting invalid settings is orthogonal to the fuzzed
   // code.
+  // 施加settings
   options.mutable_hpack_table_size()->set_value(settings.hpack_table_size());
   options.mutable_max_concurrent_streams()->set_value(
       Http2Utility::OptionsLimits::MIN_MAX_CONCURRENT_STREAMS +

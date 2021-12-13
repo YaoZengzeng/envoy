@@ -862,6 +862,7 @@ TEST_P(QuicHttpIntegrationTest, NoInitialStreams) {
   // There should now be an upstream connection, but no upstream stream.
   // 现在应该有一个upstream连接，但是没有upstream stream
   ASSERT_TRUE(fake_upstreams_[0]->waitForHttpConnection(*dispatcher_, fake_upstream_connection_));
+  // 等待streams，但是等不到
   ASSERT_FALSE(fake_upstream_connection_->waitForNewStream(*dispatcher_, upstream_request_,
                                                            // 等待100毫秒
                                                            std::chrono::milliseconds(100)));

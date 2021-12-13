@@ -232,6 +232,7 @@ public:
     if (enable_new_codec_wrapper_) {
       return connection->adapter()->GetStreamReceiveWindowLimit(stream_id);
     } else {
+      // 调用nghttp2的方法对session进行设置
       return nghttp2_session_get_stream_effective_local_window_size(connection->session(),
                                                                     stream_id);
     }

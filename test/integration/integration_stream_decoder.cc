@@ -54,6 +54,7 @@ AssertionResult IntegrationStreamDecoder::waitForEndStream(std::chrono::millisec
   if (!saw_end_stream_) {
     Event::TimerPtr timer(dispatcher_.createTimer([this, &timer_fired]() -> void {
       timer_fired = true;
+      // 退出dispatcher_
       dispatcher_.exit();
     }));
     timer->enableTimer(timeout);
@@ -94,9 +95,11 @@ void IntegrationStreamDecoder::decode1xxHeaders(Http::ResponseHeaderMapPtr&& hea
   }
 }
 
+// IntegrationStreamDecoder在解析headers, data以及trailers时，会将saw_end_stream_根据参数进行设置
 void IntegrationStreamDecoder::decodeHeaders(Http::ResponseHeaderMapPtr&& headers,
                                              bool end_stream) {
   saw_end_stream_ = end_stream;
+  // 将它保存在headers中
   headers_ = std::move(headers);
   if ((end_stream && waiting_for_end_stream_) || waiting_for_headers_) {
     dispatcher_.exit();

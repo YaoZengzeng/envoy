@@ -292,8 +292,11 @@ protected:
 
   // Creates a new connection if there is sufficient demand, it is allowed by resourceManager, or
   // to avoid starving this pool.
+  // 创建一个新的连接，如果有充足的需求，它需要被resourceManager允许，避免使这个连接池饥饿
   // Demand is determined either by perUpstreamPreconnectRatio() or global_preconnect_ratio
   // if this is called by maybePreconnect()
+  // 需要要么由perUpstreamPreconnectRatio()，或者由global_preconnect_ratio决定
+  // 如果这个函数被maybePreconnect()调用
   ConnectionResult tryCreateNewConnection(float global_preconnect_ratio = 0);
 
   // A helper function which determines if a canceled pending connection should

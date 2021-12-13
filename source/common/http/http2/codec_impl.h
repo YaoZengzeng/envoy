@@ -76,6 +76,7 @@ public:
 class ConnectionImpl;
 
 // Abstract nghttp2_session factory. Used to enable injection of factories for testing.
+// 抽象的nghttp2_session facotry，用于使能factories的注入进行测试
 class Nghttp2SessionFactory {
 public:
   using ConnectionImplType = ConnectionImpl;
@@ -177,6 +178,7 @@ protected:
 
   /**
    * Wrapper for static nghttp2 callback dispatchers.
+   * 用于静态nghttp2 callback的dispathcers的封装
    */
   class Http2Callbacks {
   public:
@@ -494,6 +496,7 @@ protected:
    * Return true if the disconnect callback has been scheduled.
    */
   bool sendPendingFramesAndHandleError();
+  // 一个protected方法
   void sendSettings(const envoy::config::core::v3::Http2ProtocolOptions& http2_options,
                     bool disable_push);
   void sendSettingsHelper(const envoy::config::core::v3::Http2ProtocolOptions& http2_options,

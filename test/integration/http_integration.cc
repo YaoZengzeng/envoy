@@ -1570,6 +1570,7 @@ void Http2RawFrameIntegrationTest::beginSession() {
   options->emplace_back(std::make_shared<Network::SocketOptionImpl>(
       envoy::config::core::v3::SocketOption::STATE_PREBIND,
       ENVOY_MAKE_SOCKET_OPTION_NAME(SOL_SOCKET, SO_RCVBUF), 1024));
+  // 构建tcp_client_
   tcp_client_ = makeTcpConnection(lookupPort("http"), options);
   startHttp2Session();
 }
@@ -1590,6 +1591,7 @@ Http2Frame Http2RawFrameIntegrationTest::readFrame() {
 
 void Http2RawFrameIntegrationTest::sendFrame(const Http2Frame& frame) {
   ASSERT_TRUE(tcp_client_->connected());
+  // 写入一个frame
   ASSERT_TRUE(tcp_client_->write(std::string(frame), false, false));
 }
 

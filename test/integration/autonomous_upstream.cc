@@ -73,7 +73,9 @@ void AutonomousStream::sendResponse() {
   HeaderToInt(RESPONSE_DATA_BLOCKS, response_data_blocks, headers);
 
   const bool end_stream = headers.get_(NO_END_STREAM).empty();
+  // 当end_stream为true并且没有NO_TRAILERS，则发送trailers
   const bool send_trailers = end_stream && headers.get_(NO_TRAILERS).empty();
+  // 如果不发送trailers，response_data_blocks大小为0且end_stream为true，则这是一个只有header的response
   const bool headers_only_response = !send_trailers && response_data_blocks == 0 && end_stream;
 
   pre_response_headers_metadata_ = upstream_.preResponseHeadersMetadata();
@@ -129,6 +131,7 @@ AutonomousUpstream::~AutonomousUpstream() {
 
 bool AutonomousUpstream::createNetworkFilterChain(Network::Connection& connection,
                                                   const std::vector<Network::FilterFactoryCb>&) {
+  // 构建共享的connections
   shared_connections_.emplace_back(new SharedConnectionWrapper(connection));
   // 对于autonomousUpstream，直接创建HttpConnection
   AutonomousHttpConnectionPtr http_connection(
@@ -191,6 +194,7 @@ std::unique_ptr<Http::MetadataMapVector> AutonomousUpstream::preResponseHeadersM
 
 AssertionResult AutonomousUpstream::closeConnection(uint32_t index,
                                                     std::chrono::milliseconds timeout) {
+  // 调用相应的shared_connections_执行关闭操作
   return shared_connections_[index]->executeOnDispatcher(
       [](Network::Connection& connection) {
         ASSERT(connection.state() == Network::Connection::State::Open);

@@ -58,6 +58,7 @@ struct SettingsEntryEquals {
 };
 
 // Limits and defaults for `envoy::config::core::v3::Http2ProtocolOptions` protos.
+// 对于envoy::config::core::v3::Http2ProtocolOptions的protos的限制和默认值
 struct OptionsLimits {
   // disable HPACK compression
   static const uint32_t MIN_HPACK_TABLE_SIZE = 0;

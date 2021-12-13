@@ -581,6 +581,7 @@ struct FakeUpstreamConfig {
   };
 
   FakeUpstreamConfig(Event::TestTimeSystem& time_system) : time_system_(time_system) {
+    // 检查http2_options_是否合法
     http2_options_ = ::Envoy::Http2::Utility::initializeAndValidateOptions(http2_options_);
     // Legacy options which are always set.
     http2_options_.set_allow_connect(true);
@@ -632,6 +633,7 @@ public:
   Http::CodecType httpType() { return http_type_; }
 
   // Returns the new connection via the connection argument.
+  // 通过连接参数返回新的连接
   ABSL_MUST_USE_RESULT
   testing::AssertionResult
   waitForHttpConnection(Event::Dispatcher& client_dispatcher, FakeHttpConnectionPtr& connection,
@@ -809,6 +811,7 @@ private:
     Network::ListenSocketFactory& listenSocketFactory() override {
       return *parent_.socket_factory_;
     }
+    // bindToPort()返回为true
     bool bindToPort() override { return true; }
     bool handOffRestoredDestinationConnections() const override { return false; }
     uint32_t perConnectionBufferLimitBytes() const override { return 0; }
@@ -872,6 +875,8 @@ private:
   // When a QueuedConnectionWrapper is popped from new_connections_, ownership is transferred to
   // consumed_connections_. This allows later the Connection destruction (when the FakeUpstream is
   // deleted) on the same thread that allocated the connection.
+  // 当一个QueuedConnectionWrapper从new_connections_跳出的时候，所有权就转移到了consumed_connections_
+  // 这允许后面的Connection destruction（当FakeUpstream被删除的时候），在同一个创建这个连接的线程中
   std::list<SharedConnectionWrapperPtr> consumed_connections_ ABSL_GUARDED_BY(lock_);
   std::list<FakeHttpConnectionPtr> quic_connections_ ABSL_GUARDED_BY(lock_);
   const FakeUpstreamConfig config_;

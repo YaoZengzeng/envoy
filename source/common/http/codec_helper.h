@@ -64,6 +64,7 @@ protected:
     }
   }
 
+  // 将callback从callbacks移除
   void removeCallbacksHelper(StreamCallbacks& callbacks) {
     // For performance reasons we just clear the callback and do not resize the vector.
     // Reset callbacks scale with the number of filters per request and do not get added and

@@ -151,6 +151,7 @@ void BaseIntegrationTest::createUpstreams() {
                       : Network::Test::createRawBufferSocketFactory();
     auto endpoint = upstream_address_fn_(i);
     if (autonomous_upstream_) {
+      // 都是共享的fake_upstreams_
       fake_upstreams_.emplace_back(new AutonomousUpstream(
           std::move(factory), endpoint, upstreamConfig(), autonomous_allow_incomplete_streams_));
     } else {

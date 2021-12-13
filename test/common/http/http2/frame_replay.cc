@@ -95,6 +95,7 @@ Http::Status CodecFrameInjector::write(const Frame& frame, Http::Connection& con
   ENVOY_LOG_MISC(trace, "{} write: {}", injector_name_, Hex::encode(frame.data(), frame.size()));
   auto status = Http::okStatus();
   while (buffer.length() > 0 && status.ok()) {
+    // 调用connection的dispatch函数
     status = connection.dispatch(buffer);
   }
   ENVOY_LOG_MISC(trace, "Status: {}", status.message());

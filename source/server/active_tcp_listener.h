@@ -20,6 +20,7 @@ using RebalancedSocketSharedPtr = std::shared_ptr<RebalancedSocket>;
 
 /**
  * Wrapper for an active tcp listener owned by this handler.
+ * 封装这个Handler所拥有的active tcp listener
  */
 class ActiveTcpListener final : public Network::TcpListenerCallbacks,
                                 public OwnedActiveStreamListenerBase,

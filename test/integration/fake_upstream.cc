@@ -310,6 +310,9 @@ void FakeStream::finishGrpcStream(Grpc::Status::GrpcStatus status) {
 // The TestHttp1ServerConnectionImpl outlives its underlying Network::Connection
 // so must not access the Connection on teardown. To achieve this, clear the
 // read disable calls to avoid checking / editing the Connection blocked state.
+// TestHttp1ServerConnectionImpl的生命周期独立于底层的Network::Connection，因此在teardown
+// 之后必须不能访问Connection，为了实现这个目的，清理read disable calls来避免检查/编辑底层的
+// Connection的blocked state
 class TestHttp1ServerConnectionImpl : public Http::Http1::ServerConnectionImpl {
 public:
   using Http::Http1::ServerConnectionImpl::ServerConnectionImpl;
@@ -321,6 +324,8 @@ public:
       // Undo the read disable from the base class - we have many tests which
       // waitForDisconnect after a full request has been read which will not
       // receive the disconnect if reading is disabled.
+      // 在基类解除read disable - 我们有很多测试，会调用waitForDisconnect在一个full request
+      // 之后，如果读取被禁止的话，将不会收到disconnect
       activeRequest()->response_encoder_.readDisable(false);
     }
     return rc;
@@ -345,6 +350,7 @@ FakeHttpConnection::FakeHttpConnection(
     // For the purpose of testing, we always have the upstream encode the trailers if any
     http1_settings.enable_trailers_ = true;
     Http::Http1::CodecStats& stats = fake_upstream.http1CodecStats();
+    // 构建TestHttp1ServerConnectionImpl
     codec_ = std::make_unique<TestHttp1ServerConnectionImpl>(
         shared_connection_.connection(), stats, *this, http1_settings, max_request_headers_kb,
         max_request_headers_count, headers_with_underscores_action);
@@ -545,6 +551,7 @@ FakeUpstream::FakeUpstream(Network::TransportSocketFactoryPtr&& transport_socket
                            uint32_t port, Network::Address::IpVersion version,
                            const FakeUpstreamConfig& config)
     : FakeUpstream(std::move(transport_socket_factory),
+                   // 构建listener socket
                    makeListenSocket(config, makeAddress(port, version)), config) {}
 
 FakeUpstream::FakeUpstream(Network::TransportSocketFactoryPtr&& transport_socket_factory,
@@ -575,6 +582,7 @@ FakeUpstream::FakeUpstream(Network::TransportSocketFactoryPtr&& transport_socket
         ->mutable_max_rx_datagram_size()
         ->set_value(config.udp_fake_upstream_->max_rx_datagram_size_.value());
   }
+  // 创建thread并且运行
   thread_ = api_->threadFactory().createThread([this]() -> void { threadRoutine(); });
   server_initialized_.waitReady();
 }
@@ -701,6 +709,7 @@ FakeUpstream::waitForHttpConnection(Event::Dispatcher& client_dispatcher,
   Event::TestTimeSystem::RealTimeBound bound(timeout);
   while (bound.withinBound()) {
     for (auto& it : upstreams) {
+      // 遍历每个upstreams，进行调用
       FakeUpstream& upstream = *it;
       {
         absl::MutexLock lock(&upstream.lock_);
@@ -746,6 +755,7 @@ AssertionResult FakeUpstream::waitForRawConnection(FakeRawConnectionPtr& connect
 
   return runOnDispatcherThreadAndWait([&]() {
     absl::MutexLock lock(&lock_);
+    // 消费其中的connections
     connection = makeRawConnection(consumeConnection(), timeSystem());
     connection->initialize();
     // Skip enableHalfClose if the connection is already disconnected.

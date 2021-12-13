@@ -73,6 +73,8 @@ public:
    * workers. For example, the actual listen() call, post listen socket options, etc. This is done
    * so that all error handling can occur on the main thread and the gap between performing these
    * actions and using the socket is minimized.
+   * 执行任何在workers中使用listener socket的初始化操作，例如，真正的listen()调用，发送listen socket options等待
+   * 这样所有的错误处理都能在main thread中完成，执行这些actions和使用sockets的gap就会变小
    */
   virtual void doFinalPreWorkerInit() PURE;
 };
@@ -119,6 +121,7 @@ using InternalListenerConfigOptRef = OptRef<InternalListenerConfig>;
 
 /**
  * A configuration for an individual listener.
+ * 单个listener的配置
  */
 class ListenerConfig {
 public:

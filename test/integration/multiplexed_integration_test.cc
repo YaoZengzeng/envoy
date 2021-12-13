@@ -1803,16 +1803,20 @@ TEST_P(Http2FrameIntegrationTest, DownstreamSendingEmptyMetadata) {
 
   // Send metadata frame with empty metadata map.
   const Http::MetadataMap empty_metadata_map;
+  // 构建metadata map frame
   const Http2Frame empty_metadata_map_frame = Http2Frame::makeMetadataFrameFromMetadataMap(
       client_stream_idx, empty_metadata_map, Http2Frame::MetadataFlags::EndMetadata);
+  // 发送metadata frame
   sendFrame(empty_metadata_map_frame);
 
   // Send an empty data frame to close the stream.
+  // 发送一个空的data frame来关闭stream
   const Http2Frame empty_data_frame =
       Http2Frame::makeEmptyDataFrame(client_stream_idx, Http2Frame::DataFlags::EndStream);
   sendFrame(empty_data_frame);
 
   // Upstream sends a reply.
+  // Upstream发送一个reply
   ASSERT_TRUE(upstream_request_->waitForEndStream(*dispatcher_));
   const Http::TestResponseHeaderMapImpl response_headers{{":status", "200"}};
   upstream_request_->encodeHeaders(response_headers, true);

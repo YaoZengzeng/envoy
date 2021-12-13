@@ -28,6 +28,7 @@ public:
 class TestCodecSettingsProvider {
 public:
   // Returns the value of the SETTINGS parameter keyed by |identifier| sent by the remote endpoint.
+  // 返回SETTING parameter的值，由remote endpoint发送并且由|identifier|标识
   absl::optional<uint32_t> getRemoteSettingsParameterValue(int32_t identifier) const {
     const auto it = settings_.find(identifier);
     if (it == settings_.end()) {
@@ -62,6 +63,7 @@ private:
   absl::node_hash_map<int32_t, uint32_t> settings_;
 };
 
+// TestServerConnectionImpl实现了ServerConnectionImpl
 class TestServerConnectionImpl : public TestCodecStatsProvider,
                                  public TestCodecSettingsProvider,
                                  public ServerConnectionImpl {
@@ -78,7 +80,7 @@ public:
         ServerConnectionImpl(connection, callbacks, http2CodecStats(), random, http2_options,
                              max_request_headers_kb, max_request_headers_count,
                              headers_with_underscores_action) {}
-
+  // 能够获取到session()
   nghttp2_session* session() {
     ASSERT(!use_new_codec_wrapper_);
     return session_;
@@ -97,6 +99,7 @@ protected:
   testing::NiceMock<Random::MockRandomGenerator> random_;
 };
 
+// 继承了HTTP2的ClientConnectionImpl
 class TestClientConnectionImpl : public TestCodecStatsProvider,
                                  public TestCodecSettingsProvider,
                                  public ClientConnectionImpl {
@@ -114,6 +117,7 @@ public:
 
   nghttp2_session* session() {
     ASSERT(!use_new_codec_wrapper_);
+    // 同样会返回session_
     return session_;
   }
   http2::adapter::Http2Adapter* adapter() {
