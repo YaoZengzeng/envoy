@@ -153,6 +153,7 @@ private:
   /**
    * Wraps a single active stream on the connection. These are either full request/response pairs
    * or pushes.
+   * 封装连接中单个的active stream，要么是request/response对，要么是pushes
    */
   struct ActiveStream final : LinkedObject<ActiveStream>,
                               public Event::DeferredDeletable,

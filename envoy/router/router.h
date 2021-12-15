@@ -563,6 +563,7 @@ public:
 
   /**
    * @return const Config& the RouteConfiguration that owns this virtual host.
+   * @返回拥有这个virtual host的RouteConfiguration
    */
   virtual const Config& routeConfig() const PURE;
 
@@ -1105,6 +1106,7 @@ using RouteCallback = std::function<RouteMatchStatus(RouteConstSharedPtr, RouteE
 
 /**
  * The router configuration.
+ * 路由配置
  */
 class Config {
 public:
@@ -1113,6 +1115,7 @@ public:
   /**
    * Based on the incoming HTTP request headers, determine the target route (containing either a
    * route entry or a direct response entry) for the request.
+   * 基于接收到的HTTP request headers决定目标路由，对于请求（包含一个route entry或者一个direct response entry）
    * @param headers supplies the request headers.
    * @param random_value supplies the random seed to use if a runtime choice is required. This
    *        allows stable choices between calls if desired.
@@ -1129,6 +1132,8 @@ public:
    * Invokes callback with matched route, callback can choose to accept the route by returning
    * RouteStatus::Stop or continue route match from last matched route by returning
    * RouteMatchStatus::Continue, when more routes are available.
+   * 用匹配的路由调用callback，callback可以选择接受路由，通过返回RouteStatus::Stop，或者通过返回RouteMatchStatus::Continue
+   * 来继续从上一个匹配的路由之后开始继续向下匹配，当有更多路由可选的时候
    *
    * @param cb supplies callback to be invoked upon route match.
    * @param headers supplies the request headers.

@@ -258,6 +258,7 @@ Upstream::ClusterInfoConstSharedPtr ActiveStreamFilterBase::clusterInfo() {
 Router::RouteConstSharedPtr ActiveStreamFilterBase::route() { return route(nullptr); }
 
 Router::RouteConstSharedPtr ActiveStreamFilterBase::route(const Router::RouteCallback& cb) {
+  // 调用parent_，即filter manager
   return parent_.filter_manager_callbacks_.route(cb);
 }
 
@@ -460,6 +461,7 @@ void FilterManager::addStreamDecoderFilterWorker(StreamDecoderFilterSharedPtr fi
     match_state->filter_ = filter.get();
   }
 
+  // 将ActiveStreamDecoderFilter作为参数传入
   filter->setDecoderFilterCallbacks(*wrapper);
   // Note: configured decoder filters are appended to decoder_filters_.
   // This means that if filters are configured in the following order (assume all three filters are

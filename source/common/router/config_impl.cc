@@ -1479,10 +1479,13 @@ RouteMatcher::RouteMatcher(const envoy::config::route::v3::RouteConfiguration& r
   if (validate_clusters) {
     validation_clusters = factory_context.clusterManager().clusters();
   }
+  // 遍历virtual hosts的配置
   for (const auto& virtual_host_config : route_config.virtual_hosts()) {
+    // 构建VirtualHostImpl
     VirtualHostSharedPtr virtual_host = std::make_shared<VirtualHostImpl>(
         virtual_host_config, optional_http_filters, global_route_config, factory_context,
         *vhost_scope_, validator, validation_clusters);
+    // 遍历Virtual host中的domains
     for (const std::string& domain_name : virtual_host_config.domains()) {
       const std::string domain = Http::LowerCaseString(domain_name).get();
       bool duplicate_found = false;
@@ -1491,6 +1494,7 @@ RouteMatcher::RouteMatcher(const envoy::config::route::v3::RouteConfiguration& r
           throw EnvoyException(fmt::format("Only a single wildcard domain is permitted in route {}",
                                            route_config.name()));
         }
+        // 设置为默认的virtual host
         default_virtual_host_ = virtual_host;
       } else if (!domain.empty() && '*' == domain[0]) {
         duplicate_found = !wildcard_virtual_host_suffixes_[domain.size() - 1]
@@ -1501,6 +1505,7 @@ RouteMatcher::RouteMatcher(const envoy::config::route::v3::RouteConfiguration& r
                                .emplace(domain.substr(0, domain.size() - 1), virtual_host)
                                .second;
       } else {
+        // 将domain作为key ,virtual_host作为value加入virutal_hosts_这个map中
         duplicate_found = !virtual_hosts_.emplace(domain, virtual_host).second;
       }
       if (duplicate_found) {
@@ -1544,6 +1549,7 @@ RouteConstSharedPtr VirtualHostImpl::getRouteFromEntries(const RouteCallback& cb
     if (match.result_) {
       // The only possible action that can be used within the route matching context
       // is the RouteMatchAction, so this must be true.
+      // 在route matching context中唯一能做的动作是RouteMatchAction，因此这必须为true
       ASSERT(match.result_->typeUrl() == RouteMatchAction::staticTypeUrl());
       ASSERT(dynamic_cast<RouteMatchAction*>(match.result_.get()));
       const RouteMatchAction& route_action = static_cast<const RouteMatchAction&>(*match.result_);
@@ -1561,6 +1567,7 @@ RouteConstSharedPtr VirtualHostImpl::getRouteFromEntries(const RouteCallback& cb
     return nullptr;
   } else {
     // Check for a route that matches the request.
+    // 检查是否有路由匹配这个请求
     for (auto route = routes_.begin(); route != routes_.end(); ++route) {
       if (!headers.Path() && !(*route)->supportsPathlessHeaders()) {
         continue;
@@ -1595,12 +1602,14 @@ RouteConstSharedPtr VirtualHostImpl::getRouteFromEntries(const RouteCallback& cb
 
 const VirtualHostImpl* RouteMatcher::findVirtualHost(const Http::RequestHeaderMap& headers) const {
   // Fast path the case where we only have a default virtual host.
+  // 当我们只有一个默认的virutal host时，快速的判断路径
   if (virtual_hosts_.empty() && wildcard_virtual_host_suffixes_.empty() &&
       wildcard_virtual_host_prefixes_.empty()) {
     return default_virtual_host_.get();
   }
 
   // There may be no authority in early reply paths in the HTTP connection manager.
+  // 在HTTP connection manager的early reply paths可能没有authority
   if (headers.Host() == nullptr) {
     return nullptr;
   }
@@ -1609,6 +1618,7 @@ const VirtualHostImpl* RouteMatcher::findVirtualHost(const Http::RequestHeaderMa
   // request with VHost, using wildcard match
   // Lower-case the value of the host header, as hostnames are case insensitive.
   const std::string host = absl::AsciiStrToLower(headers.getHostValue());
+  // 查找virtual hosts
   const auto& iter = virtual_hosts_.find(host);
   if (iter != virtual_hosts_.end()) {
     return iter->second.get();
@@ -1636,8 +1646,10 @@ RouteConstSharedPtr RouteMatcher::route(const RouteCallback& cb,
                                         const Http::RequestHeaderMap& headers,
                                         const StreamInfo::StreamInfo& stream_info,
                                         uint64_t random_value) const {
+  // 真找到virtual host
   const VirtualHostImpl* virtual_host = findVirtualHost(headers);
   if (virtual_host) {
+    // 返回route
     return virtual_host->getRouteFromEntries(cb, headers, stream_info, random_value);
   } else {
     return nullptr;

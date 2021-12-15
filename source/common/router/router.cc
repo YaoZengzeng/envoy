@@ -385,8 +385,10 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   std::function<void(Http::ResponseHeaderMap&)> modify_headers = [](Http::ResponseHeaderMap&) {};
 
   // Determine if there is a route entry or a direct response for the request.
+  // 确定对于这个请求是否有route entry或者direct response
   route_ = callbacks_->route();
   if (!route_) {
+    // 如果没有匹配的路由
     config_.stats_.no_route_.inc();
     ENVOY_STREAM_LOG(debug, "no cluster match for URL '{}'", *callbacks_, headers.getPathValue());
 
@@ -397,10 +399,12 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   }
 
   // Determine if there is a direct response for the request.
+  // 确定对于这个请求是否有一个direct response
   const auto* direct_response = route_->directResponseEntry();
   if (direct_response != nullptr) {
     config_.stats_.rq_direct_response_.inc();
     direct_response->rewritePathHeader(headers, !config_.suppress_envoy_headers_);
+    // 在streaminfo中设置RouteName
     callbacks_->streamInfo().setRouteName(direct_response->routeName());
     callbacks_->sendLocalReply(
         direct_response->responseCode(), direct_response->responseBody(),
@@ -424,6 +428,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   }
 
   // A route entry matches for the request.
+  // 有个route entry匹配这个请求
   route_entry_ = route_->routeEntry();
   // If there's a route specific limit and it's smaller than general downstream
   // limits, apply the new cap.
@@ -437,6 +442,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
                       route_entry_->clusterName());
     };
   }
+  // 这里已经找到cluster了
   Upstream::ThreadLocalCluster* cluster =
       config_.cm_.getThreadLocalCluster(route_entry_->clusterName());
   if (!cluster) {
@@ -816,6 +822,7 @@ Http::FilterMetadataStatus Filter::decodeMetadata(Http::MetadataMap& metadata_ma
 }
 
 void Filter::setDecoderFilterCallbacks(Http::StreamDecoderFilterCallbacks& callbacks) {
+  // 为callbacks_赋值
   callbacks_ = &callbacks;
   // As the decoder filter only pushes back via watermarks once data has reached
   // it, it can latch the current buffer limit and does not need to update the

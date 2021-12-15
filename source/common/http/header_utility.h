@@ -113,6 +113,7 @@ public:
 
   /**
    * See if the headers specified in the config are present in a request.
+   * 查看config中指定的headers已经在request中出现了
    * @param request_headers supplies the headers from the request.
    * @param config_headers supplies the list of configured header conditions on which to match.
    * @return bool true if all the headers (and values) in the config_headers are found in the
@@ -195,13 +196,17 @@ public:
 
   /**
    * @brief Remove the trailing host dot from host/authority header.
+   * @从host/authorizaty中 header中移除trailing host
    */
   static void stripTrailingHostDot(RequestHeaderMap& headers);
 
   /**
    * @brief Remove the port part from host/authority header if it is equal to provided port.
+   * @将端口部分从host/authority header中移除，如果它等于提供的port
    * @return absl::optional<uint32_t> containing the port, if removed, else absl::nullopt.
    * If port is not passed, port part from host/authority header is removed.
+   * @返回的absl::optional<uint32_t>包含port，如果被移除的话，否则返回absl::nullopt
+   * 如果port没有被传入，host/authority header的port部分就会被移除
    */
   static absl::optional<uint32_t> stripPortFromHost(RequestHeaderMap& headers,
                                                     absl::optional<uint32_t> listener_port);

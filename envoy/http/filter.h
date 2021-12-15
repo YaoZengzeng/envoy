@@ -181,6 +181,7 @@ enum class LocalErrorStatus {
 /**
  * The stream filter callbacks are passed to all filters to use for writing response data and
  * interacting with the underlying stream in general.
+ * stream filter callbacks传递给所有的filters用来写入response data以及和底层的stream进行交互
  */
 class StreamFilterCallbacks {
 public:
@@ -205,6 +206,8 @@ public:
    * Returns the route for the current request. The assumption is that the implementation can do
    * caching where applicable to avoid multiple lookups. If a filter has modified the headers in
    * a way that affects routing, clearRouteCache() must be called to clear the cache.
+   * 返回当前请求的路由，假设实现会在适当的时候缓存来避免多次查找，如果一个filter已经改变了headers，从而能影响路由
+   * 必须调用clearRouteCache()来清理缓存
    *
    * NOTE: In the future we want to split route() into 2 methods, one that just
    * returns current route and another that actually resolve the route.
@@ -235,6 +238,7 @@ public:
    * overridden by clearRouteCache() in subsequent filters. Usage is intended for filters at the end
    * of the filter chain.
    *
+   * 传入nullptr作为route paramter等效于尝试了进行路由解析并且没有找到路由
    * NOTE: Passing nullptr in as the route parameter is equivalent to route resolution being
    * attempted and failing to find a route. An example of when this happens is when
    * RouteConstSharedPtr route(const RouteCallback& cb, const Http::RequestHeaderMap& headers, const
@@ -731,6 +735,8 @@ public:
   /**
    * Called by the filter manager once to initialize the filter decoder callbacks that the
    * filter should use. Callbacks will not be invoked by the filter after onDestroy() is called.
+   * 由filter manager调用来初始化filter decoder callbacks，filter会使用它，Callbacks不会被filter使用
+   * 在onDestroy()被调用之后
    */
   virtual void setDecoderFilterCallbacks(StreamDecoderFilterCallbacks& callbacks) PURE;
 

@@ -60,6 +60,7 @@ bool requestWasConnect(const RequestHeaderMapPtr& headers, Protocol protocol) {
     return HeaderUtility::isConnect(*headers);
   }
   // All HTTP/2 style upgrades were originally connect requests.
+  // 所有HTTP/2风格的upgrades，开始都是connect requests
   return HeaderUtility::isConnect(*headers) || Utility::isUpgrade(*headers);
 }
 
@@ -647,6 +648,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
 
   if (connection_manager_.config_.isRoutable() &&
       connection_manager.config_.routeConfigProvider() != nullptr) {
+    // 构建route config update requester
     route_config_update_requester_ =
         std::make_unique<ConnectionManagerImpl::RdsRouteConfigUpdateRequester>(
             connection_manager.config_.routeConfigProvider(), *this);
@@ -669,6 +671,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
     connection_manager_.stats_.named_.downstream_rq_http1_total_.inc();
   }
 
+  // 设置各种timer，stream idle，request timeout, request header timeout, max stream duration timer
   if (connection_manager_.config_.streamIdleTimeout().count()) {
     idle_timeout_ms_ = connection_manager_.config_.streamIdleTimeout();
     stream_idle_timer_ =
@@ -830,10 +833,12 @@ uint32_t ConnectionManagerImpl::ActiveStream::localPort() {
 }
 
 // Ordering in this function is complicated, but important.
+// 顺序在这个函数当中是非常复杂的，但是很重要
 //
 // We want to do minimal work before selecting route and creating a filter
 // chain to maximize the number of requests which get custom filter behavior,
 // e.g. registering access logging.
+// 在选择路由和创建filter chain之前我们想做尽量少的工作，来最大化能够获取custom filter behavior的请求
 //
 // This must be balanced by doing sanity checking for invalid requests (one
 // can't route select properly without full headers), checking state required to
@@ -856,6 +861,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   state_.saw_connection_close_ = HeaderUtility::shouldCloseConnection(protocol, *request_headers_);
 
   // We need to snap snapped_route_config_ here as it's used in mutateRequestHeaders later.
+  // 在这里我们需要给路由配置做一个快照，因为它会在mutateRequestHeaders中使用
   if (connection_manager_.config_.isRoutable()) {
     if (connection_manager_.config_.routeConfigProvider() != nullptr) {
       snapped_route_config_ = connection_manager_.config_.routeConfigProvider()->config();
@@ -917,8 +923,10 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
       return;
     }
     if (!request_headers_->Host() &&
+        // 配置中要求设置host
         !connection_manager_.config_.http1Settings().default_host_for_http_10_.empty()) {
       // Add a default host if configured to do so.
+      // 添加默认的host，如果配置了这么做的话
       request_headers_->setHost(
           connection_manager_.config_.http1Settings().default_host_for_http_10_);
     }
@@ -926,6 +934,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
 
   if (!request_headers_->Host()) {
     // Require host header. For HTTP/1.1 Host has already been translated to :authority.
+    // 需要host header，对于HTTP/1.1 Host已经转换为:authority
     sendLocalReply(Code::BadRequest, "", nullptr, absl::nullopt,
                    StreamInfo::ResponseCodeDetails::get().MissingHost);
     return;
@@ -946,6 +955,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   }
 
   // Currently we only support relative paths at the application layer.
+  // 当前在应用层我们只支持相对路径
   if (!request_headers_->getPathValue().empty() && request_headers_->getPathValue()[0] != '/') {
     connection_manager_.stats_.named_.downstream_rq_non_relative_path_.inc();
     sendLocalReply(Code::NotFound, "", nullptr, absl::nullopt,
@@ -978,6 +988,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   }
 
   ASSERT(action == ConnectionManagerUtility::NormalizePathAction::Continue);
+  // 规范化Host
   auto optional_port = ConnectionManagerUtility::maybeNormalizeHost(
       *request_headers_, connection_manager_.config_, localPort());
   if (optional_port.has_value() &&
@@ -990,6 +1001,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
 
   if (!state_.is_internally_created_) { // Only sanitize headers on first pass.
     // Modify the downstream remote address depending on configuration and headers.
+    // 基于配置和headers修改donwstream remote address
     const auto mutate_result = ConnectionManagerUtility::mutateRequestHeaders(
         *request_headers_, connection_manager_.read_callbacks_->connection(),
         connection_manager_.config_, *snapped_route_config_, connection_manager_.local_info_);
@@ -1004,11 +1016,14 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
       return;
     }
 
+    // 设置downstream remote address
     filter_manager_.setDownstreamRemoteAddress(mutate_result.final_remote_address);
   }
   ASSERT(filter_manager_.streamInfo().downstreamAddressProvider().remoteAddress() != nullptr);
 
+  // 这里的cached_route_还为空
   ASSERT(!cached_route_);
+  // 这里就更新cached rote
   refreshCachedRoute();
 
   if (!state_.is_internally_created_) { // Only mutate tracing headers on first pass.
@@ -1178,6 +1193,7 @@ void ConnectionManagerImpl::startDrainSequence() {
 void ConnectionManagerImpl::ActiveStream::snapScopedRouteConfig() {
   // NOTE: if a RDS subscription hasn't got a RouteConfiguration back, a Router::NullConfigImpl is
   // returned, in that case we let it pass.
+  // 注意：如果一个RDS的订阅没有获取一个RouteConfiguration，就返回Router::NullConfigImpl，这种情况下会直接通过
   snapped_route_config_ = snapped_scoped_routes_config_->getRouteConfig(*request_headers_);
   if (snapped_route_config_ == nullptr) {
     ENVOY_STREAM_LOG(trace, "can't find SRDS scope.", *this);
@@ -1280,11 +1296,13 @@ void ConnectionManagerImpl::ActiveStream::refreshDurationTimeout() {
 void ConnectionManagerImpl::ActiveStream::refreshCachedRoute(const Router::RouteCallback& cb) {
   Router::RouteConstSharedPtr route;
   if (request_headers_ != nullptr) {
+    // 如果header不为空
     if (connection_manager_.config_.isRoutable() &&
         connection_manager_.config_.scopedRouteConfigProvider() != nullptr) {
       // NOTE: re-select scope as well in case the scope key header has been changed by a filter.
       snapScopedRouteConfig();
     }
+    // snapped_route_config_不为空，即对路由配置做了快照
     if (snapped_route_config_ != nullptr) {
       route = snapped_route_config_->route(cb, *request_headers_, filter_manager_.streamInfo(),
                                            stream_id_);
@@ -1603,6 +1621,7 @@ Upstream::ClusterInfoConstSharedPtr ConnectionManagerImpl::ActiveStream::cluster
 Router::RouteConstSharedPtr
 ConnectionManagerImpl::ActiveStream::route(const Router::RouteCallback& cb) {
   if (cached_route_.has_value()) {
+    // 如果有缓存值，则返回
     return cached_route_.value();
   }
   refreshCachedRoute(cb);
@@ -1613,11 +1632,14 @@ ConnectionManagerImpl::ActiveStream::route(const Router::RouteCallback& cb) {
  * Sets the cached route to the RouteConstSharedPtr argument passed in. Handles setting the
  * cached_route_/cached_cluster_info_ ActiveStream attributes, the FilterManager streamInfo, tracing
  * tags, and timeouts.
+ * 设置缓存的route到传入的RouteConstSharedPtr，处理设置ActiveStream的attributes中的cached_route_/cached_cluster_info_
+ * FilterManager的streamInfo，tracing tags以及timeouts
  *
  * Declared as a StreamFilterCallbacks member function for filters to call directly, but also
  * functions as a helper to refreshCachedRoute(const Router::RouteCallback& cb).
  */
 void ConnectionManagerImpl::ActiveStream::setRoute(Router::RouteConstSharedPtr route) {
+  // 将streamInfo的route_进行赋值
   filter_manager_.streamInfo().route_ = route;
   cached_route_ = std::move(route);
   if (nullptr == filter_manager_.streamInfo().route() ||
@@ -1630,6 +1652,7 @@ void ConnectionManagerImpl::ActiveStream::setRoute(Router::RouteConstSharedPtr r
     cached_cluster_info_ = (nullptr == local_cluster) ? nullptr : local_cluster->info();
   }
 
+  // 设置upstream的cluster info
   filter_manager_.streamInfo().setUpstreamClusterInfo(cached_cluster_info_.value());
   refreshCachedTracingCustomTags();
   refreshDurationTimeout();

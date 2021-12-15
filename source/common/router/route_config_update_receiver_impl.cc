@@ -47,6 +47,7 @@ bool RouteConfigUpdateReceiverImpl::onRdsUpdate(
   }
   envoy::config::route::v3::RouteConfiguration new_route_config = rc;
   rebuildRouteConfigVirtualHosts(rds_virtual_hosts, *vhds_virtual_hosts_, new_route_config);
+  // 构建route config Impl
   auto new_config = std::make_shared<ConfigImpl>(
       new_route_config, optional_http_filters_, factory_context_,
       factory_context_.messageValidationContext().dynamicValidationVisitor(), false);

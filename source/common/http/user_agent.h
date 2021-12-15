@@ -64,6 +64,7 @@ public:
   /**
    * Initialize the user agent from request headers. This is only done once and the user-agent
    * is assumed to be the same for further requests.
+   * 从request headers中初始化user agent，这只会操作一次并且user-agent假设对于后面的请求都是相同的
    * @param headers supplies the request headers.
    * @param prefix supplies the stat prefix for the UA stats.
    * @param scope supplies the backing stat scope.

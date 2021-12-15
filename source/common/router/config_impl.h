@@ -190,6 +190,7 @@ private:
 class ConfigImpl;
 /**
  * Holds all routing configuration for an entire virtual host.
+ * 保存对于一个完整的virtual host的路由配置
  */
 class VirtualHostImpl : public VirtualHost, Logger::Loggable<Logger::Id::router> {
 public:
@@ -1011,6 +1012,7 @@ private:
 
 /**
  * Route entry implementation for regular expression match routing.
+ * 正则表达式匹配的路由
  */
 class RegexRouteEntryImpl : public RouteEntryImplBase {
 public:
@@ -1043,6 +1045,7 @@ private:
 
 /**
  * Route entry implementation for CONNECT requests.
+ * 对于CONNECT请求的Route entry实现
  */
 class ConnectRouteEntryImpl : public RouteEntryImplBase {
 public:
@@ -1103,6 +1106,7 @@ public:
 /**
  * Wraps the route configuration which matches an incoming request headers to a backend cluster.
  * This is split out mainly to help with unit testing.
+ * 封装route配置，匹配一个incoming request headers到一个后端的cluster
  */
 class RouteMatcher {
 public:
@@ -1144,6 +1148,7 @@ private:
 
 /**
  * Implementation of Config that reads from a proto file.
+ * Config的实现，用来读取一个proto file
  */
 class ConfigImpl : public Config {
 public:

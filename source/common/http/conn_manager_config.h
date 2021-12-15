@@ -205,6 +205,7 @@ public:
 
 /**
  * Abstract configuration for the connection manager.
+ * 对于connection manager的抽象配置
  */
 class ConnectionManagerConfig {
 public:
@@ -277,6 +278,7 @@ public:
   /**
    * @return if the connection manager does routing base on router config, e.g. a Server::Admin impl
    * has no route config.
+   * @返回connection manager是否基于路由配置进行路由，例如，Server::Admin的实现没有路由配置
    */
   virtual bool isRoutable() const PURE;
 
@@ -328,6 +330,7 @@ public:
    * @return Router::RouteConfigProvider* the configuration provider used to acquire a route
    *         config for each request flow. Pointer ownership is _not_ transferred to the caller of
    *         this function. This will return nullptr when scoped routing is enabled.
+   * @configuration provider用来为每个request flow获取一个路由配置，如果使能了scoped routing，则会返回nullptr
    */
   virtual Router::RouteConfigProvider* routeConfigProvider() PURE;
 
@@ -335,6 +338,8 @@ public:
    * @return Config::ConfigProvider* the configuration provider used to acquire scoped routing
    * configuration for each request flow. Pointer ownership is _not_ transferred to the caller of
    * this function. This will return nullptr when scoped routing is not enabled.
+   * 当scoped routing没有使能的时候，返回nullptr
+   * @返回Config::ConfigProvider*，configuration provider用来为每个request flow获取scoped routing
    */
   virtual Config::ConfigProvider* scopedRouteConfigProvider() PURE;
 

@@ -45,6 +45,7 @@ public:
 
   /**
    * Set the hostname to match against.
+   * 设置用于匹配的hostname
    * This value can contain wildcard characters such as '*' or '?'.
    */
   void setHost(absl::string_view host) { host_ = std::string(host); }

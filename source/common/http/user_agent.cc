@@ -50,8 +50,10 @@ void UserAgent::initializeFromHeaders(const RequestHeaderMap& headers, Stats::St
   if (stats_ == nullptr && !initialized_) {
     initialized_ = true;
 
+    // 从header中获取user agent
     const absl::string_view user_agent = headers.getUserAgentValue();
     if (!user_agent.empty()) {
+      // 如果存在user agent，且值为iOS或者android，则构建stats_
       if (user_agent.find("iOS") != absl::string_view::npos) {
         stats_ = std::make_unique<UserAgentStats>(prefix, context_.ios_, scope, context_);
       } else if (user_agent.find("android") != absl::string_view::npos) {

@@ -81,6 +81,7 @@ private:
 
 /**
  * The scoped routing configuration.
+ * 受限的路由配置
  */
 class ScopedConfig : public Envoy::Config::ConfigProvider::Config {
 public:

@@ -98,6 +98,7 @@ public:
   };
 
   // Sanitize the path in the header map if the path exists and it is forced by config.
+  // 清理路径，如果路径存在并且配置强制这样做
   // Side affect: the string view of Path header is invalidated.
   // Returns the action that should taken based on the results of path normalization.
   static NormalizePathAction maybeNormalizePath(RequestHeaderMap& request_headers,

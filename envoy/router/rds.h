@@ -30,6 +30,8 @@ public:
    * @return Router::ConfigConstSharedPtr a route configuration for use during a single request. The
    * returned config may be different on a subsequent call, so a new config should be acquired for
    * each request flow.
+   * @返回Router::ConfigConstSharedPtr，即在处理单个请求的时候使用的路由配置，返回的配置可能在下一次调用的时候
+   * 就不一样了，因此对于每个request flow都要获取新的config
    */
   virtual Router::ConfigConstSharedPtr config() PURE;
 

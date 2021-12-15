@@ -53,6 +53,7 @@ using RouteConstSharedPtr = std::shared_ptr<const Route>;
 
 /**
  * The router configuration.
+ * 路由配置
  */
 class Config {
 public:
@@ -61,6 +62,7 @@ public:
   /**
    * Based on the incoming Sip request transport and/or protocol data, determine the target
    * route for the request.
+   * 
    * @param metadata MessageMetadata for the message to route
    * @param random_value uint64_t used to select cluster affinity
    * @return the route or nullptr if there is no matching route for the request.

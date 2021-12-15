@@ -83,10 +83,13 @@ public:
 
 /**
  * Base class wrapper for both stream encoder and decoder filters.
+ * 对于stream encoder和decoder filter的基类wrapper
  *
  * This class is responsible for performing matching and updating match data when a match tree is
  * configured for the associated filter. When not using a match tree, only minimal overhead (i.e.
  * memory overhead of unused fields) should apply.
+ * 这个类负责执行匹配以及更新match data，当一个match tree被配置用于相关的filter，当没有使用match tree时
+ * 只应该施加最小的overhead
  */
 struct ActiveStreamFilterBase : public virtual StreamFilterCallbacks,
                                 Logger::Loggable<Logger::Id::http> {
@@ -213,6 +216,7 @@ struct ActiveStreamFilterBase : public virtual StreamFilterCallbacks,
 
 /**
  * Wrapper for a stream decoder filter.
+ * 对于一个stream decoder filter的封装
  */
 struct ActiveStreamDecoderFilter : public ActiveStreamFilterBase,
                                    public StreamDecoderFilterCallbacks,
@@ -654,6 +658,7 @@ private:
 /**
  * FilterManager manages decoding a request through a series of decoding filter and the encoding
  * of the resulting response.
+ * FilterManager管理解析一个请求，遍历一系列的decoding filter以及对于resulting response的编码
  */
 class FilterManager : public ScopeTrackedObject,
                       FilterChainFactoryCallbacks,
