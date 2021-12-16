@@ -390,6 +390,8 @@ public:
    * @return RetryStatus if a retry should take place. @param callback will be called at some point
    *         in the future. Otherwise a retry should not take place and the callback will never be
    *         called. Calling code should proceed with error handling.
+   * @返回RetryStatus，如果一个retry应该发生，参数callback应该在之后的某个时间点被调用，否则retry不应该发生
+   * 并且callback不应该被调用，调用的代码应该进行错误处理
    */
   virtual RetryStatus shouldRetryReset(const Http::StreamResetReason reset_reason,
                                        DoRetryCallback callback) PURE;
@@ -759,6 +761,8 @@ public:
    * Do potentially destructive header transforms on request headers prior to forwarding. For
    * example URL prefix rewriting, adding headers, etc. This should only be called ONCE
    * immediately prior to forwarding. It is done this way vs. copying for performance reasons.
+   * 对request headers做潜在的破坏性的转换，例如例子中的URL前缀的重写，增加headers等等，这应该只在转发钱
+   * 被调用一次
    * @param headers supplies the request headers, which may be modified during this call.
    * @param stream_info holds additional information about the request.
    * @param insert_envoy_original_path insert x-envoy-original-path header if path rewritten?
@@ -1149,6 +1153,7 @@ public:
   /**
    * Return a list of headers that will be cleaned from any requests that are not from an internal
    * (RFC1918) source.
+   * 返回一系列headers，它们会被从请求中清除，如果这些请求不是来自internal source
    */
   virtual const std::list<Http::LowerCaseString>& internalOnlyHeaders() const PURE;
 

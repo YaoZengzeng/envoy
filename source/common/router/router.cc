@@ -669,6 +669,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
 
   // Determine which shadow policies to use. It's possible that we don't do any shadowing due to
   // runtime keys.
+  // 决定使用哪个shadow policies，可能因为runtime keys我们不需要任何的shadowing
   for (const auto& shadow_policy : route_entry_->shadowPolicies()) {
     const auto& policy_ref = *shadow_policy;
     if (FilterUtility::shouldShadow(policy_ref, config_.runtime_, callbacks_->streamId())) {

@@ -299,6 +299,7 @@ TEST_P(MultiplexedUpstreamIntegrationTest, TooManySimultaneousRequests) {
 // 多个同时的请求到达了upstream limit
 TEST_P(MultiplexedUpstreamIntegrationTest, ManySimultaneousRequestsTightUpstreamLimits) {
   if (upstreamProtocol() == Http::CodecType::HTTP2) {
+    // 如果upstream protocol为HTTP2，则直接返回
     return;
   }
   envoy::config::core::v3::Http2ProtocolOptions config;
@@ -498,6 +499,7 @@ typed_config:
 
 // Tests the default limit for the number of response headers is 100. Results in a stream reset if
 // exceeds.
+// 测试response headers默认的limit为100，超出的话会导致一个stream reset
 TEST_P(MultiplexedUpstreamIntegrationTest, TestManyResponseHeadersRejected) {
   // Default limit for response headers is 100.
   initialize();

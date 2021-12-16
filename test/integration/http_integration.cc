@@ -509,6 +509,7 @@ absl::optional<uint64_t> HttpIntegrationTest::waitForNextUpstreamConnection(
     if (result) {
       return upstream_index;
     } else if (!bound.withinBound()) {
+      // 等待新的http connection失败
       RELEASE_ASSERT(0, "Timed out waiting for new connection.");
       break;
     }

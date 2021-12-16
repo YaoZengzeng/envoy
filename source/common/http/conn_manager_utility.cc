@@ -95,6 +95,7 @@ ConnectionManagerUtility::MutateRequestHeadersResult ConnectionManagerUtility::m
   }
 
   // Clean proxy headers.
+  // 清除proxy headers
   request_headers.removeEnvoyInternalRequest();
   request_headers.removeKeepAlive();
   request_headers.removeProxyConnection();
@@ -194,8 +195,11 @@ ConnectionManagerUtility::MutateRequestHeadersResult ConnectionManagerUtility::m
 
   // At this point we can determine whether this is an internal or external request. The
   // determination of internal status uses the following:
+  // 在这个节点，我们能决定这是一个internal还是external请求，internal status按照下面的方式来决定
   // 1) After remote address/XFF appending, the XFF header must contain a *single* address.
+  // 1) 在remote address/XFF扩展之后，XFF header必须包含单个的地址
   // 2) The single address must be an internal address.
+  // 2) single address必须是一个内部地址
   // 3) If configured to not use remote address, but no XFF header is available, even if the real
   //    remote is internal, the request is considered external.
   // HUGE WARNING: The way we do this is not optimal but is how it worked "from the beginning" so
@@ -216,6 +220,7 @@ ConnectionManagerUtility::MutateRequestHeadersResult ConnectionManagerUtility::m
   const bool edge_request = !internal_request && config.useRemoteAddress();
 
   // If internal request, set header and do other internal only modifications.
+  // 如果是internal request，设置header并且做其他internal only的modifications
   if (internal_request) {
     request_headers.setReferenceEnvoyInternalRequest(
         Headers::get().EnvoyInternalRequestValues.True);
@@ -280,6 +285,7 @@ void ConnectionManagerUtility::cleanInternalHeaders(
     request_headers.removeEnvoyDownstreamServiceNode();
   }
 
+  // 清理RetryOn
   request_headers.removeEnvoyRetriableStatusCodes();
   request_headers.removeEnvoyRetriableHeaderNames();
   request_headers.removeEnvoyRetryOn();
@@ -296,6 +302,7 @@ void ConnectionManagerUtility::cleanInternalHeaders(
   request_headers.removeEnvoyHedgeOnPerTryTimeout();
 
   for (const LowerCaseString& header : internal_only_headers) {
+    // 移除internal only headers
     request_headers.remove(header);
   }
 }

@@ -282,6 +282,8 @@ private:
  * The following defines all default request headers that Envoy allows direct access to inside of
  * the header map. In practice, these are all headers used during normal Envoy request flow
  * processing. This allows O(1) access to these headers without even a hash lookup.
+ * 下面定义了所有默认的Envoy在header map中能直接访问的request headers，实际上，所有这些headers都在正常的
+ * Envoy请求流处理过程中被使用，这允许O(1)复杂度的访问这些headers，甚至不需要一个hash lookup
  *
  */
 #define INLINE_REQ_STRING_HEADERS(HEADER_FUNC)                                                     \

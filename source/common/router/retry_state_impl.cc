@@ -26,6 +26,7 @@ RetryStatePtr RetryStateImpl::create(const RetryPolicy& route_policy,
   RetryStatePtr ret;
 
   // We short circuit here and do not bother with an allocation if there is no chance we will retry.
+  // 在这里做一个短路，如果我们不需要重试，则避免一个内存分配
   if (request_headers.EnvoyRetryOn() || request_headers.EnvoyRetryGrpcOn() ||
       route_policy.retryOn()) {
     // 重置retry state
@@ -54,6 +55,7 @@ RetryStateImpl::RetryStateImpl(const RetryPolicy& route_policy,
                                Upstream::ResourcePriority priority)
     : cluster_(cluster), vcluster_(vcluster), runtime_(runtime), random_(random),
       dispatcher_(dispatcher), time_source_(time_source), retry_on_(route_policy.retryOn()),
+      // 首先基于route_policy进行配置
       retries_remaining_(route_policy.numRetries()), priority_(priority),
       retry_host_predicates_(route_policy.retryHostPredicates()),
       retry_priority_(route_policy.retryPriority()),
@@ -70,6 +72,7 @@ RetryStateImpl::RetryStateImpl(const RetryPolicy& route_policy,
 
   // By default, cap the max interval to 10 times the base interval to ensure reasonable back-off
   // intervals.
+  // 默认情况下，将max interval设置为base interval的十倍，来确保合理的回退间隔
   std::chrono::milliseconds max_interval = base_interval * 10;
   if (route_policy.maxInterval()) {
     max_interval = *route_policy.maxInterval();
@@ -395,6 +398,7 @@ bool RetryStateImpl::wouldRetryFromReset(const Http::StreamResetReason reset_rea
   }
 
   if (retry_on_ & RetryPolicy::RETRY_ON_RESET) {
+    // 如果retry中包含RETRY_ON_RESET，则返回true
     return true;
   }
 

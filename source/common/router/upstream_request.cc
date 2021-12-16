@@ -172,6 +172,7 @@ void UpstreamRequest::decodeHeaders(Http::ResponseHeaderMapPtr&& headers, bool e
   stream_info_.response_code_ = static_cast<uint32_t>(response_code);
 
   if (paused_for_connect_ && response_code == 200) {
+    // 只在response_code为200的时候才调用encodeBodyAndTrailers()
     encodeBodyAndTrailers();
     paused_for_connect_ = false;
   }

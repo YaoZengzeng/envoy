@@ -60,11 +60,15 @@ public:
    * Mutates request headers in various ways. This functionality is broken out because of its
    * complexity for ease of testing. See the method itself for detailed comments on what
    * mutations are performed.
+   * 以各种方式修改request headers，这个方法因为复杂性被切割了，为了测试的简单
    *
    * @return MutateRequestHeadersResult containing the final trusted remote address if detected.
    *         This depends on various settings and the existence of the x-forwarded-for header.
    *         Note that an extension might also be used. If detection fails, the result may contain
    *         options for rejecting the request.
+   * @返回MutateRequestHeadersResult包含最后的可信任的remote address，如果检测到的话
+   * 这基于各种配置以及x-forwarded-for header的存在，注意一个extension也可能被调用，如果检测失败，结果可能包含
+   * 选项用于拒绝请求
    */
   static MutateRequestHeadersResult mutateRequestHeaders(RequestHeaderMap& request_headers,
                                                          Network::Connection& connection,
