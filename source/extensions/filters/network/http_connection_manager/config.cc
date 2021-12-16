@@ -345,10 +345,12 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
   }
 
   if (config.strip_any_host_port()) {
+    // 设置为Strip type为any
     strip_port_type_ = Http::StripPortType::Any;
   } else if (config.strip_matching_host_port()) {
     strip_port_type_ = Http::StripPortType::MatchingHost;
   } else {
+    // 默认的Strip type为None
     strip_port_type_ = Http::StripPortType::None;
   }
 
@@ -727,11 +729,13 @@ void HttpConnectionManagerConfig::createFilterChainForFactories(
   for (const auto& filter_config_provider : filter_factories) {
     auto config = filter_config_provider->config();
     if (config.has_value()) {
+      // 创建filter
       config.value()(callbacks);
       continue;
     }
 
     // If a filter config is missing after warming, inject a local reply with status 500.
+    // 如果filter config在warming之后丢失了，注入一个local reply，用status 500
     if (!added_missing_config_filter) {
       ENVOY_LOG(trace, "Missing filter config for a provider {}", filter_config_provider->name());
       callbacks.addStreamDecoderFilter(

@@ -338,6 +338,8 @@ private:
   // We set the number of retries to 1 by default (i.e. when no route or vhost level retry policy is
   // set) so that when retries get enabled through the x-envoy-retry-on header we default to 1
   // retry.
+  // 默认我们将重试次数设置为1（当没有设置route或者vhost级别的retry policy），当重试通过x-envoy-retry-on header
+  // 使能的时候，我们默认设置为1
   uint32_t num_retries_{1};
   uint32_t retry_on_{};
   // Each pair contains the name and config proto to be used to create the RetryHostPredicates

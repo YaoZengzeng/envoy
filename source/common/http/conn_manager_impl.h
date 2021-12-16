@@ -154,6 +154,7 @@ private:
    * Wraps a single active stream on the connection. These are either full request/response pairs
    * or pushes.
    * 封装连接中单个的active stream，要么是request/response对，要么是pushes
+   * ActiveStream定义在ConnectionManagerImpl的private类中，因此能访问ConnectionManagerImpl的私有对象
    */
   struct ActiveStream final : LinkedObject<ActiveStream>,
                               public Event::DeferredDeletable,
@@ -361,6 +362,7 @@ private:
 
     // Note: The FM must outlive the above headers, as they are possibly accessed during filter
     // destruction.
+    // 注意：FilterManager必须生存在headers之外，因为它们可能在filter析构的时候被访问
     FilterManager filter_manager_;
 
     Router::ConfigConstSharedPtr snapped_route_config_;

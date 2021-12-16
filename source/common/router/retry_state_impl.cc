@@ -28,11 +28,13 @@ RetryStatePtr RetryStateImpl::create(const RetryPolicy& route_policy,
   // We short circuit here and do not bother with an allocation if there is no chance we will retry.
   if (request_headers.EnvoyRetryOn() || request_headers.EnvoyRetryGrpcOn() ||
       route_policy.retryOn()) {
+    // 重置retry state
     ret.reset(new RetryStateImpl(route_policy, request_headers, cluster, vcluster, runtime, random,
                                  dispatcher, time_source, priority));
   }
 
   // Consume all retry related headers to avoid them being propagated to the upstream
+  // 消费完所有retry相关的headers，将它们移除，避免传播到upstream
   request_headers.removeEnvoyRetryOn();
   request_headers.removeEnvoyRetryGrpcOn();
   request_headers.removeEnvoyMaxRetries();
@@ -79,6 +81,7 @@ RetryStateImpl::RetryStateImpl(const RetryPolicy& route_policy,
 
   // Merge in the headers.
   if (request_headers.EnvoyRetryOn()) {
+    // 考虑request headers中的retry value
     retry_on_ |= parseRetryOn(request_headers.getEnvoyRetryOnValue()).first;
   }
   if (request_headers.EnvoyRetryGrpcOn()) {
@@ -183,6 +186,7 @@ std::pair<uint32_t, bool> RetryStateImpl::parseRetryOn(absl::string_view config)
     } else if (retry_on == Http::Headers::get().EnvoyRetryOnValues.Reset) {
       ret |= RetryPolicy::RETRY_ON_RESET;
     } else {
+      // 如果存在不合法的字段
       all_fields_valid = false;
     }
   }
@@ -289,6 +293,7 @@ RetryStatus RetryStateImpl::shouldRetryHeaders(const Http::ResponseHeaderMap& re
 
   // Yes, we will retry based on the headers - try to parse a rate limited reset interval from the
   // response.
+  // 我们会基于headers进行重试 - 试着从response中解析一个rate limited reset interval
   if (would_retry && !reset_headers_.empty()) {
     const auto backoff_interval = parseResetInterval(response_headers);
     if (backoff_interval.has_value() && (backoff_interval.value().count() > 1L)) {

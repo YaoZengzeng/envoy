@@ -554,6 +554,7 @@ ConnectionManagerUtility::maybeNormalizeHost(RequestHeaderMap& request_headers,
   } else if (config.stripPortType() == Http::StripPortType::MatchingHost) {
     return HeaderUtility::stripPortFromHost(request_headers, port);
   }
+  // 默认情况下不移除port
   return absl::nullopt;
 }
 

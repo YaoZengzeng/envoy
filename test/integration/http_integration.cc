@@ -858,23 +858,29 @@ void HttpIntegrationTest::testRouterUpstreamResponseBeforeRequestComplete() {
 void HttpIntegrationTest::testRetry() {
   initialize();
   codec_client_ = makeHttpConnection(lookupPort("http"));
+  // 构建包含x-envoy-retry-on的请求
   auto response = codec_client_->makeRequestWithBody(
       Http::TestRequestHeaderMapImpl{{":method", "POST"},
                                      {":path", "/test/long/url"},
                                      {":scheme", "http"},
                                      {":authority", "host"},
                                      {"x-forwarded-for", "10.0.0.1"},
+                                     //当接收到5xx时进行重试
                                      {"x-envoy-retry-on", "5xx"}},
       1024);
   waitForNextUpstreamRequest();
+  // 写入503的header，最后end_stream为false
   upstream_request_->encodeHeaders(Http::TestResponseHeaderMapImpl{{":status", "503"}}, false);
 
   if (fake_upstreams_[0]->httpType() == Http::CodecType::HTTP1) {
+    // 如果协议类型为HTTP1
     ASSERT_TRUE(fake_upstream_connection_->waitForDisconnect());
     ASSERT_TRUE(fake_upstreams_[0]->waitForHttpConnection(*dispatcher_, fake_upstream_connection_));
   } else {
+    // 等待upstream_requst_被重置
     ASSERT_TRUE(upstream_request_->waitForReset());
   }
+  // 再次等待stream
   waitForNextUpstreamRequest();
   upstream_request_->encodeHeaders(default_response_headers_, false);
   upstream_request_->encodeData(512, true);
@@ -883,6 +889,7 @@ void HttpIntegrationTest::testRetry() {
   EXPECT_TRUE(upstream_request_->complete());
   EXPECT_EQ(1024U, upstream_request_->bodyLength());
 
+  // 等待response完成
   EXPECT_TRUE(response->complete());
   EXPECT_EQ("200", response->headers().getStatusValue());
   EXPECT_EQ(512U, response->body().size());
@@ -891,7 +898,9 @@ void HttpIntegrationTest::testRetry() {
 // Tests that the x-envoy-attempt-count header is properly set on the upstream request
 // and updated after the request is retried.
 void HttpIntegrationTest::testRetryAttemptCountHeader() {
+  // 创建virtual host
   auto host = config_helper_.createVirtualHost("host", "/test_retry");
+  // 设置requst attempt count
   host.set_include_request_attempt_count(true);
   host.set_include_attempt_count_in_response(true);
   config_helper_.addVirtualHost(host);

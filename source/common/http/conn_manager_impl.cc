@@ -993,13 +993,14 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
       *request_headers_, connection_manager_.config_, localPort());
   if (optional_port.has_value() &&
       requestWasConnect(request_headers_, connection_manager_.codec_->protocol())) {
+    // 将original connect port设置到filter state中
     filter_manager_.streamInfo().filterState()->setData(
         Router::OriginalConnectPort::key(),
         std::make_unique<Router::OriginalConnectPort>(optional_port.value()),
         StreamInfo::FilterState::StateType::ReadOnly, StreamInfo::FilterState::LifeSpan::Request);
   }
 
-  if (!state_.is_internally_created_) { // Only sanitize headers on first pass.
+  if (!state_.is_internally_created_) { // Only sanitize headers on first pass. 仅在第一轮对headers进行消毒
     // Modify the downstream remote address depending on configuration and headers.
     // 基于配置和headers修改donwstream remote address
     const auto mutate_result = ConnectionManagerUtility::mutateRequestHeaders(
@@ -1007,6 +1008,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
         connection_manager_.config_, *snapped_route_config_, connection_manager_.local_info_);
 
     // IP detection failed, reject the request.
+    // IP检测失败，拒绝请求
     if (mutate_result.reject_request.has_value()) {
       const auto& reject_request_params = mutate_result.reject_request.value();
       connection_manager_.stats_.named_.downstream_rq_rejected_via_ip_detection_.inc();
@@ -1027,12 +1029,14 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   refreshCachedRoute();
 
   if (!state_.is_internally_created_) { // Only mutate tracing headers on first pass.
+    // 只在第一轮的时候修改tracing headers
     filter_manager_.streamInfo().setTraceReason(
         ConnectionManagerUtility::mutateTracingRequestHeader(
             *request_headers_, connection_manager_.runtime_, connection_manager_.config_,
             cached_route_.value().get()));
   }
 
+  // 在stream info中设置request headers
   filter_manager_.streamInfo().setRequestHeaders(*request_headers_);
 
   const bool upgrade_rejected = filter_manager_.createFilterChain() == false;
@@ -1041,6 +1045,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   // should return 404. The current returns no response if there is no router filter.
   if (hasCachedRoute()) {
     // Do not allow upgrades if the route does not support it.
+    // 如果路由不支持，则禁止upgrades
     if (upgrade_rejected) {
       // While downstream servers should not send upgrade payload without the upgrade being
       // accepted, err on the side of caution and refuse to process any further requests on this
@@ -1080,13 +1085,16 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   }
 
   // Check if tracing is enabled at all.
+  // 检查tracing是否使能
   if (connection_manager_.config_.tracingConfig()) {
     traceRequest();
   }
 
+  // 最终调用filter_manager_的decodeHeaders
   filter_manager_.decodeHeaders(*request_headers_, end_stream);
 
   // Reset it here for both global and overridden cases.
+  // 对于全局以及overridden的场景进行重置
   resetIdleTimer();
 }
 

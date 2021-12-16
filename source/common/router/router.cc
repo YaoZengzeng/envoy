@@ -1327,6 +1327,8 @@ void Filter::onUpstreamHeaders(uint64_t response_code, Http::ResponseHeaderMapPt
 
   // Check if this upstream request was already retried, for instance after
   // hitting a per try timeout. Don't retry it if we already have.
+  // 检查这个upstream request是否已经重试了，例如在经过一个per try timeout之后
+  // 不要再重试，如果我们已经做过了的话
   if (retry_state_) {
     if (upstream_request.retried()) {
       // We already retried this request (presumably for a per try timeout) so

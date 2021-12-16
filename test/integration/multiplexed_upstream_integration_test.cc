@@ -19,6 +19,7 @@ public:
   void initialize() override {
     // 设置upstream_tls_为true
     upstream_tls_ = true;
+    // 根据upstreamProtocol()是否为HTTP3来决定是否启动TLS
     config_helper_.configureUpstreamTls(use_alpn_, upstreamProtocol() == Http::CodecType::HTTP3);
     HttpProtocolIntegrationTest::initialize();
   }
@@ -349,9 +350,12 @@ TEST_P(MultiplexedUpstreamIntegrationTest, ManyLargeSimultaneousRequestWithRando
   if (upstreamProtocol() == Http::CodecType::HTTP3 &&
       downstreamProtocol() == Http::CodecType::HTTP2) {
     // This test depends on fragile preconditions.
+    // 这个测试依赖于脆弱的先决条件
     // With HTTP/2 downstream all the requests are processed before the
     // responses are sent, then the connection read-disable results in not
     // receiving flow control window updates.
+    // 对于HTTP/2 downstream，所有的请求都在responses发送前被处理，之后连接的read-disable
+    // 会导致接收不到flow control的windows更新
     return;
   }
   config_helper_.prependFilter(
@@ -541,6 +545,7 @@ TEST_P(MultiplexedUpstreamIntegrationTest, ManyResponseHeadersAccepted) {
 }
 
 // Tests that HTTP/2 response headers over 60 kB are rejected and result in a stream reset.
+// 测试HTTP/2 response headers超过60kB会被决绝并且导致一个stream reset
 TEST_P(MultiplexedUpstreamIntegrationTest, LargeResponseHeadersRejected) {
   initialize();
   codec_client_ = makeHttpConnection(lookupPort("http"));

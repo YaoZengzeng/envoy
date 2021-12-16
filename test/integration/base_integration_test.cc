@@ -225,6 +225,7 @@ void BaseIntegrationTest::createEnvoy() {
 void BaseIntegrationTest::setUpstreamProtocol(Http::CodecType protocol) {
   upstream_config_.upstream_protocol_ = protocol;
   if (upstream_config_.upstream_protocol_ == Http::CodecType::HTTP2) {
+    // 当upstream设置为HTTP2时
     config_helper_.addConfigModifier(
         [&](envoy::config::bootstrap::v3::Bootstrap& bootstrap) -> void {
           RELEASE_ASSERT(bootstrap.mutable_static_resources()->clusters_size() >= 1, "");

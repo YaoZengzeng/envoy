@@ -174,13 +174,17 @@ enum class ClientCertDetailsType { Cert, Chain, Subject, URI, DNS };
 
 /**
  * Type that indicates how port should be stripped from Host header.
+ * 用来表示port应该如何从Host header中剥离的类型
  */
 enum class StripPortType {
   // Removes the port from host/authority header only if the port matches with the listener port.
+  // 只有在端口匹配listener port的时候才将端口从host/authority header中剥离
   MatchingHost,
   // Removes any port from host/authority header.
+  // 将所有端口从host/authority header中移除
   Any,
   // Keeps the port in host/authority header as is.
+  // 在host/authority header中保持端口
   None
 };
 

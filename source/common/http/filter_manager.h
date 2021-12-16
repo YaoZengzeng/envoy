@@ -671,10 +671,12 @@ public:
                 const LocalReply::LocalReply& local_reply, Http::Protocol protocol,
                 TimeSource& time_source, StreamInfo::FilterStateSharedPtr parent_filter_state,
                 StreamInfo::FilterState::LifeSpan filter_state_life_span)
+        // filter_manager_callbacks_其实就是ActiveStream
       : filter_manager_callbacks_(filter_manager_callbacks), dispatcher_(dispatcher),
         connection_(connection), stream_id_(stream_id), account_(std::move(account)),
         proxy_100_continue_(proxy_100_continue), buffer_limit_(buffer_limit),
         filter_chain_factory_(filter_chain_factory), local_reply_(local_reply),
+        // 构建自己的stream info
         stream_info_(protocol, time_source, connection.connectionInfoProviderSharedPtr(),
                      parent_filter_state, filter_state_life_span) {}
   ~FilterManager() override {
@@ -935,6 +937,7 @@ public:
   }
 
   // Set up the Encoder/Decoder filter chain.
+  // 设置Encode/Decode filter chain
   bool createFilterChain();
 
   const Network::Connection* connection() const { return &connection_; }

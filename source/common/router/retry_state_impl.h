@@ -35,6 +35,7 @@ public:
 
   /**
    * Returns the RetryPolicy extracted from the x-envoy-retry-on header.
+   * 从x-envoy-retry-on的header中抽取出RetryPolicy
    * @param config is the value of the header.
    * @return std::pair<uint32_t, bool> the uint32_t is a bitset representing the
    *         valid retry policies in @param config. The bool is TRUE iff all the

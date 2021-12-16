@@ -303,6 +303,7 @@ public:
 
   /**
    * Called when filter activity indicates that the stream idle timeout should be reset.
+   * 当filter activity暗示stream idle的超时应该被重置的时候被调用
    */
   virtual void resetIdleTimer() PURE;
 };
@@ -998,6 +999,7 @@ public:
 /**
  * These callbacks are provided by the connection manager to the factory so that the factory can
  * build the filter chain in an application specific way.
+ * 这些回调函数由connection manager提供给factory，这样factory可以以应用特定的方式构建filter chain
  */
 class FilterChainFactoryCallbacks {
 public:

@@ -109,6 +109,7 @@ private:
 
 /**
  * Maps proto config to runtime config for an HTTP connection manager network filter.
+ * 对于一个HTTP connection manager的network filter，映射proto config到runtime config
  */
 class HttpConnectionManagerConfig : Logger::Loggable<Logger::Id::config>,
                                     public Http::FilterChainFactory,
