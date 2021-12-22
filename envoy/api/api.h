@@ -26,6 +26,7 @@ public:
 
   /**
    * Allocate a dispatcher.
+   * 申请一个dispatcher
    * @param name the identity name for a dispatcher, e.g. "worker_2" or "main_thread".
    *             This name will appear in per-handler/worker statistics, such as
    *             "server.worker_2.watchdog_miss".

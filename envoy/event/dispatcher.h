@@ -277,15 +277,19 @@ public:
   /**
    * Runs the event loop. This will not return until exit() is called either from within a callback
    * or from a different thread.
+   * 运行event loop，这不会返回直到exit()被调用，要么从callback，要么从一个不同的thread
    * @param type specifies whether to run in blocking mode (run() will not return until exit() is
    *              called) or non-blocking mode where only active events will be executed and then
    *              run() will return.
    */
   enum class RunType {
+    // 运行event-loop直到没有pending events
     Block,       // Runs the event-loop until there are no pending events.
+    // 检查任何pending的events，执行他们并且退出，直接退出，如果没有pending或者active的事件
     NonBlock,    // Checks for any pending events to activate, executes them,
                  // then exits. Exits immediately if there are no pending or
                  // active events.
+    // 运行event-loop，直到loopExit()被调用，阻塞直到有pending或者active事件
     RunUntilExit // Runs the event-loop until loopExit() is called, blocking
                  // until there are pending or active events.
   };

@@ -838,6 +838,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
   // single return after exception removal (#10878)).
   // 确保在分发之后，dispatching_设置为false，即使ConnectionImpl::dispatch提前返回或者抛出异常
   Cleanup cleanup([this]() {
+    // 将dispatching_设置为false
     dispatching_ = false;
     current_slice_ = nullptr;
     current_stream_id_.reset();
@@ -895,6 +896,7 @@ ConnectionImpl::StreamImpl* ConnectionImpl::getStream(int32_t stream_id) {
   if (use_new_codec_wrapper_) {
     stream = static_cast<StreamImpl*>(adapter_->GetStreamUserData(stream_id));
   } else {
+    // 用session和stream id从nghttp2中获取StreamImpl
     stream = static_cast<StreamImpl*>(nghttp2_session_get_stream_user_data(session_, stream_id));
   }
   SLOW_ASSERT(stream != nullptr || !slowContainsStreamId(stream_id));
@@ -1041,6 +1043,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
     onSettings(frame->settings);
   }
 
+  // 从stream id获取StreamImpl
   StreamImpl* stream = getStream(frame->hd.stream_id);
   if (!stream) {
     return okStatus();
@@ -1410,6 +1413,7 @@ int ConnectionImpl::saveHeader(const nghttp2_frame* frame, HeaderString&& name,
 
 Status ConnectionImpl::sendPendingFrames() {
   if (dispatching_ || connection_.state() == Network::Connection::State::Closed) {
+    // 如果正在dispatching_则返回ok
     return okStatus();
   }
 
@@ -1417,6 +1421,7 @@ Status ConnectionImpl::sendPendingFrames() {
   if (use_new_codec_wrapper_) {
     rc = adapter_->Send();
   } else {
+    // 发送sessions
     rc = nghttp2_session_send(session_);
   }
   if (rc != 0) {

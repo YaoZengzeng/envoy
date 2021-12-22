@@ -2130,6 +2130,7 @@ private:
 };
 
 // Verify that a test retry options predicate starts a new connection pool with a new connection.
+// 确认一个test retry options启动一个新的连接池，用一个新的连接
 TEST_P(IntegrationTest, RetryOptionsPredicate) {
   TestRetryOptionsPredicateFactory factory;
   Registry::InjectFactory<Upstream::RetryOptionsPredicateFactory> registered(factory);

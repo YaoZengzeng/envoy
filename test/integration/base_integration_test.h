@@ -262,6 +262,7 @@ private:
   Event::GlobalTimeSystem time_system_;
 
 public:
+  // dispatcher_是public的，能被外部访问
   Event::DispatcherPtr dispatcher_;
 
   /**

@@ -61,6 +61,7 @@ IntegrationTestServerPtr IntegrationTestServer::create(
     uint32_t concurrency, std::chrono::seconds drain_time, Server::DrainStrategy drain_strategy,
     Buffer::WatermarkFactorySharedPtr watermark_factory, bool use_real_stats) {
   IntegrationTestServerPtr server{
+      // 构建IntegrationTestServer
       std::make_unique<IntegrationTestServerImpl>(time_system, api, config_path, use_real_stats)};
   if (server_ready_function != nullptr) {
     server->setOnServerReadyCb(server_ready_function);

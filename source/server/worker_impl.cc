@@ -128,6 +128,7 @@ void WorkerImpl::threadRoutine(GuardDog& guard_dog, const Event::PostCb& cb) {
     watch_dog_ = guard_dog.createWatchDog(api_.threadFactory().currentThreadId(),
                                           dispatcher_->name(), *dispatcher_);
   });
+  // 默认的worker也是以Block的方式运行
   dispatcher_->run(Event::Dispatcher::RunType::Block);
   ENVOY_LOG(debug, "worker exited dispatch loop");
   guard_dog.stopWatching(watch_dog_);

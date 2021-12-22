@@ -477,6 +477,7 @@ protected:
 
   /**
    * Copies any frames pending internally by nghttp2 into outbound buffer.
+   * 拷贝任何nghttp2内部pending的frames到outbound buffer
    * The `sendPendingFrames()` can be called in 3 different contexts:
    * 1. dispatching_ == true, aka the dispatching context. The `sendPendingFrames()` is no-op and
    *    always returns success to avoid reentering nghttp2 library.
@@ -638,6 +639,7 @@ private:
 
 /**
  * HTTP/2 client connection codec.
+ * 构建HTTP/2的客户端连接的codec
  */
 class ClientConnectionImpl : public ClientConnection, public ConnectionImpl {
 public:
