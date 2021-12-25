@@ -81,7 +81,9 @@ public:
 
   void resetStream() override {
     auto& stream = request_encoder_->getStream();
+    // 在stream中移除callback
     stream.removeCallbacks(*this);
+    // 将stream本地重置
     stream.resetStream(Envoy::Http::StreamResetReason::LocalReset);
   }
 

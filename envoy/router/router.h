@@ -1277,17 +1277,22 @@ public:
                            absl::optional<Http::Protocol> protocol) PURE;
 
   // @return the UpstreamToDownstream interface for this stream.
+  // @为这个stream返回UpstreamToDownstream
   //
   // This is the interface for all interactions the upstream stream needs to have with the
   // downstream stream. It is in the GenericConnectionPoolCallbacks as the GenericConnectionPool
   // creates the GenericUpstream, and the GenericUpstream will need this interface.
+  // 这个接口用于提供upstream stream和downsteam stream进行交互的所有接口
+  // 它在GenericConnectionPoolCallbacks中，因为GenericConnectionPool创建了GenericUpstream并且GenericUpstream需要这个接口
   virtual UpstreamToDownstream& upstreamToDownstream() PURE;
 };
 
 /**
  * An API for sending information to either a TCP or HTTP upstream.
+ * 对于一个TCP或者HTTP upstream发送信息的API
  *
  * It is similar logically to RequestEncoder, only without the getStream interface.
+ * 和RequestEncoder类似，但是没有getStream接口
  */
 class GenericUpstream {
 public:

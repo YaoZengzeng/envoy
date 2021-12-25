@@ -1111,6 +1111,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
     break;
   }
   case NGHTTP2_RST_STREAM: {
+    // 收到的远端重置stream的frame
     ENVOY_CONN_LOG(trace, "remote reset: {}", connection_, frame->rst_stream.error_code);
     stats_.rx_reset_.inc();
     break;

@@ -19,15 +19,18 @@ class GenericConnectionPoolCallbacks;
 class GenericUpstream;
 
 // An API for wrapping either a TCP or an HTTP connection pool.
+// 对于一个TCP或者HTTP连接池的API的封装
 class GenericConnPool : public Logger::Loggable<Logger::Id::router> {
 public:
   virtual ~GenericConnPool() = default;
 
   /**
    * Called to create a TCP connection or HTTP stream for "CONNECT" streams.
+   * 为"CONNECT" streams创建一个TCP连接或者HTTP stream
    *
    * The implementation is then responsible for calling either onGenericPoolReady or
    * onGenericPoolFailure on the supplied GenericConnectionPoolCallbacks.
+   * 这个接口的实现负责调用onGenericPoolReady或者onGenericPoolFailure，在提供的GenericConnectionPoolCallbacks上
    *
    * @param callbacks callbacks to communicate stream failure or creation on.
    */

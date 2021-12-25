@@ -891,6 +891,7 @@ void Filter::onRequestComplete() {
 
     for (auto& upstream_request : upstream_requests_) {
       if (upstream_request->createPerTryTimeoutOnRequestComplete()) {
+        // 在请求结束的时候，设置pertry timeout
         upstream_request->setupPerTryTimeout();
       }
     }
@@ -1704,10 +1705,12 @@ void Filter::doRetry() {
   }
 
   if (!generic_conn_pool) {
+    // 如果创建连接池失败，则设置no healthy upstream response
     sendNoHealthyUpstreamResponse();
     cleanup();
     return;
   }
+  // 构建UpstreamRequest
   UpstreamRequestPtr upstream_request =
       std::make_unique<UpstreamRequest>(*this, std::move(generic_conn_pool));
 
@@ -1722,6 +1725,8 @@ void Filter::doRetry() {
   // It's possible we got immediately reset which means the upstream request we just
   // added to the front of the list might have been removed, so we need to check to make
   // sure we don't encodeData on the wrong request.
+  // 我们有可能立即收到reset，这意味着我们刚刚加入到列表中的upstream request可能被移除了
+  // 因此我们需要检查确保没有对错的请求进行encodeData
   if (!upstream_requests_.empty() && (upstream_requests_.front().get() == upstream_request_tmp)) {
     if (callbacks_->decodingBuffer()) {
       // If we are doing a retry we need to make a copy.

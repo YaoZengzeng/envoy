@@ -31,6 +31,7 @@ class RouterFilterInterface;
 class UpstreamRequest;
 
 // The base request for Upstream.
+// 对于Upstream的base request
 class UpstreamRequest : public Logger::Loggable<Logger::Id::router>,
                         public UpstreamToDownstream,
                         public LinkedObject<UpstreamRequest>,
@@ -140,6 +141,7 @@ private:
   bool grpc_rq_success_deferred_;
   Event::TimerPtr per_try_timeout_;
   Event::TimerPtr per_try_idle_timeout_;
+  // 通用的Upstream接口，TCP或者HTTP
   std::unique_ptr<GenericUpstream> upstream_;
   absl::optional<Http::StreamResetReason> deferred_reset_reason_;
   Buffer::InstancePtr buffered_request_body_;
@@ -170,6 +172,7 @@ private:
   bool outlier_detection_timeout_recorded_ : 1;
   // Tracks whether we deferred a per try timeout because the downstream request
   // had not been completed yet.
+  // 追踪是否我们延迟了一个per try timeout，因为downstream request还没有完成
   bool create_per_try_timeout_on_request_complete_ : 1;
   // True if the CONNECT headers have been sent but proxying payload is paused
   // waiting for response headers.

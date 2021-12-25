@@ -1011,6 +1011,7 @@ void ConfigHelper::setConnectTimeout(std::chrono::milliseconds timeout) {
   auto* static_resources = bootstrap_.mutable_static_resources();
   for (int i = 0; i < bootstrap_.mutable_static_resources()->clusters_size(); ++i) {
     auto* cluster = static_resources->mutable_clusters(i);
+    // 设置cluster的timeout
     cluster->mutable_connect_timeout()->MergeFrom(
         ProtobufUtil::TimeUtil::MillisecondsToDuration(timeout.count()));
   }
@@ -1373,6 +1374,7 @@ void ConfigHelper::adjustUpstreamTimeoutForTsan(
   auto* timeout = route->mutable_timeout();
   // QUIC stream processing is slow under TSAN. Use larger timeout to prevent
   // upstream_response_timeout.
+  // QUIC stream processing在TSAN下面很慢，因此使用更大的超时来防止upstream_response_timeout
   timeout->set_seconds(TSAN_TIMEOUT_FACTOR * timeout_ms / 1000);
 }
 

@@ -43,6 +43,7 @@ namespace Router {
 
 UpstreamRequest::UpstreamRequest(RouterFilterInterface& parent,
                                  std::unique_ptr<GenericConnPool>&& conn_pool)
+      // parent_是RouterFilter的接口
     : parent_(parent), conn_pool_(std::move(conn_pool)), grpc_rq_success_deferred_(false),
       stream_info_(parent_.callbacks()->dispatcher().timeSource(), nullptr),
       start_time_(parent_.callbacks()->dispatcher().timeSource().monotonicTime()),
@@ -236,6 +237,8 @@ void UpstreamRequest::encodeHeaders(bool end_stream) {
   ASSERT(!encode_complete_);
   encode_complete_ = end_stream;
 
+  // 调用连接池的newStream接口
+  // 最终调用的是HttpConnPool::newStream
   conn_pool_->newStream(this);
 }
 
@@ -325,14 +328,17 @@ void UpstreamRequest::resetStream() {
     span_->setTag(Tracing::Tags::get().Canceled, Tracing::Tags::get().True);
   }
 
+  // 取消任何的canceled pool request
   if (conn_pool_->cancelAnyPendingStream()) {
     ENVOY_STREAM_LOG(debug, "canceled pool request", *parent_.callbacks());
     ASSERT(!upstream_);
   }
 
   if (upstream_) {
+    // 重置pool request
     ENVOY_STREAM_LOG(debug, "resetting pool request", *parent_.callbacks());
     upstream_->resetStream();
+    // 清理request encoder
     clearRequestEncoder();
   }
 }
@@ -346,6 +352,7 @@ void UpstreamRequest::resetPerTryIdleTimer() {
 void UpstreamRequest::setupPerTryTimeout() {
   ASSERT(!per_try_timeout_);
   if (parent_.timeout().per_try_timeout_.count() > 0) {
+    // 设置upstream的per try timeout
     per_try_timeout_ =
         parent_.callbacks()->dispatcher().createTimer([this]() -> void { onPerTryTimeout(); });
     per_try_timeout_->enableTimer(parent_.timeout().per_try_timeout_);
@@ -368,10 +375,13 @@ void UpstreamRequest::onPerTryIdleTimeout() {
 void UpstreamRequest::onPerTryTimeout() {
   // If we've sent anything downstream, ignore the per try timeout and let the response continue
   // up to the global timeout
+  // 如果我们向downstream发送了任何东西，忽略per try timeout并且让响应持续到全局超时
   if (!parent_.downstreamResponseStarted()) {
     ENVOY_STREAM_LOG(debug, "upstream per try timeout", *parent_.callbacks());
 
+    // 在stream_info_中设置response flag
     stream_info_.setResponseFlag(StreamInfo::ResponseFlag::UpstreamRequestTimeout);
+    // 调用router的onPerTryTimeout
     parent_.onPerTryTimeout(*this);
   } else {
     ENVOY_STREAM_LOG(debug,
@@ -458,6 +468,7 @@ void UpstreamRequest::onPoolReady(
                                                               stream_info_);
 
   if (parent_.downstreamEndStream()) {
+    // downstream已经发送了end stream之后，设置per try timeout
     setupPerTryTimeout();
   } else {
     create_per_try_timeout_on_request_complete_ = true;
@@ -564,6 +575,7 @@ void UpstreamRequest::onStreamMaxDurationReached() {
 
 void UpstreamRequest::clearRequestEncoder() {
   // Before clearing the encoder, unsubscribe from callbacks.
+  // 在清理encoder之前，首先从callbacks取消订阅
   if (upstream_) {
     parent_.callbacks()->removeDownstreamWatermarkCallbacks(downstream_watermark_manager_);
   }

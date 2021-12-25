@@ -63,6 +63,7 @@ public:
 
   /**
    * Move a linked item from src list to dst list.
+   * 将一个linked item从src list移动到dst list
    * @param src supplies the list that the item is currently in.
    * @param dst supplies the destination list for the item.
    */
