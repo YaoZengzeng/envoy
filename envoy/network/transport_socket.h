@@ -222,6 +222,7 @@ using TransportSocketOptionsConstSharedPtr = std::shared_ptr<const TransportSock
 
 /**
  * A factory for creating transport socket. It will be associated to filter chains and clusters.
+ * 一个factory用于创建transport socket，它会和filter chains以及clsuters相关
  */
 class TransportSocketFactory {
 public:
@@ -234,7 +235,9 @@ public:
 
   /**
    * @param options for creating the transport socket
+   * @参数是用于创建transport socket的options
    * @return Network::TransportSocketPtr a transport socket to be passed to connection.
+   * @返回Network::TransportSocketPtr，即一个transport socket传递给连接
    */
   virtual TransportSocketPtr
   createTransportSocket(TransportSocketOptionsConstSharedPtr options) const PURE;

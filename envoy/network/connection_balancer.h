@@ -8,6 +8,7 @@ namespace Network {
 /**
  * A connection handler that is balanced. Typically implemented by individual listeners depending
  * on their balancing configuration.
+ * 负载均衡的connection handler，通常由单个的listeners实现，基于它们的负载均衡配置
  */
 class BalancedConnectionHandler {
 public:

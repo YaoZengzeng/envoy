@@ -147,6 +147,7 @@ template <typename T> static T* removeConst(const void* object) {
 }
 
 ConnectionImpl::StreamImpl::StreamImpl(ConnectionImpl& parent, uint32_t buffer_limit)
+      // parent_是ConnectionImpl
     : MultiplexedStreamImplBase(parent.connection_.dispatcher()), parent_(parent),
       pending_recv_data_(parent_.connection_.dispatcher().getWatermarkFactory().createBuffer(
           [this]() -> void { this->pendingRecvBufferLowWatermark(); },
@@ -156,12 +157,14 @@ ConnectionImpl::StreamImpl::StreamImpl(ConnectionImpl& parent, uint32_t buffer_l
           [this]() -> void { this->pendingSendBufferLowWatermark(); },
           [this]() -> void { this->pendingSendBufferHighWatermark(); },
           []() -> void { /* TODO(adisuissa): Handle overflow watermark */ })),
+      // 对一系列布尔值进行初始化
       local_end_stream_sent_(false), remote_end_stream_(false), data_deferred_(false),
       received_noninformational_headers_(false),
       pending_receive_buffer_high_watermark_called_(false),
       pending_send_buffer_high_watermark_called_(false), reset_due_to_messaging_error_(false) {
   parent_.stats_.streams_active_.inc();
   if (buffer_limit > 0) {
+    // 设置write buffer的水位
     setWriteBufferWatermarks(buffer_limit);
   }
 }
@@ -664,6 +667,8 @@ void ConnectionImpl::StreamImpl::resetStream(StreamResetReason reason) {
   // We must still call sendPendingFrames() in both the deferred and not deferred path. This forces
   // the cleanup logic to run which will reset the stream in all cases if all data frames could not
   // be sent.
+  // 我们必须在deferred以及not deferred路径上调用sendPendingFrames()，这强制清理逻辑执行，这会在所有
+  // 场景下重置stream，如果所有的data frames不能被发送
   if (parent_.sendPendingFramesAndHandleError()) {
     // Intended to check through coverage that this error case is tested
     return;
@@ -777,6 +782,7 @@ void ConnectionImpl::sendKeepalive() {
   }
 
   // Include the current time as the payload to help with debugging.
+  // 负载中包含当前的时间，用于帮助调试
   SystemTime now = connection_.dispatcher().timeSource().systemTime();
   uint64_t ms_since_epoch =
       std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
@@ -791,10 +797,12 @@ void ConnectionImpl::sendKeepalive() {
     ASSERT(rc == 0);
   }
 
+  // 发送pending frames并且处理错误
   if (sendPendingFramesAndHandleError()) {
     // Intended to check through coverage that this error case is tested
     return;
   }
+  // 使能keepalive timeout
   keepalive_timeout_timer_->enableTimer(keepalive_timeout_);
 }
 
@@ -1929,6 +1937,7 @@ ClientConnectionImpl::ClientConnectionImpl(
                      max_response_headers_count),
       callbacks_(callbacks) {
   ClientHttp2Options client_http2_options(http2_options);
+  // 创建session_或者adapter_
   if (use_new_codec_wrapper_) {
     adapter_ = http2_session_factory.create(http2_callbacks_.callbacks(), base(),
                                             client_http2_options.options());
@@ -1939,6 +1948,7 @@ ClientConnectionImpl::ClientConnectionImpl(
     http2_session_factory.initOld(session_, base(), http2_options);
   }
   allow_metadata_ = http2_options.allow_metadata();
+  // 设置ping的时间间隔
   idle_session_requires_ping_interval_ = std::chrono::milliseconds(PROTOBUF_GET_MS_OR_DEFAULT(
       http2_options.connection_keepalive(), connection_idle_interval, 0));
 }
@@ -1946,20 +1956,26 @@ ClientConnectionImpl::ClientConnectionImpl(
 RequestEncoder& ClientConnectionImpl::newStream(ResponseDecoder& decoder) {
   // If the connection has been idle long enough to trigger a ping, send one
   // ahead of creating the stream.
+  // 如果连接已经idle了足够长的时间需要触发一个ping，在创建stream之前先发送一个
   if (idle_session_requires_ping_interval_.count() != 0 &&
       (connection_.dispatcher().timeSource().monotonicTime() - lastReceivedDataTime() >
        idle_session_requires_ping_interval_)) {
+    // 发送keep alive
     sendKeepalive();
   }
 
+  // 构建一个client stream
   ClientStreamImplPtr stream(new ClientStreamImpl(*this, per_stream_buffer_limit_, decoder));
   // If the connection is currently above the high watermark, make sure to inform the new stream.
+  // 如果连接当前处于高水位，确保通知到新的stream
   // The connection can not pass this on automatically as it has no awareness that a new stream is
   // created.
+  // 连接不能自动传递这个，因为它没有意识到一个新的stream被创建了
   if (connection_.aboveHighWatermark()) {
     stream->runHighWatermarkCallbacks();
   }
   ClientStreamImpl& stream_ref = *stream;
+  // 将它加入active streams中
   LinkedList::moveIntoList(std::move(stream), active_streams_);
   protocol_constraints_.incrementOpenedStreamCount();
   return stream_ref;

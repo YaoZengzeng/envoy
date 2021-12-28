@@ -48,6 +48,7 @@ public:
     reset_callbacks_started_ = true;
     for (StreamCallbacks* callbacks : callbacks_) {
       if (callbacks) {
+        // 运行callback的onResetStream
         callbacks->onResetStream(reason, absl::string_view());
       }
     }
@@ -87,6 +88,7 @@ private:
 
 // A base class shared between Http2 codec and Http3 codec to set a timeout for locally ended stream
 // with buffered data.
+// Http2 codec和Http3 codec共享的基类，用于为本地终结，有缓存数据的stream设置超时
 class MultiplexedStreamImplBase : public Stream, public StreamCallbackHelper {
 public:
   MultiplexedStreamImplBase(Event::Dispatcher& dispatcher) : dispatcher_(dispatcher) {}
@@ -107,6 +109,7 @@ public:
   void disarmStreamIdleTimer() {
     if (stream_idle_timer_ != nullptr) {
       // To ease testing and the destructor assertion.
+      // 用于移除testing以及析构函数断言
       stream_idle_timer_->disableTimer();
       stream_idle_timer_.reset();
     }
@@ -132,6 +135,7 @@ protected:
 private:
   Event::Dispatcher& dispatcher_;
   // See HttpConnectionManager.stream_idle_timeout.
+  // 查看Http Connection Manager的stream_idle_timeout
   std::chrono::milliseconds stream_idle_timeout_{};
   Event::TimerPtr stream_idle_timer_;
 };

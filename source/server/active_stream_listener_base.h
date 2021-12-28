@@ -24,6 +24,9 @@ namespace Server {
 // After the active socket passes all the listener filters, a server connection is created. The
 // derived listener must override ``newActiveConnection`` to take the ownership of that server
 // connection.
+// stream listener的基类，它拥有处理active sockets的listener filter，在active socket遍历了所有listener
+// filters之后，一个server connection就会被创建，继承类必须覆写``newActiveConnection``来获取server connection
+// 的所有权
 // TODO(lambdai): Refactor the listener filter test cases to adopt this class.
 class ActiveStreamListenerBase : public ActiveListenerImplBase,
                                  protected Logger::Loggable<Logger::Id::conn_handler> {
@@ -37,6 +40,7 @@ public:
   /**
    * Schedule to remove and destroy the active connections which are not tracked by listener
    * config. Caution: The connection are not destroyed yet when function returns.
+   * 调度移除以及析构不被listener追踪的active connections，注意：当函数返回的时候连接还没有被摧毁
    */
   void onFilterChainDraining(
       const std::list<const Network::FilterChain*>& draining_filter_chains) override {
@@ -54,6 +58,7 @@ public:
 
   /**
    * Create a new connection from a socket accepted by the listener.
+   * 用listener接收到的连接创建一个新的connection
    */
   void newConnection(Network::ConnectionSocketPtr&& socket,
                      std::unique_ptr<StreamInfo::StreamInfo> stream_info);
@@ -61,6 +66,7 @@ public:
   /**
    * Remove the socket from this listener. Should be called when the socket passes the listener
    * filter.
+   * 将socket从listener中移除，应该在socket通过了listener filter之后被调用
    * @return std::unique_ptr<ActiveTcpSocket> the exact same socket in the parameter but in the
    * state that not owned by the listener.
    */
@@ -76,6 +82,7 @@ public:
 
   /**
    * Schedule removal and destruction of all active connections owned by a filter chain.
+   * 调度移除并且析构这个filter chain拥有的所有active connections
    */
   virtual void removeFilterChain(const Network::FilterChain* filter_chain) PURE;
 
@@ -84,7 +91,9 @@ public:
 
   void onSocketAccepted(std::unique_ptr<ActiveTcpSocket> active_socket) {
     // Create and run the filters
+    // 创建并且运行listener filters
     config_->filterChainFactory().createListenerFilterChain(*active_socket);
+    // 运行listener filter chain
     active_socket->continueFilterChain(true);
 
     // Move active_socket to the sockets_ list if filter iteration needs to continue later.
@@ -116,6 +125,7 @@ protected:
   /**
    * Create the active connection from server connection. This active listener owns the created
    * active connection.
+   * 从server connection创建active connection，这个active listener拥有创建的active connection
    *
    * @param filter_chain The network filter chain linking to the connection.
    * @param server_conn_ptr The server connection.
@@ -183,8 +193,10 @@ using ActiveConnectionCollectionPtr = std::unique_ptr<ActiveConnections>;
 
 // The mixin that handles the composition type ActiveConnectionCollection. This mixin
 // provides the connection removal helper and the filter chain removal helper.
+// 这个mixin提供了移除连接的helper以及移除filter chain的helper
 // All the prod stream listeners should inherit from this class and leave ActiveStreamListenerBase
 // for unit test only.
+// 所有prod stream listeners应该继承这个class并且留下ActiveStreamListenerBase仅用于测试
 class OwnedActiveStreamListenerBase : public ActiveStreamListenerBase {
 public:
   OwnedActiveStreamListenerBase(Network::ConnectionHandler& parent, Event::Dispatcher& dispatcher,

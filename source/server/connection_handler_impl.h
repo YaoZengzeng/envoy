@@ -75,8 +75,10 @@ public:
 private:
   struct ActiveListenerDetails {
     // Strong pointer to the listener, whether TCP, UDP, QUIC, etc.
+    // 指向listener的指针，不管是TCP, UDP，QUIC等等
     Network::ConnectionHandler::ActiveListenerPtr listener_;
 
+    // 指向各种listener的指针
     absl::variant<absl::monostate, std::reference_wrapper<ActiveTcpListener>,
                   std::reference_wrapper<Network::UdpListenerCallbacks>,
                   std::reference_wrapper<ActiveInternalListener>>

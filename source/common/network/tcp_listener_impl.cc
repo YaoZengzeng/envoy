@@ -105,6 +105,7 @@ TcpListenerImpl::TcpListenerImpl(Event::DispatcherImpl& dispatcher, Random::Rand
   if (bind_to_port) {
     // Although onSocketEvent drains to completion, use level triggered mode to avoid potential
     // loss of the trigger due to transient accept errors.
+    // 尽管onSocketEvent排干至完成，使用level触发模式来避免可能的trigger丢失，因为瞬间的接收错误
     socket_->ioHandle().initializeFileEvent(
         dispatcher, [this](uint32_t events) -> void { onSocketEvent(events); },
         Event::FileTriggerType::Level, Event::FileReadyType::Read);

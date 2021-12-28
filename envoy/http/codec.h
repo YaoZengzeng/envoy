@@ -74,6 +74,7 @@ using Http1StreamEncoderOptionsOptRef =
 /**
  * Encodes an HTTP stream. This interface contains methods common to both the request and response
  * path.
+ * 对一个HTTP stream进行编码，这个接口包含了对于request和response路径通用的方法
  * TODO(mattklein123): Consider removing the StreamEncoder interface entirely and just duplicating
  * the methods in both the request/response path for simplicity.
  */
@@ -103,6 +104,7 @@ public:
   /**
    * Return the HTTP/1 stream encoder options if applicable. If the stream is not HTTP/1 returns
    * absl::nullopt.
+   * 返回HTTP/1的stream encoder options，如果可用的话，如果stream不是HTTP/1返回absl::nullopt
    */
   virtual Http1StreamEncoderOptionsOptRef http1StreamEncoderOptions() PURE;
 };
@@ -110,6 +112,7 @@ public:
 /**
  * Stream encoder used for sending a request (client to server). Virtual inheritance is required
  * due to a parallel implementation split between the shared base class and the derived class.
+ * 用于发送一个请求的Stream encoder（客户端到服务端）
  */
 class RequestEncoder : public virtual StreamEncoder {
 public:
@@ -137,6 +140,7 @@ public:
 /**
  * Stream encoder used for sending a response (server to client). Virtual inheritance is required
  * due to a parallel implementation split between the shared base class and the derived class.
+ * 用于发送一个response的Stream encoder（server发往client）
  */
 class ResponseEncoder : public virtual StreamEncoder {
 public:
@@ -171,6 +175,7 @@ public:
 /**
  * Decodes an HTTP stream. These are callbacks fired into a sink. This interface contains methods
  * common to both the request and response path.
+ * 解码一个HTTP stream，这个方法包含了对于request和response的公共路径
  * TODO(mattklein123): Consider removing the StreamDecoder interface entirely and just duplicating
  * the methods in both the request/response path for simplicity.
  */
@@ -187,6 +192,7 @@ public:
 
   /**
    * Called with decoded METADATA.
+   * 用decoded METADATA进行调用
    * @param decoded METADATA.
    */
   virtual void decodeMetadata(MetadataMapPtr&& metadata_map) PURE;
@@ -195,6 +201,7 @@ public:
 /**
  * Stream decoder used for receiving a request (client to server). Virtual inheritance is required
  * due to a parallel implementation split between the shared base class and the derived class.
+ * 用于接收一个请求的Stream decoder（client到server）
  */
 class RequestDecoder : public virtual StreamDecoder {
 public:
@@ -216,6 +223,7 @@ public:
    * @param code supplies the HTTP error code to send.
    * @param body supplies an optional body to send with the local reply.
    * @param modify_headers supplies a way to edit headers before they are sent downstream.
+   * @参数modify_headers提供了一个方法用于编辑headers，当它们被发往downstream之前
    * @param grpc_status an optional gRPC status for gRPC requests
    * @param details details about the source of the error, for debug purposes
    */
@@ -226,6 +234,7 @@ public:
 
   /**
    * @return StreamInfo::StreamInfo& the stream_info for this stream.
+   * @返回这个stream的stream_info
    */
   virtual StreamInfo::StreamInfo& streamInfo() PURE;
 };
@@ -299,6 +308,7 @@ public:
 
 /**
  * An HTTP stream (request, response, and push).
+ * 一个HTTP stream（request, response, 以及push）
  */
 class Stream : public StreamResetHandler {
 public:
@@ -319,6 +329,9 @@ public:
    * Enable/disable further data from this stream.
    * Cessation of data may not be immediate. For example, for HTTP/2 this may stop further flow
    * control window updates which will result in the peer eventually stopping sending data.
+   * 使能/关闭对于这个stream的后续数据的读取
+   * 数据的停止可能不是立即的，例如，对于HTTP/2，它可能停止后续的流量控制的window udpate，这会导致对端最终
+   * 停止发送数据
    * @param disable informs if reads should be disabled (true) or re-enabled (false).
    *
    * Note that this function reference counts calls. For example
@@ -332,6 +345,7 @@ public:
   /**
    * Return the number of bytes this stream is allowed to buffer, or 0 if there is no limit
    * configured.
+   * 返回这个stream允许缓存的字节数，或者0，如果没有配置的limit
    * @return uint32_t the stream's configured buffer limits.
    */
   virtual uint32_t bufferLimit() PURE;
@@ -360,6 +374,7 @@ public:
 
   /**
    * Sets the account for this stream, propagating it to all of its buffers.
+   * 为这个stream设置account，传递到它所有的buffer
    * @param the account to assign this stream.
    */
   virtual void setAccount(Buffer::BufferMemoryAccountSharedPtr account) PURE;
@@ -398,16 +413,23 @@ public:
 
   /**
    * Fires when the peer settings frame is received from the peer.
+   * 当从对端收到settings frame的时候触发
    * This may occur multiple times across the lifetime of the connection.
+   * 这可能在连接的生命周期内会发生很多次
    * @param ReceivedSettings the settings received from the peer.
+   * @参数ReceivedSettings是从对端收到的settings
    */
   virtual void onSettings(ReceivedSettings& settings) { UNREFERENCED_PARAMETER(settings); }
 
   /**
    * Fires when the MAX_STREAMS frame is received from the peer.
+   * 当从对端收到MAX_STREAMS frame的时候触发
    * This is an HTTP/3 frame, indicating the new maximum stream ID which can be opened.
+   * 这是一个HTTP/3的frame，表示可以打开的新的最大的stream ID
    * This may occur multiple times across the lifetime of an HTTP/3 connection.
+   * 这可能在一个HTTP/3连接的生命周期中会发生多次
    * @param num_streams the number of streams now allowed to be opened.
+   * @参数num_streams表明现在允许打开的streams的数目
    */
   virtual void onMaxStreamsChanged(uint32_t num_streams) { UNREFERENCED_PARAMETER(num_streams); }
 };
@@ -463,6 +485,7 @@ struct Http1Settings {
 
 /**
  * A connection (client or server) that owns multiple streams.
+ * 一个拥有多个streams的连接（客户端或者服务端）
  */
 class Connection {
 public:
@@ -470,9 +493,12 @@ public:
 
   /**
    * Dispatch incoming connection data.
+   * 分发到来的连接数据
    * @param data supplies the data to dispatch. The codec will drain as many bytes as it processes.
+   * @参数data提供了数据用于分发，codec会排干尽量多的数据并进行处理
    * @return Status indicating the status of the codec. Holds any errors encountered while
    * processing the incoming data.
+   * @返回Status表示codec的状态，保存任何在处理数据中遇到的错误
    */
   virtual Status dispatch(Buffer::Instance& data) PURE;
 
@@ -496,6 +522,7 @@ public:
   /**
    * @return bool whether the codec has data that it wants to write but cannot due to protocol
    *              reasons (e.g, needing window updates).
+   * @返回布尔值，表示codec是否有数据想写入，但是不能，因为协议的原因，例如需要窗口的更新
    */
   virtual bool wantsToWrite() PURE;
 
@@ -552,6 +579,7 @@ public:
    *   client, or was created by Envoy, by example as part of an internal redirect.
    * @return RequestDecoder& supplies the decoder callbacks to fire into for stream decoding
    *   events.
+   * @返回的RequestDecoder&提供了decoder的回调函数用于触发，对于stream的解码事件
    */
   virtual RequestDecoder& newStream(ResponseEncoder& response_encoder,
                                     bool is_internally_created = false) PURE;
@@ -559,19 +587,24 @@ public:
 
 /**
  * A server side HTTP connection.
+ * 一个server端的HTTP连接
  */
 class ServerConnection : public virtual Connection {};
 using ServerConnectionPtr = std::unique_ptr<ServerConnection>;
 
 /**
  * A client side HTTP connection.
+ * 一个客户端的HTTP连接
  */
 class ClientConnection : public virtual Connection {
 public:
   /**
    * Create a new outgoing request stream.
+   * 创建一个发往外部的request stream
    * @param response_decoder supplies the decoder callbacks to fire response events into.
+   * @参数response_decoder提供了收到response events时的解码回调函数
    * @return RequestEncoder& supplies the encoder to write the request into.
+   * @返回的RequestEncoder&提供了写入请求的encoder
    */
   virtual RequestEncoder& newStream(ResponseDecoder& response_decoder) PURE;
 };

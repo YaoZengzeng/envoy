@@ -174,6 +174,7 @@ Network::ListenerPtr DispatcherImpl::createListener(Network::SocketSharedPtr&& s
                                                     bool bind_to_port,
                                                     bool ignore_global_conn_limit) {
   ASSERT(isThreadSafe());
+  // 构建TcpListenerImpl
   return std::make_unique<Network::TcpListenerImpl>(
       *this, api_.randomGenerator(), std::move(socket), cb, bind_to_port, ignore_global_conn_limit);
 }

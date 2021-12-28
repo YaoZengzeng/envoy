@@ -227,6 +227,7 @@ public:
 
   /**
    * Creates a listener on a specific port.
+   * 在特定端口创建一个listener
    * @param socket supplies the socket to listen on.
    * @param cb supplies the callbacks to invoke for listener events.
    * @param bind_to_port controls whether the listener binds to a transport port or not.

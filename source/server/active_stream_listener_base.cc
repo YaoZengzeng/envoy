@@ -11,6 +11,7 @@ ActiveStreamListenerBase::ActiveStreamListenerBase(Network::ConnectionHandler& p
                                                    Event::Dispatcher& dispatcher,
                                                    Network::ListenerPtr&& listener,
                                                    Network::ListenerConfig& config)
+      // 基于config以及parent创建ActiveListenerImplBase
     : ActiveListenerImplBase(parent, &config), parent_(parent),
       listener_filters_timeout_(config.listenerFiltersTimeout()),
       continue_on_listener_filters_timeout_(config.continueOnListenerFiltersTimeout()),

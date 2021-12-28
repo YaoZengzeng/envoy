@@ -213,6 +213,7 @@ protected:
 
   /**
    * Base class for client and server side streams.
+   * 对于客户端以及服务端的streams的基类
    */
   struct StreamImpl : public virtual StreamEncoder,
                       public LinkedObject<StreamImpl>,
@@ -292,6 +293,7 @@ protected:
     }
 
     // If the receive buffer encounters watermark callbacks, enable/disable reads on this stream.
+    // 如果接收缓存遇到了watermark的回调，使能/禁止在这个stream上的读取
     void pendingRecvBufferHighWatermark();
     void pendingRecvBufferLowWatermark();
 
@@ -331,6 +333,9 @@ protected:
     // watermark can never overflow because the peer can never send more bytes than the stream
     // window without triggering protocol error and this buffer is drained after each DATA frame was
     // dispatched through the filter chain. See source/docs/flow_control.md for more information.
+    // 注意在当前的实现中pending_recv_data_的watermark callbacks从不会被调用，watermark的值设置得和
+    // stream window一样，作为结果，这个watermark永远不会overflow，因为对端永远不会发送超过stream window
+    // 的字节而不触发protocol error，并且这个buffer在每个DATA frame被分发到filter chain的试试被排干
     Buffer::InstancePtr pending_recv_data_;
     Buffer::InstancePtr pending_send_data_;
     HeaderMapPtr pending_trailers_to_encode_;
@@ -359,20 +364,25 @@ protected:
 
   /**
    * Client side stream (request).
+   * 客户端的stream
    */
   struct ClientStreamImpl : public StreamImpl, public RequestEncoder {
     ClientStreamImpl(ConnectionImpl& parent, uint32_t buffer_limit,
                      ResponseDecoder& response_decoder)
         : StreamImpl(parent, buffer_limit), response_decoder_(response_decoder),
+          // 创建headers
           headers_or_trailers_(ResponseHeaderMapImpl::create()) {}
 
     // Http::MultiplexedStreamImplBase
     // Client streams do not need a flush timer because we currently assume that any failure
     // to flush would be covered by a request/stream/etc. timeout.
+    // Client streams不需要一个flush timer，因为我们当前假设任何去flush的failure可以被request/stream等的
+    // 超时所cover
     void setFlushTimeout(std::chrono::milliseconds /*timeout*/) override {}
     // StreamImpl
     void submitHeaders(const HeaderMap& headers, nghttp2_data_provider* provider) override;
     // Do not use deferred reset on upstream connections.
+    // 不要再upstream connections上使用deferred reset
     bool useDeferredReset() const override { return false; }
     StreamDecoder& decoder() override { return response_decoder_; }
     void decodeHeaders() override;
@@ -398,6 +408,7 @@ protected:
     }
 
     // RequestEncoder
+    // 对headers, trailers等进行编码
     Status encodeHeaders(const RequestHeaderMap& headers, bool end_stream) override;
     void encodeTrailers(const RequestTrailerMap& trailers) override {
       encodeTrailersBase(trailers);
@@ -587,6 +598,7 @@ protected:
   virtual void dumpStreams(std::ostream& os, int indent_level) const;
 
   // Send a keepalive ping, and set the idle timer for ping timeout.
+  // 发送一个keepalive的ping，并且为ping的超时设置idle timer
   void sendKeepalive();
 
   const MonotonicTime& lastReceivedDataTime() { return last_received_data_time_; }

@@ -21,6 +21,7 @@ BaseListenerImpl::BaseListenerImpl(Event::DispatcherImpl& dispatcher, SocketShar
 
   // Only use the listen socket's local address for new connections if it is not the all hosts
   // address (e.g., 0.0.0.0 for IPv4).
+  // 只对新的连接使用listener socket的local address，如果不是all hosts address（例如对于IPv4的0.0.0.0）
   if (!(ip && ip->isAnyAddress())) {
     local_address_ = socket_->connectionInfoProvider().localAddress();
   }

@@ -142,6 +142,7 @@ public:
 
     /**
      * Called when the given filter chains are about to be removed.
+     * 当给定的filter chains准备被移除的时候调用
      */
     virtual void onFilterChainDraining(
         const std::list<const Network::FilterChain*>& draining_filter_chains) PURE;

@@ -15,8 +15,11 @@ namespace Server {
 ActiveTcpListener::ActiveTcpListener(Network::TcpConnectionHandler& parent,
                                      Network::ListenerConfig& config, uint32_t worker_index)
     : OwnedActiveStreamListenerBase(parent, parent.dispatcher(),
+                                    // 真正创建listener
                                     parent.dispatcher().createListener(
+                                        // 获取listener的socket
                                         config.listenSocketFactory().getListenSocket(worker_index),
+                                        // this提供了对于listener的回调函数
                                         *this, config.bindToPort(), config.ignoreGlobalConnLimit()),
                                     config),
       tcp_conn_handler_(parent) {

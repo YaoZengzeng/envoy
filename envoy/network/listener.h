@@ -130,17 +130,20 @@ public:
   /**
    * @return FilterChainManager& the factory for adding and searching through configured
    *         filter chains.
+   * @返回FilterChainManager&，工厂用于增加以及搜索配置的filter chains
    */
   virtual FilterChainManager& filterChainManager() PURE;
 
   /**
    * @return FilterChainFactory& the factory for setting up the filter chain on a new
    *         connection.
+   * @返回FilterChainFactory&，用于在一个新的连接上创建filter chain
    */
   virtual FilterChainFactory& filterChainFactory() PURE;
 
   /**
    * @return ListenSocketFactory& the factory to create listen socket.
+   * @返回ListenSocketFactory&，即用于创建listen socket的factory
    */
   virtual ListenSocketFactory& listenSocketFactory() PURE;
 
@@ -155,6 +158,8 @@ public:
    * @return bool if a connection should be handed off to another Listener after the original
    *         destination address has been restored. 'true' when 'use_original_dst' flag in listener
    *         configuration is set, false otherwise.
+   * @返回布尔值表明是否应该在original destination address被重置以后，将连接交给另一个listener
+   * 返回'true'，如果在listener的配置中'use_original_dst'的flag设置了，否则返回false
    */
   virtual bool handOffRestoredDestinationConnections() const PURE;
 
@@ -250,6 +255,7 @@ public:
 
   /**
    * Called when a new connection is accepted.
+   * 当一个新的连接被接收的时候被调用
    * @param socket supplies the socket that is moved into the callee.
    */
   virtual void onAccept(ConnectionSocketPtr&& socket) PURE;

@@ -13,6 +13,7 @@ namespace Network {
 
 /**
  * libevent implementation of Network::Listener for TCP.
+ * 对于TCP的Network::Listener的libevent实现
  */
 class TcpListenerImpl : public BaseListenerImpl {
 public:

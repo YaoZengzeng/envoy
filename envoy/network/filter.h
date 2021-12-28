@@ -364,6 +364,7 @@ using ListenerFilterFactoryCb = std::function<void(ListenerFilterManager& filter
 
 /**
  * Interface representing a single filter chain.
+ * 代表单个filter chain的接口
  */
 class FilterChain {
 public:
@@ -372,6 +373,7 @@ public:
   /**
    * @return const TransportSocketFactory& a transport socket factory to be used by the new
    * connection.
+   * @返回TransportSocketFactory&，一个能被新的连接使用的transport socket的factory
    */
   virtual const TransportSocketFactory& transportSocketFactory() const PURE;
 
@@ -379,16 +381,19 @@ public:
    * @return std::chrono::milliseconds the amount of time to wait for the transport socket to report
    * that a connection has been established. If the timeout is reached, the connection is closed. 0
    * specifies a disabled timeout.
+   * 如果超时了，连接会被关闭，0表明禁止超时
    */
   virtual std::chrono::milliseconds transportSocketConnectTimeout() const PURE;
 
   /**
    * const std::vector<FilterFactoryCb>& a list of filters to be used by the new connection.
+   * 一系列用于新的连接的filters
    */
   virtual const std::vector<FilterFactoryCb>& networkFilterFactories() const PURE;
 
   /**
    * @return the name of this filter chain.
+   * @返回这个filter chain的名字
    */
   virtual absl::string_view name() const PURE;
 };
@@ -407,6 +412,7 @@ using DrainableFilterChainSharedPtr = std::shared_ptr<DrainableFilterChain>;
 
 /**
  * Interface for searching through configured filter chains.
+ * 用于遍历配置的filter chains的接口
  */
 class FilterChainManager {
 public:
@@ -414,7 +420,9 @@ public:
 
   /**
    * Find filter chain that's matching metadata from the new connection.
+   * 找到匹配新的连接的metadata的filter chain
    * @param socket supplies connection metadata that's going to be used for the filter chain lookup.
+   * @参数socket提供了连接的元数据用于filter chain的查找
    * @return const FilterChain* filter chain to be used by the new connection,
    *         nullptr if no matching filter chain was found.
    */
@@ -488,6 +496,7 @@ using UdpListenerFilterFactoryCb = std::function<void(
 
 /**
  * Creates a chain of network filters for a new connection.
+ * 为一个新的连接创建network filter chains
  */
 class FilterChainFactory {
 public:
@@ -495,8 +504,10 @@ public:
 
   /**
    * Called to create the network filter chain.
+   * 被调用用于创建network filter chain
    * @param connection supplies the connection to create the chain on.
    * @param filter_factories supplies a list of filter factories to create the chain from.
+   * @参数filter_factories提供了一系列的filter factories用于创建chain
    * @return true if filter chain was created successfully. Otherwise
    *   false, e.g. filter chain is empty.
    */

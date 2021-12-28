@@ -27,6 +27,7 @@ void ConnectionHandlerImpl::decNumConnections() {
   --num_handler_connections_;
 }
 
+// 增加listener
 void ConnectionHandlerImpl::addListener(absl::optional<uint64_t> overridden_listener,
                                         Network::ListenerConfig& config) {
   const bool support_udp_in_place_filter_chain_update = Runtime::runtimeFeatureEnabled(
@@ -40,6 +41,7 @@ void ConnectionHandlerImpl::addListener(absl::optional<uint64_t> overridden_list
   }
 
   ActiveListenerDetails details;
+  // 根据配置的类型，创建对应类型的listener并且加入到details中
   if (config.internalListenerConfig().has_value()) {
     if (overridden_listener.has_value()) {
       for (auto& listener : listeners_) {
