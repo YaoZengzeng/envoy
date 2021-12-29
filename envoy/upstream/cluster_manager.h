@@ -386,6 +386,7 @@ public:
   /**
    * Allocate a TCP connection pool for the host. Pools are separated by 'priority' and
    * 'options->hashKey()', if any.
+   * 为host申请一个TCP连接池，连接池根据'priority'以及'options->hashKey()'进行区分，如果有的话
    */
   virtual Tcp::ConnectionPool::InstancePtr
   allocateTcpConnPool(Event::Dispatcher& dispatcher, HostConstSharedPtr host,

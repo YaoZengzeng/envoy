@@ -20,6 +20,7 @@ namespace Upstream {
 /**
  * Context information passed to a load balancer to use when choosing a host. Not all load
  * balancers make use of all context information.
+ * 传递给一个负载均衡的Context信息，在选择一个host的时候使用，不是所有的负载均衡器都会使用所有的context信息
  */
 class LoadBalancerContext {
 public:

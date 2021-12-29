@@ -39,6 +39,7 @@ public:
 
 // An API for the UpstreamRequest to get callbacks from either an HTTP or TCP
 // connection pool.
+// 一个API用于UpstreamRequest从一个HTTP或者TCP连接池中获取callbacks
 class GenericConnectionPoolCallbacks {
 public:
   virtual ~GenericConnectionPoolCallbacks() = default;
@@ -71,12 +72,14 @@ public:
 
 // Interface for a generic Upstream, which can communicate with a TCP or HTTP
 // upstream.
+// 一个通用的Upstream的接口，可以用来和一个TCP或者HTTP upstream进行交互
 class GenericUpstream {
 public:
   virtual ~GenericUpstream() = default;
 
   /**
    * Enable/disable further data from this stream.
+   * 使能/禁止对于来自这个stream的进一步读入
    *
    * @param disable true if the stream should be read disabled, false otherwise.
    * @return returns true if the disable is performed, false otherwise
@@ -93,12 +96,14 @@ public:
 
   /**
    * Adds a callback to be called when the data is sent to the kernel.
+   * 增加一个callback，在数据被发送到内核的时候被调用
    * @param cb supplies the callback to be called
    */
   virtual void addBytesSentCallback(Network::Connection::BytesSentCb cb) PURE;
 
   /**
    * Called when an event is received on the downstream connection
+   * 当数据从downstream connection被接受到的时候被调用
    * @param event supplies the event which occurred.
    * @return the underlying ConnectionData if the event is not "Connected" and draining
              is supported for this upstream.

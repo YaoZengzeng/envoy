@@ -144,6 +144,7 @@ using PendingStreamPtr = std::unique_ptr<PendingStream>;
 using ActiveClientPtr = std::unique_ptr<ActiveClient>;
 
 // Base class that handles stream queueing logic shared between connection pool implementations.
+// 用于在不同连接池实现共享的处理stream排队逻辑的基类
 class ConnPoolImplBase : protected Logger::Loggable<Logger::Id::pool> {
 public:
   ConnPoolImplBase(Upstream::HostConstSharedPtr host, Upstream::ResourcePriority priority,

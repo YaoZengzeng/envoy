@@ -1013,6 +1013,7 @@ using RouteTracingConstPtr = std::unique_ptr<const RouteTracing>;
 
 /**
  * An interface that holds a DirectResponseEntry or RouteEntry for a request.
+ * 接口用于维护一个DirectResponseEntry或者RouteEntry，对于一个request
  */
 class Route {
 public:

@@ -11,6 +11,7 @@ namespace NetworkFilters {
 namespace SniCluster {
 
 Network::FilterStatus SniClusterFilter::onNewConnection() {
+  // 首先获取sni name
   absl::string_view sni = read_callbacks_->connection().requestedServerName();
   ENVOY_CONN_LOG(trace, "sni_cluster: new connection with server name {}",
                  read_callbacks_->connection(), sni);
@@ -18,6 +19,7 @@ Network::FilterStatus SniClusterFilter::onNewConnection() {
   if (!sni.empty()) {
     // Set the tcp_proxy cluster to the same value as SNI. The data is mutable to allow
     // other filters to change it.
+    // 设置tcp_proxy的cluster和SNI的名字一致，不过这个值是可以改变的，允许其他的filters变更它
     read_callbacks_->connection().streamInfo().filterState()->setData(
         TcpProxy::PerConnectionCluster::key(),
         std::make_unique<TcpProxy::PerConnectionCluster>(sni),

@@ -963,6 +963,7 @@ absl::optional<TcpPoolData>
 ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::tcpConnPool(
     ResourcePriority priority, LoadBalancerContext* context) {
   // Select a host and create a connection pool for it if it does not already exist.
+  // 选择一个host并且为它创建一个连接池，如果还不存在的话
   auto pool = tcpConnPoolImpl(priority, context, false);
   if (pool == nullptr) {
     return absl::nullopt;
@@ -970,6 +971,7 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::tcpConnPool(
 
   TcpPoolData data(
       [this, priority, context]() -> void {
+        // 可能提前进行连接
         maybePreconnect(*this, parent_.cluster_manager_state_, [this, &priority, &context]() {
           return tcpConnPoolImpl(priority, context, true);
         });
@@ -1593,6 +1595,7 @@ void ClusterManagerImpl::ThreadLocalClusterManagerImpl::httpConnPoolIsIdle(
 Tcp::ConnectionPool::Instance*
 ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::tcpConnPoolImpl(
     ResourcePriority priority, LoadBalancerContext* context, bool peek) {
+  // 从lb中选择一个host
   HostConstSharedPtr host = (peek ? lb_->peekAnotherHost(context) : lb_->chooseHost(context));
   if (!host) {
     if (!peek) {
@@ -1603,6 +1606,7 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::tcpConnPoolImpl
   }
 
   // Inherit socket options from downstream connection, if set.
+  // 从downstream连接中继承socket options，如果设置了的话
   std::vector<uint8_t> hash_key = {uint8_t(priority)};
 
   // Use downstream connection socket options for computing connection pool hash key, if any.
@@ -1627,8 +1631,10 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::tcpConnPoolImpl
   }
 
   TcpConnPoolsContainer& container = parent_.host_tcp_conn_pool_map_[host];
+  // 根据哈希值找到已有的连接池
   auto pool_iter = container.pools_.find(hash_key);
   if (pool_iter == container.pools_.end()) {
+    // 如果连接池不存在，则创建之
     bool inserted;
     std::tie(pool_iter, inserted) = container.pools_.emplace(
         hash_key,
@@ -1743,6 +1749,7 @@ Tcp::ConnectionPool::InstancePtr ProdClusterManagerFactory::allocateTcpConnPool(
     ClusterConnectivityState& state) {
   ENVOY_LOG_MISC(debug, "Allocating TCP conn pool");
   if (Runtime::runtimeFeatureEnabled("envoy.reloadable_features.new_tcp_connection_pool")) {
+    // 有新的tcp连接池的实现
     return std::make_unique<Tcp::ConnPoolImpl>(dispatcher, host, priority, options,
                                                transport_socket_options, state);
   } else {

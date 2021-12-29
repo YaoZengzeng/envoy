@@ -18,6 +18,7 @@ OriginalConnPoolImpl::OriginalConnPoolImpl(
     Network::TransportSocketOptionsConstSharedPtr transport_socket_options)
     : dispatcher_(dispatcher), host_(host), priority_(priority), socket_options_(options),
       transport_socket_options_(transport_socket_options),
+      // 设置回调函数，在upstream ready的时候被调用
       upstream_ready_cb_(dispatcher_.createSchedulableCallback([this]() { onUpstreamReady(); })) {}
 
 OriginalConnPoolImpl::~OriginalConnPoolImpl() {
@@ -276,7 +277,10 @@ void OriginalConnPoolImpl::onUpstreamReady() {
     ENVOY_CONN_LOG(debug, "assigning connection", *conn.conn_);
     // There is work to do so bind a connection to the caller and move it to the busy list. Pending
     // requests are pushed onto the front, so pull from the back.
+    // 将一个连接和调用者相关联并且将它移动到busy lista，Pending requests会被推送到前面，因此从后面进行
+    // 拉取
     conn.moveBetweenLists(ready_conns_, busy_conns_);
+    // 第二个参数是pending_requests_的回调函数，即onPoolReady那些
     assignConnection(conn, pending_requests_.back()->callbacks_);
     pending_requests_.pop_back();
   }

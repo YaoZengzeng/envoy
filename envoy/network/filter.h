@@ -121,6 +121,7 @@ public:
    * If a read filter stopped filter iteration, continueReading() can be called to continue the
    * filter chain. The next filter will be called with all currently available data in the read
    * buffer (it will also have onNewConnection() called on it if it was not previously called).
+   * 如果一个read filter停止了filter的迭代，continueReading()
    */
   virtual void continueReading() PURE;
 
@@ -164,6 +165,7 @@ public:
 
 /**
  * A read path binary connection filter.
+ * 二进制connnection filter的读路径
  */
 class ReadFilter {
 public:
@@ -171,9 +173,12 @@ public:
 
   /**
    * Called when data is read on the connection.
+   * 当数据在连接上读取的时候被调用
    * @param data supplies the read data which may be modified.
+   * @参数data提供了读取的数据，可能被修改
    * @param end_stream supplies whether this is the last byte on the connection. This will only
    *        be set if the connection has half-close semantics enabled.
+   * @参数end_stream表明是否是连接的最后一个字节，这只会在连接使能了half-close语义的时候才会被设置
    * @return status used by the filter manager to manage further filter iteration.
    */
   virtual FilterStatus onData(Buffer::Instance& data, bool end_stream) PURE;
@@ -182,6 +187,7 @@ public:
    * Called when a connection is first established. Filters should do one time long term processing
    * that needs to be done when a connection is established. Filter chain iteration can be stopped
    * if needed.
+   * 当一个连接建立的时候被调用，Filters应该做一次长期处理，在连接建立的是时候需要做
    * @return status used by the filter manager to manage further filter iteration.
    */
   virtual FilterStatus onNewConnection() PURE;
@@ -191,9 +197,13 @@ public:
    * called by the filter manager a single time when the filter is first registered. Thus, any
    * construction that requires the backing connection should take place in the context of this
    * function.
+   * 初始化用于和filter manager交互的read filter callbacks，它会被filter manager调用一次，当filter
+   * 第一次被注册的时候，因此任何需要backing connection的构造应该在这个函数的上下文中发生
    *
    * IMPORTANT: No outbound networking or complex processing should be done in this function.
    *            That should be done in the context of onNewConnection() if needed.
+   * 重要：任何对外的网络连接或者复杂的处理都不应该在这个函数里发生，这些都应该在onNewConnection()，如果
+   * 需要的话
    *
    * @param callbacks supplies the callbacks.
    */

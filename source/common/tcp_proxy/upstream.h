@@ -25,6 +25,7 @@ public:
   bool valid() const { return conn_pool_data_.has_value(); }
 
   // GenericConnPool
+  // 构建新的stream
   void newStream(GenericConnectionPoolCallbacks& callbacks) override;
 
   // Tcp::ConnectionPool::Callbacks

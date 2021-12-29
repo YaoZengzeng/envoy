@@ -25,6 +25,7 @@ public:
   /*
    * Invoked when data is delivered from the upstream connection while the connection is owned by a
    * ConnectionPool::Instance caller.
+   * 当data从upstream connection传入的时候被调用，同时连接被ConnectionPool::Instance的调用者所有
    * @param data supplies data from the upstream
    * @param end_stream whether the data is the last data frame
    */
@@ -102,6 +103,7 @@ public:
 
   /**
    * Called when a pool error occurred and no connection could be acquired for making the request.
+   * 当一个连接池的错误发生并且无法获取连接用于创建请求的时候使用
    * @param reason supplies the failure reason.
    * @param transport_failure_reason supplies the details of the transport failure reason.
    * @param host supplies the description of the host that caused the failure. This may be nullptr
@@ -115,6 +117,8 @@ public:
    * released back to the pool for re-use by resetting the ConnectionDataPtr. If the connection is
    * no longer viable for reuse (e.g. due to some kind of protocol error), the underlying
    * ClientConnection should be closed to prevent its reuse.
+   * 当有连接可用于处理一个request/response的时候被调用，连接可用释放回连接池被重用，通过重置ConnectionDataPtr
+   * 如果连接不再适用于重复使用（例如，因为一些协议错误），底层的ClientConnection应该被关闭，避免重用
    *
    * @param conn supplies the connection data to use.
    * @param host supplies the description of the host that will carry the request. For logical

@@ -44,6 +44,7 @@ private:
 
 // Tcp pool returns information about a given pool, as well as a function to
 // create connections on that pool.
+// Tcp pool返回关于一个给定连接池的信息，以及一个函数用于在这个连接池创建连接
 class TcpPoolData {
 public:
   using OnNewConnectionFn = std::function<void()>;
@@ -53,6 +54,7 @@ public:
 
   Envoy::Tcp::ConnectionPool::Cancellable*
   newConnection(Envoy::Tcp::ConnectionPool::Callbacks& callbacks) {
+    // 调用传入的函数
     on_new_connection_();
     return pool_->newConnection(callbacks);
   }
@@ -111,6 +113,7 @@ public:
    * Allocate a load balanced TCP connection pool for a cluster. This is *per-thread* so that
    * callers do not need to worry about per thread synchronization. The load balancing policy that
    * is used is the one defined on the cluster when it was created.
+   * 为一个cluster申请一个负载均衡的TCP连接池
    *
    * @param priority the connection pool priority.
    * @param context the optional load balancer context. Must continue to be

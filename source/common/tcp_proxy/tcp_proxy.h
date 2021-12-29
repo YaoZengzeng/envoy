@@ -133,6 +133,7 @@ public:
   /**
    * Find out which cluster an upstream connection should be opened to based on the
    * parameters of a downstream connection.
+   * 基于downstream连接的参数找到哪个cluster，upstream connection应该连接
    * @param connection supplies the parameters of the downstream connection for
    * which the proxy needs to open the corresponding upstream.
    * @return the route to be used for the upstream connection.
@@ -217,6 +218,8 @@ using ConfigSharedPtr = std::shared_ptr<Config>;
 
 /**
  * Per-connection TCP Proxy Cluster configuration.
+ * 每个连接的TCP Proxy Cluster的配置
+ * 继承StreamInfo::FilterState::Object
  */
 class PerConnectionCluster : public StreamInfo::FilterState::Object {
 public:
@@ -232,6 +235,8 @@ private:
  * An implementation of a TCP (L3/L4) proxy. This filter will instantiate a new outgoing TCP
  * connection using the defined load balancing proxy for the configured cluster. All data will
  * be proxied back and forth between the two connections.
+ * 一个TCP(L3/L4)代理的实现，这个filter会初始化一个新的outgoing connection，用定义的负载均衡proxy，用于配置的
+ * cluster，所有的数据都会在两个连接之间来回
  */
 class Filter : public Network::ReadFilter,
                public Upstream::LoadBalancerContextBase,
@@ -331,6 +336,7 @@ protected:
   };
 
   // Callbacks for different error and success states during connection establishment
+  // 在连接建立过程中，对于不同错误以及成功状态的回调函数
   virtual RouteConstSharedPtr pickRoute() {
     return config_->getRouteFromEntries(read_callbacks_->connection());
   }

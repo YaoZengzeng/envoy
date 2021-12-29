@@ -12,6 +12,7 @@ namespace SniCluster {
 /**
  * Implementation of the sni_cluster filter that sets the upstream cluster name from
  * the SNI field in the TLS connection.
+ * sni_cluster filter的实现，根据从TLS连接中获取的SNI值设置upstream cluster name
  */
 class SniClusterFilter : public Network::ReadFilter, Logger::Loggable<Logger::Id::filter> {
 public:

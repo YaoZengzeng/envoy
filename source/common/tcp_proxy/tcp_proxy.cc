@@ -133,12 +133,14 @@ Config::Config(const envoy::extensions::filters::network::tcp_proxy::v3::TcpProx
 
 RouteConstSharedPtr Config::getRegularRouteFromEntries(Network::Connection& connection) {
   // First check if the per-connection state to see if we need to route to a pre-selected cluster
+  // 首先检查per-connection state来确定我们是否需要路由到一个pre-selected cluster
   if (connection.streamInfo().filterState()->hasData<PerConnectionCluster>(
           PerConnectionCluster::key())) {
     const PerConnectionCluster& per_connection_cluster =
         connection.streamInfo().filterState()->getDataReadOnly<PerConnectionCluster>(
             PerConnectionCluster::key());
 
+    // 将提前选择的cluter作为路由结果返回
     return std::make_shared<const SimpleRouteImpl>(*this, per_connection_cluster.value());
   }
 
@@ -147,13 +149,16 @@ RouteConstSharedPtr Config::getRegularRouteFromEntries(Network::Connection& conn
   }
 
   // no match, no more routes to try
+  // 没有匹配的，没有路由去尝试
   return nullptr;
 }
 
 RouteConstSharedPtr Config::getRouteFromEntries(Network::Connection& connection) {
   if (weighted_clusters_.empty()) {
+    // 如果不包含weighted_clusters_
     return getRegularRouteFromEntries(connection);
   }
+  // 如果存在weighted_clusters_，选择一个cluster
   return WeightedClusterUtil::pickCluster(weighted_clusters_, total_cluster_weight_,
                                           random_generator_.random(), false);
 }
@@ -326,10 +331,12 @@ void Filter::UpstreamCallbacks::drain(Drainer& drainer) {
 Network::FilterStatus Filter::initializeUpstreamConnection() {
   ASSERT(upstream_ == nullptr);
 
+  // 选择一个路由
   route_ = pickRoute();
 
   const std::string& cluster_name = route_ ? route_->clusterName() : EMPTY_STRING;
 
+  // 获取thread local cluster
   Upstream::ThreadLocalCluster* thread_local_cluster =
       cluster_manager_.getThreadLocalCluster(cluster_name);
 
@@ -339,7 +346,9 @@ Network::FilterStatus Filter::initializeUpstreamConnection() {
   } else {
     ENVOY_CONN_LOG(debug, "Cluster not found {}", read_callbacks_->connection(), cluster_name);
     config_->stats().downstream_cx_no_route_.inc();
+    // 未找到cluster
     getStreamInfo().setResponseFlag(StreamInfo::ResponseFlag::NoClusterFound);
+    // 路由查找失败
     onInitFailure(UpstreamFailureReason::NoRoute);
     return Network::FilterStatus::StopIteration;
   }
@@ -349,6 +358,7 @@ Network::FilterStatus Filter::initializeUpstreamConnection() {
 
   // Check this here because the TCP conn pool will queue our request waiting for a connection that
   // will never be released.
+  // 在这里进行检查，因为TCP连接池会对我们的请求进行排队，等待一个从不会释放的请求
   if (!cluster->resourceManager(Upstream::ResourcePriority::Default).connections().canCreate()) {
     getStreamInfo().setResponseFlag(StreamInfo::ResponseFlag::UpstreamOverflow);
     cluster->stats().upstream_cx_overflow_.inc();
@@ -358,6 +368,7 @@ Network::FilterStatus Filter::initializeUpstreamConnection() {
 
   const uint32_t max_connect_attempts = config_->maxConnectAttempts();
   if (connect_attempts_ >= max_connect_attempts) {
+    // 超过了最大的连接尝试次数，失败
     getStreamInfo().setResponseFlag(StreamInfo::ResponseFlag::UpstreamRetryLimitExceeded);
     cluster->stats().upstream_cx_connect_attempts_exceeded_.inc();
     onInitFailure(UpstreamFailureReason::ConnectFailed);
@@ -370,6 +381,7 @@ Network::FilterStatus Filter::initializeUpstreamConnection() {
              .filterState()
              ->hasData<Network::ProxyProtocolFilterState>(
                  Network::ProxyProtocolFilterState::key())) {
+      // 如果filter state中包含Proxy Protocol的配置
       read_callbacks_->connection().streamInfo().filterState()->setData(
           Network::ProxyProtocolFilterState::key(),
           std::make_unique<Network::ProxyProtocolFilterState>(Network::ProxyProtocolData{
@@ -378,6 +390,7 @@ Network::FilterStatus Filter::initializeUpstreamConnection() {
           StreamInfo::FilterState::StateType::ReadOnly,
           StreamInfo::FilterState::LifeSpan::Connection);
     }
+    // 构建transport socket options
     transport_socket_options_ = Network::TransportSocketOptionsUtility::fromFilterState(
         downstreamConnection()->streamInfo().filterState());
 
@@ -402,6 +415,7 @@ Network::FilterStatus Filter::initializeUpstreamConnection() {
   if (!maybeTunnel(*thread_local_cluster)) {
     // Either cluster is unknown or there are no healthy hosts. tcpConnPool() increments
     // cluster->stats().upstream_cx_none_healthy in the latter case.
+    // cluster未知或者没有healthy hosts导致失败
     getStreamInfo().setResponseFlag(StreamInfo::ResponseFlag::NoHealthyUpstream);
     onInitFailure(UpstreamFailureReason::NoHealthyUpstream);
   }
@@ -411,6 +425,7 @@ Network::FilterStatus Filter::initializeUpstreamConnection() {
 bool Filter::maybeTunnel(Upstream::ThreadLocalCluster& cluster) {
   GenericConnPoolFactory* factory = nullptr;
   if (cluster.info()->upstreamConfig().has_value()) {
+    // 构建对应类型的通用连接池工厂
     factory = Envoy::Config::Utility::getFactory<GenericConnPoolFactory>(
         cluster.info()->upstreamConfig().value());
   } else {
@@ -421,12 +436,14 @@ bool Filter::maybeTunnel(Upstream::ThreadLocalCluster& cluster) {
     return false;
   }
 
+  // 构建连接池
   generic_conn_pool_ = factory->createGenericConnPool(cluster, config_->tunnelingConfig(), this,
                                                       *upstream_callbacks_);
   if (generic_conn_pool_) {
     connecting_ = true;
     connect_attempts_++;
     getStreamInfo().setAttemptCount(connect_attempts_);
+    // 利用连接池构建new stream
     generic_conn_pool_->newStream(*this);
     // Because we never return open connections to the pool, this either has a handle waiting on
     // connection completion, or onPoolFailure has been invoked. Either way, stop iteration.
@@ -523,6 +540,7 @@ Network::FilterStatus Filter::onData(Buffer::Instance& data, bool end_stream) {
 
 Network::FilterStatus Filter::onNewConnection() {
   if (config_->maxDownstreamConnectionDuration()) {
+    // 如果设置了最大连接时间
     connection_duration_timer_ = read_callbacks_->connection().dispatcher().createTimer(
         [this]() -> void { onMaxDownstreamConnectionDuration(); });
     connection_duration_timer_->enableTimer(config_->maxDownstreamConnectionDuration().value());

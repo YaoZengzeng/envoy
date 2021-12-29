@@ -152,6 +152,7 @@ TcpConnPool::TcpConnPool(Upstream::ThreadLocalCluster& thread_local_cluster,
                          Upstream::LoadBalancerContext* context,
                          Tcp::ConnectionPool::UpstreamCallbacks& upstream_callbacks)
     : upstream_callbacks_(upstream_callbacks) {
+  // 调用thread_local_cluster创建tcpConnPool
   conn_pool_data_ = thread_local_cluster.tcpConnPool(Upstream::ResourcePriority::Default, context);
 }
 
@@ -186,7 +187,9 @@ void TcpConnPool::onPoolReady(Tcp::ConnectionPool::ConnectionDataPtr&& conn_data
   Tcp::ConnectionPool::ConnectionData* latched_data = conn_data.get();
   Network::Connection& connection = conn_data->connection();
 
+  // 将连接封装为TcpUpstream
   auto upstream = std::make_unique<TcpUpstream>(std::move(conn_data), upstream_callbacks_);
+  // 调用callbacks_的onGenericPoolReady函数
   callbacks_->onGenericPoolReady(
       &connection.streamInfo(), std::move(upstream), host,
       latched_data->connection().connectionInfoProvider().localAddress(),
