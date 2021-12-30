@@ -14,6 +14,7 @@ namespace Ssl {
 
 /**
  * Manages all of the SSL contexts in the process
+ * 管理所有的SSL上下文
  */
 class ContextManager {
 public:
@@ -21,6 +22,7 @@ public:
 
   /**
    * Builds a ClientContext from a ClientContextConfig.
+   * 从一个ClientContextConfig构建一个ClientContext
    */
   virtual ClientContextSharedPtr
   createSslClientContext(Stats::Scope& scope, const ClientContextConfig& config,

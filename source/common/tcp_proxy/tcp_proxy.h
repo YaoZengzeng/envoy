@@ -370,10 +370,14 @@ protected:
                                                           // read filter.
   // The upstream handle (either TCP or HTTP). This is set in onGenericPoolReady and should persist
   // until either the upstream or downstream connection is terminated.
+  // uptream handle（是TCP或者HTTP），它在onGenericPoolReady的时候被设置并且应该持久化
+  // 直到upstream或者downstream连接被终止
   std::unique_ptr<GenericUpstream> upstream_;
   // The connection pool used to set up |upstream_|.
   // This will be non-null from when an upstream connection is attempted until
   // it either succeeds or fails.
+  // 用于设置|upstream_|的连接池
+  // 当尝试一个upstream connection的时候，它就会变为non-null，直到成功或者失败
   std::unique_ptr<GenericConnPool> generic_conn_pool_;
   RouteConstSharedPtr route_;
   Router::MetadataMatchCriteriaConstPtr metadata_match_criteria_;

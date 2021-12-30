@@ -18,6 +18,7 @@ namespace Ssl {
 
 /**
  * Supplies the configuration for an SSL context.
+ * 提供一个SSL context的配置
  */
 class ContextConfig {
 public:
@@ -27,6 +28,8 @@ public:
    * The list of supported protocols exposed via ALPN. Client connections will send these
    * protocols to the server. Server connections will use these protocols to select the next
    * protocol if the client supports ALPN.
+   * 一系列支持的protocols，客户端连接会发送这些protocols到服务端，服务端连接会使用这些协议来选择
+   * 下一个协议，如果客户端支持ALPN
    */
   virtual const std::string& alpnProtocols() const PURE;
 
@@ -65,12 +68,16 @@ public:
   /**
    * @return true if the ContextConfig is able to provide secrets to create SSL context,
    * and false if dynamic secrets are expected but are not downloaded from SDS server yet.
+   * @返回true，如果ContextConfig已经能够提供secrets用于创建SSL context
+   * 并且返回false，如果期望dynamic secrets，但是还没有从SDS server下载下来
    */
   virtual bool isReady() const PURE;
 
   /**
    * Add secret callback into context config. When dynamic secrets are in use and new secrets
    * are downloaded from SDS server, this callback is invoked to update SSL context.
+   * 添加secret callback到context config，当dynamic secrets正在使用并且新的secrets从SDS server
+   * 下载下来，这个callback会被调用用于更新SSL context
    * @param callback callback that is executed by context config.
    */
   virtual void setSecretUpdateCallback(std::function<void()> callback) PURE;

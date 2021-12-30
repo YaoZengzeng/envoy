@@ -321,6 +321,7 @@ ListenerImpl::ListenerImpl(const envoy::config::listener::v3::Listener& config,
       listener_factory_context_(std::make_shared<PerListenerFactoryContextImpl>(
           parent.server_, validation_visitor_, config, this, *this,
           parent.factory_.createDrainManager(config.drain_type()))),
+      // 构建filter chain manager
       filter_chain_manager_(address_, listener_factory_context_->parentFactoryContext(),
                             initManager()),
       reuse_port_(getReusePortOrDefault(parent_.server_, config_)),
@@ -339,6 +340,7 @@ ListenerImpl::ListenerImpl(const envoy::config::listener::v3::Listener& config,
                               listener_init_target_.ready();
                             }
                           }),
+      // 构建transport factory context
       transport_factory_context_(
           std::make_shared<Server::Configuration::TransportSocketFactoryContextImpl>(
               parent_.server_.admin(), parent_.server_.sslContextManager(), listenerScope(),
@@ -403,6 +405,7 @@ ListenerImpl::ListenerImpl(ListenerImpl& origin,
       ignore_global_conn_limit_(config.ignore_global_conn_limit()),
       // listener_init_target_ is not used during in place update because we expect server started.
       listener_init_target_("", nullptr),
+      // 构建init manager
       dynamic_init_manager_(std::make_unique<Init::ManagerImpl>(
           fmt::format("Listener-local-init-manager {} {}", name, hash))),
       config_(config), version_info_(version_info),
@@ -413,6 +416,7 @@ ListenerImpl::ListenerImpl(ListenerImpl& origin,
       connection_balancer_(origin.connection_balancer_),
       listener_factory_context_(std::make_shared<PerListenerFactoryContextImpl>(
           origin.listener_factory_context_->listener_factory_context_base_, this, *this)),
+      // 构建filter chain manager
       filter_chain_manager_(address_, origin.listener_factory_context_->parentFactoryContext(),
                             initManager(), origin.filter_chain_manager_),
       reuse_port_(origin.reuse_port_),
@@ -421,12 +425,14 @@ ListenerImpl::ListenerImpl(ListenerImpl& origin,
                             ASSERT(workers_started_);
                             parent_.inPlaceFilterChainUpdate(*this);
                           }),
+      // 构建transport factory context
       transport_factory_context_(origin.transport_factory_context_),
       quic_stat_names_(parent_.quicStatNames()) {
   buildAccessLog();
   auto socket_type = Network::Utility::protobufAddressSocketType(config.address());
   validateConfig(socket_type);
   buildListenSocketOptions(socket_type);
+  // 构建listener filter factories
   createListenerFilterFactories(socket_type);
   validateFilterChains(socket_type);
   buildFilterChains();
@@ -434,6 +440,7 @@ ListenerImpl::ListenerImpl(ListenerImpl& origin,
   if (socket_type == Network::Socket::Type::Stream) {
     // Apply the options below only for TCP.
     buildSocketOptions();
+    // 构建original dst listener filter和proxy protocol listener filter
     buildOriginalDstListenerFilter();
     buildProxyProtocolListenerFilter();
     open_connections_ = origin.open_connections_;
@@ -462,6 +469,7 @@ void ListenerImpl::buildAccessLog() {
   for (const auto& access_log : config_.access_log()) {
     AccessLog::InstanceSharedPtr current_access_log =
         AccessLog::AccessLogFactory::fromProto(access_log, *listener_factory_context_);
+    // 构建access logs
     access_logs_.push_back(current_access_log);
   }
 }
@@ -588,6 +596,7 @@ void ListenerImpl::createListenerFilterFactories(Network::Socket::Type socket_ty
           config_.listener_filters(), *listener_factory_context_);
       break;
     case Network::Socket::Type::Stream:
+      // 构建listener filter factories
       listener_filter_factories_ = parent_.factory_.createListenerFilterFactoryList(
           config_.listener_filters(), *listener_factory_context_);
       break;
@@ -603,11 +612,13 @@ void ListenerImpl::validateFilterChains(Network::Socket::Type socket_type) {
        !udp_listener_config_->listener_factory_->isTransportConnectionless())) {
     // If we got here, this is a tcp listener or connection-oriented udp listener, so ensure there
     // is a filter chain specified
+    // 如果到这里，说明这是一个tcp listener或者面向连接的udp listener，因此确保指定了一个filter chain
     throw EnvoyException(fmt::format("error adding listener '{}': no filter chains specified",
                                      address_->asString()));
   } else if (udp_listener_config_ != nullptr &&
              !udp_listener_config_->listener_factory_->isTransportConnectionless()) {
     // Early fail if any filter chain doesn't have transport socket configured.
+    // 早点fail，如果有任何的filter chain没有配置transport socket
     if (anyFilterChain(config_, [](const auto& filter_chain) {
           return !filter_chain.has_transport_socket();
         })) {
@@ -630,6 +641,7 @@ void ListenerImpl::validateFilterChains(Network::Socket::Type socket_type) {
 void ListenerImpl::buildFilterChains() {
   transport_factory_context_->setInitManager(*dynamic_init_manager_);
   ListenerFilterChainFactoryBuilder builder(*this, *transport_factory_context_);
+  // 增加filter chain
   filter_chain_manager_.addFilterChains(
       config_.filter_chains(),
       config_.has_default_filter_chain() ? &config_.default_filter_chain() : nullptr, builder,
@@ -671,11 +683,13 @@ void ListenerImpl::buildSocketOptions() {
 
 void ListenerImpl::buildOriginalDstListenerFilter() {
   // Add original dst listener filter if 'use_original_dst' flag is set.
+  // 如果设置了'use_original_dst'，则添加original dst listener filter
   if (PROTOBUF_GET_WRAPPED_OR_DEFAULT(config_, use_original_dst, false)) {
     auto& factory =
         Config::Utility::getAndCheckFactoryByName<Configuration::NamedListenerFilterConfigFactory>(
             "envoy.filters.listener.original_dst");
 
+    // 往listener_filter_factories中添加
     listener_filter_factories_.push_back(factory.createListenerFilterFactoryFromProto(
         Envoy::ProtobufWkt::Empty(),
         /*listener_filter_matcher=*/nullptr, *listener_factory_context_));

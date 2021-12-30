@@ -85,6 +85,7 @@ public:
 
 /**
  * Subscription to DecodedResources.
+ * 对于DecodedResources的订阅
  */
 class SubscriptionCallbacks {
 public:
@@ -93,8 +94,11 @@ public:
   /**
    * Called when a state-of-the-world configuration update is received. (State-of-the-world is
    * everything other than delta gRPC - filesystem, HTTP, non-delta gRPC).
+   * 当接收到state-of-the-world配置更新的时候被调用
    * @param resources vector of fetched resources corresponding to the configuration update.
+   * @参数resources是配置更新对应的一系列fetched resources
    * @param version_info supplies the version information as supplied by the xDS discovery response.
+   * @参数version_info提供了xDS discovery response提供的版本信息
    * @throw EnvoyException with reason if the configuration is rejected. Otherwise the configuration
    *        is accepted. Accepted configurations have their version_info reflected in subsequent
    *        requests.
@@ -104,8 +108,11 @@ public:
 
   /**
    * Called when a delta configuration update is received.
+   * 当接收到一个delta configuration update的时候被调用
    * @param added_resources resources newly added since the previous fetch.
+   * @参数added_resources是上一次fetch之后新增的资源
    * @param removed_resources names of resources that this fetch instructed to be removed.
+   * @参数removed_resources是在这个fetch应该被移除的资源
    * @param system_version_info aggregate response data "version", for debugging.
    * @throw EnvoyException with reason if the config changes are rejected. Otherwise the changes
    *        are accepted. Accepted changes have their version_info reflected in subsequent requests.
@@ -117,6 +124,7 @@ public:
   /**
    * Called when either the Subscription is unable to fetch a config update or when onConfigUpdate
    * invokes an exception.
+   * 当Subscription不能获取一个config update或者当onConfigUpdate调用有异常的时候被调用
    * @param reason supplies the update failure reason.
    * @param e supplies any exception data on why the fetch failed. May be nullptr.
    */

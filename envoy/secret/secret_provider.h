@@ -14,6 +14,7 @@ namespace Secret {
 
 /**
  * A secret provider for each kind of secret.
+ * 一个对于每种secret类型的secret provider
  */
 template <class SecretType> class SecretProvider {
 public:
@@ -36,6 +37,7 @@ public:
 
   /**
    * Add secret update callback into secret provider.
+   * 增加secret update callback到secret provider
    * It is safe to call this method by main thread and callback is safe to be invoked
    * on main thread.
    * @param callback callback that is executed by secret provider.

@@ -412,6 +412,7 @@ using FilterChainSharedPtr = std::shared_ptr<FilterChain>;
 
 /**
  * A filter chain that can be drained.
+ * 一个可以排干的filter chain
  */
 class DrainableFilterChain : public FilterChain {
 public:

@@ -169,6 +169,7 @@ void FilterChainManagerImpl::addFilterChains(
                       MessageUtil>
       filter_chains;
   uint32_t new_filter_chain_size = 0;
+  // 遍历filter_chain_span
   for (const auto& filter_chain : filter_chain_span) {
     const auto& filter_chain_match = filter_chain->filter_chain_match();
     if (!filter_chain_match.address_suffix().empty() || filter_chain_match.has_suffix_len()) {
@@ -178,6 +179,7 @@ void FilterChainManagerImpl::addFilterChains(
     }
     const auto& matching_iter = filter_chains.find(filter_chain_match);
     if (matching_iter != filter_chains.end()) {
+      // 有重复的匹配规则
       throw EnvoyException(fmt::format("error adding listener '{}': filter chain '{}' has "
                                        "the same matching rules defined as '{}'",
                                        address_->asString(), filter_chain->name(),
@@ -205,6 +207,7 @@ void FilterChainManagerImpl::addFilterChains(
 
     std::vector<std::string> server_names;
     // Reject partial wildcards, we don't match on them.
+    // 拒绝部分通配符，我们不会匹配它
     for (const auto& server_name : filter_chain_match.server_names()) {
       if (server_name.find('*') != std::string::npos && !isWildcardServerName(server_name)) {
         throw EnvoyException(
@@ -216,8 +219,11 @@ void FilterChainManagerImpl::addFilterChains(
     }
 
     // Reuse created filter chain if possible.
+    // 如果可能的话，重用已经创建的filter chain
     // FilterChainManager maintains the lifetime of FilterChainFactoryContext
+    // FilterChainManager维护FilterChainFactoryContext的生命周期
     // ListenerImpl maintains the dependencies of FilterChainFactoryContext
+    // ListenerImpl维护FilterChainFactoryContext的依赖
     auto filter_chain_impl = findExistingFilterChain(*filter_chain);
     if (filter_chain_impl == nullptr) {
       filter_chain_impl =

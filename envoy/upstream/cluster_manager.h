@@ -291,6 +291,8 @@ public:
   /**
    * Obtain the subscription factory for the cluster manager. Since subscriptions may have an
    * upstream component, the factory is a facet of the cluster manager.
+   * 获取cluster manager的subscription factory，因为subscriptions可能有一个upstream component
+   * factory是cluster manager的一方面
    *
    * @return Config::SubscriptionFactory& the subscription factory.
    */

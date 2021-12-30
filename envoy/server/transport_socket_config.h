@@ -24,6 +24,7 @@ namespace Configuration {
 
 /**
  * Context passed to transport socket factory to access server resources.
+ * 传递给transport socket factory的上下文，用来访问server的资源
  */
 class TransportSocketFactoryContext {
 public:
@@ -111,6 +112,7 @@ public:
 /**
  * Implemented by each transport socket used for upstream connections. Registered via class
  * RegisterFactory.
+ * 由每个transport socket实现用于upstream connnections
  */
 class UpstreamTransportSocketConfigFactory : public virtual TransportSocketConfigFactory {
 public:
@@ -135,16 +137,21 @@ public:
 /**
  * Implemented by each transport socket used for downstream connections. Registered via class
  * RegisterFactory.
+ * 由每个transport socket实现用于downstream连接
  */
 class DownstreamTransportSocketConfigFactory : public virtual TransportSocketConfigFactory {
 public:
   /**
    * Create a particular downstream transport socket factory implementation.
+   * 创建一个特定的downstream transport socket factory的山西爱你
    * @param server_names const std::vector<std::string>& the names of the server. This parameter is
    *        currently used by SNI implementation to know the expected server names.
+   * @参数server_names是server的名字，这个参数当前由SNI的实现使用来知道期望的server names
    * @param config const Protobuf::Message& supplies the config message for the transport socket
    *        implementation.
+   * @参数config是transport socket实现的配置
    * @param context TransportSocketFactoryContext& supplies the transport socket's context.
+   * @参数context提供了transport socket的上下文
    * @return Network::TransportSocketFactoryPtr the transport socket factory instance. The returned
    *         TransportSocketFactoryPtr should not be nullptr.
    *

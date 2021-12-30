@@ -119,6 +119,7 @@ public:
 
 /**
  * A manager for all listeners and all threaded connection handling workers.
+ * 一个manager管理所有的listeners以及所有线程级的连接管理workers.
  */
 class ListenerManager {
 public:
@@ -148,6 +149,7 @@ public:
    * provide a unique name. The manager will search by name to find the existing listener that
    * should be updated. The old listener will be gracefully drained once the new listener is ready
    * to take traffic (e.g. when RDS has been initialized).
+   * old listener应该被优雅地排干，一旦新的listener已经准备好接收流量（例如，当RDS已经初始化完成）
    * @param config supplies the configuration proto.
    * @param version_info supplies the xDS version of the listener.
    * @param modifiable supplies whether the added listener can be updated or removed. If the
@@ -197,6 +199,7 @@ public:
 
   /**
    * Start all workers accepting new connections on all added listeners.
+   * 启动所有的workers，在所有添加的listeners中接收新的连接
    * @param guard_dog supplies the guard dog to use for thread watching.
    * @param callback supplies the callback to complete server initialization.
    */

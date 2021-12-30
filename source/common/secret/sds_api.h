@@ -45,6 +45,7 @@ struct SdsApiStats {
 
 /**
  * SDS API implementation that fetches secrets from SDS server via Subscription.
+ * SDS API的实现，通过订阅从SDS server获取secrets
  */
 class SdsApi : public Envoy::Config::SubscriptionBase<
                    envoy::extensions::transport_sockets::tls::v3::Secret> {
@@ -383,6 +384,7 @@ private:
 
 /**
  * GenericSecretSdsApi implementation maintains and updates dynamic generic secret.
+ * GenericSecretSdsApi实现维护并且更新动态的generic secret
  */
 class GenericSecretSdsApi : public SdsApi, public GenericSecretConfigProvider {
 public:
@@ -394,6 +396,7 @@ public:
     // is too late to throw.
     Config::Utility::checkLocalInfo("GenericSecretSdsApi", secret_provider_context.localInfo());
     return std::make_shared<GenericSecretSdsApi>(
+                                     // 从secret provider context中获取ClusterManager()，再获取subscriptionFactory()
         sds_config, sds_config_name, secret_provider_context.clusterManager().subscriptionFactory(),
         secret_provider_context.mainThreadDispatcher().timeSource(),
         secret_provider_context.messageValidationVisitor(), secret_provider_context.stats(),
@@ -407,6 +410,7 @@ public:
                       ProtobufMessage::ValidationVisitor& validation_visitor, Stats::Store& stats,
                       std::function<void()> destructor_cb, Event::Dispatcher& dispatcher,
                       Api::Api& api)
+        // 构建sds api
       : SdsApi(sds_config, sds_config_name, subscription_factory, time_source, validation_visitor,
                stats, std::move(destructor_cb), dispatcher, api) {}
 

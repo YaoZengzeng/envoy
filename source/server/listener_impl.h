@@ -232,6 +232,7 @@ private:
 
 /**
  * Maps proto config to runtime config for a listener with a network filter chain.
+ * 对于一个有着network filter chain的listener，将proto config映射到runtime config
  */
 class ListenerImpl final : public Network::ListenerConfig,
                            public Network::FilterChainFactory,
@@ -239,15 +240,23 @@ class ListenerImpl final : public Network::ListenerConfig,
 public:
   /**
    * Create a new listener.
+   * 创建一个新的listener
    * @param config supplies the configuration proto.
+   * @参数config提供了配置的proto
    * @param version_info supplies the xDS version of the listener.
+   * @参数version_info提供了listener的xDS版本
    * @param parent supplies the owning manager.
+   * @参数parent提供了owning manager
    * @param name supplies the listener name.
    * @param added_via_api supplies whether the listener can be updated or removed.
+   * @参数added_via_api提供了listener是否可以被更新或者移除
    * @param workers_started supplies whether the listener is being added before or after workers
    *        have been started. This controls various behavior related to init management.
+   * @参数workers_started表明是在worker启动之前还是之后加入listener，这会控制和init management的各种行为
    * @param hash supplies the hash to use for duplicate checking.
+   * @参数hash提供了哈希用于重复检查
    * @param concurrency is the number of listeners instances to be created.
+   * @参数concurrency是listeners实例的个数
    */
   ListenerImpl(const envoy::config::listener::v3::Listener& config, const std::string& version_info,
                ListenerManagerImpl& parent, const std::string& name, bool added_via_api,

@@ -34,6 +34,7 @@ REGISTER_FACTORY(UpstreamSslSocketFactory,
 Network::TransportSocketFactoryPtr DownstreamSslSocketFactory::createTransportSocketFactory(
     const Protobuf::Message& message, Server::Configuration::TransportSocketFactoryContext& context,
     const std::vector<std::string>& server_names) {
+  // 构建server Context Config Impl
   auto server_config = std::make_unique<ServerContextConfigImpl>(
       MessageUtil::downcastAndValidate<
           const envoy::extensions::transport_sockets::tls::v3::DownstreamTlsContext&>(

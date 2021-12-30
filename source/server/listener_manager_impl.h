@@ -173,6 +173,7 @@ private:
 
 /**
  * Implementation of ListenerManager.
+ * ListenerManager的实现
  */
 class ListenerManagerImpl : public ListenerManager, Logger::Loggable<Logger::Id::config> {
 public:

@@ -18,6 +18,7 @@ namespace Secret {
 
 /**
  * A manager for static and dynamic secrets.
+ * 管理所有静态以及动态secrets的manager
  */
 class SecretManager {
 public:
@@ -98,11 +99,15 @@ public:
   /**
    * Finds and returns a dynamic secret provider associated to SDS config. Create
    * a new one if such provider does not exist.
+   * 寻找并且返回一个和SDS配置相关的动态的secret provider，创建一个新的，如果对应的provider不存在
    *
    * @param config_source a protobuf message object containing a SDS config source.
+   * @参数config_source是一个protobuf message object，包含一个SDS配置的源
    * @param config_name a name that uniquely refers to the SDS config source.
+   * @参数config_name是用于唯一引用SDS配置源的名字
    * @param secret_provider_context context that provides components for creating and initializing
    * secret provider.
+   * @参数secret_provider_context是提供组件用于创建并且初始化secret provider的上下文
    * @return TlsCertificateConfigProviderSharedPtr the dynamic TLS secret provider.
    */
   virtual TlsCertificateConfigProviderSharedPtr findOrCreateTlsCertificateProvider(

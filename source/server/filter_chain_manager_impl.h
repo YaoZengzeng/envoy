@@ -30,6 +30,7 @@ public:
   /**
    * @return Shared filter chain where builder is allowed to determine and reuse duplicated filter
    * chain. Throw exception if failed.
+   * @返回共享的filter chain，builder允许决定并且重用重复的filter chain，如果失败则抛出异常
    */
   virtual Network::DrainableFilterChainSharedPtr
   buildFilterChain(const envoy::config::listener::v3::FilterChain& filter_chain,
@@ -104,6 +105,7 @@ public:
                   std::vector<Network::FilterFactoryCb>&& filters_factory,
                   std::chrono::milliseconds transport_socket_connect_timeout,
                   absl::string_view name)
+      // FilterChainImpl只是对下面的factory做一些封装
       : transport_socket_factory_(std::move(transport_socket_factory)),
         filters_factory_(std::move(filters_factory)),
         transport_socket_connect_timeout_(transport_socket_connect_timeout), name_(name) {}
@@ -216,6 +218,8 @@ public:
 
   // Add all filter chains into this manager. During the lifetime of FilterChainManagerImpl this
   // should be called at most once.
+  // 增加所有的filter chains到这个manager，在FilterChainManagerImpl的生命周期中，这个函数只应该被调用
+  // 最多一次
   void addFilterChains(
       absl::Span<const envoy::config::listener::v3::FilterChain* const> filter_chain_span,
       const envoy::config::listener::v3::FilterChain* default_filter_chain,

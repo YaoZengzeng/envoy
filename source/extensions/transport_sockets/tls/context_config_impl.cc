@@ -27,24 +27,30 @@ std::vector<Secret::TlsCertificateConfigProviderSharedPtr> getTlsCertificateConf
     Server::Configuration::TransportSocketFactoryContext& factory_context) {
   std::vector<Secret::TlsCertificateConfigProviderSharedPtr> providers;
   if (!config.tls_certificates().empty()) {
+    // 遍历配置中的tls certificates
     for (const auto& tls_certificate : config.tls_certificates()) {
       if (!tls_certificate.has_private_key_provider() && !tls_certificate.has_certificate_chain() &&
           !tls_certificate.has_private_key() && !tls_certificate.has_pkcs12()) {
         continue;
       }
+      // 添加一个tls certificate provider
       providers.push_back(
           factory_context.secretManager().createInlineTlsCertificateProvider(tls_certificate));
     }
     return providers;
   }
   if (!config.tls_certificate_sds_secret_configs().empty()) {
+    // 如果SDS配置不为空
     for (const auto& sds_secret_config : config.tls_certificate_sds_secret_configs()) {
       if (sds_secret_config.has_sds_config()) {
         // Fetch dynamic secret.
+        // 获取动态的secret
+        // 通过访问secret manager
         providers.push_back(factory_context.secretManager().findOrCreateTlsCertificateProvider(
             sds_secret_config.sds_config(), sds_secret_config.name(), factory_context));
       } else {
         // Load static secret.
+        // 加载静态的secret
         auto secret_provider = factory_context.secretManager().findStaticTlsCertificateProvider(
             sds_secret_config.name());
         if (!secret_provider) {
@@ -175,7 +181,9 @@ ContextConfigImpl::ContextConfigImpl(
           RepeatedPtrUtil::join(config.tls_params().cipher_suites(), ":"), default_cipher_suites)),
       ecdh_curves_(StringUtil::nonEmptyStringOrDefault(
           RepeatedPtrUtil::join(config.tls_params().ecdh_curves(), ":"), default_curves)),
+      // 构建tls certificate providers
       tls_certificate_providers_(getTlsCertificateConfigProviders(config, factory_context)),
+      // 构建certificate validation context provider
       certificate_validation_context_provider_(
           getCertificateValidationContextConfigProvider(config, factory_context, &default_cvc_)),
       min_protocol_version_(tlsVersionFromProto(config.tls_params().tls_minimum_protocol_version(),
@@ -385,8 +393,10 @@ const std::string ServerContextConfigImpl::DEFAULT_CURVES =
 ServerContextConfigImpl::ServerContextConfigImpl(
     const envoy::extensions::transport_sockets::tls::v3::DownstreamTlsContext& config,
     Server::Configuration::TransportSocketFactoryContext& factory_context)
+      // 构建ContextConfigImpl
     : ContextConfigImpl(config.common_tls_context(), DEFAULT_MIN_VERSION, DEFAULT_MAX_VERSION,
                         DEFAULT_CIPHER_SUITES, DEFAULT_CURVES, factory_context),
+      // 是否需要client的证书
       require_client_certificate_(
           PROTOBUF_GET_WRAPPED_OR_DEFAULT(config, require_client_certificate, false)),
       ocsp_staple_policy_(ocspStaplePolicyFromProto(config.ocsp_staple_policy())),
@@ -395,11 +405,13 @@ ServerContextConfigImpl::ServerContextConfigImpl(
 
   if (session_ticket_keys_provider_ != nullptr) {
     // Validate tls session ticket keys early to reject bad sds updates.
+    // 早点确认tls session ticket keys来拒绝错误的sds updates
     stk_validation_callback_handle_ = session_ticket_keys_provider_->addValidationCallback(
         [this](const envoy::extensions::transport_sockets::tls::v3::TlsSessionTicketKeys& keys) {
           getSessionTicketKeys(keys);
         });
     // Load inlined, static or dynamic secret that's already available.
+    // 加载inlined, 静态的或者动态的secret，如果已经有可用了的话
     if (session_ticket_keys_provider_->secret() != nullptr) {
       session_ticket_keys_ = getSessionTicketKeys(*session_ticket_keys_provider_->secret());
     }

@@ -71,13 +71,16 @@ private:
   ProtobufTypes::MessagePtr dumpSecretConfigs(const Matchers::StringMatcher& name_matcher);
 
   template <class SecretType>
+  // 动态的Secret Providers
   class DynamicSecretProviders : public Logger::Loggable<Logger::Id::secret> {
   public:
     // Finds or creates SdsApi object.
+    // 寻找或者创建SdsApi对象
     std::shared_ptr<SecretType>
     findOrCreate(const envoy::config::core::v3::ConfigSource& sds_config_source,
                  const std::string& config_name,
                  Server::Configuration::TransportSocketFactoryContext& secret_provider_context) {
+      // 根据配置的哈希值和配置名寻找对应的secret provider
       const std::string map_key =
           absl::StrCat(MessageUtil::hash(sds_config_source), ".", config_name);
 
@@ -85,9 +88,12 @@ private:
       if (!secret_provider) {
         // SdsApi is owned by ListenerImpl and ClusterInfo which are destroyed before
         // SecretManagerImpl. It is safe to invoke this callback at the destructor of SdsApi.
+        // SdsApi由ListenerImpl和ClusterInfo所有，它们在SecretManagerImpl之前被摧毁
+        // 在SdsApi被摧毁的时候调用这个callback是安全的
         std::function<void()> unregister_secret_provider = [map_key, this]() {
           removeDynamicSecretProvider(map_key);
         };
+        // 实现在sds_api.h中
         secret_provider = SecretType::create(secret_provider_context, sds_config_source,
                                              config_name, unregister_secret_provider);
         dynamic_secret_providers_[map_key] = secret_provider;
@@ -95,6 +101,8 @@ private:
       // It is important to add the init target to the manager regardless the secret provider is new
       // or existing. Different clusters / listeners can share same secret so they have to be marked
       // warming correctly.
+      // 增加到init target是非常重要的，不管secret provider是新的或者已经存在
+      // 不同的Clusters / listeners可以共享同一个secret，因此它们需要正确地被标记为warming
       secret_provider_context.initManager().add(*secret_provider->initTarget());
       return secret_provider;
     }

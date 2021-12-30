@@ -906,11 +906,15 @@ Network::DrainableFilterChainSharedPtr ListenerFilterChainFactoryBuilder::buildF
   // If the cluster doesn't have transport socket configured, then use the default "raw_buffer"
   // transport socket or BoringSSL-based "tls" transport socket if TLS settings are configured.
   // We copy by value first then override if necessary.
+  // 如果cluster没有配置transport socket，那么使用默认的"raw_buffer" transport socket
+  // 或者基于BoringSSL的"tls" transport socket，如果配置了TLS settings
+  // 我们首先拷贝value，再覆盖，如果需要的话
   auto transport_socket = filter_chain.transport_socket();
   if (!filter_chain.has_transport_socket()) {
     transport_socket.set_name("envoy.transport_sockets.raw_buffer");
   }
 
+  // 获取Downstream Transport Socket Config Factory
   auto& config_factory = Config::Utility::getAndCheckFactory<
       Server::Configuration::DownstreamTransportSocketConfigFactory>(transport_socket);
   // The only connection oriented UDP transport protocol right now is QUIC.
@@ -945,9 +949,12 @@ Network::DrainableFilterChainSharedPtr ListenerFilterChainFactoryBuilder::buildF
   std::vector<std::string> server_names(filter_chain.filter_chain_match().server_names().begin(),
                                         filter_chain.filter_chain_match().server_names().end());
 
+  // 构建FilterChainImpl
   auto filter_chain_res = std::make_shared<FilterChainImpl>(
+      // 构建transport socket factory
       config_factory.createTransportSocketFactory(*message, factory_context_,
                                                   std::move(server_names)),
+      // 构建network filter factory list
       listener_component_factory_.createNetworkFilterFactoryList(filter_chain.filters(),
                                                                  *filter_chain_factory_context),
       std::chrono::milliseconds(

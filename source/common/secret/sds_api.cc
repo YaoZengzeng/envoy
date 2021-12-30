@@ -29,9 +29,12 @@ SdsApi::SdsApi(envoy::config::core::v3::ConfigSource sds_config, absl::string_vi
       subscription_factory_(subscription_factory),
       time_source_(time_source), secret_data_{sds_config_name_, "uninitialized",
                                               time_source_.systemTime()} {
+  // 获取resource name
   const auto resource_name = getResourceName();
   // This has to happen here (rather than in initialize()) as it can throw exceptions.
+  // 这个应该在这里发生（而不是在initialize()），因为它会抛出异常
   subscription_ = subscription_factory_.subscriptionFromConfigSource(
+      // 第三个参数是this，即传入SdsApi的onConfigUpdate函数
       sds_config_, Grpc::Common::typeUrl(resource_name), *scope_, *this, resource_decoder_, {});
 }
 

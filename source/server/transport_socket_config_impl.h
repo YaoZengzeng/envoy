@@ -9,6 +9,7 @@ namespace Configuration {
 
 /**
  * Implementation of TransportSocketFactoryContext.
+ * TransportSocketFactoryContext的实现
  */
 class TransportSocketFactoryContextImpl : public TransportSocketFactoryContext {
 public:

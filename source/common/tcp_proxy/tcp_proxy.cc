@@ -528,11 +528,14 @@ Network::FilterStatus Filter::onData(Buffer::Instance& data, bool end_stream) {
   ENVOY_CONN_LOG(trace, "downstream connection received {} bytes, end_stream={}",
                  read_callbacks_->connection(), data.length(), end_stream);
   if (upstream_) {
+    // 调用upstream_的encodeData函数，将数据写入upstream
     upstream_->encodeData(data, end_stream);
   }
   // The upstream should consume all of the data.
   // Before there is an upstream the connection should be readDisabled. If the upstream is
   // destroyed, there should be no further reads as well.
+  // upstream应该消费所有的数据
+  // 在有一个upstream之前，连接应该被readDisabled，如果upstream被摧毁，不应该有更多的读取
   ASSERT(0 == data.length());
   resetIdleTimer(); // TODO(ggreenway) PERF: do we need to reset timer on both send and receive?
   return Network::FilterStatus::StopIteration;
@@ -612,6 +615,8 @@ void Filter::onUpstreamConnection() {
   connecting_ = false;
   // Re-enable downstream reads now that the upstream connection is established
   // so we have a place to send downstream data to.
+  // 重新允许从downstream读取，现在upstream connnection已经建立了
+  // 因此我们有地方去发送donwstream data了
   read_callbacks_->connection().readDisable(false);
 
   read_callbacks_->upstreamHost()->outlierDetector().putResult(
