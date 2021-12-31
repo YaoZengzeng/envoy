@@ -365,6 +365,7 @@ public:
 
   /**
    * Translate a nested config into a proto message provided by the implementation factory.
+   * 转换嵌套的配置到一个由implementation factory提供的proto message
    * @param enclosing_message proto that contains a field 'typed_config'. Note: the enclosing proto
    * is provided because for statically registered implementations, a custom config is generally
    * optional, which means the conversion must be done conditionally.

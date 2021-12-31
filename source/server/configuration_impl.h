@@ -121,17 +121,20 @@ public:
 private:
   /**
    * Initialize tracers and corresponding sinks.
+   * 初始化tracers以及对应的sinks
    */
   void initializeTracers(const envoy::config::trace::v3::Tracing& configuration, Instance& server);
 
   /**
    * Initialize stats configuration.
+   * 初始化stats的配置
    */
   void initializeStatsConfig(const envoy::config::bootstrap::v3::Bootstrap& bootstrap,
                              Instance& server);
 
   /**
    * Initialize watchdog(s). Call before accessing any watchdog configuration.
+   * 初始化watchdogs(s)，在访问任何的watchdog配置之前被调用
    */
   void initializeWatchdogs(const envoy::config::bootstrap::v3::Bootstrap& bootstrap,
                            Instance& server);

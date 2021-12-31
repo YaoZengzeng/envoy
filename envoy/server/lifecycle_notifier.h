@@ -14,23 +14,29 @@ public:
 
   /**
    * Stages of the envoy server instance lifecycle.
+   * envoy server实例的生命周期的各个阶段
    */
   enum class Stage {
     /**
      * The server instance main thread is about to enter the dispatcher loop.
+     * server实例的main thread准备进入dispatcher loop
      */
     Startup,
 
     /**
      * The server instance init manager has finished initialization.
+     * server实例的init manager已经完成了初始化
      */
     PostInit,
 
     /**
      * The server instance is being shutdown and the dispatcher is about to exit.
+     * server实例已经被关闭并且dispatcher准备退出
      * This provides listeners a last chance to run a callback on the main dispatcher.
+     * 这给了listeners最后一次机会在main dispatcher中运行一个callback
      * Note: the server will wait for callbacks that registered to take a completion
      * before exiting the dispatcher loop.
+     * 注意：server会等待注册的callbacks运行一个completion，在退出dispatcher之前
      * Note: callbacks that registered with a completion will only be notified for this
      * stage if the server did not prematurely shutdown before fully starting up (specifically
      * if the server shutdown before worker threads were started).

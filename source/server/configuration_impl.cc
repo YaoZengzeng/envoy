@@ -77,26 +77,34 @@ void MainImpl::initialize(const envoy::config::bootstrap::v3::Bootstrap& bootstr
   // In order to support dynamic configuration of tracing providers,
   // a former server-wide HttpTracer singleton has been replaced by
   // an HttpTracer instance per "envoy.filters.network.http_connection_manager" filter.
+  // 为了支持tracing providers的动态配置，之前server级别的HttpTracer单体已经被每个
+  // "envoy.filters.network.http_connection_manager" filter实例级别的HttpTracer实例所替代
   // Tracing configuration as part of bootstrap config is still supported,
   // however, it's become mandatory to process it prior to static Listeners.
+  // Tracing配置作为bootstrap config的一部分仍然是支持的，但是，强制要求它在static listener之前被处理
   // Otherwise, static Listeners will be configured in assumption that
   // tracing configuration is missing from the bootstrap config.
+  // 否则，static listeners会被配置为假设tracing配置在bootstrap配置中是缺失的
   initializeTracers(bootstrap.tracing(), server);
 
   const auto& secrets = bootstrap.static_resources().secrets();
   ENVOY_LOG(info, "loading {} static secret(s)", secrets.size());
+  // 加载静态的secrets
   for (ssize_t i = 0; i < secrets.size(); i++) {
     ENVOY_LOG(debug, "static secret #{}: {}", i, secrets[i].name());
     server.secretManager().addStaticSecret(secrets[i]);
   }
 
   ENVOY_LOG(info, "loading {} cluster(s)", bootstrap.static_resources().clusters().size());
+  // 加载clusters，构建cluster_manager_
   cluster_manager_ = cluster_manager_factory.clusterManagerFromProto(bootstrap);
 
   const auto& listeners = bootstrap.static_resources().listeners();
   ENVOY_LOG(info, "loading {} listener(s)", listeners.size());
+  // 加载listeners
   for (ssize_t i = 0; i < listeners.size(); i++) {
     ENVOY_LOG(debug, "listener #{}:", i);
+    // 增加或者更新listener
     server.listenerManager().addOrUpdateListener(listeners[i], "", false);
   }
 
@@ -127,6 +135,7 @@ void MainImpl::initializeTracers(const envoy::config::trace::v3::Tracing& config
   ENVOY_LOG(info, "loading tracing configuration");
 
   // Default tracing configuration must be set prior to processing of static Listeners begins.
+  // 默认的tracing配置必须在处理静态的listeners之前配置
   server.setDefaultTracingConfig(configuration);
 
   if (!configuration.has_http()) {
@@ -138,6 +147,7 @@ void MainImpl::initializeTracers(const envoy::config::trace::v3::Tracing& config
             configuration.http().name());
 
   // Now see if there is a factory that will accept the config.
+  // 查看是否有一个factory会接收config
   auto& factory = Config::Utility::getAndCheckFactory<TracerFactory>(configuration.http());
   ProtobufTypes::MessagePtr message = Config::Utility::translateToFactoryConfig(
       configuration.http(), server.messageValidationContext().staticValidationVisitor(), factory);

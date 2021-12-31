@@ -253,6 +253,7 @@ public:
 
   /**
    * @return Configuration::TransportSocketFactoryContext& factory context for transport sockets.
+   * @返回用于transport socket的工厂
    */
   virtual Configuration::TransportSocketFactoryContext& transportSocketFactoryContext() PURE;
 

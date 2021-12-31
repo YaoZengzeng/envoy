@@ -220,6 +220,7 @@ private:
 
 /**
  * This is the actual full standalone server which stitches together various common components.
+ * 这是真正完整的standalone的server实现，它将各个通用组件都结合在一起了
  */
 class InstanceImpl final : Logger::Loggable<Logger::Id::main>,
                            public Instance,
@@ -327,9 +328,14 @@ private:
   Init::Manager& init_manager_;
   // secret_manager_ must come before listener_manager_, config_ and dispatcher_, and destructed
   // only after these members can no longer reference it, since:
+  // secret_manager_必须在listener_manager_, config_以及dispatcher_之前初始化，并且在这些成员不再引用它的时候
+  // 析构，因为：
+  // - 会有active filter chains引用它，在listener_manager_中
   // - There may be active filter chains referencing it in listener_manager_.
   // - There may be active clusters referencing it in config_.cluster_manager_.
+  // - 可能会有active clusters引用它，在config_.cluster_manager_中
   // - There may be active connections referencing it.
+  // - 可能有active connections引用它
   std::unique_ptr<Secret::SecretManager> secret_manager_;
   bool workers_started_;
   std::atomic<bool> live_;
