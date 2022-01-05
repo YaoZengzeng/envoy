@@ -784,6 +784,7 @@ ClusterInfoImpl::ClusterInfoImpl(
                             "envoy.extensions.upstreams.http.v3.HttpProtocolOptions"),
                         factory_context.messageValidationVisitor())),
       max_requests_per_connection_(PROTOBUF_GET_WRAPPED_OR_DEFAULT(
+          // 请求的值从http_protocol_options_中获取，而不是cluster
           http_protocol_options_->common_http_protocol_options_, max_requests_per_connection,
           config.max_requests_per_connection().value())),
       max_response_headers_count_(PROTOBUF_GET_WRAPPED_OR_DEFAULT(

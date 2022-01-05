@@ -84,6 +84,7 @@ void HttpConnPoolImplBase::onPoolReady(Envoy::ConnectionPool::ActiveClient& clie
   auto& http_context = typedContext<HttpAttachContext>(context);
   Http::ResponseDecoder& response_decoder = *http_context.decoder_;
   Http::ConnectionPool::Callbacks& callbacks = *http_context.callbacks_;
+  // 创建新的stream encoder
   Http::RequestEncoder& new_encoder = http_client->newStreamEncoder(response_decoder);
   callbacks.onPoolReady(new_encoder, client.real_host_description_,
                         http_client->codec_client_->streamInfo(),
@@ -227,6 +228,7 @@ bool MultiplexedActiveClientBase::closingWithIncompleteStream() const {
 }
 
 RequestEncoder& MultiplexedActiveClientBase::newStreamEncoder(ResponseDecoder& response_decoder) {
+  // 构建新的stream，参数为response_decoder
   return codec_client_->newStream(response_decoder);
 }
 

@@ -291,6 +291,7 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
                                               std::move(downstream_stream_account)));
 
   accumulated_requests_++;
+  // 如果配置中指定了maxRequestsPerConnection()，则需要进行检查
   if (config_.maxRequestsPerConnection() > 0 &&
       accumulated_requests_ >= config_.maxRequestsPerConnection()) {
     if (codec_->protocol() < Protocol::Http2) {
@@ -298,6 +299,7 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
       // Prevent erroneous debug log of closing due to incoming connection close header.
       drain_state_ = DrainState::Closing;
     } else if (drain_state_ == DrainState::NotDraining) {
+      // 如果配置中指定了maxRequestPerConnection()，它会开始将这个连接处于draining状态
       startDrainSequence();
     }
     ENVOY_CONN_LOG(debug, "max requests per connection reached", read_callbacks_->connection());

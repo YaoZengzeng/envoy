@@ -332,6 +332,7 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
       path_with_escaped_slashes_action_(getPathWithEscapedSlashesAction(config, context)),
       strip_trailing_host_dot_(config.strip_trailing_host_dot()),
       max_requests_per_connection_(PROTOBUF_GET_WRAPPED_OR_DEFAULT(
+          // 获取common http protocol options，默认值为0
           config.common_http_protocol_options(), max_requests_per_connection, 0)) {
   if (!idle_timeout_) {
     idle_timeout_ = std::chrono::hours(1);
