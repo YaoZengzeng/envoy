@@ -92,6 +92,7 @@ void HttpConnPoolImplBase::onPoolReady(Envoy::ConnectionPool::ActiveClient& clie
 
 // All streams are 2^31. Client streams are half that, minus stream 0. Just to be on the safe
 // side we do 2^29.
+// 所有的streams是2^31，Client streams是它们的一半，除了stream 0，为了安全，我们选择2^29
 static const uint64_t DEFAULT_MAX_STREAMS = (1 << 29);
 
 void MultiplexedActiveClientBase::onGoAway(Http::GoAwayErrorCode) {
@@ -190,7 +191,9 @@ MultiplexedActiveClientBase::MultiplexedActiveClientBase(HttpConnPoolImplBase& p
     : Envoy::Http::ActiveClient(
           parent, maxStreamsPerConnection(parent.host()->cluster().maxRequestsPerConnection()),
           max_concurrent_streams) {
+  // 设置codec client的回调函数
   codec_client_->setCodecClientCallbacks(*this);
+  // 设置codec连接的回调函数
   codec_client_->setCodecConnectionCallbacks(*this);
   cx_total.inc();
 }

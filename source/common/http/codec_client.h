@@ -30,6 +30,7 @@ public:
   virtual ~CodecClientCallbacks() = default;
 
   // Called in onPreDecodeComplete
+  // 在onPreDecodeComplete中被调用
   virtual void onStreamPreDecodeComplete() {}
 
   /**
@@ -40,6 +41,7 @@ public:
 
   /**
    * Called when a stream is reset by the client.
+   * 当一个stream被client重置的时候被调用
    * @param reason supplies the reset reason.
    */
   virtual void onStreamReset(StreamResetReason reason) PURE;

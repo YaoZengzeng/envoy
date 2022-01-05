@@ -25,6 +25,7 @@ namespace Network {
 
 /**
  * Events that occur on a connection.
+ * 发生在一个连接上的Events
  */
 enum class ConnectionEvent {
   RemoteClose,
@@ -39,6 +40,7 @@ enum class ConnectionBufferType { Read, Write };
 
 /**
  * Network level callbacks that happen on a connection.
+ * 发生在一个连接上的网络级别的回调函数
  */
 class ConnectionCallbacks {
 public:
@@ -46,6 +48,7 @@ public:
 
   /**
    * Callback for connection events.
+   * 对于网络事件的回调函数
    * @param events supplies the ConnectionEvent that occurred.
    */
   virtual void onEvent(ConnectionEvent event) PURE;

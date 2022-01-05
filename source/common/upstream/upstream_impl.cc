@@ -261,6 +261,7 @@ Network::TransportSocketFactory& HostDescriptionImpl::resolveTransportSocketFact
 Host::CreateConnectionData HostImpl::createConnection(
     Event::Dispatcher& dispatcher, const Network::ConnectionSocket::OptionsSharedPtr& options,
     Network::TransportSocketOptionsConstSharedPtr transport_socket_options) const {
+          // 调用真正的createConnection
   return {createConnection(dispatcher, cluster(), address(), addressList(),
                            transportSocketFactory(), options, transport_socket_options),
           shared_from_this()};
@@ -315,6 +316,7 @@ Network::ClientConnectionPtr HostImpl::createConnection(
       connection_options = cluster.clusterSocketOptions();
     }
   } else {
+    // 设置connection options
     connection_options = options;
   }
 
@@ -323,15 +325,18 @@ Network::ClientConnectionPtr HostImpl::createConnection(
 
   Network::ClientConnectionPtr connection =
       address_list.size() > 1
+          // 如果多于一个address list，创建HappyEyeballsConnectionImpl
           ? std::make_unique<Network::HappyEyeballsConnectionImpl>(
                 dispatcher, address_list, cluster.sourceAddress(), socket_factory,
                 transport_socket_options, connection_options)
+          // 调用dispatcher创建client connection
           : dispatcher.createClientConnection(
                 address, cluster.sourceAddress(),
                 socket_factory.createTransportSocket(std::move(transport_socket_options)),
                 connection_options);
 
   connection->setBufferLimits(cluster.perConnectionBufferLimitBytes());
+  // cluster再在连接上创建network filter chain
   cluster.createNetworkFilterChain(*connection);
   return connection;
 }
@@ -1001,6 +1006,7 @@ Network::TransportSocketFactoryPtr createTransportSocketFactory(
 
 void ClusterInfoImpl::createNetworkFilterChain(Network::Connection& connection) const {
   for (const auto& factory : filter_factories_) {
+    // 调用factory，在连接上创建network filter
     factory(connection);
   }
 }

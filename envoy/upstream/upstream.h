@@ -34,6 +34,7 @@ namespace Upstream {
 
 /**
  * An upstream host.
+ * 一个upstream host
  */
 class Host : virtual public HostDescription {
 public:
@@ -82,6 +83,7 @@ public:
 
   /**
    * Create a connection for this host.
+   * 为这个host创建一个连接
    * @param dispatcher supplies the owning dispatcher.
    * @param options supplies the socket options that will be set on the new connection.
    * @param transport_socket_options supplies the transport options that will be set on the new
@@ -91,6 +93,7 @@ public:
    *         logical and wrap multiple real network destinations. In this case, a different host
    *         will be returned along with the connection vs. the host the method was called on.
    *         If it matters, callers should not assume that the returned host will be the same.
+   * @返回connection data，包括了raw network connection以及背后"真正的"host
    */
   virtual CreateConnectionData createConnection(
       Event::Dispatcher& dispatcher, const Network::ConnectionSocket::OptionsSharedPtr& options,
@@ -709,6 +712,7 @@ class TypedLoadBalancerFactory;
 
 /**
  * Information about a given upstream cluster.
+ * 一个给定的upstream cluster的信息
  */
 class ClusterInfo {
 public:
@@ -892,6 +896,8 @@ public:
    * @return uint64_t the maximum number of outbound requests that a connection pool will make on
    *         each upstream connection. This can be used to increase spread if the backends cannot
    *         tolerate imbalance. 0 indicates no maximum.
+   * @返回uint64_t，即一个连接池在upstream connection中会创建的最大数目的outbound requests
+   * 这可以用于增加spread，如果backends不能忍受不平衡，0表示没有最大值限制
    */
   virtual uint64_t maxRequestsPerConnection() const PURE;
 

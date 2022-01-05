@@ -14,6 +14,7 @@ namespace Http2 {
 
 /**
  * Implementation of an active client for HTTP/2
+ * HTTP/2的一个active client的实现
  */
 class ActiveClient : public MultiplexedActiveClientBase {
 public:

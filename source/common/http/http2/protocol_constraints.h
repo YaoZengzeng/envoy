@@ -16,8 +16,13 @@ namespace Http {
 namespace Http2 {
 
 //  Class for detecting abusive peers and validating additional constraints imposed by Envoy.
+//  用于检测abusive peers的class并且验证Envoy施加的额外的限制
 //  This class does not check protocol compliance with the H/2 standard, as this is checked by
 //  protocol framer/codec. Currently implemented constraints:
+//  这个类不支持和H/2标准的兼容性，因为它由protocol framer/codec进行检测，当前实现的限制包括：
+//  1. 检测control frame发起的floods
+//  2. 检测outbound DATA或者HEADER的frame floods
+//  3. 长度为0的，PRIORITY以及WINDOW_UPDATE的floods
 //  1. detection of control frame (i.e. PING) initiated floods.
 //  2. detection of outbound DATA or HEADER frame floods.
 //  4. zero length, PRIORITY and WINDOW_UPDATE floods.

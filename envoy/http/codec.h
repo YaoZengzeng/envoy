@@ -118,21 +118,26 @@ class RequestEncoder : public virtual StreamEncoder {
 public:
   /**
    * Encode headers, optionally indicating end of stream.
+   * 对headers进行编码，可选地表示stream的结束
    * @param headers supplies the header map to encode. Must have required HTTP headers.
    * @param end_stream supplies whether this is a header only request.
    * @return Status indicating whether encoding succeeded. Encoding will fail if request
    * headers are missing required HTTP headers (method, path for non-CONNECT, host for CONNECT).
+   * @返回Status表示编码是否成功，Encoding会失败，如果请求的headers中缺失一些必须的HTTP headers（method，对于non-CONNECT
+   * 的path，以及对于CONNECT请求的host）
    */
   virtual Status encodeHeaders(const RequestHeaderMap& headers, bool end_stream) PURE;
 
   /**
    * Encode trailers. This implicitly ends the stream.
+   * 对trailers进行编码，这隐式地意味着stream的结束
    * @param trailers supplies the trailers to encode.
    */
   virtual void encodeTrailers(const RequestTrailerMap& trailers) PURE;
 
   /**
    * Enable TCP Tunneling.
+   * 使能TCP隧道
    */
   virtual void enableTcpTunneling() PURE;
 };

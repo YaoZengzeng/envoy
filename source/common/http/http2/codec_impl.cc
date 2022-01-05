@@ -210,6 +210,7 @@ void ConnectionImpl::StreamImpl::buildHeaders(std::vector<nghttp2_nv>& final_hea
                                               const HeaderMap& headers) {
   final_headers.reserve(headers.size());
   headers.iterate([&final_headers](const HeaderEntry& header) -> HeaderMap::Iterate {
+    // 将header插入final_headers
     insertHeader(final_headers, header);
     return HeaderMap::Iterate::Continue;
   });
@@ -247,12 +248,14 @@ void ConnectionImpl::StreamImpl::encodeHeadersBase(const HeaderMap& headers, boo
     provider.read_callback = [](nghttp2_session*, int32_t, uint8_t*, size_t length,
                                 uint32_t* data_flags, nghttp2_data_source* source,
                                 void*) -> ssize_t {
+      // 将source->ptr转换为StreamImpl，并且调用其中的onDataSourceRead函数
       return static_cast<StreamImpl*>(source->ptr)->onDataSourceRead(length, data_flags);
     };
   }
 
   local_end_stream_ = end_stream;
   submitHeaders(headers, end_stream ? nullptr : &provider);
+  // 真正将frames发出
   if (parent_.sendPendingFramesAndHandleError()) {
     // Intended to check through coverage that this error case is tested
     return;
@@ -263,6 +266,7 @@ Status ConnectionImpl::ClientStreamImpl::encodeHeaders(const RequestHeaderMap& h
                                                        bool end_stream) {
   // Required headers must be present. This can only happen by some erroneous processing after the
   // downstream codecs decode.
+  // 需要的Headers必须出现，在downstream codecs解码之后，只有经过了一些错误处理之后才会发生
   RETURN_IF_ERROR(HeaderUtility::checkRequiredRequestHeaders(headers));
   // This must exist outside of the scope of isUpgrade as the underlying memory is
   // needed until encodeHeadersBase has been called.
@@ -270,16 +274,21 @@ Status ConnectionImpl::ClientStreamImpl::encodeHeaders(const RequestHeaderMap& h
   if (Http::Utility::isUpgrade(headers)) {
     modified_headers = createHeaderMap<RequestHeaderMapImpl>(headers);
     upgrade_type_ = std::string(headers.getUpgradeValue());
+    // 将upgrade request从H1变为H2
     Http::Utility::transformUpgradeRequestFromH1toH2(*modified_headers);
     encodeHeadersBase(*modified_headers, end_stream);
   } else if (headers.Method() && headers.Method()->value() == "CONNECT") {
     // If this is not an upgrade style connect (above branch) it is a bytestream
     // connect and should have :path and :protocol set accordingly
+    // 如果这不是一个upgrade风格的connect，这是一个bytestream connect并且设置了相应的:path以及:protocol
     // As HTTP/1.1 does not require a path for CONNECT, we may have to add one
     // if shifting codecs. For now, default to "/" - this can be made
     // configurable if necessary.
+    // 因为HTTP/1.1不需要一个路径用于CONNECT，我们可能需要添加一个，如果升级codecs
+    // 现在，默认为"/"，如果需要的话，可以变为可配置
     // https://tools.ietf.org/html/draft-kinnear-httpbis-http2-transport-02
     modified_headers = createHeaderMap<RequestHeaderMapImpl>(headers);
+    // 设置Protocol为bytestream
     modified_headers->setProtocol(Headers::get().ProtocolValues.Bytestream);
     if (!headers.Path()) {
       modified_headers->setPath("/");
@@ -529,6 +538,7 @@ void ConnectionImpl::StreamImpl::onDataSourceSend(const uint8_t* framehd, size_t
 
 void ConnectionImpl::ClientStreamImpl::submitHeaders(const HeaderMap& headers,
                                                      nghttp2_data_provider* provider) {
+  // 确保stream_id_为-1，即未被初始化
   ASSERT(stream_id_ == -1);
   if (parent_.use_new_codec_wrapper_) {
     // TODO(birenroy): Once using the new wrapper, migrate callers from nghttp2_data_provider to
@@ -544,6 +554,7 @@ void ConnectionImpl::ClientStreamImpl::submitHeaders(const HeaderMap& headers,
             return 0;
           });
     }
+    // 提交request
     stream_id_ = parent_.adapter_->SubmitRequest(buildHeaders(headers),
                                                  std::move(data_frame_source), base());
   } else {
@@ -896,6 +907,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
 
 const ConnectionImpl::StreamImpl* ConnectionImpl::getStream(int32_t stream_id) const {
   // Delegate to the non-const version.
+  // 委托给non-const的版本
   return const_cast<ConnectionImpl*>(this)->getStream(stream_id);
 }
 
@@ -1011,6 +1023,7 @@ enum GoAwayErrorCode ngHttp2ErrorCodeToErrorCode(uint32_t code) noexcept {
   }
 }
 
+// 对接收到的frame进行处理
 Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
   ENVOY_CONN_LOG(trace, "recv frame type={}", connection_, static_cast<uint64_t>(frame->hd.type));
   ASSERT(!skip_dispatching_frames_for_closed_connection_ ||
@@ -1019,6 +1032,9 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
   // onFrameReceived() is called with a complete HEADERS frame assembled from all the HEADERS
   // and CONTINUATION frames, but we track them separately: HEADERS frames in onBeginHeaders()
   // and CONTINUATION frames in onBeforeFrameReceived().
+  // onFrameReceived()用完整的HEAEDERS（由所有的HEADERS以及CONTINUATION frames构成）调用，但是我们对它们
+  // 分别进行追踪：HEADERS frame在onBeginHeaders()中处理，CONTINUATION frames在onBeforeFrameReceived()
+  // 中被处理
   ASSERT(frame->hd.type != NGHTTP2_CONTINUATION);
 
   if ((frame->hd.type == NGHTTP2_PING) && (frame->ping.hd.flags & NGHTTP2_FLAG_ACK)) {
@@ -1039,10 +1055,12 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
 
   // Only raise GOAWAY once, since we don't currently expose stream information. Shutdown
   // notifications are the same as a normal GOAWAY.
+  // 只生成GOAWAY一次，因为当前我们不暴露stream信息，Shutdown notifications和正常的GOAWAY是一样的
   // TODO: handle multiple GOAWAY frames.
   if (frame->hd.type == NGHTTP2_GOAWAY && !raised_goaway_) {
     ASSERT(frame->hd.stream_id == 0);
     raised_goaway_ = true;
+    // 调用一次goaway
     callbacks().onGoAway(ngHttp2ErrorCodeToErrorCode(frame->goaway.error_code));
     return okStatus();
   }
@@ -1983,12 +2001,14 @@ RequestEncoder& ClientConnectionImpl::newStream(ResponseDecoder& decoder) {
 
 Status ClientConnectionImpl::onBeginHeaders(const nghttp2_frame* frame) {
   // The client code explicitly does not currently support push promise.
+  // 客户端代码当前明确不支持push promise
   RELEASE_ASSERT(frame->hd.type == NGHTTP2_HEADERS, "");
   RELEASE_ASSERT(frame->headers.cat == NGHTTP2_HCAT_RESPONSE ||
                      frame->headers.cat == NGHTTP2_HCAT_HEADERS,
                  "");
   RETURN_IF_ERROR(trackInboundFrames(&frame->hd, frame->headers.padlen));
   if (frame->headers.cat == NGHTTP2_HCAT_HEADERS) {
+    // 根据id获取相应的stream
     StreamImpl* stream = getStream(frame->hd.stream_id);
     stream->allocTrailers();
   }

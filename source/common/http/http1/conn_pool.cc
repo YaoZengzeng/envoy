@@ -59,7 +59,9 @@ void ActiveClient::StreamWrapper::onDecodeComplete() {
     ENVOY_CONN_LOG(debug, "saw upstream close connection", *parent_.codec_client_);
     parent_.codec_client_->close();
   } else {
+    // 调用stream wrapper的parent
     auto* pool = &parent_.parent();
+    // response处理完成，调用scheduleOnUpstreamReady()函数
     pool->scheduleOnUpstreamReady();
     parent_.stream_wrapper_.reset();
 

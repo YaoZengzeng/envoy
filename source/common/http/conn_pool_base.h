@@ -91,17 +91,22 @@ protected:
 };
 
 // An implementation of Envoy::ConnectionPool::ActiveClient for HTTP/1.1 and HTTP/2
+// Envoy::ConnectionPool::ActiveClient的实现，对于HTTP/1.1和HTTP/2
 class ActiveClient : public Envoy::ConnectionPool::ActiveClient {
 public:
   ActiveClient(HttpConnPoolImplBase& parent, uint32_t lifetime_stream_limit,
                uint32_t concurrent_stream_limit)
+      // 第二个参数为lifetime_stream_limit，表示能使用的最大的stream id
       : Envoy::ConnectionPool::ActiveClient(parent, lifetime_stream_limit,
                                             concurrent_stream_limit) {
     // The static cast makes sure we call the base class host() and not
     // HttpConnPoolImplBase::host which is of a different type.
+    // 静态的类型转换确保我们调用基类的host()而不是HttpConnPoolImplBase::host，那是另外一种类型
     Upstream::Host::CreateConnectionData data =
+        // 真正调用对应的Host创建连接
         static_cast<Envoy::ConnectionPool::ConnPoolImplBase*>(&parent)->host()->createConnection(
             parent.dispatcher(), parent.socketOptions(), parent.transportSocketOptions());
+    // 创建codec client
     initialize(data, parent);
   }
 
@@ -114,6 +119,7 @@ public:
 
   void initialize(Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase& parent) {
     real_host_description_ = data.host_description_;
+    // 创建codec的client
     codec_client_ = parent.createCodecClient(data);
     codec_client_->addConnectionCallbacks(*this);
     codec_client_->setConnectionStats(
@@ -178,6 +184,7 @@ protected:
 
 /**
  * Active client base for HTTP/2 and HTTP/3
+ * 对于HTTP/2和HTTP/3的Active client的基类
  */
 class MultiplexedActiveClientBase : public CodecClientCallbacks,
                                     public Http::ConnectionCallbacks,
@@ -194,10 +201,12 @@ public:
   RequestEncoder& newStreamEncoder(ResponseDecoder& response_decoder) override;
 
   // CodecClientCallbacks
+  // codec client的回调函数
   void onStreamDestroy() override;
   void onStreamReset(Http::StreamResetReason reason) override;
 
   // Http::ConnectionCallbacks
+  // http的connection的callbacks的回调函数
   void onGoAway(Http::GoAwayErrorCode error_code) override;
   void onSettings(ReceivedSettings& settings) override;
 

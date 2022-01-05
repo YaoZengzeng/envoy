@@ -25,6 +25,7 @@ ConnPoolImplBase::ConnPoolImplBase(
     Upstream::ClusterConnectivityState& state)
     : state_(state), host_(host), priority_(priority), dispatcher_(dispatcher),
       socket_options_(options), transport_socket_options_(transport_socket_options),
+      // 调用onUpstreamReady()函数
       upstream_ready_cb_(dispatcher_.createSchedulableCallback([this]() { onUpstreamReady(); })) {}
 
 ConnPoolImplBase::~ConnPoolImplBase() {
@@ -183,6 +184,7 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
   if (client.remaining_streams_ == 0) {
     ENVOY_CONN_LOG(debug, "maximum streams per connection, DRAINING", client);
     host_->cluster().stats().upstream_cx_max_requests_.inc();
+    // 将client state设置为DRAINING
     transitionActiveClientState(client, Envoy::ConnectionPool::ActiveClient::State::DRAINING);
   } else if (capacity == 1) {
     // As soon as the new stream is created, the client will be maxed out.
@@ -300,6 +302,7 @@ bool ConnPoolImplBase::maybePreconnectImpl(float global_preconnect_ratio) {
 }
 
 void ConnPoolImplBase::scheduleOnUpstreamReady() {
+  // 当upstream处于ready的情况下被调用
   upstream_ready_cb_->scheduleCallbackCurrentIteration();
 }
 
@@ -595,6 +598,7 @@ void ConnPoolImplBase::onPendingStreamCancel(PendingStream& stream,
 namespace {
 // Translate zero to UINT64_MAX so that the zero/unlimited case doesn't
 // have to be handled specially.
+// 将0转换为UINT64_MAX，这样零或者unlimited情况不需要额外被处理
 uint32_t translateZeroToUnlimited(uint32_t limit) {
   return (limit != 0) ? limit : std::numeric_limits<uint32_t>::max();
 }
@@ -602,6 +606,8 @@ uint32_t translateZeroToUnlimited(uint32_t limit) {
 
 ActiveClient::ActiveClient(ConnPoolImplBase& parent, uint32_t lifetime_stream_limit,
                            uint32_t concurrent_stream_limit)
+                       // 剩余可以用的streams，如果没设置则将其设置为unlimited
+                       // 但是其实如果没设置，会将lifetime_stream_limit设置为DEFAULT_MAX_STREAMS
     : parent_(parent), remaining_streams_(translateZeroToUnlimited(lifetime_stream_limit)),
       configured_stream_limit_(translateZeroToUnlimited(concurrent_stream_limit)),
       concurrent_stream_limit_(translateZeroToUnlimited(concurrent_stream_limit)),
@@ -610,7 +616,9 @@ ActiveClient::ActiveClient(ConnPoolImplBase& parent, uint32_t lifetime_stream_li
       parent_.host()->cluster().stats().upstream_cx_connect_ms_, parent_.dispatcher().timeSource());
   conn_length_ = std::make_unique<Stats::HistogramCompletableTimespanImpl>(
       parent_.host()->cluster().stats().upstream_cx_length_ms_, parent_.dispatcher().timeSource());
+  // 设置connect timer
   connect_timer_->enableTimer(parent_.host()->cluster().connectTimeout());
+  // 设置各种stats
   parent_.host()->stats().cx_total_.inc();
   parent_.host()->stats().cx_active_.inc();
   parent_.host()->cluster().stats().upstream_cx_total_.inc();

@@ -334,7 +334,11 @@ absl::optional<uint64_t> getResponseStatusNoThrow(const ResponseHeaderMap& heade
 
 /**
  * Determine whether these headers are a valid Upgrade request or response.
+ * 判断这些headers是否是一个合法的Upgrade request或者response
  * This function returns true if the following HTTP headers and values are present:
+ * - Connection: Upgrade
+ * - Upgrade: [any value]
+ * 这个函数返回true，只有下面的HTTP headers以及values存在：
  * - Connection: Upgrade
  * - Upgrade: [any value]
  */

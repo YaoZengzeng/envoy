@@ -25,6 +25,7 @@ struct AttachContext {
 
 // ActiveClient provides a base class for connection pool clients that handles connection timings
 // as well as managing the connection timeout.
+// ActiveClient提供了一个基类用于连接池客户端，处理连接connection timings以及管理连接超时
 class ActiveClient : public LinkedObject<ActiveClient>,
                      public Network::ConnectionCallbacks,
                      public Event::DeferredDeletable,
@@ -42,6 +43,7 @@ public:
   void onBelowWriteBufferLowWatermark() override {}
 
   // Called if the connection does not complete within the cluster's connectTimeout()
+  // 当连接没有在cluster的connectTimeout()内完成时被调用
   void onConnectTimeout();
 
   // Called if the maximum connection duration is reached.
@@ -210,6 +212,7 @@ public:
   void closeIdleConnectionsForDrainingPool();
 
   // Changes the state_ of an ActiveClient and moves to the appropriate list.
+  // 改变一个ActiveClient的state_并且将它移动到对应的list
   void transitionActiveClientState(ActiveClient& client, ActiveClient::State new_state);
 
   void onConnectionEvent(ActiveClient& client, absl::string_view failure_reason,
