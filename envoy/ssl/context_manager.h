@@ -30,6 +30,7 @@ public:
 
   /**
    * Builds a ServerContext from a ServerContextConfig.
+   * 从一个ServerContextConfig构建一个ServerContext
    */
   virtual ServerContextSharedPtr
   createSslServerContext(Stats::Scope& scope, const ServerContextConfig& config,

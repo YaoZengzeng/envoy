@@ -104,10 +104,13 @@ public:
    * default-constructed without a configuration as part of the server. The
    * server won't be fully populated yet. initialize() applies the
    * configuration in the second phase, as it requires a fully populated server.
+   * MainImpl分成两个阶段创建，第一阶段默认构建，不需要配置，server此时还没有完全填充
+   * initialize()在第二阶段施加应用，因为此时需要一个完整的populated server
    *
    * @param bootstrap v2 bootstrap proto.
    * @param server supplies the owning server.
    * @param cluster_manager_factory supplies the cluster manager creation factory.
+   * @参数cluster_manager_factory提供了创建cluster manager的factory
    */
   void initialize(const envoy::config::bootstrap::v3::Bootstrap& bootstrap, Instance& server,
                   Upstream::ClusterManagerFactory& cluster_manager_factory);

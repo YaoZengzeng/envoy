@@ -59,6 +59,7 @@ using SingletonFactoryCb = std::function<InstanceSharedPtr()>;
 
 /**
  * A manager for all server-side singletons.
+ * 用于管理所有server端的singletons
  */
 class Manager {
 public:

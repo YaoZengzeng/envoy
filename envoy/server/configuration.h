@@ -71,12 +71,14 @@ public:
 
   /**
    * @return std::list<Stats::SinkPtr>& the list of stats sinks initialized from the configuration.
+   * @返回std::list<Stats::SinkPtr>&，即从配置中初始化的一系列stats sinks
    */
   virtual const std::list<Stats::SinkPtr>& sinks() const PURE;
 
   /**
    * @return std::chrono::milliseconds the time interval between flushing to configured stat sinks.
    *         The server latches counters.
+   * @返回刷新到配置的stat sinks的时间间隔，server索存计数器
    */
   virtual std::chrono::milliseconds flushInterval() const PURE;
 
@@ -88,6 +90,7 @@ public:
 
 /**
  * The main server configuration.
+ * main server的配置
  */
 class Main {
 public:
@@ -95,7 +98,9 @@ public:
 
   /**
    * @return Upstream::ClusterManager* singleton for use by the entire server.
+   * @返回Upstream::ClusterManager*单例，供整个server使用
    *         This will be nullptr if the cluster manager has not initialized yet.
+   * 如果cluster manager没有初始化完成，它会为nullptr
    */
   virtual Upstream::ClusterManager* clusterManager() PURE;
 
@@ -106,11 +111,13 @@ public:
 
   /**
    * @return const Watchdog& the configuration of the main thread watchdog.
+   * @返回main thread watchdog的配置
    */
   virtual const Watchdog& mainThreadWatchdogConfig() const PURE;
 
   /**
    * @return const Watchdog& the configuration of the worker watchdog.
+   * @返回worker watchdog的配置
    */
   virtual const Watchdog& workerWatchdogConfig() const PURE;
 };

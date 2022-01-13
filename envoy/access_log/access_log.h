@@ -46,6 +46,7 @@ public:
 
   /**
    * Create a new access log file managed by the access log manager.
+   * 创建一个新的access log文件，由access log manager管理
    * @param file_info specifies the file to create/open.
    * @return the opened file.
    */

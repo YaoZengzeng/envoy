@@ -17,6 +17,8 @@ using DrainManagerPtr = std::unique_ptr<DrainManager>;
 /**
  * Handles connection draining. This concept is used globally during hot restart / server draining
  * as well as on individual listeners and filter-chains when they are being dynamically removed.
+ * 处理connection draining，这个概念在hot restart / server draining过程是全局通用的，包括单个listeners
+ * 以及filter-chains，当它们被动态移除时
  */
 class DrainManager : public Network::DrainDecision, public ThreadLocal::ThreadLocalObject {
 public:

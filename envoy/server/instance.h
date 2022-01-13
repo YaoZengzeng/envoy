@@ -41,6 +41,7 @@ namespace Server {
 
 /**
  * An instance of the running server.
+ * 一个运行的sever的实例
  */
 class Instance {
 public:
@@ -89,6 +90,7 @@ public:
 
   /**
    * @return AccessLogManager for use by the entire server.
+   * @整个server使用的AccessLogManager
    */
   virtual AccessLog::AccessLogManager& accessLogManager() PURE;
 
@@ -114,6 +116,8 @@ public:
    *         each registered target after cluster manager init but before the server starts
    *         listening. Once all targets have initialized and invoked their callbacks, the server
    *         will start listening.
+   * @返回server的init manager，这可以用于那些extensions，它们需要在cluster manager初始化之后，但是在server
+   * 开始监听之前初始化，所有的
    */
   virtual Init::Manager& initManager() PURE;
 

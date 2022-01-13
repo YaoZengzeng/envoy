@@ -123,16 +123,23 @@ struct ClusterConnectivityState {
 /**
  * Manages connection pools and load balancing for upstream clusters. The cluster manager is
  * persistent and shared among multiple ongoing requests/connections.
+ * 管理upstream clusters的连接池以及负载均衡，cluster manager是持久的并且在多个ongoing requests/connections
+ * 之间共享
  * Cluster manager is initialized in two phases. In the first phase which begins at the construction
  * all primary clusters (i.e. with endpoint assignments provisioned statically in bootstrap,
  * discovered through DNS or file based CDS) are initialized. This phase may complete synchronously
  * with cluster manager construction iff all clusters are STATIC and without health checks
  * configured. At the completion of the first phase cluster manager invokes callback set through the
  * `setPrimaryClustersInitializedCb` method.
+ * Cluster manager按照两阶段初始化，第一阶段从构建所有的primary clusters（在bootstrap中静态指定endpoint assignments
+ * 通过DNS或者基于文件的CDS发现）开始，这个阶段和cluster manager的构建同步完成，如果所有的clusters都是静态的并且没有配置
+ * 健康检查，第一个阶段完成之后，cluster manager调用通过`setPrimaryClustersInitializedCb`方法设置的回调函数
  * After the first phase has completed the server instance initializes services (i.e. RTDS) needed
  * to successfully deploy the rest of dynamic configuration.
+ * 第一个阶段完成之后，server实例初始化成功部署剩余的动态配置所需的服务（例如，RTDS）
  * In the second phase all secondary clusters (with endpoint assignments provisioned by xDS servers)
  * are initialized and then the rest of the configuration provisioned through xDS.
+ * 在第二阶段，所有的secondary clusters初始化完成并且剩余的配置通过xDS调配
  */
 class ClusterManager {
 public:
@@ -361,6 +368,7 @@ using CdsApiPtr = std::unique_ptr<CdsApi>;
 
 /**
  * Factory for objects needed during cluster manager operation.
+ * 用于提供在cluster manager操作中所需对象的工厂
  */
 class ClusterManagerFactory {
 public:
@@ -368,6 +376,7 @@ public:
 
   /**
    * Allocate a cluster manager from configuration proto.
+   * 从配置的proto中申请一个cluster manager
    */
   virtual ClusterManagerPtr
   clusterManagerFromProto(const envoy::config::bootstrap::v3::Bootstrap& bootstrap) PURE;
@@ -399,6 +408,7 @@ public:
 
   /**
    * Allocate a cluster from configuration proto.
+   * 从配置的proto中申请一个cluster
    */
   virtual std::pair<ClusterSharedPtr, ThreadAwareLoadBalancerPtr>
   clusterFromProto(const envoy::config::cluster::v3::Cluster& cluster, ClusterManager& cm,
@@ -406,6 +416,7 @@ public:
 
   /**
    * Create a CDS API provider from configuration proto.
+   * 用提供的配置创建一个CDS API provider
    */
   virtual CdsApiPtr createCds(const envoy::config::core::v3::ConfigSource& cds_config,
                               const xds::core::v3::ResourceLocator* cds_resources_locator,
@@ -413,11 +424,13 @@ public:
 
   /**
    * Returns the secret manager.
+   * 返回secret manager
    */
   virtual Secret::SecretManager& secretManager() PURE;
 
   /**
    * Returns the singleton manager.
+   * 返回singleton manager
    */
   virtual Singleton::Manager& singletonManager() PURE;
 };
