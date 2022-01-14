@@ -117,6 +117,8 @@ class ClusterManagerImpl;
 /**
  * Wrapper for a cluster owned by the cluster manager. Used by both the cluster manager and the
  * cluster manager init helper which needs to pass clusters back to the cluster manager.
+ * 对于cluster manager所有的cluster的一个封装，供cluster manager以及cluster manager init helper使用
+ * 它需要将clusters传回到cluster manager
  */
 class ClusterManagerCluster {
 public:
@@ -138,6 +140,7 @@ public:
 /**
  * This is a helper class used during cluster management initialization. Dealing with primary
  * clusters, secondary clusters, and CDS, is quite complicated, so this makes it easier to test.
+ * 在cluster management初始化期间的一个helper class
  */
 class ClusterManagerInitHelper : Logger::Loggable<Logger::Id::upstream> {
 public:
@@ -227,6 +230,8 @@ struct ClusterManagerStats {
 /**
  * Implementation of ClusterManager that reads from a proto configuration, maintains a central
  * cluster list, as well as thread local caches of each cluster and associated connection pools.
+ * ClusterManager的实现，从一个proto配置中读取，维护一个central cluster list，以及每个cluster的thread
+ * local cache以及相关的连接池
  */
 class ClusterManagerImpl : public ClusterManager, Logger::Loggable<Logger::Id::upstream> {
 public:

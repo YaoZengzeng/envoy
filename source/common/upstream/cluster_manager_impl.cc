@@ -97,6 +97,7 @@ void ClusterManagerInitHelper::addCluster(ClusterManagerCluster& cm_cluster) {
     }
   }
 
+  // 输出日志
   ENVOY_LOG(debug, "cm init: adding: cluster={} primary={} secondary={}", cluster.info()->name(),
             primary_init_clusters_.size(), secondary_init_clusters_.size());
 }
@@ -299,6 +300,7 @@ ClusterManagerImpl::ClusterManagerImpl(
 
   // We need to know whether we're zone aware early on, so make sure we do this lookup
   // before we load any clusters.
+  // 我们需要知道我们是否zone aware
   if (!cm_config.local_cluster_name().empty()) {
     local_cluster_name_ = cm_config.local_cluster_name();
   }
@@ -320,12 +322,15 @@ ClusterManagerImpl::ClusterManagerImpl(
   };
   // Build book-keeping for which clusters are primary. This is useful when we
   // invoke loadCluster() below and it needs the complete set of primaries.
+  // 对于primary clusters做一个book-keeping，这在下面我们调用loadClusters()的时候是非常有用的
+  // 它需要完整的primaries的集合
   for (const auto& cluster : bootstrap.static_resources().clusters()) {
     if (is_primary_cluster(cluster)) {
       primary_clusters_.insert(cluster.name());
     }
   }
   // Load all the primary clusters.
+  // 加载所有的primary clusters
   for (const auto& cluster : bootstrap.static_resources().clusters()) {
     if (is_primary_cluster(cluster)) {
       loadCluster(cluster, MessageUtil::hash(cluster), "", false, active_clusters_);
@@ -333,9 +338,12 @@ ClusterManagerImpl::ClusterManagerImpl(
   }
 
   // Now setup ADS if needed, this might rely on a primary cluster.
+  // 现在设置ADS，如果需要的话，这可能依赖一个primary cluster
   // This is the only point where distinction between delta ADS and state-of-the-world ADS is made.
+  // 这里是唯一区分delta ADS以及state-of-the-world ADS的地方
   // After here, we just have a GrpcMux interface held in ads_mux_, which hides
   // whether the backing implementation is delta or SotW.
+  // 在这之后，我们只有一个ads_mux_持有的GrpcMux接口，它屏蔽了背后的实现是delta还是SotW
   if (dyn_resources.has_ads_config()) {
     if (dyn_resources.ads_config().api_type() ==
         envoy::config::core::v3::ApiConfigSource::DELTA_GRPC) {
@@ -366,6 +374,7 @@ ClusterManagerImpl::ClusterManagerImpl(
     } else {
       Config::Utility::checkTransportVersion(dyn_resources.ads_config());
       if (Runtime::runtimeFeatureEnabled("envoy.reloadable_features.unified_mux")) {
+        // 默认关闭
         ads_mux_ = std::make_shared<Config::XdsMux::GrpcMuxSotw>(
             Config::Utility::factoryForGrpcApiConfigSource(*async_client_manager_,
                                                            dyn_resources.ads_config(), stats, false)
@@ -392,12 +401,15 @@ ClusterManagerImpl::ClusterManagerImpl(
       }
     }
   } else {
+    // 没有ads的配置
     ads_mux_ = std::make_unique<Config::NullGrpcMuxImpl>();
   }
 
   // After ADS is initialized, load EDS static clusters as EDS config may potentially need ADS.
+  // 在ADS初始化完成之后，加载EDS的static clusters，因为EDS配置可能需要ADS
   for (const auto& cluster : bootstrap.static_resources().clusters()) {
     // Now load all the secondary clusters.
+    // 现在加载所有的secondary clusters
     if (cluster.type() == envoy::config::cluster::v3::Cluster::EDS &&
         cluster.eds_cluster_config().eds_config().config_source_specifier_case() !=
             envoy::config::core::v3::ConfigSource::ConfigSourceSpecifierCase::kPath) {
@@ -423,6 +435,7 @@ ClusterManagerImpl::ClusterManagerImpl(
 
   // Once the initial set of static bootstrap clusters are created (including the local cluster),
   // we can instantiate the thread local cluster manager.
+  // 一旦初始的静态bootstrap clusters创建完成（包括local cluster），我们可以初始化thread local cluster manager
   tls_.set([this, local_cluster_params](Event::Dispatcher& dispatcher) {
     return std::make_shared<ThreadLocalClusterManagerImpl>(*this, dispatcher, local_cluster_params);
   });
@@ -443,6 +456,8 @@ ClusterManagerImpl::ClusterManagerImpl(
   // Proceed to add all static bootstrap clusters to the init manager. This will immediately
   // initialize any primary clusters. Post-init processing further initializes any thread
   // aware load balancer and sets up the per-worker host set updates.
+  // 继续添加所有的static bootstrap clusters到init manager，这会立刻初始化任何的primary cluters
+  // Post-init初始化任何thread aware load balancer并且社会per-worker host set的更新
   for (auto& cluster : active_clusters_) {
     init_helper_.addCluster(*cluster.second);
   }
@@ -451,6 +466,7 @@ ClusterManagerImpl::ClusterManagerImpl(
   // clusters have already initialized. (E.g., if all static).
   init_helper_.onStaticLoadComplete();
 
+  // 启动ads_mux_
   ads_mux_->start();
 }
 
@@ -830,6 +846,7 @@ ClusterManagerImpl::loadCluster(const envoy::config::cluster::v3::Cluster& clust
     bool inserted = false;
     std::tie(cluster_entry_it, inserted) = cluster_map.emplace(
         cluster_reference.info()->name(),
+        // 构建ClusterData
         std::make_unique<ClusterData>(cluster, cluster_hash, version_info, added_via_api,
                                       std::move(new_cluster), time_source_));
     ASSERT(inserted);
@@ -837,6 +854,7 @@ ClusterManagerImpl::loadCluster(const envoy::config::cluster::v3::Cluster& clust
   // If an LB is thread aware, create it here. The LB is not initialized until cluster pre-init
   // finishes. For RingHash/Maglev don't create the LB here if subset balancing is enabled,
   // because the thread_aware_lb_ field takes precedence over the subset lb).
+  // 如果一个LB是thread aware，则在这里创建它，LB不会被初始化直到cluster的pre-init完成
   if (cluster_reference.info()->lbType() == LoadBalancerType::RingHash) {
     if (!cluster_reference.info()->lbSubsetInfo().isEnabled()) {
       cluster_entry_it->second->thread_aware_lb_ = std::make_unique<RingHashLoadBalancer>(
@@ -1681,6 +1699,7 @@ void ClusterManagerImpl::ThreadLocalClusterManagerImpl::tcpConnPoolIsIdle(
 
 ClusterManagerPtr ProdClusterManagerFactory::clusterManagerFromProto(
     const envoy::config::bootstrap::v3::Bootstrap& bootstrap) {
+  // 构建ClusterManagerImpl
   return ClusterManagerPtr{new ClusterManagerImpl(
       bootstrap, *this, stats_, tls_, context_.runtime(), context_.localInfo(), log_manager_,
       context_.mainThreadDispatcher(), context_.admin(), validation_context_, context_.api(),

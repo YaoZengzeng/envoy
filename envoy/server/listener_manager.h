@@ -37,6 +37,7 @@ using LdsApiPtr = std::unique_ptr<LdsApi>;
 
 /**
  * Factory for creating listener components.
+ * 创建listener components的factory
  */
 class ListenerComponentFactory {
 public:
@@ -76,8 +77,11 @@ public:
 
   /**
    * Creates a list of filter factories.
+   * 创建一系列的filter factories
    * @param filters supplies the proto configuration.
+   * @参数filters提供了proto配置
    * @param context supplies the factory creation context.
+   * @参数context提供了factory创建的上下文
    * @return std::vector<Network::FilterFactoryCb> the list of filter factories.
    */
   virtual std::vector<Network::FilterFactoryCb> createNetworkFilterFactoryList(

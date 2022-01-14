@@ -21,6 +21,7 @@ constexpr uint64_t MAX_UNFREED_MEMORY_BYTE = 100 * 1024 * 1024;
 
 void Utils::releaseFreeMemory() {
 #if defined(TCMALLOC)
+  // 释放内存到系统
   tcmalloc::MallocExtension::ReleaseMemoryToSystem(MAX_UNFREED_MEMORY_BYTE);
 #elif defined(GPERFTOOLS_TCMALLOC)
   MallocExtension::instance()->ReleaseFreeMemory();

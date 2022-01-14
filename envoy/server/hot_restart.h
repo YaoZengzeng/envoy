@@ -20,6 +20,8 @@ class Instance;
  * Abstracts functionality required to "hot" (live) restart the server including code and
  * configuration. Right now this interface assumes a UNIX like socket interface for fd passing
  * but it could be relatively easily swapped with something else if necessary.
+ * 对于热重启server所需功能的抽象，包括代码和配置，现在这个接口假设一个类UNIX socket接口用于fd传输
+ * 如果必要的话，也能简单地对一些东西进行swapped
  */
 class HotRestart {
 public:

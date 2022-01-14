@@ -26,6 +26,7 @@ ConnPoolImplBase::ConnPoolImplBase(
     : state_(state), host_(host), priority_(priority), dispatcher_(dispatcher),
       socket_options_(options), transport_socket_options_(transport_socket_options),
       // 调用onUpstreamReady()函数
+      // 当upstream_ready_cb_调用scheduleCallbackCurrentIteration()时，onUpstreamReady()就会被调用
       upstream_ready_cb_(dispatcher_.createSchedulableCallback([this]() { onUpstreamReady(); })) {}
 
 ConnPoolImplBase::~ConnPoolImplBase() {

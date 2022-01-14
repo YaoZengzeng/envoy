@@ -16,6 +16,7 @@ namespace ThreadLocal {
 
 /**
  * Implementation of ThreadLocal that relies on static thread_local objects.
+ * ThreadLocal的实现，依赖静态的thread_local对象
  */
 class InstanceImpl : Logger::Loggable<Logger::Id::main>, public NonCopyable, public Instance {
 public:
@@ -80,6 +81,7 @@ private:
   Thread::MainThread main_thread_;
   std::vector<Slot*> slots_;
   // A list of index of freed slots.
+  // 一个freed slots的索引的列表
   std::list<uint32_t> free_slot_indexes_;
   std::list<std::reference_wrapper<Event::Dispatcher>> registered_threads_;
   Event::Dispatcher* main_thread_dispatcher_{};

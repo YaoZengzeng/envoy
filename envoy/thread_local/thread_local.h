@@ -196,13 +196,16 @@ template <class T = ThreadLocalObject> using TypedSlotPtr = std::unique_ptr<Type
 
 /**
  * Interface for getting and setting thread local data as well as registering a thread
+ * 接口用于获取以及设置thread local的数据以及注册一个thread
  */
 class Instance : public SlotAllocator {
 public:
   /**
    * A thread (via its dispatcher) must be registered before set() is called on any allocated slots
    * to receive thread local data updates.
+   * 一个thread（通过它的dispatcher）在set()在任何allocated slots被调用来接收thread local data updates之前，必须先注册
    * @param dispatcher supplies the thread's dispatcher.
+   * @参数dispatcher提供thread的dispatcher
    * @param main_thread supplies whether this is the main program thread or not. (The only
    *                    difference is that callbacks fire immediately on the main thread when posted
    *                    from the main thread).

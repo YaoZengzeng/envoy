@@ -26,6 +26,7 @@ void SchedulableCallbackImpl::scheduleCallbackCurrentIteration() {
   }
   // event_active directly adds the event to the end of the work queue so it executes in the current
   // iteration of the event loop.
+  // event_active直接将event加入work queue的最后，这样它就在event loop的当前迭代中执行
   event_active(&raw_event_, EV_TIMEOUT, 0);
 }
 

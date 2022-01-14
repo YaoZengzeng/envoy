@@ -33,6 +33,7 @@ struct ControlPlaneStats {
 
 /**
  * Handle on a muxed gRPC subscription. The subscription is canceled on destruction.
+ * 处理一个多路复用的gRPC订阅，在析构的时候订阅取消
  */
 class GrpcMuxWatch {
 public:
@@ -40,7 +41,9 @@ public:
 
   /**
    * Updates the set of resources that the watch is interested in.
+   * 更新一系列这个watch感兴趣的资源
    * @param resources set of resource names to watch for
+   * @参数resources是一系列watch的资源名称
    */
   virtual void update(const absl::flat_hash_set<std::string>& resources) PURE;
 };
@@ -50,6 +53,8 @@ using GrpcMuxWatchPtr = std::unique_ptr<GrpcMuxWatch>;
 /**
  * Manage one or more gRPC subscriptions on a single stream to management server. This can be used
  * for a single xDS API, e.g. EDS, or to combined multiple xDS APIs for ADS.
+ * 通过一个到management server的stream来管理一个或者多个gRPC subscriptions，这个可以用于单个的xDS API
+ * 例如EDS，或者结合了多个xDS APIs的ADS
  */
 class GrpcMux {
 public:
@@ -86,16 +91,22 @@ public:
 
   /**
    * Start a configuration subscription asynchronously for some API type and resources.
+   * 对一些API类型和资源开始一些配置的异步订阅
    * @param type_url type URL corresponding to xDS API, e.g.
    * type.googleapis.com/envoy.api.v2.Cluster.
+   * @参数type_url是对应的xDS API的URL类型，例如type.googleapis.com/envoy.api.v2.Cluster
    * @param resources set of resource names to watch for. If this is empty, then all
    *                  resources for type_url will result in callbacks.
+   * @参数resources是监听的一系列resource names，如果它为空，则type_url的所有资源都会传给callbacks
    * @param callbacks the callbacks to be notified of configuration updates. These must be valid
    *                  until GrpcMuxWatch is destroyed.
+   * @参数callbacks是配置更新时的回调函数，他们必须直到GrpcMuxWatch被摧毁之前都是合法的
    * @param resource_decoder how incoming opaque resource objects are to be decoded.
+   * @参数resource_decoder表明到来的opaque resource对象如何被解析
    * @param options subscription options.
    * @return GrpcMuxWatchPtr a handle to cancel the subscription with. E.g. when a cluster goes
    * away, its EDS updates should be cancelled by destroying the GrpcMuxWatchPtr.
+   * @返回的GrpcMuxWatchPtr是一个handle用于取消订阅，例如一个cluster消失了，它的EDS更新应该通过销毁GrpcMuxWatchPtr取消
    */
   virtual GrpcMuxWatchPtr addWatch(const std::string& type_url,
                                    const absl::flat_hash_set<std::string>& resources,

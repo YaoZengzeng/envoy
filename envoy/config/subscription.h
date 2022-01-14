@@ -206,6 +206,8 @@ public:
 /**
  * Common abstraction for subscribing to versioned config updates. This may be implemented via bidi
  * gRPC streams, periodic/long polling REST or inotify filesystem updates.
+ * 对于versioned config udpates的公共抽象，这可能通过双向的gRPC streams，阶段性/长时间的polling REST或者
+ * 通过inotify filesystem更新来实现
  */
 class Subscription {
 public:

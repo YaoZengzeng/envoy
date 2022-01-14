@@ -64,6 +64,7 @@ DispatcherImpl::DispatcherImpl(const std::string& name, Api::Api& api,
           base_scheduler_.createSchedulableCallback([this]() -> void { runThreadLocalDelete(); })),
       deferred_delete_cb_(base_scheduler_.createSchedulableCallback(
           [this]() -> void { clearDeferredDeleteList(); })),
+      // 构建post_cb_，所有通过post添加的回调函数都会在runPostCallbacks()中被调用
       post_cb_(base_scheduler_.createSchedulableCallback([this]() -> void { runPostCallbacks(); })),
       current_to_delete_(&to_delete_1_), scaled_timer_manager_(scaled_timer_factory(*this)) {
   ASSERT(!name_.empty());
@@ -244,10 +245,12 @@ void DispatcherImpl::post(std::function<void()> callback) {
   {
     Thread::LockGuard lock(post_lock_);
     do_post = post_callbacks_.empty();
+    // 将callback加入post_callbacks_中
     post_callbacks_.push_back(callback);
   }
 
   if (do_post) {
+    // 如果post_callbacks_为空
     post_cb_->scheduleCallbackCurrentIteration();
   }
 }
@@ -343,20 +346,25 @@ void DispatcherImpl::runPostCallbacks() {
     // callbacks execute. Callbacks added after this transfer will re-arm post_cb_ and will execute
     // later in the event loop.
     Thread::LockGuard lock(post_lock_);
+    // 将post_callbacks_移动到callbacks
     callbacks = std::move(post_callbacks_);
     // post_callbacks_ should be empty after the move.
     ASSERT(post_callbacks_.empty());
   }
   // It is important that the execution and deletion of the callback happen while post_lock_ is not
   // held. Either the invocation or destructor of the callback can call post() on this dispatcher.
+  // 在执行以及删除callback的时候不持有post_lock_是非常重要的，因为callback的调用或者析构都会在dispatcher中
+  // 调用post()
   while (!callbacks.empty()) {
     // Touch the watchdog before executing the callback to avoid spurious watchdog miss events when
     // executing a long list of callbacks.
     touchWatchdog();
     // Run the callback.
+    // 运行callback
     callbacks.front()();
     // Pop the front so that the destructor of the callback that just executed runs before the next
     // callback executes.
+    // 从front弹出，这样callback的析构函数在下一个callback执行前被调用
     callbacks.pop_front();
   }
 }

@@ -22,6 +22,7 @@ HeapShrinker::HeapShrinker(Event::Dispatcher& dispatcher, Server::OverloadManage
         absl::StrCat("overload.", action_name, ".shrink_count"), stats.symbolTable());
     shrink_counter_ = &stats.counterFromStatName(stat_name.statName());
     timer_ = dispatcher.createTimer([this] {
+      // 阶段性地对heap进行shrink
       shrinkHeap();
       timer_->enableTimer(kTimerInterval);
     });

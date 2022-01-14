@@ -11,6 +11,8 @@ namespace Memory {
 /**
  * A utility class to periodically attempt to shrink the heap by releasing free memory
  * to the system if the "shrink heap" overload action has been configured and triggered.
+ * 一个工具类用于阶段性地shrink the heap，通过释放free memory到系统，如果在配置中指定了"shrink heap"
+ * overload action并且被触发了
  */
 class HeapShrinker {
 public:

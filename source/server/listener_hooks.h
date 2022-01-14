@@ -7,6 +7,7 @@ namespace Envoy {
 /**
  * Hooks in the server to allow for integration testing. The real server just uses an empty
  * implementation defined below.
+ * server中的Hooks用于运行集成测试，真的server只是使用一个空的实现
  */
 class ListenerHooks {
 public:

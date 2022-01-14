@@ -106,6 +106,7 @@ public:
 
   /**
    * @return the server's hot restarter.
+   * @返回server的hot restarter
    */
   virtual HotRestart& hotRestart() PURE;
 
@@ -117,7 +118,9 @@ public:
    *         listening. Once all targets have initialized and invoked their callbacks, the server
    *         will start listening.
    * @返回server的init manager，这可以用于那些extensions，它们需要在cluster manager初始化之后，但是在server
-   * 开始监听之前初始化，所有的
+   * 开始监听之前初始化，所有的extensions应该在加载配置的时候注册它们自己，在cluster manager初始化完成之后，但是
+   * 在server开始监听之前，每个注册的target的initialize()都会被调用，一旦所有targets都已经初始化完成并且调用了它们的
+   * 回调函数，server会开始监听
    */
   virtual Init::Manager& initManager() PURE;
 

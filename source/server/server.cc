@@ -489,18 +489,22 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
     // This is needed so that we don't read the value until runtime is fully initialized.
     enable_reuse_port_default_ = ReusePortDefault::Runtime;
   }
+  // 构建AdminImpl
   admin_ = std::make_unique<AdminImpl>(initial_config.admin().profilePath(), *this,
                                        initial_config.admin().ignoreGlobalConnLimit());
 
   loadServerFlags(initial_config.flagsPath());
 
+  // 构建secret manager
   secret_manager_ = std::make_unique<Secret::SecretManagerImpl>(admin_->getConfigTracker());
 
   // Initialize the overload manager early so other modules can register for actions.
+  // 尽早地构建overload manager，这样其他的modules可以注册用于actions
   overload_manager_ = std::make_unique<OverloadManagerImpl>(
       *dispatcher_, stats_store_, thread_local_, bootstrap_.overload_manager(),
       messageValidationContext().staticValidationVisitor(), *api_, options_);
 
+  // 构建heap shrinker
   heap_shrinker_ =
       std::make_unique<Memory::HeapShrinker>(*dispatcher_, *overload_manager_, stats_store_);
 
@@ -544,12 +548,14 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   }
 
   // Workers get created first so they register for thread local updates.
+  // 首先创建workers，这样他们能注册thread local updates的更新
   listener_manager_ =
       std::make_unique<ListenerManagerImpl>(*this, listener_component_factory_, worker_factory_,
                                             bootstrap_.enable_dispatcher_stats(), quic_stat_names_);
 
   // The main thread is also registered for thread local updates so that code that does not care
   // whether it runs on the main thread or on workers can still use TLS.
+  // main thread同样注册thread local updates，这样就不用关心代码是运行在main thread还是workers
   thread_local_.registerThread(*dispatcher_, true);
 
   // We can now initialize stats for threading.
@@ -561,14 +567,18 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   }
 
   // The broad order of initialization from this point on is the following:
+  // 从这个点开始广义的初始化顺序为：
   // 1. Statically provisioned configuration (bootstrap) are loaded.
+  // 1. 加载静态配置
   // 2. Cluster manager is created and all primary clusters (i.e. with endpoint assignments
   //    provisioned statically in bootstrap, discovered through DNS or file based CDS) are
   //    initialized.
+  // 2. Cluster manager初始化完成并且所有的primary clusters已经初始化完成
   // 3. Various services are initialized and configured using the bootstrap config.
   // 4. RTDS is initialized using primary clusters. This  allows runtime overrides to be fully
   //    configured before the rest of xDS configuration is provisioned.
   // 5. Secondary clusters (with endpoint assignments provisioned by xDS servers) are initialized.
+  // 5. Secondary clusters（endpoint assignments由xDS servers提供）初始化完成
   // 6. The rest of the dynamic configuration is provisioned.
   //
   // Please note: this order requires that RTDS is provisioned using a primary cluster. If RTDS is
@@ -596,6 +606,7 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   }
 
   // Once we have runtime we can initialize the SSL context manager.
+  // 一旦我们有了runtime，我们可以初始化SSL context manager
   ssl_context_manager_ = createContextManager("ssl_context_manager", time_source_);
 
   envoy::config::core::v3::TypedExtensionConfig typed_dns_resolver_config;
@@ -607,6 +618,7 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   // local info只传给了cluster manager factory
   cluster_manager_factory_ = std::make_unique<Upstream::ProdClusterManagerFactory>(
       *admin_, Runtime::LoaderSingleton::get(), stats_store_, thread_local_, dns_resolver_,
+      // 传入ssl_context_manager_, secret_manager_
       *ssl_context_manager_, *dispatcher_, *local_info_, *secret_manager_,
       messageValidationContext(), *api_, http_context_, grpc_context_, router_context_,
       access_log_manager_, *singleton_manager_, options_, quic_stat_names_);
@@ -615,6 +627,8 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   // thread local data per above. See MainImpl::initialize() for why ConfigImpl
   // is constructed as part of the InstanceImpl and then populated once
   // cluster_manager_factory_ is available.
+  // config_其实就是MainImpl，位于server/configuration_impl.cc
+  // 第二个参数为server
   config_.initialize(bootstrap_, *this, *cluster_manager_factory_);
 
   // Instruct the listener manager to create the LDS provider if needed. This must be done later
@@ -627,14 +641,17 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
           std::make_unique<xds::core::v3::ResourceLocator>(Config::XdsResourceIdentifier::decodeUrl(
               bootstrap_.dynamic_resources().lds_resources_locator()));
     }
+    // 构建lds api
     listener_manager_->createLdsApi(bootstrap_.dynamic_resources().lds_config(),
                                     lds_resources_locator.get());
   }
 
   // We have to defer RTDS initialization until after the cluster manager is
   // instantiated (which in turn relies on runtime...).
+  // 我们延迟RTDS的初始化，直到cluster manager已经实例化了（它反过来又依赖runtime）
   Runtime::LoaderSingleton::get().initialize(clusterManager());
 
+  // 设置primary cluster初始化完成的回调函数
   clusterManager().setPrimaryClustersInitializedCb(
       [this]() { onClusterManagerPrimaryInitializationComplete(); });
 

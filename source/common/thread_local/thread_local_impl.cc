@@ -113,7 +113,9 @@ void InstanceImpl::registerThread(Event::Dispatcher& dispatcher, bool main_threa
     thread_local_data_.dispatcher_ = &dispatcher;
   } else {
     ASSERT(!containsReference(registered_threads_, dispatcher));
+    // 将dispatcher加入registered_threads_
     registered_threads_.push_back(dispatcher);
+    // 设置thread_local_data_中的dispatcher_
     dispatcher.post([&dispatcher] { thread_local_data_.dispatcher_ = &dispatcher; });
   }
 }

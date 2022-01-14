@@ -26,6 +26,7 @@ public:
 
   /**
    * @param add a static secret from envoy::extensions::transport_sockets::tls::v3::Secret.
+   * @参数从envoy::extensions::transport_sockets::tls::v3::Secret添加一个静态secret
    * @throw an EnvoyException if the secret is invalid or not supported, or there is duplicate.
    */
   virtual void

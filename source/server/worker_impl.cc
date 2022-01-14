@@ -17,8 +17,11 @@ namespace Server {
 WorkerPtr ProdWorkerFactory::createWorker(uint32_t index, OverloadManager& overload_manager,
                                           const std::string& worker_name) {
   Event::DispatcherPtr dispatcher(
+      // 申请一个worker自己的dispatcher
       api_.allocateDispatcher(worker_name, overload_manager.scaledTimerFactory()));
+  // 构建connection handler impl
   auto conn_handler = std::make_unique<ConnectionHandlerImpl>(*dispatcher, index);
+  // 再构建WorkerImpl
   return std::make_unique<WorkerImpl>(tls_, hooks_, std::move(dispatcher), std::move(conn_handler),
                                       overload_manager, api_, stat_names_);
 }
@@ -30,7 +33,9 @@ WorkerImpl::WorkerImpl(ThreadLocal::Instance& tls, ListenerHooks& hooks,
     : tls_(tls), hooks_(hooks), dispatcher_(std::move(dispatcher)), handler_(std::move(handler)),
       api_(api), reset_streams_counter_(
                      api_.rootScope().counterFromStatName(stat_names.reset_high_memory_stream_)) {
+  // 在tls_中注册线程
   tls_.registerThread(*dispatcher_, false);
+  // 在overload manager中注册action
   overload_manager.registerForAction(
       OverloadActionNames::get().StopAcceptingConnections, *dispatcher_,
       [this](OverloadActionState state) { stopAcceptingConnectionsCb(state); });

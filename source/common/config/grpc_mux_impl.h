@@ -27,6 +27,7 @@ namespace Envoy {
 namespace Config {
 /**
  * ADS API implementation that fetches via gRPC.
+ * ADS API的实现，通过gRPC来fetches
  */
 class GrpcMuxImpl : public GrpcMux,
                     public GrpcStreamCallbacks<envoy::service::discovery::v3::DiscoveryResponse>,

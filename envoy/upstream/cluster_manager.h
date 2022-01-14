@@ -322,12 +322,14 @@ public:
 
   /**
    * Drain all connection pool connections owned by this cluster.
+   * 排干所有为这个cluster所有的连接池中的连接
    * @param cluster, the cluster to drain.
    */
   virtual void drainConnections(const std::string& cluster) PURE;
 
   /**
    * Drain all connection pool connections owned by all clusters in the cluster manager.
+   * 排干这个cluster manager中所有clusters拥有的所有连接池中的连接
    */
   virtual void drainConnections() PURE;
 

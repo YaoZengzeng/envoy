@@ -16,6 +16,7 @@ namespace Config {
 
 /**
  * Adapter from typed Subscription to untyped GrpcMux. Also handles per-xDS API stats/logging.
+ * 从有类型的Subscription到untyped GrpcMux的转换器，也处理每个xDS API的stats
  */
 class GrpcSubscriptionImpl : public Subscription,
                              protected SubscriptionCallbacks,

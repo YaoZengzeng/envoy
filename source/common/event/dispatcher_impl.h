@@ -32,6 +32,7 @@ inline constexpr size_t ExpectedMaxTrackedObjectStackDepth = 10;
 
 /**
  * libevent implementation of Event::Dispatcher.
+ * Event::Dispatcher的libevent实现
  */
 class DispatcherImpl : Logger::Loggable<Logger::Id::main>,
                        public Dispatcher,
