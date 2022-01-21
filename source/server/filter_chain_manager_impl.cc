@@ -473,12 +473,15 @@ std::pair<T, std::vector<Network::Address::CidrRange>> makeCidrListEntry(const s
 }; // namespace
 
 const Network::FilterChain*
+// 根据socket的信息查找filterchain
 FilterChainManagerImpl::findFilterChain(const Network::ConnectionSocket& socket) const {
   const auto& address = socket.connectionInfoProvider().localAddress();
 
   const Network::FilterChain* best_match_filter_chain = nullptr;
   // Match on destination port (only for IP addresses).
+  // 匹配目标端口（只针对IP地址）
   if (address->type() == Network::Address::Type::Ip) {
+    // 根据目标端口查找best filter chain
     const auto port_match = destination_ports_map_.find(address->ip()->port());
     if (port_match != destination_ports_map_.end()) {
       best_match_filter_chain = findFilterChainForDestinationIP(*port_match->second.second, socket);
@@ -492,6 +495,7 @@ FilterChainManagerImpl::findFilterChain(const Network::ConnectionSocket& socket)
     }
   }
   // Match on catch-all port 0 if there is no specific port sub tree.
+  // 如果没有特定的port sub tree，使用catch-all的端口0
   const auto port_match = destination_ports_map_.find(0);
   if (port_match != destination_ports_map_.end()) {
     best_match_filter_chain = findFilterChainForDestinationIP(*port_match->second.second, socket);
@@ -510,6 +514,7 @@ const Network::FilterChain* FilterChainManagerImpl::findFilterChainForDestinatio
   }
 
   // Match on both: exact IP and wider CIDR ranges using LcTrie.
+  // 两个都匹配：精确的IP以及更广的CIDR范围，使用LcTrie
   const auto& data = destination_ips_trie.getData(address);
   if (!data.empty()) {
     ASSERT(data.size() == 1);
@@ -550,18 +555,21 @@ const Network::FilterChain* FilterChainManagerImpl::findFilterChainForServerName
   return nullptr;
 }
 
+// 基于传输协议找到filter chain
 const Network::FilterChain* FilterChainManagerImpl::findFilterChainForTransportProtocol(
     const TransportProtocolsMap& transport_protocols_map,
     const Network::ConnectionSocket& socket) const {
   const std::string transport_protocol(socket.detectedTransportProtocol());
 
   // Match on exact transport protocol, e.g. "tls".
+  // 严格匹配transport protocol，例如，"tls"
   const auto transport_protocol_match = transport_protocols_map.find(transport_protocol);
   if (transport_protocol_match != transport_protocols_map.end()) {
     return findFilterChainForApplicationProtocols(transport_protocol_match->second, socket);
   }
 
   // Match on a filter chain without transport protocol requirements.
+  // 在没有transport protocol要求的情况下匹配filter chain
   const auto any_protocol_match = transport_protocols_map.find(EMPTY_STRING);
   if (any_protocol_match != transport_protocols_map.end()) {
     return findFilterChainForApplicationProtocols(any_protocol_match->second, socket);
@@ -574,14 +582,17 @@ const Network::FilterChain* FilterChainManagerImpl::findFilterChainForApplicatio
     const ApplicationProtocolsMap& application_protocols_map,
     const Network::ConnectionSocket& socket) const {
   // Match on exact application protocol, e.g. "h2" or "http/1.1".
+  // 匹配application protocol，例如"h2"或者"http/1.1"
   for (const auto& application_protocol : socket.requestedApplicationProtocols()) {
     const auto application_protocol_match = application_protocols_map.find(application_protocol);
     if (application_protocol_match != application_protocols_map.end()) {
+      // 找到application protocol对应的filter chain之后，再基于源地址查找filter chain
       return findFilterChainForDirectSourceIP(*application_protocol_match->second.second, socket);
     }
   }
 
   // Match on a filter chain without application protocol requirements.
+  // 在没有application protocol要求的情况下，匹配一个filter chain
   const auto any_protocol_match = application_protocols_map.find(EMPTY_STRING);
   if (any_protocol_match != application_protocols_map.end()) {
     return findFilterChainForDirectSourceIP(*any_protocol_match->second.second, socket);

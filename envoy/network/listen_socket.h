@@ -40,6 +40,7 @@ public:
 
   /**
    * Set requested application protocol(s) (e.g. ALPN in TLS).
+   * 设置application protocols（例如，TLS中的ALPN）
    */
   virtual void
   setRequestedApplicationProtocols(const std::vector<absl::string_view>& protocol) PURE;
