@@ -316,6 +316,7 @@ private:
 
 /**
  * A class for management of the set of hosts for a given priority level.
+ * 用于管理给定优先级的一系列hosts
  */
 class HostSetImpl : public HostSet {
 public:

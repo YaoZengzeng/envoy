@@ -20,6 +20,7 @@ CdsApiHelper::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& adde
   Config::ScopedResume maybe_resume_eds_leds;
   if (cm_.adsMux()) {
     // A cluster update pauses sending EDS and LEDS requests.
+    // 一个cluster更新停止发送EDS和LEDS请求
     const auto eds_type_url =
         Config::getTypeUrl<envoy::config::endpoint::v3::ClusterLoadAssignment>();
     const auto leds_type_url = Config::getTypeUrl<envoy::config::endpoint::v3::LbEndpoint>();
@@ -42,6 +43,7 @@ CdsApiHelper::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& adde
         // NOTE: at this point, the first of these duplicates has already been successfully applied.
         throw EnvoyException(fmt::format("duplicate cluster {} found", cluster.name()));
       }
+      // 添加或者更新Cluster
       if (cm_.addOrUpdateCluster(cluster, resource.get().version())) {
         any_applied = true;
         ENVOY_LOG(debug, "{}: add/update cluster '{}'", name_, cluster.name());
@@ -57,6 +59,7 @@ CdsApiHelper::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& adde
     }
   }
   for (const auto& resource_name : removed_resources) {
+    // 移除clusters
     if (cm_.removeCluster(resource_name)) {
       any_applied = true;
       ENVOY_LOG(debug, "{}: remove cluster '{}'", name_, resource_name);

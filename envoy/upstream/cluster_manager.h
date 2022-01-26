@@ -150,9 +150,12 @@ public:
 
   /**
    * Add or update a cluster via API. The semantics of this API are:
+   * 通过API添加或者更新一个cluster，这个API的语义为：
+   * 1) 配置的哈希值用于决定一个已经存在的cluster是否发生改变，如果哈希和之前的配置一样，则什么都不做
    * 1) The hash of the config is used to determine if an already existing cluster has changed.
    *    Nothing is done if the hash matches the previously running configuration.
    * 2) Statically defined clusters (those present when Envoy starts) can not be updated via API.
+   * 2) 静态定义的clusters（那些在Envoy启动的时候就存在）不能通过API更新
    *
    * @param cluster supplies the cluster configuration.
    * @param version_info supplies the xDS version of the cluster.

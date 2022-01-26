@@ -15,6 +15,7 @@ namespace Upstream {
 /**
  * A named helper class for handling a successful cluster configuration update from Subscription. A
  * name is used mostly for logging to differentiate between different users of the helper class.
+ * 一个named helper类用来处理一个订阅的成功的cluster配置更新
  */
 class CdsApiHelper : Logger::Loggable<Logger::Id::upstream> {
 public:
@@ -23,6 +24,7 @@ public:
    * onConfigUpdate handles the addition and removal of clusters by notifying the ClusterManager
    * about the cluster changes. It closely follows the onConfigUpdate API from
    * Config::SubscriptionCallbacks, with the exception of the return value documented below.
+   * onConfigUpdate通过通知ClusterManager处理clusters的添加和移除操作
    *
    * @param added_resources clusters newly added since the previous fetch.
    * @param removed_resources names of clusters that this fetch instructed to be removed.

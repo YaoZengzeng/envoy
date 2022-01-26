@@ -264,6 +264,7 @@ using LocalityWeightsConstSharedPtr = std::shared_ptr<const LocalityWeights>;
 /**
  * Base host set interface. This contains all of the endpoints for a given LocalityLbEndpoints
  * priority level.
+ * 基础的host set接口，它包含了所有的endpoints，用于给定优先级的LocalityLbEndpoints
  */
 // TODO(snowp): Remove the const ref accessors in favor of the shared_ptr ones.
 class HostSet {

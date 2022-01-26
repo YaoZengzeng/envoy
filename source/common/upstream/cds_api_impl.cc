@@ -37,11 +37,13 @@ void CdsApiImpl::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& r
                                 const std::string& version_info) {
   auto all_existing_clusters = cm_.clusters();
   // Exclude the clusters which CDS wants to add.
+  // 去除CDS想要添加的clusters
   for (const auto& resource : resources) {
     all_existing_clusters.active_clusters_.erase(resource.get().name());
     all_existing_clusters.warming_clusters_.erase(resource.get().name());
   }
   Protobuf::RepeatedPtrField<std::string> to_remove_repeated;
+  // 将不包含在cds中的active clusters和warming clusters都移除
   for (const auto& [cluster_name, _] : all_existing_clusters.active_clusters_) {
     UNREFERENCED_PARAMETER(_);
     *to_remove_repeated.Add() = cluster_name;
@@ -61,6 +63,7 @@ void CdsApiImpl::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& a
                                 const std::string& system_version_info) {
   auto exception_msgs =
       helper_.onConfigUpdate(added_resources, removed_resources, system_version_info);
+  // 运行initialize callback
   runInitializeCallbackIfAny();
   if (!exception_msgs.empty()) {
     throw EnvoyException(

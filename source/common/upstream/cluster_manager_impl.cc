@@ -677,15 +677,18 @@ bool ClusterManagerImpl::addOrUpdateCluster(const envoy::config::cluster::v3::Cl
   const uint64_t new_hash = MessageUtil::hash(cluster);
   if (existing_warming_cluster != warming_clusters_.end()) {
     // If the cluster is the same as the warming cluster of the same name, block the update.
+    // 如果cluster和warming cluster一样，阻塞更新
     if (existing_warming_cluster->second->blockUpdate(new_hash)) {
       return false;
     }
     // NB: https://github.com/envoyproxy/envoy/issues/14598
     // Always proceed if the cluster is different from the existing warming cluster.
+    // 总是进行处理，如果cluster和已经存在的warming cluster不同
   } else if (existing_active_cluster != active_clusters_.end() &&
              existing_active_cluster->second->blockUpdate(new_hash)) {
     // If there's no warming cluster of the same name, and if the cluster is the same as the active
     // cluster of the same name, block the update.
+    // 如果没有同名的warming cluster，并且cluster和同名的active cluster一样，则组织更新
     return false;
   }
 
@@ -720,9 +723,11 @@ bool ClusterManagerImpl::addOrUpdateCluster(const envoy::config::cluster::v3::Cl
   auto& cluster_entry = warming_clusters_.at(cluster_name);
   if (!all_clusters_initialized) {
     ENVOY_LOG(debug, "add/update cluster {} during init", cluster_name);
+    // 正在初始化时，将cluster加入init_helper_
     init_helper_.addCluster(*cluster_entry);
   } else {
     ENVOY_LOG(debug, "add/update cluster {} starting warming", cluster_name);
+    // 添加/更新cluster，开始warming
     cluster_entry->cluster_->initialize([this, cluster_name] {
       ENVOY_LOG(debug, "warming cluster {} complete", cluster_name);
       auto state_changed_cluster_entry = warming_clusters_.find(cluster_name);
@@ -1502,9 +1507,11 @@ Http::ConnectionPool::Instance*
 ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImpl(
     ResourcePriority priority, absl::optional<Http::Protocol> downstream_protocol,
     LoadBalancerContext* context, bool peek) {
+  // 寻找一个upstream的host
   HostConstSharedPtr host = (peek ? lb_->peekAnotherHost(context) : lb_->chooseHost(context));
   if (!host) {
     if (!peek) {
+      // 如果没有健康的host用于构建HTTP connection pool
       ENVOY_LOG(debug, "no healthy host for HTTP connection pool");
       cluster_info_->stats().upstream_cx_none_healthy_.inc();
     }
