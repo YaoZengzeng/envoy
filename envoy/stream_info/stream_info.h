@@ -362,6 +362,8 @@ public:
    * Sets the upstream timing information for this stream. This is useful for
    * when multiple upstream requests are issued and we want to save timing
    * information for the one that "wins".
+   * 为这个stream设置upstream的时间信息，这对于发射多个upstream requests的时候是有用的
+   * 我们只想为那个"赢"的请求保留时间信息
    */
   virtual void setUpstreamTiming(const UpstreamTiming& upstream_timing) PURE;
 

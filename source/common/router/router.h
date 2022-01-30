@@ -517,6 +517,8 @@ private:
   // Reset all in-flight upstream requests that do NOT match the passed argument. This is used
   // if a "good" response comes back and we return downstream, so there is no point in waiting
   // for the remaining upstream requests to return.
+  // 重置所有in-flight的不匹配传入参数的upstream requests，这在收到一个好的response并且返回downstream的时候
+  // 使用，因此没有必要再等待剩余的upstream requests返回了
   void resetOtherUpstreams(UpstreamRequest& upstream_request);
   void sendNoHealthyUpstreamResponse();
   bool setupRedirect(const Http::ResponseHeaderMap& headers);

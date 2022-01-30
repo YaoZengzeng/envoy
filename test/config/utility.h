@@ -122,6 +122,7 @@ public:
   static std::string baseUdpListenerConfig(std::string listen_address = "0.0.0.0");
 
   // A string for a tls inspector listener filter which can be used with addListenerFilter()
+  // 一个用于tls inspector listener filter的字符串，可以和addListenerFilter()一起使用
   static std::string tlsInspectorFilter(bool enable_ja3_fingerprinting = false);
 
   // A basic configuration for L4 proxying.
@@ -265,6 +266,7 @@ public:
   bool setListenerAccessLog(const std::string& filename, absl::string_view format = "");
 
   // Renames the first listener to the name specified.
+  // 将第一个listener改为指定的名字
   void renameListener(const std::string& name);
 
   // Allows callers to do their own modification to |bootstrap_| which will be

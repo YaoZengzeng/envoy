@@ -497,6 +497,7 @@ void FilterManager::addStreamEncoderFilterWorker(StreamEncoderFilterSharedPtr fi
 }
 
 void FilterManager::addAccessLogHandler(AccessLog::InstanceSharedPtr handler) {
+  // 添加access_log_handlers_的实例
   access_log_handlers_.push_back(handler);
 }
 

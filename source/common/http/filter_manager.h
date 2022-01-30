@@ -367,6 +367,7 @@ using ActiveStreamEncoderFilterPtr = std::unique_ptr<ActiveStreamEncoderFilter>;
 
 /**
  * Callbacks invoked by the FilterManager to pass filter data/events back to the caller.
+ * FilterManager调用的回调函数，用来传递filter的数据/事件到调用者
  */
 class FilterManagerCallbacks {
 public:
@@ -374,6 +375,7 @@ public:
 
   /**
    * Called when the provided headers have been encoded by all the filters in the chain.
+   * 当提供的headers已经被链上的所有filters解码之后被调用
    * @param response_headers the encoded headers.
    * @param end_stream whether this is a header only response.
    */
@@ -438,6 +440,7 @@ public:
 
   /**
    * The downstream request headers if set.
+   * donwstream的request headers，如果设置了的话
    */
   virtual RequestHeaderMapOptRef requestHeaders() PURE;
 
@@ -759,6 +762,7 @@ public:
 
   void log() {
     RequestHeaderMap* request_headers = nullptr;
+    // 从filter_manager_callbacks_中获取request headers以及response headers以及trailers
     if (filter_manager_callbacks_.requestHeaders()) {
       request_headers = filter_manager_callbacks_.requestHeaders().ptr();
     }
@@ -771,6 +775,7 @@ public:
       response_trailers = filter_manager_callbacks_.responseTrailers().ptr();
     }
 
+    // 遍历各个access_log_handlers_记录access log
     for (const auto& log_handler : access_log_handlers_) {
       log_handler->log(request_headers, response_headers, response_trailers, stream_info_);
     }

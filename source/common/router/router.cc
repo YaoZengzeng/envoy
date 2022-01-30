@@ -873,6 +873,7 @@ void Filter::maybeDoShadowing() {
 
 void Filter::onRequestComplete() {
   // This should be called exactly once, when the downstream request has been received in full.
+  // 这应该只被调用一次，当donwstream request被完全接收时
   ASSERT(!downstream_end_stream_);
   downstream_end_stream_ = true;
   Event::Dispatcher& dispatcher = callbacks_->dispatcher();
@@ -1241,6 +1242,7 @@ void Filter::handleNon5xxResponseHeaders(absl::optional<Grpc::Status::GrpcStatus
   }
 }
 
+// 当收到upstream的1xx的headers
 void Filter::onUpstream1xxHeaders(Http::ResponseHeaderMapPtr&& headers,
                                   UpstreamRequest& upstream_request) {
   const uint64_t response_code = Http::Utility::getResponseStatus(*headers);
@@ -1493,6 +1495,7 @@ void Filter::onUpstreamComplete(UpstreamRequest& upstream_request) {
   if (!downstream_end_stream_) {
     upstream_request.resetStream();
   }
+  // 设置upstream timing
   callbacks_->streamInfo().setUpstreamTiming(final_upstream_request_->upstreamTiming());
 
   Event::Dispatcher& dispatcher = callbacks_->dispatcher();

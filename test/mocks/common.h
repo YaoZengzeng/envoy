@@ -32,6 +32,7 @@ MATCHER_P(PointeesEq, rhs, "") {
 
 /**
  * Simple mock that just lets us make sure a method gets called or not called form a lambda.
+ * 一个简单的mock，只是让我们确定一个方法是否从一个lambda中被调用
  */
 class ReadyWatcher {
 public:
