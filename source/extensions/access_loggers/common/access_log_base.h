@@ -18,6 +18,7 @@ namespace Common {
 
 /**
  * Base implementation of Accesslog::Instance handles common filter logic.
+ * Accesslog::Instance的基类实现用于处理通用的filter逻辑
  */
 class ImplBase : public AccessLog::Instance {
 public:

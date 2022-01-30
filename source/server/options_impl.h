@@ -199,6 +199,7 @@ private:
   std::string service_cluster_;
   std::string service_node_;
   std::string service_zone_;
+  // 默认十秒刷新一次？
   std::chrono::milliseconds file_flush_interval_msec_{10000};
   std::chrono::seconds drain_time_{600};
   std::chrono::seconds parent_shutdown_time_{900};

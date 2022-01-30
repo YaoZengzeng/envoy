@@ -31,6 +31,7 @@ class AccessLogManagerImplTest : public testing::Test {
 protected:
   AccessLogManagerImplTest()
       : file_(new NiceMock<Filesystem::MockFile>), thread_factory_(Thread::threadFactoryForTest()),
+        // 构建access log manager
         access_log_manager_(timeout_40ms_, api_, dispatcher_, lock_, store_) {
     EXPECT_CALL(file_system_,
                 createFile(testing::Matcher<const Envoy::Filesystem::FilePathAndType&>(
@@ -40,6 +41,7 @@ protected:
             Invoke([](const Envoy::Filesystem::FilePathAndType&) -> Filesystem::FilePtr {
               NiceMock<Filesystem::MockFile>* file = new NiceMock<Filesystem::MockFile>;
               EXPECT_CALL(*file, path()).WillRepeatedly(Return("foo"));
+              // 构建一个path()方法会持续返回"foo"的MockFile
               return std::unique_ptr<NiceMock<Filesystem::MockFile>>(file);
             }));
     EXPECT_CALL(*file_, path()).WillRepeatedly(Return("foo"));
@@ -95,6 +97,7 @@ TEST_F(AccessLogManagerImplTest, FlushToLogFilePeriodically) {
 
   EXPECT_CALL(*file_, open_(_)).WillOnce(Return(ByMove(Filesystem::resultSuccess<bool>(true))));
   EXPECT_CALL(*timer, enableTimer(timeout_40ms_, _));
+  // 创建一个access log
   AccessLogFileSharedPtr log_file = access_log_manager_.createAccessLog(
       Filesystem::FilePathAndType{Filesystem::DestinationType::File, "foo"});
 
@@ -105,6 +108,7 @@ TEST_F(AccessLogManagerImplTest, FlushToLogFilePeriodically) {
 
   EXPECT_CALL(*file_, write_(_))
       .WillOnce(Invoke([&](absl::string_view data) -> Api::IoCallSizeResult {
+        // 确保写入缓存的字节数为4
         EXPECT_EQ(
             4UL,
             store_.gauge("filesystem.write_total_buffered", Stats::Gauge::ImportMode::Accumulate)
@@ -141,6 +145,7 @@ TEST_F(AccessLogManagerImplTest, FlushToLogFilePeriodically) {
   EXPECT_EQ(2UL, store_.counter("filesystem.write_buffered").value());
 
   // make sure timer is re-enabled on callback call
+  // 确保timer在回调函数被调用时重新使能
   EXPECT_CALL(*timer, enableTimer(timeout_40ms_, _));
   timer->invokeCallback();
 
@@ -151,6 +156,7 @@ TEST_F(AccessLogManagerImplTest, FlushToLogFilePeriodically) {
     }
   }
 
+  // 写完成两次
   waitForCounterEq("filesystem.write_completed", 2);
   EXPECT_EQ(0UL, store_.counter("filesystem.write_failed").value());
   EXPECT_EQ(1UL, store_.counter("filesystem.flushed_by_timer").value());

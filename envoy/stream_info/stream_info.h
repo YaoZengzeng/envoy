@@ -484,6 +484,7 @@ public:
 
   /**
    * @return the number of body bytes received by the stream.
+   * @返回stream接收的body的字节数
    */
   virtual uint64_t bytesReceived() const PURE;
 
@@ -615,6 +616,7 @@ public:
 
   /**
    * @return the number of body bytes sent in the response.
+   * @返回response中的body的字节数
    */
   virtual uint64_t bytesSent() const PURE;
 

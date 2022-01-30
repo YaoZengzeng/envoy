@@ -186,6 +186,7 @@ void UpstreamRequest::decodeData(Buffer::Instance& data, bool end_stream) {
 
   resetPerTryIdleTimer();
   maybeEndDecode(end_stream);
+  // 从upstream接收到的字节数
   stream_info_.addBytesReceived(data.length());
   parent_.onUpstreamData(data, *this, end_stream);
 }

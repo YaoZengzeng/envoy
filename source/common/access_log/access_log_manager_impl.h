@@ -47,6 +47,7 @@ public:
   AccessLogFileSharedPtr createAccessLog(const Filesystem::FilePathAndType& file_info) override;
 
 private:
+  // 刷新的时间间隔
   const std::chrono::milliseconds file_flush_interval_msec_;
   Api::Api& api_;
   Event::Dispatcher& dispatcher_;
@@ -58,9 +59,13 @@ private:
 /**
  * This is a file implementation geared for writing out access logs. It turn out that in certain
  * cases even if a standard file is opened with O_NONBLOCK, the kernel can still block when writing.
+ * 这是一个负责写入access logs的file implementation，在特定场景下，即使标准文件已O_NONBLOCK打开，内核还是会在
+ * 写入的时候阻塞
  * This implementation uses a flush thread per file, with the idea there aren't that many
  * files. If this turns out to be a good implementation we can potentially have a single flush
  * thread that flushes all files, but we will start with this.
+ * 这个实现使用了每个文件一个flush thread，基于的理由是不会有太多文件，如果这被证明是一个好的实现，我们可以
+ * 让单个的flush thread刷入所有文件，但是我们还是从这里开始
  */
 class AccessLogFileImpl : public AccessLogFile {
 public:

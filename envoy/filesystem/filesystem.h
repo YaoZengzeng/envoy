@@ -83,6 +83,7 @@ struct PathSplitResult {
 
 /**
  * Contains the file type and the path.
+ * 包含了文件的类型和路径
  */
 struct FilePathAndType {
   bool operator==(const FilePathAndType& rhs) const {

@@ -143,6 +143,8 @@ struct HdsDelegateStats {
  * The HdsDelegate class is responsible for receiving requests from a management
  * server with a set of hosts to healthcheck, healthchecking them, and reporting
  * back the results.
+ * HdsDelegate类负责从前管理面server接收请求，拿到一系列的hosts进行健康检查，检测他们并且
+ * 汇报结果
  */
 class HdsDelegate : Grpc::AsyncStreamCallbacks<envoy::service::health::v3::HealthCheckSpecifier>,
                     Logger::Loggable<Logger::Id::upstream> {

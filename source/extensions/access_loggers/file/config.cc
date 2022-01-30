@@ -19,6 +19,7 @@ namespace Extensions {
 namespace AccessLoggers {
 namespace File {
 
+// 构建文件类型的AccessLog
 AccessLog::InstanceSharedPtr FileAccessLogFactory::createAccessLogInstance(
     const Protobuf::Message& config, AccessLog::FilterPtr&& filter,
     Server::Configuration::CommonFactoryContext& context) {
@@ -54,10 +55,12 @@ AccessLog::InstanceSharedPtr FileAccessLogFactory::createAccessLogInstance(
     break;
   case envoy::extensions::access_loggers::file::v3::FileAccessLog::AccessLogFormatCase::
       ACCESS_LOG_FORMAT_NOT_SET:
+    // 默认的formatter
     formatter = Formatter::SubstitutionFormatUtils::defaultSubstitutionFormatter();
     break;
   }
 
+  // 构建file_info
   Filesystem::FilePathAndType file_info{Filesystem::DestinationType::File, fal_config.path()};
   return std::make_shared<FileAccessLog>(file_info, std::move(filter), std::move(formatter),
                                          context.accessLogManager());

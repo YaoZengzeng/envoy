@@ -1297,6 +1297,7 @@ void Filter::resetOtherUpstreams(UpstreamRequest& upstream_request) {
   LinkedList::moveIntoList(std::move(final_upstream_request), upstream_requests_);
 }
 
+// 当收到upstream headers的时候被调用
 void Filter::onUpstreamHeaders(uint64_t response_code, Http::ResponseHeaderMapPtr&& headers,
                                UpstreamRequest& upstream_request, bool end_stream) {
   ENVOY_STREAM_LOG(debug, "upstream headers complete: end_stream={}", *callbacks_, end_stream);
@@ -1395,12 +1396,15 @@ void Filter::onUpstreamHeaders(uint64_t response_code, Http::ResponseHeaderMapPt
 
   // Only send upstream service time if we received the complete request and this is not a
   // premature response.
+  // 只有我们在接收到完整的请求并且这不是一个premature response的时候才返回upstream service time
   if (DateUtil::timePointValid(downstream_request_complete_time_)) {
     Event::Dispatcher& dispatcher = callbacks_->dispatcher();
+    // 获取接收到response的时间
     MonotonicTime response_received_time = dispatcher.timeSource().monotonicTime();
     std::chrono::milliseconds ms = std::chrono::duration_cast<std::chrono::milliseconds>(
         response_received_time - downstream_request_complete_time_);
     if (!config_.suppress_envoy_headers_) {
+      // 设置upstream service time的时间是从upstream接收到完整header的时间减去收到请求的时间
       headers->setEnvoyUpstreamServiceTime(ms.count());
     }
   }

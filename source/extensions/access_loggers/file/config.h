@@ -9,6 +9,7 @@ namespace File {
 
 /**
  * Config registration for the file access log. @see AccessLogInstanceFactory.
+ * 文件类型的access log的Config registration
  */
 class FileAccessLogFactory : public Server::Configuration::AccessLogInstanceFactory {
 public:

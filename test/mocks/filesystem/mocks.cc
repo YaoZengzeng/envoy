@@ -27,6 +27,7 @@ Api::IoCallSizeResult MockFile::write(absl::string_view buffer) {
   }
 
   Api::IoCallSizeResult result = write_(buffer);
+  // num_writes_加一
   num_writes_++;
   write_event_.notifyOne();
 

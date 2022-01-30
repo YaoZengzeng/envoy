@@ -274,11 +274,13 @@ public:
 
 /**
  * Access log factory that reads the configuration from proto.
+ * Access log factory从proto中读取配置
  */
 class AccessLogFactory {
 public:
   /**
-   * Read a filter definition from proto and instantiate an Instance.
+   * Read a filter definition from proto and instantiate an Instancea
+   * 从proto中读取一个filter定义并且初始化一个实例
    */
   static InstanceSharedPtr fromProto(const envoy::config::accesslog::v3::AccessLog& config,
                                      Server::Configuration::CommonFactoryContext& context);

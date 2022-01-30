@@ -10,6 +10,7 @@ namespace File {
 
 /**
  * Access log Instance that writes logs to a file.
+ * Access log的实例，将日志写入到一个文件中
  */
 class FileAccessLog : public Common::ImplBase {
 public:

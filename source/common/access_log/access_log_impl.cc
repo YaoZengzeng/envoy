@@ -307,11 +307,13 @@ AccessLogFactory::fromProto(const envoy::config::accesslog::v3::AccessLog& confi
                             Server::Configuration::CommonFactoryContext& context) {
   FilterPtr filter;
   if (config.has_filter()) {
+    // 如果配置了filter，则先从config中解析出filter
     filter = FilterFactory::fromProto(config.filter(), context.runtime(),
                                       context.api().randomGenerator(),
                                       context.messageValidationVisitor());
   }
 
+  // 构建access log instance factory
   auto& factory =
       Config::Utility::getAndCheckFactory<Server::Configuration::AccessLogInstanceFactory>(config);
   ProtobufTypes::MessagePtr message = Config::Utility::translateToFactoryConfig(

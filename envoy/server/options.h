@@ -65,6 +65,7 @@ using CommandLineOptionsPtr = std::unique_ptr<envoy::admin::v3::CommandLineOptio
 
 /**
  * General options for the server.
+ * Server的通用配置
  */
 class Options {
 public:
@@ -181,6 +182,7 @@ public:
 
   /**
    * @return const std::string& the log file path.
+   * @返回日志文件的路径
    */
   virtual const std::string& logPath() const PURE;
 

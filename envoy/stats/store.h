@@ -28,6 +28,7 @@ class SinkPredicates;
 
 /**
  * A store for all known counters, gauges, and timers.
+ * 对所有已知的counters, gauges以及timers的存储
  */
 class Store : public Scope {
 public:

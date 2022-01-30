@@ -16,6 +16,7 @@ namespace Logger {
 
 /**
  * SinkDelegate that writes log messages to a file.
+ * SinkDelegate将日志消息写入到一个文件
  */
 class FileSinkDelegate : public SinkDelegate {
 public:
