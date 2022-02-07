@@ -60,6 +60,7 @@ public:
   LibeventScheduler();
 
   // Scheduler
+  // 创建Timer
   TimerPtr createTimer(const TimerCb& cb, Dispatcher& dispatcher) override;
   SchedulableCallbackPtr createSchedulableCallback(const std::function<void()>& cb) override;
 

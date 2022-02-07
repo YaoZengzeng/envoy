@@ -31,6 +31,7 @@ public:
 #endif
     int data = 1;
 
+    // 创建管道，让测试代码监听fds_[0]，SetUp的时候在fds_[1]写入数据，让fds_[0]可读
     const Api::SysCallSizeResult result = os_sys_calls_.write(fds_[1], &data, sizeof(data));
     ASSERT_EQ(sizeof(data), static_cast<size_t>(result.return_value_));
   }
@@ -64,6 +65,7 @@ public:
 
   static void onWatcherReady(evwatch*, const evwatch_prepare_cb_info*, void* arg) {
     // `arg` contains the ReadyWatcher passed in from evwatch_prepare_new.
+    // `arg`中包含通过evwatch_prepare_new传入的ReadyWatcher
     auto watcher = static_cast<ReadyWatcher*>(arg);
     watcher->ready();
   }
@@ -85,10 +87,13 @@ TEST_P(FileEventImplActivateTest, Activate) {
   Api::ApiPtr api = Api::createApiForTest();
   DispatcherPtr dispatcher(api->allocateDispatcher("test_thread"));
   ReadyWatcher read_event;
+  // 确保read_event的ready()函数会被调用
   EXPECT_CALL(read_event, ready());
   ReadyWatcher write_event;
+  // 确保write_event的ready()函数会被调用
   EXPECT_CALL(write_event, ready());
 
+  // 平台默认的触发类型
   const FileTriggerType trigger = Event::PlatformDefaultTriggerType;
 
   Event::FileEventPtr file_event = dispatcher->createFileEvent(
@@ -105,6 +110,7 @@ TEST_P(FileEventImplActivateTest, Activate) {
       trigger, FileReadyType::Read | FileReadyType::Write);
 
   file_event->activate(FileReadyType::Read | FileReadyType::Write);
+  // 以NonBlock的模式运行
   dispatcher->run(Event::Dispatcher::RunType::NonBlock);
 
   os_sys_calls_.close(fd);
@@ -132,6 +138,7 @@ TEST_P(FileEventImplActivateTest, ActivateChaining) {
         fd_event.ready();
         if (events & FileReadyType::Read) {
           read_event.ready();
+          // 收到读事件之后，激活写事件
           file_event->activate(FileReadyType::Write);
         }
 
@@ -145,11 +152,14 @@ TEST_P(FileEventImplActivateTest, ActivateChaining) {
   // First loop iteration: handle scheduled read event and the real write event produced by poll.
   // Note that the real and injected events are combined and delivered in a single call to the fd
   // callback.
+  // 第一次循环迭代：处理已经被调度的读事件并且真正地由poll产生的写事件，注意真正的以及被注入的事件会被组合
+  // 并且发送到对于fd的回调函数的单次调用中
   EXPECT_CALL(prepare_watcher, ready());
   EXPECT_CALL(fd_event, ready());
   EXPECT_CALL(read_event, ready());
   EXPECT_CALL(write_event, ready());
   // Second loop iteration: handle write and close events scheduled while handling read.
+  // 第二次循环迭代：处理写以及关闭事件，在处理读事件的时候
   EXPECT_CALL(prepare_watcher, ready());
   EXPECT_CALL(fd_event, ready());
   EXPECT_CALL(write_event, ready());
@@ -186,7 +196,9 @@ TEST_P(FileEventImplActivateTest, SetEnableCancelsActivate) {
         fd_event.ready();
         if (events & FileReadyType::Read) {
           read_event.ready();
+          // 激活Closed事件
           file_event->activate(FileReadyType::Closed);
+          // 使能Write和Closed事件
           file_event->setEnabled(FileReadyType::Write | FileReadyType::Closed);
         }
 
@@ -206,6 +218,8 @@ TEST_P(FileEventImplActivateTest, SetEnableCancelsActivate) {
   EXPECT_CALL(write_event, ready());
   // Second loop iteration: handle real write event after resetting event mask via setEnabled. Close
   // injected event is discarded by the setEnable call.
+  // 第二次循环迭代：处理真正的写事件，在通过setEnabled重置event mask之后，注入的Close事件在setEnable调用
+  // 之后被丢弃了
   EXPECT_CALL(prepare_watcher, ready());
   EXPECT_CALL(fd_event, ready());
   EXPECT_CALL(write_event, ready());
@@ -353,6 +367,7 @@ TEST_F(FileEventImplTest, SetEnabled) {
   dispatcher_->run(Event::Dispatcher::RunType::NonBlock);
 
   // Repeat the previous registration, verify that write event is delivered again.
+  // 重复之前的注册过程，确保写事件会再次被分发
   EXPECT_CALL(write_event, ready());
   file_event->setEnabled(FileReadyType::Read | FileReadyType::Write);
   dispatcher_->run(Event::Dispatcher::RunType::NonBlock);

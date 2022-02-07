@@ -13,6 +13,7 @@ namespace Event {
 /**
  * Implementation of FileEvent for libevent that uses persistent events and
  * assumes the user will read/write until EAGAIN is returned from the file.
+ * FileEvent基于libevent的实现，使用persistent events并且假设用户会读写直到文件返回EAGAIN
  */
 class FileEventImpl : public FileEvent, ImplBase {
 public:
@@ -35,10 +36,12 @@ private:
   os_fd_t fd_;
   FileTriggerType trigger_;
   // Enabled events for this fd.
+  // 这个文件使能的events
   uint32_t enabled_events_;
 
   // Injected FileReadyType events that were scheduled by recent calls to activate() and are pending
   // delivery.
+  // 注入的FileReadyType的事件，由最近调用activate()的时候调度并且在被延迟处理
   uint32_t injected_activation_events_{};
   // Used to schedule delayed event activation. Armed iff pending_activation_events_ != 0.
   SchedulableCallbackPtr activation_cb_;

@@ -9,6 +9,7 @@ namespace Event {
  * If an object derives from this class, it can be passed to the dispatcher who guarantees to delete
  * it in a future event loop cycle. This allows clear ownership with unique_ptr while not having
  * to worry about stack unwind issues during event processing.
+ * 如果一个对象继承自这个类，它可以被传递给dispatcher，dispatcher会保证在后续的event loop中删除它
  */
 class DeferredDeletable {
 public:

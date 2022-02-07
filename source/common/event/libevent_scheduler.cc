@@ -26,12 +26,14 @@ LibeventScheduler::LibeventScheduler() {
   event_base* event_base = event_base_new_with_config(event_config);
   event_config_free(event_config);
 #else
+  // 创建event_base
   event_base* event_base = event_base_new();
 #endif
   RELEASE_ASSERT(event_base != nullptr, "Failed to initialize libevent event_base");
   libevent_ = Libevent::BasePtr(event_base);
 
   // The dispatcher won't work as expected if libevent hasn't been configured to use threads.
+  // 如果libevent没有配置为使用threads，dispatcher不能正常工作
   RELEASE_ASSERT(Libevent::Global::initialized(), "");
 }
 

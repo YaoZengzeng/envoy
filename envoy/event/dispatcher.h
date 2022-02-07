@@ -119,11 +119,13 @@ public:
   /**
    * Creates a file event that will signal when a file is readable or writable. On UNIX systems this
    * can be used for any file like interface (files, sockets, etc.).
+   * 创建一个file event，当一个文件可读或者可写的时候触发，在UNIX系统中，它可以被用于任何file like的接口
    * @param fd supplies the fd to watch.
    * @param cb supplies the callback to fire when the file is ready.
    * @param trigger specifies whether to edge or level trigger.
    * @param events supplies a logical OR of FileReadyType events that the file event should
    *               initially listen on.
+   * @参数events提供一个逻辑或的FileReadyType的事件，file event应该初始监听
    */
   virtual FileEventPtr createFileEvent(os_fd_t fd, FileReadyCb cb, FileTriggerType trigger,
                                        uint32_t events) PURE;
@@ -151,8 +153,10 @@ public:
   /**
    * Allocates a schedulable callback. @see SchedulableCallback for docs on how to use the wrapped
    * callback.
+   * 申请一个可调度的callbacks
    * @param cb supplies the callback to invoke when the SchedulableCallback is triggered on the
    * event loop.
+   * @参数cb提供了当SchedulableCallback在event loop被触发时调用的回调函数
    */
   virtual Event::SchedulableCallbackPtr createSchedulableCallback(std::function<void()> cb) PURE;
 
@@ -188,6 +192,7 @@ public:
 
   /**
    * Clears any items in the deferred deletion queue.
+   * 清理deferred deletion queue中所有的items
    */
   virtual void clearDeferredDeleteList() PURE;
 
@@ -251,6 +256,7 @@ public:
                     const envoy::config::core::v3::UdpSocketConfig& config) PURE;
   /**
    * Submits an item for deferred delete. @see DeferredDeletable.
+   * 提交一个item用于defferred delete
    */
   virtual void deferredDelete(DeferredDeletablePtr&& to_delete) PURE;
 

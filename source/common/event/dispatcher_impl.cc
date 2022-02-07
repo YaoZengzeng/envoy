@@ -62,6 +62,7 @@ DispatcherImpl::DispatcherImpl(const std::string& name, Api::Api& api,
       scheduler_(time_system.createScheduler(base_scheduler_, base_scheduler_)),
       thread_local_delete_cb_(
           base_scheduler_.createSchedulableCallback([this]() -> void { runThreadLocalDelete(); })),
+      // 构建deferred_delete_cb_，所有要延迟删除的item都会加入并且在回调函数被调用的时候真正删除
       deferred_delete_cb_(base_scheduler_.createSchedulableCallback(
           [this]() -> void { clearDeferredDeleteList(); })),
       // 构建post_cb_，所有通过post添加的回调函数都会在runPostCallbacks()中被调用
@@ -107,9 +108,11 @@ void DispatcherImpl::clearDeferredDeleteList() {
 
   size_t num_to_delete = to_delete->size();
   if (deferred_deleting_ || !num_to_delete) {
+    // 如果正在删除或者没有item需要删除，则直接返回
     return;
   }
 
+  // 清理deferred deletion list
   ENVOY_LOG(trace, "clearing deferred deletion list (size={})", num_to_delete);
 
   // Swap the current deletion vector so that if we do deferred delete while we are deleting, we
@@ -127,9 +130,11 @@ void DispatcherImpl::clearDeferredDeleteList() {
   // destroy in FIFO order so just do it manually. This required 2 passes over the vector which is
   // not optimal but can be cleaned up later if needed.
   for (size_t i = 0; i < num_to_delete; i++) {
+    // 遍历，调用各个item的析构函数
     (*to_delete)[i].reset();
   }
 
+  // 清理to_delete这个表
   to_delete->clear();
   deferred_deleting_ = false;
 }
@@ -206,6 +211,7 @@ TimerPtr DispatcherImpl::createScaledTimer(ScaledTimerMinimum minimum, TimerCb c
 
 Event::SchedulableCallbackPtr DispatcherImpl::createSchedulableCallback(std::function<void()> cb) {
   ASSERT(isThreadSafe());
+  // base_scheduler_调用createSchedulableCallback
   return base_scheduler_.createSchedulableCallback([this, cb]() {
     touchWatchdog();
     cb();
@@ -225,9 +231,11 @@ void DispatcherImpl::deferredDelete(DeferredDeletablePtr&& to_delete) {
   ASSERT(isThreadSafe());
   if (to_delete != nullptr) {
     to_delete->deleteIsPending();
+    // 将要删除的对象加入current_to_delete_
     current_to_delete_->emplace_back(std::move(to_delete));
     ENVOY_LOG(trace, "item added to deferred deletion list (size={})", current_to_delete_->size());
     if (current_to_delete_->size() == 1) {
+      // 如果current_to_delete_的大小为1，则调用deferred_delete_cb_在当前迭代中删除
       deferred_delete_cb_->scheduleCallbackCurrentIteration();
     }
   }
@@ -334,6 +342,8 @@ void DispatcherImpl::runThreadLocalDelete() {
     to_be_delete.pop_front();
   }
 }
+
+// 这个函数是post_cb_中指定的回调函数
 void DispatcherImpl::runPostCallbacks() {
   // Clear the deferred delete list before running post callbacks to reduce non-determinism in
   // callback processing, and more easily detect if a scheduled post callback refers to one of the

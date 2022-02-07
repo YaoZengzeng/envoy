@@ -73,6 +73,7 @@ TEST_F(SchedulableCallbackImplTest, ScheduleCurrentAndCancel) {
   dispatcher_->run(Dispatcher::RunType::Block);
 
   // Callback is not invoked if cancelled before it executes.
+  // 如果在执行之前已经被取消了，则Callback不会被调用
   cb->scheduleCallbackCurrentIteration();
   EXPECT_TRUE(cb->enabled());
   cb->cancel();
@@ -81,10 +82,12 @@ TEST_F(SchedulableCallbackImplTest, ScheduleCurrentAndCancel) {
 
   // Scheduled callback executes.
   cb->scheduleCallbackCurrentIteration();
+  // callback能被正常执行
   EXPECT_CALL(watcher, ready());
   dispatcher_->run(Dispatcher::RunType::Block);
 
   // Callbacks implicitly cancelled if runner is deleted.
+  // Callbacks会被隐式地取消，如果runner被删除了
   cb->scheduleCallbackCurrentIteration();
   cb.reset();
   dispatcher_->run(Dispatcher::RunType::Block);
@@ -96,6 +99,7 @@ TEST_F(SchedulableCallbackImplTest, ScheduleNextAndCancel) {
   auto cb = dispatcher_->createSchedulableCallback([&]() { watcher.ready(); });
 
   // Cancel is a no-op if not scheduled.
+  // 如果没有被调度，Cancel是一个空操作
   cb->cancel();
   dispatcher_->run(Dispatcher::RunType::Block);
 
@@ -127,10 +131,12 @@ TEST_F(SchedulableCallbackImplTest, ScheduleOrder) {
 
   // Current iteration callbacks run in the order they are scheduled. Next iteration callbacks run
   // after current iteration callbacks.
+  // 当前迭代的callbacks按照它们调度的顺序执行，下一个迭代的callbacks在当前迭代之后执行
   callbacks_[0]->scheduleCallbackNextIteration();
   callbacks_[1]->scheduleCallbackCurrentIteration();
   callbacks_[2]->scheduleCallbackCurrentIteration();
   InSequence s;
+  // 1, 2先执行，0属于下一个迭代，后执行
   EXPECT_CALL(watcher1, ready());
   EXPECT_CALL(watcher2, ready());
   EXPECT_CALL(watcher0, ready());
@@ -234,6 +240,7 @@ TEST_F(SchedulableCallbackImplTest, RescheduleNext) {
 class TestDeferredDeletable : public DeferredDeletable {
 public:
   TestDeferredDeletable(std::function<void()> on_destroy) : on_destroy_(on_destroy) {}
+  // 析构的时候调用传入的on_destroy函数
   ~TestDeferredDeletable() override { on_destroy_(); }
 
 private:
@@ -268,6 +275,7 @@ TEST(DeferredDeleteTest, DeferredDelete) {
   ReadyWatcher watcher3;
   dispatcher->deferredDelete(DeferredDeletablePtr{new TestDeferredDeletable([&]() -> void {
     watcher2.ready();
+    // 嵌套了一个deferred delete
     dispatcher->deferredDelete(
         DeferredDeletablePtr{new TestDeferredDeletable([&]() -> void { watcher3.ready(); })});
     dispatcher->clearDeferredDeleteList();

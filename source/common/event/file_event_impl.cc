@@ -13,6 +13,7 @@ namespace Event {
 FileEventImpl::FileEventImpl(DispatcherImpl& dispatcher, os_fd_t fd, FileReadyCb cb,
                              FileTriggerType trigger, uint32_t events)
     : dispatcher_(dispatcher), cb_(cb), fd_(fd), trigger_(trigger), enabled_events_(events),
+      // 创建schedulable callback
       activation_cb_(dispatcher.createSchedulableCallback([this]() {
         ASSERT(injected_activation_events_ != 0);
         mergeInjectedEventsAndRunCb(0);
@@ -28,7 +29,9 @@ FileEventImpl::FileEventImpl(DispatcherImpl& dispatcher, os_fd_t fd, FileReadyCb
            "Cannot use EmulatedEdge events if they are not the default platform type");
   }
 
+  // 第二个参数为dispatcher的base()
   assignEvents(events, &dispatcher.base());
+  // 添加raw_event_
   event_add(&raw_event_, nullptr);
 }
 
@@ -38,17 +41,22 @@ void FileEventImpl::activate(uint32_t events) {
   // events is not empty.
   ASSERT(events != 0);
   // Only supported event types are set.
+  // 只设置了已经支持的事件类型
   ASSERT((events & (FileReadyType::Read | FileReadyType::Write | FileReadyType::Closed)) == events);
 
   // Schedule the activation callback so it runs as part of the next loop iteration if it is not
   // already scheduled.
+  // 调度activation callback，这样它就能作为下一个loop iteration运行，如果它们还没被调度的话
   if (injected_activation_events_ == 0) {
+    // 确保activation_cb_是不被使能的
     ASSERT(!activation_cb_->enabled());
     activation_cb_->scheduleCallbackNextIteration();
   }
   ASSERT(activation_cb_->enabled());
 
   // Merge new events with pending injected events.
+  // 将新的events和pending injected events进行合并
+  // 当有来自操作系统的事件时，才会真正被触发合并
   injected_activation_events_ |= events;
 }
 
@@ -57,6 +65,7 @@ void FileEventImpl::assignEvents(uint32_t events, event_base* base) {
   ASSERT(base != nullptr);
   // TODO(antoniovicente) remove this once ConnectionImpl can
   // handle Read and Close events delivered together.
+  // 确保不会同时处理Read和Close事件
   ASSERT(!((events & FileReadyType::Read) && (events & FileReadyType::Closed)));
   enabled_events_ = events;
   event_assign(
@@ -66,9 +75,11 @@ void FileEventImpl::assignEvents(uint32_t events, event_base* base) {
           (events & FileReadyType::Write ? EV_WRITE : 0) |
           (events & FileReadyType::Closed ? EV_CLOSED : 0),
       [](evutil_socket_t, short what, void* arg) -> void {
+        // 将参数切换为FileEventImpl*
         auto* event = static_cast<FileEventImpl*>(arg);
         uint32_t events = 0;
         if (what & EV_READ) {
+          // 将操作系统的事件转换为envoy中的事件
           events |= FileReadyType::Read;
         }
 
@@ -81,6 +92,7 @@ void FileEventImpl::assignEvents(uint32_t events, event_base* base) {
         }
 
         ASSERT(events != 0);
+        // 合并事件并且运行回调函数
         event->mergeInjectedEventsAndRunCb(events);
       },
       this);
@@ -98,9 +110,11 @@ void FileEventImpl::updateEvents(uint32_t events) {
   // and/or implement optimizations at the Network::ConnectionImpl level to reduce the number of
   // calls to setEnabled.
   if (events == enabled_events_ && trigger_ != FileTriggerType::Edge) {
+    // 如果事件没有发生改变并且不是边缘触发，则直接返回
     return;
   }
   auto* base = event_get_base(&raw_event_);
+  // 删除对于event的监听，再重新assign
   event_del(&raw_event_);
   assignEvents(events, base);
   event_add(&raw_event_, nullptr);
@@ -113,6 +127,8 @@ void FileEventImpl::setEnabled(uint32_t events) {
     // longer relevant. Updating the event mask will reset the fd edge trigger state so the proxy
     // will be able to determine the fd read/write state without need for the injected activation
     // events.
+    // 在更新fd event mask的时候清理pending events，从而避免分发不再相关的events
+    // 更新event mask会重置fd的边缘触发状态，这样proxy会能够决定fd的读写状态而不用注入activation events
     injected_activation_events_ = 0;
     activation_cb_->cancel();
   }
@@ -146,6 +162,7 @@ void FileEventImpl::registerEventIfEmulatedEdge(uint32_t event) {
   }
 }
 
+// 这个函数会真正调用callback
 void FileEventImpl::mergeInjectedEventsAndRunCb(uint32_t events) {
   ASSERT(dispatcher_.isThreadSafe());
   if (injected_activation_events_ != 0) {
@@ -158,6 +175,7 @@ void FileEventImpl::mergeInjectedEventsAndRunCb(uint32_t events) {
         injected_activation_events_ = injected_activation_events_ & ~FileReadyType::Read;
       }
     }
+    // 带上注入的activation events
     events |= injected_activation_events_;
     injected_activation_events_ = 0;
     activation_cb_->cancel();
@@ -173,6 +191,7 @@ void FileEventImpl::mergeInjectedEventsAndRunCb(uint32_t events) {
     }
   }
 
+  // 真正运行回调函数
   cb_(events);
 }
 

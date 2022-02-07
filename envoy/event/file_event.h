@@ -21,9 +21,11 @@ struct FileReadyType {
 enum class FileTriggerType {
   // See @man 7 epoll(7)
   // They are used on all platforms for DNS and TCP listeners.
+  // 在所有的平台用于DNS和TCP listeners
   Level,
   // See @man 7 epoll(7)
   // They are used on all platforms that support Edge triggering as the default trigger type.
+  // 用于所有支持边缘触发的平台，作为默认的触发类型
   Edge,
   // These are synthetic edge events managed by Envoy. They are based on level events and when they
   // are activated they are immediately disabled. This makes them behave like Edge events. Then it
@@ -58,6 +60,7 @@ using FileReadyCb = std::function<void(uint32_t events)>;
 
 /**
  * Wrapper for file based (read/write) event notifications.
+ * 基于文件的事件通知的封装
  */
 class FileEvent {
 public:
@@ -67,6 +70,8 @@ public:
    * Activate the file event explicitly for a set of events. Should be a logical OR of FileReadyType
    * events. This method "injects" the event (and fires callbacks) regardless of whether the event
    * is actually ready on the underlying file.
+   * 显式地激活file event中的一些事件，这个方法"注入"事件并且触发回调函数，而不管在底层的文件中，这些事件
+   * 是否真正的ready
    */
   virtual void activate(uint32_t events) PURE;
 
@@ -74,6 +79,8 @@ public:
    * Enable the file event explicitly for a set of events. Should be a logical OR of FileReadyType
    * events. As opposed to activate(), this routine causes the file event to listen for the
    * registered events and fire callbacks when they are active.
+   * 显式地在file event中使能一系列的events，和activate()相反，这个routine导致file event监听注册的事件
+   * 并且在它们活跃的时候触发回调
    */
   virtual void setEnabled(uint32_t events) PURE;
 

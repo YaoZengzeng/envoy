@@ -12,6 +12,7 @@ class DispatcherImpl;
 
 /**
  * libevent implementation of SchedulableCallback.
+ * SchedulableCallback的libevent实现
  */
 class SchedulableCallbackImpl : public SchedulableCallback, ImplBase {
 public:
