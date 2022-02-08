@@ -20,6 +20,8 @@ public:
   /**
    * @return TRUE if a connection should be drained and closed. It is up to individual network
    *         filters to determine when this should be called for the least impact possible.
+   * @返回TRUE，如果一个连接应该被drained并且关闭，这取决于单个的network filters来决定这个函数在什么时候被
+   * 调用来保证最小的影响
    */
   virtual bool drainClose() const PURE;
 

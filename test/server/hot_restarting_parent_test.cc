@@ -35,6 +35,7 @@ TEST_F(HotRestartingParentTest, ShutdownAdmin) {
 TEST_F(HotRestartingParentTest, GetListenSocketsForChildNotFound) {
   MockListenerManager listener_manager;
   std::vector<std::reference_wrapper<Network::ListenerConfig>> listeners;
+  // server_返回的都是上面定义的变量listener_manager和listeners
   EXPECT_CALL(server_, listenerManager()).WillOnce(ReturnRef(listener_manager));
   EXPECT_CALL(listener_manager, listeners(ListenerManager::ListenerState::ACTIVE))
       .WillOnce(Return(listeners));
@@ -56,6 +57,7 @@ TEST_F(HotRestartingParentTest, GetListenSocketsForChildNotBindPort) {
       .WillOnce(Return(listeners));
   EXPECT_CALL(listener_config, listenSocketFactory());
   EXPECT_CALL(listener_config.socket_factory_, localAddress());
+  // 有listener_config，但是没有绑定端口
   EXPECT_CALL(listener_config, bindToPort()).WillOnce(Return(false));
 
   HotRestartMessage::Request request;

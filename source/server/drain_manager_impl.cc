@@ -20,6 +20,7 @@ DrainManagerImpl::DrainManagerImpl(Instance& server,
     : server_(server), dispatcher_(dispatcher), drain_type_(drain_type),
       children_(Common::ThreadSafeCallbackManager::create()) {}
 
+// 创建child manager
 DrainManagerPtr
 DrainManagerImpl::createChildManager(Event::Dispatcher& dispatcher,
                                      envoy::config::listener::v3::Listener::DrainType drain_type) {
@@ -27,6 +28,7 @@ DrainManagerImpl::createChildManager(Event::Dispatcher& dispatcher,
 
   // Wire up the child so that when the parent starts draining, the child also sees the
   // state-change
+  // 把child连接起来，这样当parent开始draining的时候，child也能看到状态的变更
   auto child_cb = children_->add(dispatcher, [child = child.get()] {
     if (!child->draining_) {
       child->startDrainSequence([] {});
@@ -116,6 +118,8 @@ void DrainManagerImpl::startDrainSequence(std::function<void()> drain_complete_c
 
   // If we've already started draining (either through direct invocation or through
   // parent-initiated draining), enqueue the drain_complete_cb and return
+  // 如果我们已经开始draining（不管是直接的调用或者通过parent-initiated draining）
+  // 将drain_complete_cb入队并且返回
   if (draining_) {
     addDrainCompleteCallback(drain_complete_cb);
     return;
@@ -125,9 +129,11 @@ void DrainManagerImpl::startDrainSequence(std::function<void()> drain_complete_c
   draining_ = true;
 
   // Signal to child drain-managers to start their drain sequence
+  // 通知child drain-managers开始他们的drain sequence
   children_->runCallbacks();
 
   // Schedule callback to run at end of drain time
+  // 调度callback在drain time的结束运行
   drain_tick_timer_ = dispatcher_.createTimer([this]() {
     for (auto& cb : drain_complete_cbs_) {
       cb();
@@ -136,6 +142,7 @@ void DrainManagerImpl::startDrainSequence(std::function<void()> drain_complete_c
     drain_tick_timer_.reset();
   });
   addDrainCompleteCallback(drain_complete_cb);
+  // 获取server的drain time
   const std::chrono::seconds drain_delay(server_.options().drainTime());
   drain_tick_timer_->enableTimer(drain_delay);
   drain_deadline_ = dispatcher_.timeSource().monotonicTime() + drain_delay;
@@ -168,11 +175,14 @@ void DrainManagerImpl::startParentShutdownSequence() {
   ASSERT(!parent_shutdown_timer_);
   parent_shutdown_timer_ = server_.dispatcher().createTimer([this]() -> void {
     // Shut down the parent now. It should have already been draining.
+    // 现在开始关闭parent，它应该已经开始draining了
     ENVOY_LOG(info, "shutting down parent after drain");
+    // 调用hotRestart，发送parent terminate request
     server_.hotRestart().sendParentTerminateRequest();
   });
 
   parent_shutdown_timer_->enableTimer(std::chrono::duration_cast<std::chrono::milliseconds>(
+      // 定时器的超时时间设置为parentShutdownTime()
       server_.options().parentShutdownTime()));
 }
 

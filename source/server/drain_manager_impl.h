@@ -19,7 +19,10 @@ namespace Server {
 
 /**
  * Implementation of drain manager that does the following by default:
+ * drain manager的实现，默认做以下操作：
+ * 1) 在15分钟之后终止parent process
  * 1) Terminates the parent process after 15 minutes.
+ * 2) 在过了十分钟之后排干parent process，每过一秒，越有可能drain close
  * 2) Drains the parent process over a period of 10 minutes where drain close becomes more
  *    likely each second that passes.
  */
@@ -55,10 +58,12 @@ private:
   std::vector<std::function<void()>> drain_complete_cbs_{};
 
   // Callbacks called by startDrainSequence to cascade/proxy to children
+  // 由startDrainSequence调用的回调函数来级联/代理到children
   std::shared_ptr<Common::ThreadSafeCallbackManager> children_;
 
   // Callback handle parent will invoke to initiate drain-sequence. Created and set
   // by the parent drain-manager.
+  // parent会调用的Callback handle来初始化drain-sequence，创建并且由parent drain-manager设置
   Common::CallbackHandlePtr parent_callback_handle_;
 
   Event::TimerPtr parent_shutdown_timer_;

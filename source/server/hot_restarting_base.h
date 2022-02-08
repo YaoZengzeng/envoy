@@ -23,6 +23,7 @@ namespace Server {
 /**
  * Logic shared by the implementations of both sides of the child<-->parent hot restart protocol:
  * domain socket communication, and our ad hoc RPC protocol.
+ * child和parent的hot restart协议共享的逻辑实现：domain socket的沟通以及我们临时的RPC协议
  */
 class HotRestartingBase : public Logger::Loggable<Logger::Id::main> {
 protected:
@@ -46,6 +47,7 @@ protected:
   // serialized protobuf is longer than 4096-8 bytes, and so cannot fit in just one datagram, it is
   // delivered by a series of datagrams. In each of these continuation datagrams, the protobuf data
   // starts at byte 0.
+  // 每个parent和child之间交互的message包含两部分，第一部分是8个字节的'length'，'length'之后是一个HotRestartMessage
   //
   // There is no mechanism to explicitly pair responses to requests. However, the child initiates
   // all exchanges, and blocks until a reply is received, so there is implicit pairing.
@@ -64,6 +66,7 @@ protected:
 
   // Returns a Gauge that tracks hot-restart generation, where every successive
   // child increments this number.
+  // 返回一个Gauge用来统计hot-restart generation，每个成功的child会增加这个数字
   static Stats::Gauge& hotRestartGeneration(Stats::Scope& scope);
 
 private:

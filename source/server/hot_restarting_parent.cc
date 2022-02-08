@@ -93,6 +93,7 @@ HotRestartingParent::Internal::Internal(Server::Instance* server) : server_(serv
 HotRestartMessage HotRestartingParent::Internal::shutdownAdmin() {
   server_->shutdownAdmin();
   HotRestartMessage wrapped_reply;
+  // 设置reply message
   wrapped_reply.mutable_reply()->mutable_shutdown_admin()->set_original_start_time_unix_seconds(
       server_->startTimeFirstEpoch());
   wrapped_reply.mutable_reply()->mutable_shutdown_admin()->set_enable_reuse_port_default(
@@ -103,16 +104,22 @@ HotRestartMessage HotRestartingParent::Internal::shutdownAdmin() {
 HotRestartMessage
 HotRestartingParent::Internal::getListenSocketsForChild(const HotRestartMessage::Request& request) {
   HotRestartMessage wrapped_reply;
+  // 设置reply message
   wrapped_reply.mutable_reply()->mutable_pass_listen_socket()->set_fd(-1);
   Network::Address::InstanceConstSharedPtr addr =
       Network::Utility::resolveUrl(request.pass_listen_socket().address());
+  // 遍历listener manager中的listeners
   for (const auto& listener : server_->listenerManager().listeners()) {
     Network::ListenSocketFactory& socket_factory = listener.get().listenSocketFactory();
+    // 如果listener监听的地址和传入的参数相同
     if (*socket_factory.localAddress() == *addr && listener.get().bindToPort()) {
       // worker_index() will default to 0 if not set which is the behavior before this field
       // was added. Thus, this should be safe for both roll forward and roll back.
+      // worker_index()默认为0，如果没有设置的话，这是这个字段被添加前的默认行为，因此对于roll forward
+      // 和roll back都是安全的
       if (request.pass_listen_socket().worker_index() < server_->options().concurrency()) {
         wrapped_reply.mutable_reply()->mutable_pass_listen_socket()->set_fd(
+            // 设置对应端口的fd
             socket_factory.getListenSocket(request.pass_listen_socket().worker_index())
                 ->ioHandle()
                 .fdDoNotUse());
@@ -176,6 +183,7 @@ void HotRestartingParent::Internal::recordDynamics(HotRestartMessage::Reply::Sta
   }
 }
 
+// 直接调用server的drain listeners
 void HotRestartingParent::Internal::drainListeners() { server_->drainListeners(); }
 
 } // namespace Server

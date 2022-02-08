@@ -39,6 +39,7 @@ public:
       return Api::SysCallPtrResult{buffer_.data(), 0};
     }));
     // We bind two sockets: one to talk to parent, one to talk to our (hypothetical eventual) child
+    // 我们绑定两个sockets：一个和parent进行交互，一个和child交互
     EXPECT_CALL(os_sys_calls_, bind(_, _, _)).Times(2);
 
     // Test we match the correct stat with empty-slots before, after, or both.

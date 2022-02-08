@@ -80,6 +80,7 @@ public:
 
   /**
    * Close the server's listening sockets and begin draining the listeners.
+   * 关闭server的listening sockets并且开始排干listeners
    */
   virtual void drainListeners() PURE;
 

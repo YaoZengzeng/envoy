@@ -38,12 +38,14 @@ protected:
 
 TEST_F(DrainManagerImplTest, Default) {
   InSequence s;
+  // 构建drain manager
   DrainManagerImpl drain_manager(server_, envoy::config::listener::v3::Listener::DEFAULT,
                                  server_.dispatcher());
 
   // Test parent shutdown.
   Event::MockTimer* shutdown_timer = new Event::MockTimer(&server_.dispatcher_);
   EXPECT_CALL(*shutdown_timer, enableTimer(std::chrono::milliseconds(900000), _));
+  // 开始parent的shutdown进程
   drain_manager.startParentShutdownSequence();
 
   EXPECT_CALL(server_.hot_restart_, sendParentTerminateRequest());
@@ -61,6 +63,7 @@ TEST_F(DrainManagerImplTest, Default) {
   EXPECT_CALL(*drain_timer, enableTimer(expected_delay, nullptr));
   ReadyWatcher drain_complete;
   drain_manager.startDrainSequence([&drain_complete]() -> void { drain_complete.ready(); });
+  // 确保最后drain_complete的ready()会被调用
   EXPECT_CALL(drain_complete, ready());
   drain_timer->invokeCallback();
 }

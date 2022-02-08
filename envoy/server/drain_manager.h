@@ -46,17 +46,21 @@ public:
    * Invoked to begin the drain procedure. (Making drain close operations more likely).
    * @param drain_complete_cb will be invoked once the drain sequence is finished. The parameter is
    * optional and can be an unassigned function.
+   * 被调用开始drain procedure
    */
   virtual void startDrainSequence(std::function<void()> drain_complete_cb) PURE;
 
   /**
    * @return whether the drain sequence has started.
+   * @返回drain sequence是否已经开始了
    */
   virtual bool draining() const PURE;
 
   /**
    * Invoked in the newly launched primary process to begin the parent shutdown sequence. At the end
    * of the sequence the previous primary process will be terminated.
+   * 在新启动的primary process中被调用，开始parent shutdown sequence，在sequence的最后，之前的primary process
+   * 会被终止
    */
   virtual void startParentShutdownSequence() PURE;
 };

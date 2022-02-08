@@ -53,10 +53,12 @@ std::unique_ptr<HotRestartMessage> HotRestartingChild::getParentStats() {
 
 void HotRestartingChild::drainParentListeners() {
   if (restart_epoch_ == 0 || parent_terminated_) {
+    // 如果epoch为0或者parent已经被终结了，则直接返回
     return;
   }
   // No reply expected.
   HotRestartMessage wrapped_request;
+  // 发送Drain Listener的message
   wrapped_request.mutable_request()->mutable_drain_listeners();
   sendHotRestartMessage(parent_address_, wrapped_request);
 }

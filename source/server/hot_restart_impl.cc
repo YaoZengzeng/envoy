@@ -111,6 +111,7 @@ HotRestartImpl::HotRestartImpl(uint32_t base_id, uint32_t restart_epoch,
 void HotRestartImpl::drainParentListeners() {
   as_child_.drainParentListeners();
   // At this point we are initialized and a new Envoy can startup if needed.
+  // 现在我们已经初始化完成并且一个新的Envoy可以启动，如果需要的话
   shmem_->flags_ &= ~SHMEM_FLAGS_INITIALIZING;
 }
 

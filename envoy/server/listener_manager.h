@@ -128,8 +128,10 @@ public:
 class ListenerManager {
 public:
   // Indicates listeners to stop.
+  // 表示停止的listeners的类型
   enum class StopListenersType {
     // Listeners in the inbound direction are only stopped.
+    // 只有inbound方向的Listeners被关闭
     InboundOnly,
     // All listeners are stopped.
     All,

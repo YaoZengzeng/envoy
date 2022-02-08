@@ -26,6 +26,7 @@ const uint64_t HOT_RESTART_VERSION = 11;
 /**
  * Shared memory segment. This structure is laid directly into shared memory and is used amongst
  * all running envoy processes.
+ * 共享的内存段，这个结构直接位于共享内存中并且被所有正在运行的envoy进程使用
  */
 struct SharedMemory {
   uint64_t size_;
@@ -94,6 +95,8 @@ private:
 /**
  * Implementation of HotRestart built for Linux. Most of the "protocol" type logic is split out into
  * HotRestarting{Base,Parent,Child}. This class ties all that to shared memory and version logic.
+ * HotRestart在Linux的实现构建，大多数协议类型被切分为HotRestarting{Base, Parent, Child}，这个类粘合了所有
+ * 共享内存和版本逻辑
  */
 class HotRestartImpl : public HotRestart {
 public:

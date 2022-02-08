@@ -8,6 +8,7 @@ namespace Server {
 
 /**
  * The child half of hot restarting. Issues requests and commands to the parent.
+ * hot restarting的child部分，发射请求以及命令到parent
  */
 class HotRestartingChild : HotRestartingBase {
 public:

@@ -302,15 +302,20 @@ private:
 
   ApiListenerPtr api_listener_;
   // Active listeners are listeners that are currently accepting new connections on the workers.
+  // Active listeners是那些正在workers中接收新连接的listeners
   ListenerList active_listeners_;
   // Warming listeners are listeners that may need further initialization via the listener's init
   // manager. For example, RDS, or in the future KDS. Once a listener is done warming it will
   // be transitioned to active.
+  // Warming listeners是那些还需要通过listener的init manager进一步初始化的listeners
+  // 例如，RDS或者以后的KDS，一旦一个listeners已经完成warming，它会转换为active
   ListenerList warming_listeners_;
   // Draining listeners are listeners that are in the process of being drained and removed. They
   // go through two phases where first the workers stop accepting new connections and existing
   // connections are drained. Then after that time period the listener is removed from all workers
   // and any remaining connections are closed.
+  // Draining listeners是那些正处于被排干并且移除过程的listeners，他们经历两个阶段，第一阶段workers停止接收
+  // 新的连接并且已经存在的连接被排干，之后，listeners被从所有的workers中移除，任何剩余的连接被关闭
   std::list<DrainingListener> draining_listeners_;
   std::list<DrainingFilterChainsManager> draining_filter_chains_manager_;
 

@@ -41,6 +41,7 @@ public:
 
   /**
    * Run all registered callbacks.
+   * 运行所有注册的回调函数
    * NOTE: This code is currently safe if a callback deletes ITSELF from within a callback. It is
    *       not safe if a callback deletes other callbacks. If that is required the code will need
    *       to change (specifically, it will crash if the next callback in the list is deleted).
@@ -108,6 +109,7 @@ private:
 
 /**
  * @brief Utility class for managing callbacks across multiple threads.
+ * @简单的工具类用于管理跨多个线程的callbacks
  *
  * @see CallbackManager for a non-thread-safe version
  */
@@ -120,9 +122,12 @@ public:
 
   /**
    * @brief Create a ThreadSafeCallbackManager
+   * @简单地说就是创建一个ThreadSafeCallbackManager
    *
    * @note The ThreadSafeCallbackManager must always be represented as a std::shared_ptr in
    *       order to satisfy internal conditions to how callbacks are managed.
+   * @注意ThreadSafeCallbackManager总是作为一个std::shared_ptr呈现，为了满足callbacks被管理的内部
+   * 条件
    */
   static std::shared_ptr<ThreadSafeCallbackManager> create() {
     return std::shared_ptr<ThreadSafeCallbackManager>(new ThreadSafeCallbackManager());
@@ -130,10 +135,12 @@ public:
 
   /**
    * @brief Add a callback.
+   * @增加一个callback
    * @param dispatcher Dispatcher from the same thread as the registered callback. This will be used
    *                   to schedule the execution of the callback.
    * @param callback callback to add
    * @return Handle that can be used to remove the callback.
+   * @返回可以用于移除callback的Handle
    */
   ABSL_MUST_USE_RESULT CallbackHandlePtr add(Event::Dispatcher& dispatcher, Callback callback);
 

@@ -159,6 +159,7 @@ Upstream::ClusterManager& InstanceImpl::clusterManager() {
 
 void InstanceImpl::drainListeners() {
   ENVOY_LOG(info, "closing and draining listeners");
+  // 关闭并且排干listeners
   listener_manager_->stopListeners(ListenerManager::StopListenersType::All);
   drain_manager_->startDrainSequence([] {});
 }

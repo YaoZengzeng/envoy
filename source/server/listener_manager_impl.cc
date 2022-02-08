@@ -853,15 +853,19 @@ void ListenerManagerImpl::stopListeners(StopListenersType stop_listeners_type) {
   for (Network::ListenerConfig& listener : listeners()) {
     if (stop_listeners_type != StopListenersType::InboundOnly ||
         listener.direction() == envoy::config::core::v3::INBOUND) {
+      // 如果不是只关闭Inbound方向的listener，或者listener的方向为INBOUND
       ENVOY_LOG(debug, "begin stop listener: name={}", listener.name());
       auto existing_warming_listener = getListenerByName(warming_listeners_, listener.name());
       // Destroy a warming listener directly.
+      // 直接摧毁warming listener
       if (existing_warming_listener != warming_listeners_.end()) {
         (*existing_warming_listener)->debugLog("removing warming listener");
         warming_listeners_.erase(existing_warming_listener);
       }
       // Close the socket once all workers stopped accepting its connections.
+      // 关闭socket，一旦所有的workers停止接收连接
       // This allows clients to fast fail instead of waiting in the accept queue.
+      // 这允许clients快速失败，而不是在accept queue中等待
       const uint64_t listener_tag = listener.listenerTag();
       stopListener(listener, [this, listener_tag]() {
         stats_.listener_stopped_.inc();

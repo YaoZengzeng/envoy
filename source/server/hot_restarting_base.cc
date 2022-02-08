@@ -114,6 +114,7 @@ void HotRestartingBase::sendHotRestartMessage(sockaddr_un& address,
     }
 
     // A transient connection refused error probably means the old process is not ready.
+    // 一个临时连接被拒绝的错误可能意味着老的进程已经不处于ready状态了
     int saved_errno = 0;
     int rc = 0;
     bool sent = false;
