@@ -1333,6 +1333,7 @@ public:
 
   /**
    * Sets the upstream to use the following account.
+   * 在upstream中设置以下的account
    * @param the account to assign the generic upstream.
    */
   virtual void setAccount(Buffer::BufferMemoryAccountSharedPtr account) PURE;

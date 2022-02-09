@@ -84,6 +84,7 @@ class WatermarkBufferFactory;
  * associated buffer.
  *
  * This BufferMemoryAccount is produced by the *WatermarkBufferFactory*.
+ * 这个BufferMemoryAccount由*WatermarkBufferFactory*创建
  */
 class BufferMemoryAccountImpl : public BufferMemoryAccount {
 public:

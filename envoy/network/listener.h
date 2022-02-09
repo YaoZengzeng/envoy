@@ -31,8 +31,10 @@ using ListenSocketFactoryPtr = std::unique_ptr<ListenSocketFactory>;
 
 /**
  * ListenSocketFactory is a member of ListenConfig to provide listen socket.
+ * ListenSocketFactory是ListenConfig的一个成员，用于提供listen socket
  * Listeners created from the same ListenConfig instance have listening sockets
  * provided by the same ListenSocketFactory instance.
+ * 由同一个ListenConfig创建的Listeners有着同一个ListenSocketFactory实例提供的Listening sockets
  */
 class ListenSocketFactory {
 public:
@@ -40,10 +42,13 @@ public:
 
   /**
    * Called during actual listener creation.
+   * 在真正的listener创建过程中被调用
    * @param worker_index supplies the worker index to get the socket for. All sockets are created
    *        ahead of time.
+   * @参数worker_index提供了获取socket的worker index，所有的sockets都提前创建
    * @return the socket to be used for a certain listener, which might be shared
    * with other listeners of the same config on other worker threads.
+   * @返回用于创建特定listener的socket，它可以被在其他worker threads，但是有着同样配置的listeners共享
    */
   virtual SocketSharedPtr getListenSocket(uint32_t worker_index) PURE;
 
@@ -200,6 +205,7 @@ public:
 
   /**
    * @return the UDP configuration for the listener IFF it is a UDP listener.
+   * @返回listener的UDP配置，如果这是一个UDP listener
    */
   virtual UdpListenerConfigOptRef udpListenerConfig() PURE;
 
@@ -317,6 +323,7 @@ public:
 
   /**
    * Called whenever data is received by the underlying udp socket.
+   * 当数据从底层的udp socket被接收时调用
    * TODO(danzh2010): Consider returning a value to indicate if more work is to
    * be done in the next event loop due to a limit on how much processing is
    * allowed in each event loop.
@@ -327,6 +334,7 @@ public:
 
   /**
    * Called whenever datagrams are dropped due to overflow or truncation.
+   * 当datagrams因为overflow活着truncation被丢弃的时候调用
    * @param dropped supplies the number of dropped datagrams.
    */
   virtual void onDatagramsDropped(uint32_t dropped) PURE;
@@ -335,12 +343,15 @@ public:
    * Called when the underlying socket is ready for read, before onData() is
    * called. Called only once per event loop, even if followed by multiple
    * onData() calls.
+   * 当底层的socket准备好被读取的时候被调用，在onData()调用之前，只在每个event loop
+   * 被调用一次，即使后面跟着多个onData()调用
    *
    */
   virtual void onReadReady() PURE;
 
   /**
    * Called when the underlying socket is ready for write.
+   * 当底层的socket准备好写入的时候被调用
    *
    * @param socket Underlying server socket for the listener.
    *

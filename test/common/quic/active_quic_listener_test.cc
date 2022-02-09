@@ -127,9 +127,11 @@ protected:
     listener_factory_ = createQuicListenerFactory(yamlForQuicConfig());
     EXPECT_CALL(listener_config_, filterChainManager())
         .WillRepeatedly(ReturnRef(filter_chain_manager_));
+    // 构建quic listener
     quic_listener_ =
         staticUniquePointerCast<ActiveQuicListener>(listener_factory_->createActiveUdpListener(
             0, connection_handler_, *dispatcher_, listener_config_));
+    // 构建quic dispatcher
     quic_dispatcher_ = ActiveQuicListenerPeer::quicDispatcher(*quic_listener_);
     quic::QuicCryptoServerConfig& crypto_config =
         ActiveQuicListenerPeer::cryptoConfig(*quic_listener_);
@@ -143,6 +145,8 @@ protected:
     // The state of whether client hellos can be buffered or not is different before and after
     // the first packet processed by the listener. This only matters in tests. Force an event
     // to get it into a consistent state.
+    // client hellos的状态能否被缓存在listener处理完第一个包的前后是不一样的，这只影响测试，强制一个事件
+    // 让它进入consistent状态
     dispatcher_->post([this]() { quic_listener_->onReadReady(); });
 
     dispatcher_->run(Event::Dispatcher::RunType::NonBlock);
@@ -150,7 +154,9 @@ protected:
 
   Network::ActiveUdpListenerFactoryPtr createQuicListenerFactory(const std::string& yaml) {
     envoy::config::listener::v3::QuicProtocolOptions options;
+    // 从yaml中加载quic options
     TestUtility::loadFromYamlAndValidate(yaml, options);
+    // 构建Active Quic Listener Factory
     return std::make_unique<ActiveQuicListenerFactory>(options, /*concurrency=*/1,
                                                        quic_stat_names_);
   }
@@ -341,6 +347,7 @@ TEST_P(ActiveQuicListenerTest, ReceiveCHLO) {
     EXPECT_EQ(50 * quic_dispatcher_->NumSessions(),
               quic_listener_->numPacketsExpectedPerEventLoop());
   }
+  // 获取对应的session
   const quic::QuicSession* session =
       quic::test::QuicDispatcherPeer::FindSession(quic_dispatcher_, connection_id);
   ASSERT(session != nullptr);

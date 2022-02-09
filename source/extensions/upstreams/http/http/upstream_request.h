@@ -88,6 +88,7 @@ public:
   }
 
   void setAccount(Buffer::BufferMemoryAccountSharedPtr account) override {
+    // 从request_encoder中获取stream并且设置account
     request_encoder_->getStream().setAccount(std::move(account));
   }
 

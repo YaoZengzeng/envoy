@@ -14,6 +14,7 @@ static const uint32_t DEFAULT_PACKETS_TO_READ_PER_CONNECTION = 32u;
 
 // A base class of both the client and server connections which keeps stats and
 // connection socket.
+// 客户端和服务端连接的共同基类，用于维护stats和connection socket
 class QuicNetworkConnection : protected Logger::Loggable<Logger::Id::connection> {
 public:
   QuicNetworkConnection(Network::ConnectionSocketPtr&& connection_socket);

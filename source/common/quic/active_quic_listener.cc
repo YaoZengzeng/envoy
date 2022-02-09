@@ -70,11 +70,13 @@ ActiveQuicListener::ActiveQuicListener(
       proof_source_factory.createQuicProofSource(listen_socket_,
                                                  listener_config.filterChainManager(), stats_),
       quic::KeyExchangeSource::Default());
+  // 构建envoy quic connection helper
   auto connection_helper = std::make_unique<EnvoyQuicConnectionHelper>(dispatcher_);
   crypto_config_->AddDefaultConfig(random, connection_helper->GetClock(),
                                    quic::QuicCryptoServerConfig::ConfigOptions());
   auto alarm_factory =
       std::make_unique<EnvoyQuicAlarmFactory>(dispatcher_, *connection_helper->GetClock());
+  // 构建Quic Dispatcher
   quic_dispatcher_ = std::make_unique<EnvoyQuicDispatcher>(
       crypto_config_.get(), quic_config, &version_manager_, std::move(connection_helper),
       std::move(alarm_factory), quic::kQuicDefaultConnectionIdLength, parent, *config_, stats_,
@@ -82,6 +84,7 @@ ActiveQuicListener::ActiveQuicListener(
       crypto_server_stream_factory_);
 
   // Create udp_packet_writer
+  // 创建udp packet writer
   Network::UdpPacketWriterPtr udp_packet_writer =
       listener_config.udpListenerConfig()->packetWriterFactory().createUdpPacketWriter(
           listen_socket_.ioHandle(), listener_config.listenerScope());
@@ -90,8 +93,11 @@ ActiveQuicListener::ActiveQuicListener(
   // Some packet writers (like `UdpGsoBatchWriter`) already directly implement
   // `quic::QuicPacketWriter` and can be used directly here. Other types need
   // `EnvoyQuicPacketWriter` as an adapter.
+  // 有的packet writers（例如`UdpGsoBatchWriter`）已经直接实现了`quic::QuicPacketWriter`
+  // 在这里可以直接使用，其他类型需要`EnvoyQuicPacketWriter`进行适配
   auto* quic_packet_writer = dynamic_cast<quic::QuicPacketWriter*>(udp_packet_writer.get());
   if (quic_packet_writer != nullptr) {
+    // 初始化quic_dispatcher的writer
     quic_dispatcher_->InitializeWithWriter(quic_packet_writer);
     udp_packet_writer.release();
   } else {
@@ -139,6 +145,7 @@ void ActiveQuicListener::onDataWorker(Network::UdpRecvData&& data) {
 
 void ActiveQuicListener::onReadReady() {
   if (enabled_.has_value() && !enabled_.value().enabled()) {
+    // 如果Quic Listener被禁止了
     ENVOY_LOG(trace, "Quic listener {}: runtime disabled", config_->name());
     return;
   }
@@ -150,6 +157,7 @@ void ActiveQuicListener::onReadReady() {
   quic_dispatcher_->ProcessBufferedChlos(kNumSessionsToCreatePerLoop);
 
   // If there were more buffered than the limit, schedule again for the next event loop.
+  // 如果缓存超过了limit，再次调度用于下一个event loop
   if (quic_dispatcher_->HasChlosBuffered()) {
     udp_listener_->activateRead();
   }
@@ -286,6 +294,8 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
   // This BPF filter reads the 1st word of QUIC connection id in the UDP payload and mods it by the
   // number of workers to get the socket index in the SO_REUSEPORT socket groups. QUIC packets
   // should be at least 9 bytes, with the 1st byte indicating one of the below QUIC packet headers:
+  // 这个BPF filter读取UDP payload中QUIC connection id的第一个word，并且将它和worker数取模来获取SO_REUSEPORT
+  // socket groups中的socket index
   // 1) IETF QUIC long header: most significant bit is 1. The connection id starts from the 7th
   // byte.
   // 2) IETF QUIC short header: most significant bit is 0. The connection id starts from 2nd
@@ -320,9 +330,11 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
       prog_.len = filter_.size();
       prog_.filter = filter_.data();
       options_->push_back(std::make_shared<Network::SocketOptionImpl>(
+          // 在socket options中设置ebpf
           envoy::config::core::v3::SocketOption::STATE_BOUND, ENVOY_ATTACH_REUSEPORT_CBPF,
           absl::string_view(reinterpret_cast<char*>(&prog_), sizeof(prog_))));
     } else {
+      // 没有应用BPF，因为concurrency为1
       ENVOY_LOG(info, "Not applying BPF because concurrency is 1");
     }
 
@@ -341,6 +353,7 @@ Network::ConnectionHandler::ActiveUdpListenerPtr ActiveQuicListenerFactory::crea
     uint32_t worker_index, Network::UdpConnectionHandler& parent, Event::Dispatcher& disptacher,
     Network::ListenerConfig& config) {
   ASSERT(crypto_server_stream_factory_.has_value());
+  // 构建Active Quic Listener
   return std::make_unique<ActiveQuicListener>(
       worker_index, concurrency_, disptacher, parent, config, quic_config_, kernel_worker_routing_,
       enabled_, quic_stat_names_, packets_to_read_to_connection_count_ratio_,

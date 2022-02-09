@@ -152,6 +152,7 @@ public:
 
   /**
    * Used by ConnectionHandler to manage UDP listeners.
+   * 由ConnectionHandler用于管理UDP listeners
    */
   class ActiveUdpListener : public virtual ActiveListener, public Network::UdpListenerCallbacks {
   public:
@@ -160,6 +161,7 @@ public:
     /**
      * Returns the worker index that ``data`` should be delivered to. The return value must be in
      * the range [0, concurrency).
+     * 返回``data``应该发送给定的worker的索引，返回值必须在范围[0, concurrency)之间
      */
     virtual uint32_t destination(const Network::UdpRecvData& data) const PURE;
   };
@@ -196,6 +198,7 @@ public:
 
 /**
  * The connection handler from the view of a udp listener.
+ * udp listener视角的connection handler
  */
 class UdpConnectionHandler : public virtual ConnectionHandler {
 public:
@@ -203,12 +206,14 @@ public:
    * Get the ``UdpListenerCallbacks`` associated with ``listener_tag``. This will be
    * absl::nullopt for non-UDP listeners and for ``listener_tag`` values that have already been
    * removed.
+   * 获取和``listener_tag``相关的``UdpListenerCallbacks``
    */
   virtual UdpListenerCallbacksOptRef getUdpListenerCallbacks(uint64_t listener_tag) PURE;
 };
 
 /**
  * A registered factory interface to create different kinds of ActiveUdpListener.
+ * 一个注册的factory接口用于创建不同类型的ActiveUdpListener
  */
 class ActiveUdpListenerFactory {
 public:
@@ -217,7 +222,9 @@ public:
   /**
    * Creates an ActiveUdpListener object and a corresponding UdpListener
    * according to given config.
+   * 创建一个ActiveUdpListener对象以及一个相关的UdpListener，根据给定的配置
    * @param worker_index The index of the worker this listener is being created on.
+   * @参数worker_index是这个listener会监听的worker的索引
    * @param parent is the owner of the created ActiveListener objects.
    * @param dispatcher is used to create actual UDP listener.
    * @param config provides information needed to create ActiveUdpListener and

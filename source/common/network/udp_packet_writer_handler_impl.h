@@ -45,6 +45,7 @@ class UdpDefaultWriterFactory : public Network::UdpPacketWriterFactory {
 public:
   Network::UdpPacketWriterPtr createUdpPacketWriter(Network::IoHandle& io_handle,
                                                     Stats::Scope&) override {
+    // 构建一个默认的Udp writer
     return std::make_unique<UdpDefaultWriter>(io_handle);
   }
 };

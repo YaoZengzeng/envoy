@@ -39,6 +39,7 @@ public:
 
   /**
    * @brief Sends a packet via given UDP socket with specific source address.
+   * @用一个给定的有着特定的源地址的UDP socket发送一个包
    *
    * @param buffer points to the buffer containing the packet
    * @param local_ip is the source address to be used to send. If it is null,
@@ -106,6 +107,7 @@ public:
 
   /**
    * Creates an UdpPacketWriter object for the given Udp Socket
+   * 为给定的Udp Socket对象创建一个UdpPacketWriter对象
    * @param socket UDP socket used to send packets.
    * @return the UdpPacketWriter created.
    */

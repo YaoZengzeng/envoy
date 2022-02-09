@@ -283,9 +283,12 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
 
   // Create account, wiring the stream to use it for tracking bytes.
   // If tracking is disabled, the wiring becomes a NOP.
+  // 创建account，将stream和它关联来用于追踪bytes，如果禁用了tracking，wiring就变成了空操作
   auto& buffer_factory = read_callbacks_->connection().dispatcher().getWatermarkFactory();
+  // 创建downstream stream account
   Buffer::BufferMemoryAccountSharedPtr downstream_stream_account =
       buffer_factory.createAccount(response_encoder.getStream());
+  // 获取response_encoder中的stream并且设置account
   response_encoder.getStream().setAccount(downstream_stream_account);
   ActiveStreamPtr new_stream(new ActiveStream(*this, response_encoder.getStream().bufferLimit(),
                                               std::move(downstream_stream_account)));

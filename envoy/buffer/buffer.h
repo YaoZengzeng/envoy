@@ -88,9 +88,11 @@ using ReservationSlicesOwnerPtr = std::unique_ptr<ReservationSlicesOwner>;
 
 /**
  * An interface for accounting for the usage for byte tracking in buffers.
+ * 一个接口用于统计缓冲区中字节追踪的用法
  *
  * Currently this is only used by L7 streams to track the amount of memory
  * allocated in buffers by the stream.
+ * 当前它只用于L7的streams，来追踪在stream的buffers中申请的内存数目
  */
 class BufferMemoryAccount {
 public:
@@ -121,6 +123,8 @@ public:
   /**
    * Reset the downstream stream associated with this account. Resetting the downstream stream
    * should trigger a reset of the corresponding upstream stream if it exists.
+   * 重置和这个account相关的downstream stream，重置downstream stream会触发相应的upstream stream的重置
+   * 如果它存在的话
    */
   virtual void resetDownstream() PURE;
 };
@@ -147,6 +151,8 @@ public:
    * Binds the account to be charged for resources used by the buffer. This
    * should only be called when the buffer is empty as existing slices
    * within the buffer won't retroactively get tagged.
+   * 绑定account，用于向buffer使用的资源收费，这只能在buffer为空的时候被调用，因为
+   * buffer中已经存在的slices不会追溯被标记
    *
    * @param account a shared_ptr to the account to charge.
    */
@@ -515,11 +521,14 @@ public:
 
   /**
    * Create and returns a buffer memory account.
+   * 创建并且返回一个buffer memory account
    *
    * @param reset_handler supplies the stream_reset_handler the account will
    * invoke to reset the stream.
+   * @参数reset_handler提供了stream_reset_handler，account会调用它来重置stream
    * @return a BufferMemoryAccountSharedPtr of the newly created account or
    * nullptr if tracking is disabled.
+   * @返回一个新创建的account的BufferMemoryAccountSharedPtr，或者nullptr，如果tracking被禁止的话
    */
   virtual BufferMemoryAccountSharedPtr createAccount(Http::StreamResetHandler& reset_handler) PURE;
 

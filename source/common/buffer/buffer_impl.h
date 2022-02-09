@@ -659,6 +659,7 @@ private:
 
 /**
  * Wraps an allocated and owned buffer.
+ * 封装一个已经分配并且有所有权的buffer
  *
  * Note that due to the internals of move(), OwnedImpl is not
  * compatible with non-OwnedImpl buffers.

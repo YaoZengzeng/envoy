@@ -22,6 +22,8 @@ namespace Quic {
 
 // QUIC specific UdpListenerCallbacks implementation which delegates incoming
 // packets, write signals and listener errors to QuicDispatcher.
+// QUIC特定的UdpListenerCallbacks的实现，它委托到来的包，write signals以及listener errors
+// 到QuicDispatcher
 class ActiveQuicListener : public Envoy::Server::ActiveUdpListenerBase,
                            Logger::Loggable<Logger::Id::quic> {
 public:

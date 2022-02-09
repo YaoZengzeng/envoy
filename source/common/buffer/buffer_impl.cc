@@ -43,6 +43,7 @@ void OwnedImpl::addDrainTracker(std::function<void()> drain_tracker) {
 
 void OwnedImpl::bindAccount(BufferMemoryAccountSharedPtr account) {
   ASSERT(slices_.empty());
+  // 设置buffer中的account
   account_ = std::move(account);
 }
 
