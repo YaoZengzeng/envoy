@@ -300,6 +300,7 @@ public:
 
   /**
    * Activates file events for the current underlying fd.
+   * 对于当前底层的fd，激活file events
    * @param events events that will be activated.
    */
   virtual void activateFileEvents(uint32_t events) PURE;

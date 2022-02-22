@@ -77,6 +77,7 @@ enum class ConnectionCloseType {
 
 /**
  * An abstract raw connection. Free the connection or call close() to disconnect.
+ * 一个raw connection的抽象，Free connection或者调用close()来断连
  */
 class Connection : public Event::DeferredDeletable,
                    public FilterManager,
@@ -353,6 +354,7 @@ using ServerConnectionPtr = std::unique_ptr<ServerConnection>;
 
 /**
  * Connections capable of outbound connects.
+ * Connections能处理outbound连接
  */
 class ClientConnection : public virtual Connection {
 public:

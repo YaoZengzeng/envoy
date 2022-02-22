@@ -31,6 +31,7 @@ public:
   virtual ~EnvoyQuicCryptoClientStreamFactoryInterface() = default;
 
   // Return an Envoy specific quic crypto client stream object.
+  // 返回一个Envoy特定的quic crypto client stream对象
   virtual std::unique_ptr<quic::QuicCryptoClientStreamBase>
   createEnvoyQuicCryptoClientStream(const quic::QuicServerId& server_id, quic::QuicSession* session,
                                     std::unique_ptr<quic::ProofVerifyContext> verify_context,

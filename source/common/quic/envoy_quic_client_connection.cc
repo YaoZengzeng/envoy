@@ -39,11 +39,15 @@ EnvoyQuicClientConnection::EnvoyQuicClientConnection(
     quic::QuicAlarmFactory& alarm_factory, quic::QuicPacketWriter* writer, bool owns_writer,
     const quic::ParsedQuicVersionVector& supported_versions, Event::Dispatcher& dispatcher,
     Network::ConnectionSocketPtr&& connection_socket)
+      // 构建Quic Connection
     : quic::QuicConnection(server_connection_id, quic::QuicSocketAddress(),
+                           // 进行地址转换
                            envoyIpAddressToQuicSocketAddress(
                                connection_socket->connectionInfoProvider().remoteAddress()->ip()),
                            &helper, &alarm_factory, writer, owns_writer,
+                           // 以Client的视角创建Quic Connection
                            quic::Perspective::IS_CLIENT, supported_versions),
+      // 构建QuicNetworkConnection
       QuicNetworkConnection(std::move(connection_socket)), dispatcher_(dispatcher) {}
 
 void EnvoyQuicClientConnection::processPacket(
@@ -57,10 +61,12 @@ void EnvoyQuicClientConnection::processPacket(
               .count());
   ASSERT(buffer->getRawSlices().size() == 1);
   Buffer::RawSlice slice = buffer->frontSlice();
+  // 构建QuicReceivedPacket
   quic::QuicReceivedPacket packet(reinterpret_cast<char*>(slice.mem_), slice.len_, timestamp,
                                   /*owns_buffer=*/false, /*ttl=*/0, /*ttl_valid=*/false,
                                   /*packet_headers=*/nullptr, /*headers_length=*/0,
                                   /*owns_header_buffer*/ false);
+  // 调用对Udp Packet进行处理，最终是quic库的内部函数
   ProcessUdpPacket(envoyIpAddressToQuicSocketAddress(local_address->ip()),
                    envoyIpAddressToQuicSocketAddress(peer_address->ip()), packet);
 }
@@ -74,6 +80,7 @@ void EnvoyQuicClientConnection::setUpConnectionSocket(Network::ConnectionSocket&
                                                       OptRef<PacketsToReadDelegate> delegate) {
   delegate_ = delegate;
   if (connection_socket.ioHandle().isOpen()) {
+    // 初始化File Event
     connection_socket.ioHandle().initializeFileEvent(
         dispatcher_,
         [this, &connection_socket](uint32_t events) -> void {
@@ -84,6 +91,7 @@ void EnvoyQuicClientConnection::setUpConnectionSocket(Network::ConnectionSocket&
 
     if (!Network::Socket::applyOptions(connection_socket.options(), connection_socket,
                                        envoy::config::core::v3::SocketOption::STATE_LISTENING)) {
+      // 应用listening options失败
       ENVOY_CONN_LOG(error, "Fail to apply listening options", *this);
       connection_socket.close();
     }
@@ -183,6 +191,7 @@ void EnvoyQuicClientConnection::onFileEvent(uint32_t events,
   ASSERT(events & (Event::FileReadyType::Read | Event::FileReadyType::Write));
 
   if (events & Event::FileReadyType::Write) {
+    // 当是写事件时，最终调用QuicConnection的OnCanWrite函数？
     OnCanWrite();
   }
 
@@ -195,22 +204,28 @@ void EnvoyQuicClientConnection::onFileEvent(uint32_t events,
 
   // It's possible for a write event callback to close the connection, in such case ignore read
   // event processing.
+  // 一个write event callback可能会关闭连接，在这个情况下，忽略对于read event的处理
   // TODO(mattklein123): Right now QUIC client is hard coded to use GRO because it is probably the
   // right default for QUIC. Determine whether this should be configurable or not.
   if (connected() && (events & Event::FileReadyType::Read)) {
+    // 从socket中读取packets
     Api::IoErrorPtr err = Network::Utility::readPacketsFromSocket(
         connection_socket.ioHandle(), *connection_socket.connectionInfoProvider().localAddress(),
+        // 第三个参数，即this是UdpPacketProcessor
         *this, dispatcher_.timeSource(), /*prefer_gro=*/false, packets_dropped_);
     if (err == nullptr) {
       // In the case where the path validation fails, the probing socket will be closed and its IO
       // events are no longer interesting.
+      // 当path validation失败的时候，probing socket会被关闭，它的IO事件将变得不再有趣
       if (!is_probing_socket || HasPendingPathValidation() ||
           connectionSocket().get() == &connection_socket) {
+        // 读事件的处理
         connection_socket.ioHandle().activateFileEvents(Event::FileReadyType::Read);
         return;
       }
 
     } else if (err->getErrorCode() != Api::IoError::IoErrorCode::Again) {
+      // 读取失败
       ENVOY_CONN_LOG(error, "recvmsg result {}: {}", *this, static_cast<int>(err->getErrorCode()),
                      err->getErrorDetails());
     }

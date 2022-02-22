@@ -323,7 +323,9 @@ void EnvoyQuicClientStream::clearWatermarkBuffer() {
 }
 
 void EnvoyQuicClientStream::OnCanWrite() {
+  // 创建ScopedWatermarkBufferUpdater
   SendBufferMonitor::ScopedWatermarkBufferUpdater updater(this, this);
+  // 最终调用QuicSpdyClientStream的OnCanWrite函数
   quic::QuicSpdyClientStream::OnCanWrite();
 }
 

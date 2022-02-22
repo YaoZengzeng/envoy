@@ -566,10 +566,12 @@ void passPayloadToProcessor(uint64_t bytes_read, Buffer::InstancePtr buffer,
                   local_address->asString()));
 
   // Unix domain sockets are not supported
+  // 不支持Unix domain sockets
   RELEASE_ASSERT(peer_addess->type() == Address::Type::Ip,
                  fmt::format("Unsupported remote address: {} local address: {}, receive size: "
                              "{}",
                              peer_addess->asString(), local_address->asString(), bytes_read));
+  // 调用udp packet processor进行包处理
   udp_packet_processor.processPacket(std::move(local_address), std::move(peer_addess),
                                      std::move(buffer), receive_time);
 }
@@ -678,6 +680,7 @@ Api::IoCallUint64Result Utility::readFromSocket(IoHandle& handle,
   IoHandle::RecvMsgOutput output(1, packets_dropped);
 
   ENVOY_LOG_MISC(trace, "starting recvmsg with max={}", udp_packet_processor.maxDatagramSize());
+  // 调用recvmsg获取数据
   Api::IoCallUint64Result result =
       receiveMessage(udp_packet_processor.maxDatagramSize(), buffer, output, handle, local_address);
 
@@ -685,6 +688,7 @@ Api::IoCallUint64Result Utility::readFromSocket(IoHandle& handle,
     return result;
   }
 
+  // 接收了result.return_value_个字节并且传递给processor
   ENVOY_LOG_MISC(trace, "recvmsg bytes {}", result.return_value_);
 
   passPayloadToProcessor(
@@ -700,6 +704,8 @@ Api::IoErrorPtr Utility::readPacketsFromSocket(IoHandle& handle,
                                                uint32_t& packets_dropped) {
   // Read at least one time, and attempt to read numPacketsExpectedPerEventLoop() packets unless
   // this goes over MAX_NUM_PACKETS_PER_EVENT_LOOP.
+  // 至少读取一次，并且试着读取numPacketsExpectedPerEventLoop()个packets，除非它超过了
+  // MAX_NUM_PACKETS_PER_EVENT_LOOP
   size_t num_packets_to_read = std::min<size_t>(
       MAX_NUM_PACKETS_PER_EVENT_LOOP, udp_packet_processor.numPacketsExpectedPerEventLoop());
   const bool use_gro = prefer_gro && handle.supportsUdpGro();
@@ -708,17 +714,21 @@ Api::IoErrorPtr Utility::readPacketsFromSocket(IoHandle& handle,
               : (handle.supportsMmsg() ? (num_packets_to_read / NUM_DATAGRAMS_PER_RECEIVE)
                                        : num_packets_to_read);
   // Make sure to read at least once.
+  // 确保至少读取一次
   num_reads = std::max<size_t>(1, num_reads);
   bool honor_read_limit =
       Runtime::runtimeFeatureEnabled("envoy.reloadable_features.udp_per_event_loop_read_limit");
   do {
     const uint32_t old_packets_dropped = packets_dropped;
     const MonotonicTime receive_time = time_source.monotonicTime();
+    // 从socket中读取数据
     Api::IoCallUint64Result result = Utility::readFromSocket(
+                                // 将udp_packet_processor作为参数传入
         handle, local_address, udp_packet_processor, receive_time, use_gro, &packets_dropped);
 
     if (!result.ok()) {
       // No more to read or encountered a system error.
+      // 不再读取或者遇到了一个系统问题
       return std::move(result.err_);
     }
 
@@ -726,6 +736,8 @@ Api::IoErrorPtr Utility::readPacketsFromSocket(IoHandle& handle,
       // The kernel tracks SO_RXQ_OVFL as a uint32 which can overflow to a smaller
       // value. So as long as this count differs from previously recorded value,
       // more packets are dropped by kernel.
+      // kernel追踪SO_RXQ_OVFL，这是一个uint32的值，它可以溢出到一个更小的值
+      // 因此只要这个值和之前记录的值不同，则说明有更多的包被内核丢弃了
       const uint32_t delta =
           (packets_dropped > old_packets_dropped)
               ? (packets_dropped - old_packets_dropped)
@@ -736,6 +748,7 @@ Api::IoErrorPtr Utility::readPacketsFromSocket(IoHandle& handle,
           "Kernel dropped {} datagram(s). Consider increasing receive buffer size and/or "
           "max datagram size.",
           delta);
+      // 调用onDatagramsDropped的回调函数
       udp_packet_processor.onDatagramsDropped(delta);
     }
     if (honor_read_limit) {

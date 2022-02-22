@@ -165,6 +165,7 @@ public:
                              std::unique_ptr<EnvoyQuicClientConnection> connection,
                              Event::Dispatcher& dispatcher, uint32_t send_buffer_limit,
                              EnvoyQuicCryptoClientStreamFactoryInterface& crypto_stream_factory)
+        // 构建EnvoyQuicClientSession
       : EnvoyQuicClientSession(config, supported_versions, std::move(connection),
                                quic::QuicServerId("example.com", 443, false),
                                std::make_shared<quic::QuicCryptoClientConfig>(

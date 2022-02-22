@@ -24,10 +24,12 @@ public:
 
   // QuicNetworkConnection
   // Overridden to set connection_socket_ with initialized self address and retrieve filter chain.
+  // 覆盖来用初始化好的self address以及获取的filter chain设置connection_socket_
   bool OnPacketHeader(const quic::QuicPacketHeader& header) override;
 
   // quic::QuicConnection
   // Overridden to provide a CID manager which issues CIDs compatible with the existing BPF routing.
+  // 覆盖来提供一个CID manager，它会和已有的BPF路由兼容的CIDs
   std::unique_ptr<quic::QuicSelfIssuedConnectionIdManager>
   MakeSelfIssuedConnectionIdManager() override;
 };

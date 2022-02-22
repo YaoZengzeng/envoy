@@ -47,23 +47,31 @@ public:
                                                         12345)),
         self_addr_(Network::Utility::getAddressWithPort(*Network::Utility::getIpv6LoopbackAddress(),
                                                         54321)),
+        // 构建Quic Client Connection
+        // Quic Client Connection是没有实现Envoy Network Connection的
         quic_connection_(new EnvoyQuicClientConnection(
             quic::test::TestConnectionId(), connection_helper_, alarm_factory_, &writer_,
+            // 没有writer
             /*owns_writer=*/false, {quic_version_}, *dispatcher_,
             createConnectionSocket(peer_addr_, self_addr_, nullptr))),
+        // 构建Quic Session
         quic_session_(quic_config_, {quic_version_},
                       std::unique_ptr<EnvoyQuicClientConnection>(quic_connection_), *dispatcher_,
                       quic_config_.GetInitialStreamFlowControlWindowToSend() * 2,
                       crypto_stream_factory_),
         stats_({ALL_HTTP3_CODEC_STATS(POOL_COUNTER_PREFIX(scope_, "http3."),
                                       POOL_GAUGE_PREFIX(scope_, "http3."))}),
+        // 构建Quic Stream
         quic_stream_(new EnvoyQuicClientStream(stream_id_, &quic_session_, quic::BIDIRECTIONAL,
                                                stats_, http3_options_)),
+        // 配置Request Headers和Request Trailers
         request_headers_{{":authority", host_}, {":method", "POST"}, {":path", "/"}},
         request_trailers_{{"trailer-key", "trailer-value"}} {
     SetQuicReloadableFlag(quic_single_ack_in_packet2, false);
+    // 在quic stream中设置response decoder和callbacks
     quic_stream_->setResponseDecoder(stream_decoder_);
     quic_stream_->addCallbacks(stream_callbacks_);
+    // 在quic_session_中激活stream
     quic_session_.ActivateStream(std::unique_ptr<EnvoyQuicClientStream>(quic_stream_));
     EXPECT_CALL(quic_session_, ShouldYield(_)).WillRepeatedly(testing::Return(false));
     EXPECT_CALL(quic_session_, WritevData(_, _, _, _, _, _))
@@ -81,14 +89,18 @@ public:
 
   void SetUp() override {
     quic_session_.Initialize();
+    // 设置envoy connection
     quic_connection_->setEnvoyConnection(quic_session_);
+    // 设置encrypter
     quic_connection_->SetEncrypter(
         quic::ENCRYPTION_FORWARD_SECURE,
         std::make_unique<quic::NullEncrypter>(quic::Perspective::IS_CLIENT));
     quic_connection_->SetDefaultEncryptionLevel(quic::ENCRYPTION_FORWARD_SECURE);
 
+    // 设置quic配置的默认值
     setQuicConfigWithDefaultValues(quic_session_.config());
     quic_session_.OnConfigNegotiated();
+    // 设置connection socket，真正创建file event
     quic_connection_->setUpConnectionSocket(*quic_connection_->connectionSocket(), delegate_);
     spdy_response_headers_[":status"] = "200";
 
@@ -127,6 +139,7 @@ protected:
   Event::DispatcherPtr dispatcher_;
   EnvoyQuicConnectionHelper connection_helper_;
   EnvoyQuicAlarmFactory alarm_factory_;
+  // 仅仅是一个MockPacketWriter
   testing::NiceMock<quic::test::MockPacketWriter> writer_;
   quic::ParsedQuicVersion quic_version_;
   quic::QuicConfig quic_config_;

@@ -22,12 +22,14 @@ EnvoyQuicServerConnection::EnvoyQuicServerConnection(
 bool EnvoyQuicServerConnection::OnPacketHeader(const quic::QuicPacketHeader& header) {
   quic::QuicSocketAddress old_self_address = self_address();
   if (!quic::QuicConnection::OnPacketHeader(header)) {
+    // 调用QuicConnection的OnPacketHeader
     return false;
   }
   if (old_self_address == self_address()) {
     return true;
   }
   // Update local address if QUICHE has updated the self address.
+  // 更新local address，如果QUICHE已经更新了self address
   ASSERT(self_address().IsInitialized());
   connectionSocket()->connectionInfoProvider().setLocalAddress(
       quicAddressToEnvoyAddressInstance(self_address()));

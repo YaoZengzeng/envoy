@@ -33,6 +33,7 @@ using PortRangeList = std::list<PortRange>;
 /**
  * A callback interface used by readFromSocket() to pass packets read from
  * socket.
+ * 一个被readFromSocket()使用的接口，来传递从socket读取的接口
  */
 class UdpPacketProcessor {
 public:
@@ -41,6 +42,7 @@ public:
   /**
    * Consume the packet read out of the socket with the information from UDP
    * header.
+   * 消费从socket读取的packet，有着从UDP header中读取的信息
    * @param local_address is the destination address in the UDP header.
    * @param peer_address is the source address in the UDP header.
    * @param buffer contains the packet read.
@@ -52,6 +54,7 @@ public:
 
   /**
    * Called whenever datagrams are dropped due to overflow or truncation.
+   * 当datagrams因为overflow或者truncation被丢弃的时候调用
    * @param dropped supplies the number of dropped datagrams.
    */
   virtual void onDatagramsDropped(uint32_t dropped) PURE;
@@ -59,11 +62,13 @@ public:
   /**
    * The expected max size of the datagram to be read. If it's smaller than
    * the size of datagrams received, they will be dropped.
+   * 期望读取的datagram的最大大小，如果它小于接收到的datagrams，则它们会被丢弃
    */
   virtual uint64_t maxDatagramSize() const PURE;
 
   /**
    * An estimated number of packets to read in each read event.
+   * 在每个读事件中，预估读取到的包数
    */
   virtual size_t numPacketsExpectedPerEventLoop() const PURE;
 };
@@ -355,6 +360,7 @@ public:
 
   /**
    * Read a packet from a given UDP socket and pass the packet to given UdpPacketProcessor.
+   * 从一个给定的UDP socket中读取一个包并且传递packet到给定的UdpPacketProcessor
    * @param handle is the UDP socket to read from.
    * @param local_address is the socket's local address used to populate port.
    * @param udp_packet_processor is the callback to receive the packet.
@@ -373,12 +379,17 @@ public:
   /**
    * Read some packets from a given UDP socket and pass the packet to a given
    * UdpPacketProcessor. Read no more than MAX_NUM_PACKETS_PER_EVENT_LOOP packets.
+   * 从一个给定的UDP socket读取一些包并且传递到给定的UdpPacketProcessor，不要读取超过
+   * MAX_NUM_PACKETS_PER_EVENT_LOOP个packets
    * @param handle is the UDP socket to read from.
    * @param local_address is the socket's local address used to populate port.
    * @param udp_packet_processor is the callback to receive the packets.
+   * @参数udp_packet_processor是用于接收packets的回调函数
    * @param time_source is the time source used to generate the time stamp of the received packets.
    * @param prefer_gro supplies whether to use GRO if the OS supports it.
+   * @参数prefer_gro提供了是否使用GRO，如果OS支持的话
    * @param packets_dropped is the output parameter for number of packets dropped in kernel.
+   * @参数packets_dropped是输出参数，来表示在内核中丢弃的packets数目
    * Return the io error encountered or nullptr if no io error but read stopped
    * because of MAX_NUM_PACKETS_PER_EVENT_LOOP.
    *

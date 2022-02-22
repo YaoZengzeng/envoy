@@ -10,6 +10,7 @@ namespace Envoy {
 namespace Quic {
 
 // This class is a quic stream and also a request encoder.
+// 这个类是一个quic stream并且也是一个request encoder
 class EnvoyQuicClientStream : public quic::QuicSpdyClientStream,
                               public EnvoyQuicStream,
                               public Http::RequestEncoder {
@@ -18,6 +19,7 @@ public:
                         quic::StreamType type, Http::Http3::CodecStats& stats,
                         const envoy::config::core::v3::Http3ProtocolOptions& http3_options);
 
+  // 设置Response decoder
   void setResponseDecoder(Http::ResponseDecoder& decoder) { response_decoder_ = &decoder; }
 
   // Http::StreamEncoder
@@ -36,6 +38,7 @@ public:
   void resetStream(Http::StreamResetReason reason) override;
   void setFlushTimeout(std::chrono::milliseconds) override {}
 
+  // 覆盖了Quic Stream中的一些方法
   // quic::QuicSpdyStream
   void OnBodyAvailable() override;
   void OnStreamReset(const quic::QuicRstStreamFrame& frame) override;
@@ -55,6 +58,7 @@ protected:
 
   // quic::QuicSpdyStream
   // Overridden to pass headers to decoder.
+  // 覆盖用于传递headers进行decode
   void OnInitialHeadersComplete(bool fin, size_t frame_len,
                                 const quic::QuicHeaderList& header_list) override;
   void OnTrailingHeadersComplete(bool fin, size_t frame_len,

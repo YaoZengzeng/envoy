@@ -22,11 +22,13 @@ public:
   virtual ~QuicNetworkConnection();
 
   // Called by EnvoyQuicSession::setConnectionStats().
+  // 由EnvoyQuicSession::setConnectionStats()调用
   void setConnectionStats(const Network::Connection::ConnectionStats& stats) {
     connection_stats_ = std::make_unique<Network::Connection::ConnectionStats>(stats);
   }
 
   // Called in session Initialize().
+  // 在session的Initialize()函数中被调用
   void setEnvoyConnection(Network::Connection& connection) { envoy_connection_ = &connection; }
 
   const Network::ConnectionSocketPtr& connectionSocket() const {
@@ -49,11 +51,14 @@ private:
   // TODO(danzh): populate stats.
   std::unique_ptr<Network::Connection::ConnectionStats> connection_stats_;
   // Hosts a list of active sockets, while only the last one is used for writing data.
+  // 维护一系列的active sockets,只有最后一个用于写入数据
   // Hosts a single default socket upon construction. New sockets can be pushed in later as a result
   // of QUIC connection migration.
+  // 在构建的时候只维护单个默认的socket，新的sockets会在后期加入，作为QUIC connection migration的结果
   // TODO(renjietang): Impose an upper limit.
   std::vector<Network::ConnectionSocketPtr> connection_sockets_;
   // Points to an instance of EnvoyQuicServerSession or EnvoyQuicClientSession.
+  // 指向EnvoyQuicServerSession或者EnvoyQuicClientSession实例
   Network::Connection* envoy_connection_{nullptr};
 };
 

@@ -14,6 +14,7 @@ namespace Quic {
 class EnvoyQuicClientSession;
 
 // Act as a Network::ClientConnection to ClientCodec.
+// 对于ClientCodec来说是一个Network::ClientConnection
 // TODO(danzh) This class doesn't need to inherit Network::FilterManager
 // interface but need all other Network::Connection implementation in
 // QuicFilterManagerConnectionImpl. Refactor QuicFilterManagerConnectionImpl to
@@ -36,6 +37,7 @@ public:
   ~EnvoyQuicClientSession() override;
 
   // Called by QuicHttpClientConnectionImpl before creating data streams.
+  // 在创建data stream之前被QuicHttpClientConnectionImpl调用
   void setHttpConnectionCallbacks(Http::ConnectionCallbacks& callbacks) {
     http_connection_callbacks_ = &callbacks;
   }
@@ -48,9 +50,11 @@ public:
 
   // Network::ClientConnection
   // Set up socket and start handshake.
+  // Network::ClientConnection的接口，用来设置socket并且启动握手
   void connect() override;
 
   // quic::QuicSession
+  // quic::QuicSession的一些函数
   void OnConnectionClosed(const quic::QuicConnectionCloseFrame& frame,
                           quic::ConnectionCloseSource source) override;
   void Initialize() override;
@@ -77,16 +81,20 @@ public:
   void setHttp3Options(const envoy::config::core::v3::Http3ProtocolOptions& http3_options) override;
 
   // Notify any registered connection pool when new streams are available.
+  // 通知任何注册的连接池，当新的连接可用的时候
   void OnCanCreateNewOutgoingStream(bool) override;
 
   using quic::QuicSpdyClientSession::PerformActionOnActiveStreams;
 
 protected:
   // quic::QuicSpdyClientSession
+  // 构建Client Stream
   std::unique_ptr<quic::QuicSpdyClientStream> CreateClientStream() override;
   // quic::QuicSpdySession
+  // 创建incoming stream
   quic::QuicSpdyStream* CreateIncomingStream(quic::QuicStreamId id) override;
   quic::QuicSpdyStream* CreateIncomingStream(quic::PendingStream* pending) override;
+  // 创建quic crypto stream
   std::unique_ptr<quic::QuicCryptoClientStreamBase> CreateQuicCryptoStream() override;
   bool ShouldCreateOutgoingBidirectionalStream() override {
     ASSERT(quic::QuicSpdyClientSession::ShouldCreateOutgoingBidirectionalStream());
@@ -95,8 +103,10 @@ protected:
     return true;
   }
   // QuicFilterManagerConnectionImpl
+  // 是否有数据写入
   bool hasDataToWrite() override;
   // Used by base class to access quic connection after initialization.
+  // 在初始化之后由基类使用，用于访问quic connection
   const quic::QuicConnection* quicConnection() const override;
   quic::QuicConnection* quicConnection() override;
 
@@ -105,6 +115,7 @@ private:
 
   // These callbacks are owned by network filters and quic session should outlive
   // them.
+  // 这些callbacks应该由network filters所有并且quic session应该存活在它们之外
   Http::ConnectionCallbacks* http_connection_callbacks_{nullptr};
   std::shared_ptr<quic::QuicCryptoClientConfig> crypto_config_;
   EnvoyQuicCryptoClientStreamFactoryInterface& crypto_stream_factory_;

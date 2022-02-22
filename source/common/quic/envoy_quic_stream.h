@@ -15,6 +15,8 @@ namespace Envoy {
 namespace Quic {
 
 // Base class for EnvoyQuicServer|ClientStream.
+// EnvoyQuicServer/ClientStream的基类
+// 是包括StreamEncoder，MulitiplexedStreamImplBase的子类
 class EnvoyQuicStream : public virtual Http::StreamEncoder,
                         public Http::MultiplexedStreamImplBase,
                         public SendBufferMonitor,
@@ -23,6 +25,7 @@ class EnvoyQuicStream : public virtual Http::StreamEncoder,
 public:
   // |buffer_limit| is the high watermark of the stream send buffer, and the low
   // watermark will be half of it.
+  // |buffer_limit|是stream send buffer的high watermark，low watermark会是它的一半
   EnvoyQuicStream(uint32_t buffer_limit, QuicFilterManagerConnectionImpl& filter_manager_connection,
                   std::function<void()> below_low_watermark,
                   std::function<void()> above_high_watermark, Http::Http3::CodecStats& stats,

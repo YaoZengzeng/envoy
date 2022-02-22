@@ -20,12 +20,16 @@ public:
 };
 
 // A client QuicConnection instance managing its own file events.
+// 一个客户端的QuicConnection实例管理自己的file events
+// 包含了onFileEvent的实现以及UdpPacketProcessor函数
 class EnvoyQuicClientConnection : public quic::QuicConnection,
                                   public QuicNetworkConnection,
                                   public Network::UdpPacketProcessor {
 public:
   // A connection socket will be created with given |local_addr|. If binding
   // port not provided in |local_addr|, pick up a random port.
+  // 一个connection socket会用给定的|local_addr|创建，如果在|local_addr|中没有提供
+  // binding port，则选择一个随机端口
   EnvoyQuicClientConnection(const quic::QuicConnectionId& server_connection_id,
                             Network::Address::InstanceConstSharedPtr& initial_peer_address,
                             quic::QuicConnectionHelperInterface& helper,
@@ -59,17 +63,21 @@ public:
   }
 
   // Register file event and apply socket options.
+  // 注册file event并且应用socket options
   void setUpConnectionSocket(Network::ConnectionSocket& connection_socket,
                              OptRef<PacketsToReadDelegate> delegate);
 
   // Switch underlying socket with the given one. This is used in connection migration.
+  // 用给定的socket转换底层的socket，这用于connection migration
   void switchConnectionSocket(Network::ConnectionSocketPtr&& connection_socket);
 
   // Potentially trigger migration.
+  // 可能会触发migration
   void OnPathDegradingDetected() override;
 
   // Called when port migration probing succeeds. Attempts to migrate this connection onto the new
   // socket extracted from context.
+  // 当端口迁移探测成功的时候被调用，试着迁移这个连接到从context中抽取出来的新连接
   void onPathValidationSuccess(std::unique_ptr<quic::QuicPathValidationContext> context);
 
   // Called when port migration probing fails. The probing socket from context will go out of scope
@@ -80,6 +88,7 @@ public:
 
 private:
   // Holds all components needed for a QUIC connection probing/migration.
+  // 维护了一个QUIC connection探测/迁移所需的所有组件
   class EnvoyQuicPathValidationContext : public quic::QuicPathValidationContext {
   public:
     EnvoyQuicPathValidationContext(quic::QuicSocketAddress& self_address,
