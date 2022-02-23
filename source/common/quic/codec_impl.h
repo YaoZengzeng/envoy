@@ -14,6 +14,8 @@ namespace Quic {
 // QuicHttpConnectionImplBase instance is a thin QUIC codec just providing quic interface to HCM.
 // Owned by HCM and created during onNewConnection() if the network connection
 // is a QUIC connection.
+// QuicHttpConnectionImplBase实例是一个thin QUIC codec，只给HCM提供quic接口
+// 由HCM所有并且在onNewConnection的时候被创建，如果网络连接是一个QUIC connection
 class QuicHttpConnectionImplBase : public virtual Http::Connection,
                                    protected Logger::Loggable<Logger::Id::quic> {
 public:

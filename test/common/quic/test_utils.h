@@ -81,7 +81,9 @@ public:
                        const quic::ParsedQuicVersionVector& supported_versions,
                        EnvoyQuicServerConnection* connection, Event::Dispatcher& dispatcher,
                        uint32_t send_buffer_limit)
+        // 直接构建quic::QuicSpdySession
       : quic::QuicSpdySession(connection, /*visitor=*/nullptr, config, supported_versions),
+        // 再构建QuicFilterManagerConnectionImpl
         QuicFilterManagerConnectionImpl(*connection, connection->connection_id(), dispatcher,
                                         send_buffer_limit, {nullptr}),
         crypto_stream_(std::make_unique<TestQuicCryptoStream>(this)) {}

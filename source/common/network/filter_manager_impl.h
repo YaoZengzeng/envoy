@@ -19,6 +19,7 @@ struct StreamBuffer {
 
 /**
  * Interface used to obtain read buffers.
+ * 用于获取读缓存的接口
  */
 class ReadBufferSource {
 public:
@@ -75,8 +76,10 @@ private:
 
 /**
  * Connection enriched with methods for advanced cases, i.e. write data bypassing filter chain.
+ * Connection有着更丰富的方法用于高级的例子，例如，写数据直接绕过filter chain
  *
  * Since FilterManager is only user of those methods for now, the class is named after it.
+ * 因为FilterManager是这些方法唯一的用户因此这个类以它命名
  */
 class FilterManagerConnection : public virtual Connection,
                                 public ReadBufferSource,
@@ -98,6 +101,7 @@ public:
 
 /**
  * This is a filter manager for TCP (L4) filters. It is split out for ease of testing.
+ * 这是一个filter manager用于TCP filters，为了便于测试，它被分开了
  */
 class FilterManagerImpl {
 public:

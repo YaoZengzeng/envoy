@@ -36,6 +36,7 @@ public:
                                   std::shared_ptr<QuicSslConnectionInfo>&& info);
   // Network::FilterManager
   // Overridden to delegate calls to filter_manager_.
+  // 覆盖从而将调用委托到filter_manager_
   void addWriteFilter(Network::WriteFilterSharedPtr filter) override;
   void addFilter(Network::FilterSharedPtr filter) override;
   void addReadFilter(Network::ReadFilterSharedPtr filter) override;
@@ -58,6 +59,8 @@ public:
   }
   // Neither readDisable nor detectEarlyCloseWhenReadDisabled are supported for QUIC.
   // Crash in debug mode if they are called.
+  // readDisable或者detectEarlyCloseWhenReadDisabled不在QUIC中支持
+  // 处于debug模式时要crash，如果被调用的话
   void readDisable(bool /*disable*/) override { ASSERT(false); }
   void detectEarlyCloseWhenReadDisabled(bool /*value*/) override { ASSERT(false); }
   bool readEnabled() const override { return true; }
@@ -101,11 +104,13 @@ public:
   }
   void write(Buffer::Instance& /*data*/, bool /*end_stream*/) override {
     // All writes should be handled by Quic internally.
+    // 所有的writes都应该在Quic内部被处理
     NOT_REACHED_GCOVR_EXCL_LINE;
   }
   void setBufferLimits(uint32_t limit) override;
   uint32_t bufferLimit() const override {
     // As quic connection is not HTTP1.1, this method shouldn't be called by HCM.
+    // 因为quic connection不是HTTP1.1，这个方法不应该被HCM调用
     NOT_REACHED_GCOVR_EXCL_LINE;
   }
   bool aboveHighWatermark() const override;
@@ -182,6 +187,9 @@ private:
   // filters are added, ConnectionManagerImpl should always be the last one.
   // Its onRead() is only called once to trigger ReadFilter::onNewConnection()
   // and the rest incoming data bypasses these filters.
+  // 当前ConnectionManagerImpl是唯一的filter，如果添加了更多的network filter，ConnectionManagerImpl
+  // 应该总是最后一个，它的onRead()应该只被调用一次来触发ReadFilter::onNewConnection()
+  // 剩余的incoming data应该bypasses这些filters
   std::unique_ptr<Network::FilterManagerImpl> filter_manager_;
 
   StreamInfo::StreamInfoImpl stream_info_;
@@ -192,6 +200,8 @@ private:
   // buffered cross all streams' send buffer. The state is evaluated and may be changed upon each
   // stream write. QUICHE doesn't buffer data in connection, all the data is buffered in stream's
   // send buffer.
+  // 维护连接的缓存状态，当所有的stream的send buffer缓存的字节发生变化时进行变更，状态会被评估并且可能
+  // 在每次stream write之后发生改变，QUICHE不在连接中缓存数据，所有的数据都缓存在stream的send buffer中
   EnvoyQuicSimulatedWatermarkBuffer write_buffer_watermark_simulation_;
   Buffer::OwnedImpl empty_buffer_;
   absl::optional<Network::ConnectionCloseType> close_type_during_initialize_;

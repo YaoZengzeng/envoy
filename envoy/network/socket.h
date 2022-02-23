@@ -145,6 +145,7 @@ public:
 
   /**
    * @param connection_info sets the downstream ssl connection.
+   * @参数connection_info设置downstream的ssl连接
    */
   virtual void setSslConnection(const Ssl::ConnectionInfoConstSharedPtr& ssl_connection_info) PURE;
 

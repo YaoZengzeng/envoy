@@ -57,6 +57,7 @@ Http::Status EnvoyQuicClientStream::encodeHeaders(const Http::RequestHeaderMap& 
       sent_head_request_ = true;
     }
   }
+  // 调用QuicSpdyClientStream的WriteHeaders真正写入headers
   WriteHeaders(std::move(spdy_headers), end_stream, nullptr);
   if (local_end_stream_) {
     onLocalEndStream();
@@ -108,6 +109,7 @@ void EnvoyQuicClientStream::encodeTrailers(const Http::RequestTrailerMap& traile
 
 void EnvoyQuicClientStream::encodeMetadata(const Http::MetadataMapVector& /*metadata_map_vector*/) {
   // Metadata Frame is not supported in QUICHE.
+  // 在QUICHE中不支持Metadata Frame
   ENVOY_STREAM_LOG(debug, "METADATA is not supported in Http3.", *this);
   stats_.metadata_not_supported_error_.inc();
 }
@@ -142,6 +144,7 @@ void EnvoyQuicClientStream::OnInitialHeadersComplete(bool fin, size_t frame_len,
     return;
   }
 
+  // 接收到了headers
   ENVOY_STREAM_LOG(debug, "Received headers: {}.", *this, header_list.DebugString());
   if (fin) {
     end_stream_decoded_ = true;
@@ -182,6 +185,7 @@ void EnvoyQuicClientStream::OnInitialHeadersComplete(bool fin, size_t frame_len,
     decoded_1xx_ = true;
     response_decoder_->decode1xxHeaders(std::move(headers));
   } else if (!is_special_1xx) {
+    // 调用response_decoder_对headers进行处理
     response_decoder_->decodeHeaders(std::move(headers),
                                      /*end_stream=*/fin);
     if (status == enumToInt(Http::Code::NotModified)) {
@@ -226,6 +230,7 @@ void EnvoyQuicClientStream::OnBodyAvailable() {
       // A stream error has occurred, stop processing.
       return;
     }
+    // 调用response_decoder_的decodeData函数
     response_decoder_->decodeData(*buffer, fin_read_and_no_trailers);
   }
 
@@ -235,6 +240,7 @@ void EnvoyQuicClientStream::OnBodyAvailable() {
 
   // Trailers may arrived earlier and wait to be consumed after reading all the body. Consume it
   // here.
+  // Trailers可能来得更早一些，等待消费完所有的body之后，再在这里消费它
   maybeDecodeTrailers();
 
   OnFinRead();

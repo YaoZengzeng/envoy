@@ -119,6 +119,7 @@ public:
 
   /**
    * Register for callback every time bytes are written to the underlying TransportSocket.
+   * 注册回调函数，每次字节写入底层的TransportSocket的时候被调用
    */
   virtual void addBytesSentCallback(BytesSentCb cb) PURE;
 
@@ -159,6 +160,8 @@ public:
    * @return std::string the next protocol to use as selected by network level negotiation. (E.g.,
    *         ALPN). If network level negotiation is not supported by the connection or no protocol
    *         has been negotiated the empty string is returned.
+   * @返回下一个使用的protocol，作为网络层面协议的结果（例如，ALPN）,如果网络层面的协商不支持，或者没有协商出
+   * 结果，则返回empty string
    */
   virtual std::string nextProtocol() const PURE;
 
@@ -229,6 +232,8 @@ public:
    * Set the stats to update for various connection state changes. Note that for performance reasons
    * these stats are eventually consistent and may not always accurately represent the connection
    * state at any given point in time.
+   * 设置stats，来更新各种conneciton state的变更，注意因为性能的原因，这些stats是最终一致的并且不是总是随时
+   * 反应连接的状态
    */
   virtual void setConnectionStats(const ConnectionStats& stats) PURE;
 
@@ -240,6 +245,7 @@ public:
 
   /**
    * @return requested server name (e.g. SNI in TLS), if any.
+   * @返回请求中的server name（例如，TLS中的SNI），如果有的话
    */
   virtual absl::string_view requestedServerName() const PURE;
 
@@ -313,12 +319,14 @@ public:
   /**
    * @return std::string the failure reason of the underlying transport socket, if no failure
    *         occurred an empty string is returned.
+   * @返回底层的transport socket的失败原因，如果没有failure，则返回一个空的string
    */
   virtual absl::string_view transportFailureReason() const PURE;
 
   /**
    * Instructs the connection to start using secure transport.
    * Note: Not all underlying transport sockets support such operation.
+   * 指示连接启动，用secure transport，注意：不是所有底层的transport socket支持这个操作
    * @return boolean telling if underlying transport socket was able to
              start secure transport.
    */
@@ -328,6 +336,7 @@ public:
    *  @return absl::optional<std::chrono::milliseconds> An optional of the most recent round-trip
    *  time of the connection. If the platform does not support this, then an empty optional is
    *  returned.
+   *  @一个可选的选项，用于连接的最近一次的round-trip time，如果不支持，可以返回一个空的optional
    */
   virtual absl::optional<std::chrono::milliseconds> lastRoundTripTime() const PURE;
 };

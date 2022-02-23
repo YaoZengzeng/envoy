@@ -37,6 +37,7 @@ struct ConnectionMapPosition {
 };
 
 // Act as a Network::Connection to HCM and a FilterManager to FilterFactoryCb.
+// 对于HCM作为Network::Connection，对于FilterFactoryCb作为FilterManager
 // TODO(danzh) Lifetime of quic connection and filter manager connection can be
 // simplified by changing the inheritance to a member variable instantiated
 // before quic_connection_.
@@ -63,6 +64,7 @@ public:
   }
 
   // Called by QuicHttpServerConnectionImpl before creating data streams.
+  // 在创建data streams之前 ，由QuicHttpServerConnectionImpl调用
   void setHttpConnectionCallbacks(Http::ServerConnectionCallbacks& callbacks) {
     http_connection_callbacks_ = &callbacks;
   }
@@ -99,6 +101,7 @@ protected:
 
   // quic::QuicSession
   // Overridden to create stream as encoder and associate it with an decoder.
+  // 覆盖来创建stream作为encoder并且和另一个decoder相关
   quic::QuicSpdyStream* CreateIncomingStream(quic::QuicStreamId id) override;
   quic::QuicSpdyStream* CreateIncomingStream(quic::PendingStream* pending) override;
   quic::QuicSpdyStream* CreateOutgoingBidirectionalStream() override;
@@ -116,6 +119,7 @@ private:
   std::unique_ptr<EnvoyQuicServerConnection> quic_connection_;
   // These callbacks are owned by network filters and quic session should out live
   // them.
+  // 这些callbacks由network filters所有并且quic session应该活在它以外
   Http::ServerConnectionCallbacks* http_connection_callbacks_{nullptr};
 
   envoy::config::core::v3::HttpProtocolOptions::HeadersWithUnderscoresAction

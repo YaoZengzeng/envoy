@@ -16,19 +16,24 @@ QuicFilterManagerConnectionImpl::QuicFilterManagerConnectionImpl(
     // 18 bytes, so there might be collision when it's hashed to 8 bytes.
     : Network::ConnectionImplBase(dispatcher, /*id=*/connection_id.Hash()),
       network_connection_(&connection), quic_ssl_info_(std::move(info)),
+      // 构建filter_manager_
       filter_manager_(
           std::make_unique<Network::FilterManagerImpl>(*this, *connection.connectionSocket())),
+      // 构建stream_info_
       stream_info_(dispatcher.timeSource(),
                    connection.connectionSocket()->connectionInfoProviderSharedPtr()),
       write_buffer_watermark_simulation_(
           send_buffer_limit / 2, send_buffer_limit, [this]() { onSendBufferLowWatermark(); },
           [this]() { onSendBufferHighWatermark(); }, ENVOY_LOGGER()) {
+  // 设置stream_info_的协议信息
   stream_info_.protocol(Http::Protocol::Http3);
+  // 设置ssl connection
   network_connection_->connectionSocket()->connectionInfoProvider().setSslConnection(
       Ssl::ConnectionInfoConstSharedPtr(quic_ssl_info_));
 }
 
 void QuicFilterManagerConnectionImpl::addWriteFilter(Network::WriteFilterSharedPtr filter) {
+  // 调用filter_manager_的addWriteFilter
   filter_manager_->addWriteFilter(filter);
 }
 
@@ -45,6 +50,7 @@ void QuicFilterManagerConnectionImpl::removeReadFilter(Network::ReadFilterShared
 }
 
 bool QuicFilterManagerConnectionImpl::initializeReadFilters() {
+  // 调用filter_manager_的initializeReadFilters()
   return filter_manager_->initializeReadFilters();
 }
 
@@ -71,6 +77,7 @@ bool QuicFilterManagerConnectionImpl::aboveHighWatermark() const {
 void QuicFilterManagerConnectionImpl::close(Network::ConnectionCloseType type) {
   if (network_connection_ == nullptr) {
     // Already detached from quic connection.
+    // 已经和quic connection断连了
     return;
   }
   if (!initialized_) {
@@ -104,6 +111,7 @@ void QuicFilterManagerConnectionImpl::close(Network::ConnectionCloseType type) {
   } else {
     // Quic connection doesn't have unsent data. It's up to the caller and
     // the configuration whether to wait or not before closing.
+    // Quic连接没有未发送的数据，这取决于调用者以及配置，是否在关闭之前等待
     if (delayed_close_timeout_configured &&
         type == Network::ConnectionCloseType::FlushWriteAndDelay) {
       if (!inDelayedClose()) {
@@ -180,6 +188,7 @@ void QuicFilterManagerConnectionImpl::onConnectionCloseEvent(
   filter_manager_ = nullptr;
   if (!codec_stats_.has_value()) {
     // The connection was closed before it could be used. Stats are not recorded.
+    // 连接在它可以被使用前关闭，Stats没有被记录
     return;
   }
   switch (version.transport_version) {
@@ -199,6 +208,7 @@ void QuicFilterManagerConnectionImpl::closeConnectionImmediately() {
   if (quicConnection() == nullptr) {
     return;
   }
+  // 调用quicConnection的CloseConnection
   quicConnection()->CloseConnection(quic::QUIC_NO_ERROR, "Closed by application",
                                     quic::ConnectionCloseBehavior::SEND_CONNECTION_CLOSE_PACKET);
 }

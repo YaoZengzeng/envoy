@@ -23,6 +23,7 @@ public:
   void setResponseDecoder(Http::ResponseDecoder& decoder) { response_decoder_ = &decoder; }
 
   // Http::StreamEncoder
+  // 设置Stream Encoder
   void encodeData(Buffer::Instance& data, bool end_stream) override;
   void encodeMetadata(const Http::MetadataMapVector& metadata_map_vector) override;
   Http::Http1StreamEncoderOptionsOptRef http1StreamEncoderOptions() override {
@@ -30,6 +31,7 @@ public:
   }
 
   // Http::RequestEncoder
+  // 设置request encoder
   Http::Status encodeHeaders(const Http::RequestHeaderMap& headers, bool end_stream) override;
   void encodeTrailers(const Http::RequestTrailerMap& trailers) override;
   void enableTcpTunneling() override {}
@@ -74,6 +76,7 @@ private:
   QuicFilterManagerConnectionImpl* filterManagerConnection();
 
   // Deliver awaiting trailers if body has been delivered.
+  // 交付等待的trailers，如果body已经被交付了
   void maybeDecodeTrailers();
 
   Http::ResponseDecoder* response_decoder_{nullptr};
