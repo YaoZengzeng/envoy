@@ -18,6 +18,7 @@ public:
   std::string category() const override { return "envoy.quic.server.crypto_stream"; }
 
   // Return an Envoy specific quic crypto server stream object.
+  // 返回一个Envoy特定的quic crypto server stream对象
   virtual std::unique_ptr<quic::QuicCryptoServerStreamBase> createEnvoyQuicCryptoServerStream(
       const quic::QuicCryptoServerConfig* crypto_config,
       quic::QuicCompressedCertsCache* compressed_certs_cache, quic::QuicSession* session,

@@ -58,6 +58,8 @@ protected:
       const quic::ParsedQuicVersion& version, const quic::ParsedClientHello& parsed_chlo) override;
   // Overridden to restore the first 4 bytes of the connection ID because our BPF filter only looks
   // at the first 4 bytes. This ensures that the replacement routes to the same quic dispatcher.
+  // 覆盖来恢复connection ID的前四个字节，因为我们的BPF filter只看前四个字节
+  // 这确保replacement路由到同一个quic dispatcher
   quic::QuicConnectionId
   ReplaceLongServerConnectionId(const quic::ParsedQuicVersion& version,
                                 const quic::QuicConnectionId& server_connection_id,

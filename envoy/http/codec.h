@@ -510,18 +510,22 @@ public:
 
   /**
    * Indicate "go away" to the remote. No new streams can be created beyond this point.
+   * 向远端表示"go away"，在这之后没有新的streams能够创建
    */
   virtual void goAway() PURE;
 
   /**
    * @return the protocol backing the connection. This can change if for example an HTTP/1.1
    *         connection gets an HTTP/1.0 request on it.
+   * @返回连接背后的协议，这会发生改变，例如一个HTTP/1.1连接上获取了一个HTTP/1.0的请求
    */
   virtual Protocol protocol() PURE;
 
   /**
    * Indicate a "shutdown notice" to the remote. This is a hint that the remote should not send
    * any new streams, but if streams do arrive that will not be reset.
+   * 向远端表明"shutdown notice"，这是一个暗示，表明远端不应该发送任何新的streams，但是如果真的来了streams
+   * 也不会被重置
    */
   virtual void shutdownNotice() PURE;
 
@@ -593,7 +597,7 @@ public:
 
 /**
  * A server side HTTP connection.
- * 一个server端的HTTP连接
+ * 一个server端的HTTP连接，仅仅只是继承，没有方法的扩展
  */
 class ServerConnection : public virtual Connection {};
 using ServerConnectionPtr = std::unique_ptr<ServerConnection>;

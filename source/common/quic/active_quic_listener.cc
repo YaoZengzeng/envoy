@@ -127,18 +127,22 @@ void ActiveQuicListener::onDataWorker(Network::UdpRecvData&& data) {
       quic::QuicTime::Delta::FromMicroseconds(std::chrono::duration_cast<std::chrono::microseconds>(
                                                   data.receive_time_.time_since_epoch())
                                                   .count());
+  // 从buffer中获取slice
   Buffer::RawSlice slice = data.buffer_->frontSlice();
   ASSERT(data.buffer_->length() == slice.len_);
   // TODO(danzh): pass in TTL and UDP header.
+  // 构建一个QuicReceivedPacket
   quic::QuicReceivedPacket packet(reinterpret_cast<char*>(slice.mem_), slice.len_, timestamp,
                                   /*owns_buffer=*/false, /*ttl=*/0, /*ttl_valid=*/false,
                                   /*packet_headers=*/nullptr, /*headers_length=*/0,
                                   /*owns_header_buffer*/ false);
+  // 调用quic_dispatcher_对包进行处理
   quic_dispatcher_->ProcessPacket(self_address, peer_address, packet);
 
   if (quic_dispatcher_->HasChlosBuffered()) {
     // If there are any buffered CHLOs, activate a read event for the next event loop to process
     // them.
+    // 如果有任何缓存的CHLOs
     udp_listener_->activateRead();
   }
 }
@@ -154,6 +158,7 @@ void ActiveQuicListener::onReadReady() {
     event_loops_with_buffered_chlo_for_test_++;
   }
 
+  // 调用quic_dispatcher_处理来自Client的Hello Message
   quic_dispatcher_->ProcessBufferedChlos(kNumSessionsToCreatePerLoop);
 
   // If there were more buffered than the limit, schedule again for the next event loop.
@@ -180,18 +185,23 @@ void ActiveQuicListener::shutdownListener() {
 uint32_t ActiveQuicListener::destination(const Network::UdpRecvData& data) const {
   if (kernel_worker_routing_) {
     // The kernel has already routed the packet correctly. Make it stay on the current worker.
+    // kernel已经正确路由了包，让它呆在当前的worker
     return worker_index_;
   }
 
   // This implementation is not as performant as it could be. It will result in most packets being
   // delivered by the kernel to the wrong worker, and then redirected to the correct worker.
+  // 这个实现不会那么高效，它会导致大多数被kernel传递的包转发到错误的worker，之后在重定向到正确的worker
   //
   // This could possibly be improved by keeping a global table of connection IDs, so that a new
   // connection will add its connection ID to the table on the current worker, and so packets should
   // be delivered to the correct worker by the kernel unless the client changes address.
+  // 可能可以通过维护一张connection IDs的全局表来提升性能，因此一个新的connection会在当前的worker将connection
+  // ID加入表，因此packets可以通过kernel传递到正确的worker，除非client改变了地址
 
   // This is a re-implementation of the same algorithm written in BPF in
   // ``ActiveQuicListenerFactory::createActiveUdpListener``
+  // 这是在``ActiveQuicListenerFactory::createActiveUdpListener``中BPF算法的重新实现
   const uint64_t packet_length = data.buffer_->length();
   if (packet_length < 9) {
     return worker_index_;
@@ -254,6 +264,7 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
   uint64_t idle_network_timeout_ms =
       config.has_idle_timeout() ? DurationUtil::durationToMilliseconds(config.idle_timeout())
                                 : 300000;
+  // quic配置
   quic_config_.SetIdleNetworkTimeout(
       quic::QuicTime::Delta::FromMilliseconds(idle_network_timeout_ms));
   int32_t max_time_before_crypto_handshake_ms =
@@ -265,6 +276,7 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
   convertQuicConfig(config.quic_protocol_options(), quic_config_);
 
   // Initialize crypto stream factory.
+  // 初始化crypto stream factory
   envoy::config::core::v3::TypedExtensionConfig crypto_stream_config;
   if (!config.has_crypto_stream_config()) {
     // If not specified, use the quic crypto stream created by QUICHE.
@@ -279,6 +291,7 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
           crypto_stream_config);
 
   // Initialize proof source factory.
+  // 初始化proof source factory
   envoy::config::core::v3::TypedExtensionConfig proof_source_config;
   if (!config.has_proof_source_config()) {
     proof_source_config.set_name("envoy.quic.proof_source.filter_chain");
@@ -343,6 +356,8 @@ ActiveQuicListenerFactory::ActiveQuicListenerFactory(
 
 #else
   if (concurrency_ != 1) {
+    // 对于将QUIC包高效路由到正确的worker不支持，或者Envoy没有在这个平台实现
+    // QUIC的性能可能会下降
     ENVOY_LOG(warn, "Efficient routing of QUIC packets to the correct worker is not supported or "
                     "not implemented by Envoy on this platform. QUIC performance may be degraded.");
   }

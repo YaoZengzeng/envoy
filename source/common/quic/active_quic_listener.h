@@ -58,10 +58,12 @@ public:
   }
 
   // Network::UdpListenerCallbacks
+  // 覆写了Network::UdpListenerCallbacks函数
   void onReadReady() override;
   void onWriteReady(const Network::Socket& socket) override;
   void onReceiveError(Api::IoError::IoErrorCode /*error_code*/) override {
     // No-op. Quic can't do anything upon listener error.
+    // quic对于listener error不做任何处理
   }
   Network::UdpPacketWriter& udpPacketWriter() override { return *udp_packet_writer_; }
   void onDataWorker(Network::UdpRecvData&& data) override;
@@ -69,6 +71,7 @@ public:
   size_t numPacketsExpectedPerEventLoop() const override;
 
   // ActiveListenerImplBase
+  // 最终都是调用quic_dispatcher_的接口
   void pauseListening() override;
   void resumeListening() override;
   void shutdownListener() override;
@@ -85,12 +88,15 @@ private:
   std::unique_ptr<quic::QuicCryptoServerConfig> crypto_config_;
   Event::Dispatcher& dispatcher_;
   quic::QuicVersionManager version_manager_;
+  // 包含了Envoy Quic Dispatcher
   std::unique_ptr<EnvoyQuicDispatcher> quic_dispatcher_;
   const bool kernel_worker_routing_;
   absl::optional<Runtime::FeatureFlag> enabled_{};
+  // 包含了Udp Packet Writer
   Network::UdpPacketWriter* udp_packet_writer_;
 
   // The number of runs of the event loop in which at least one CHLO was buffered.
+  // event loop运行的次数，至少缓存了一个CHLO
   // TODO(ggreenway): Consider making this a published stat, or some variation of this information.
   uint64_t event_loops_with_buffered_chlo_for_test_{0};
   uint32_t packets_to_read_to_connection_count_ratio_;
@@ -108,6 +114,7 @@ public:
                             uint32_t concurrency, QuicStatNames& quic_stat_names);
 
   // Network::ActiveUdpListenerFactory.
+  // 创建Active Udp Listener
   Network::ConnectionHandler::ActiveUdpListenerPtr
   createActiveUdpListener(uint32_t worker_index, Network::UdpConnectionHandler& parent,
                           Event::Dispatcher& disptacher, Network::ListenerConfig& config) override;
@@ -115,6 +122,7 @@ public:
   const Network::Socket::OptionsSharedPtr& socketOptions() const override { return options_; }
 
   static void setDisableKernelBpfPacketRoutingForTest(bool val) {
+    // 禁止kernel的Bpf Packet Routing
     disable_kernel_bpf_packet_routing_for_test_ = val;
   }
 
@@ -125,6 +133,7 @@ private:
       crypto_server_stream_factory_;
   absl::optional<std::reference_wrapper<EnvoyQuicProofSourceFactoryInterface>>
       proof_source_factory_;
+  // quic的配置
   quic::QuicConfig quic_config_;
   const uint32_t concurrency_;
   envoy::config::core::v3::RuntimeFeatureFlag enabled_;

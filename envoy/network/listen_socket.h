@@ -22,6 +22,8 @@ namespace Network {
 /**
  * A socket passed to a connection. For server connections this represents the accepted socket, and
  * for client connections this represents the socket being connected to a remote address.
+ * 传入到一个connection中的socket，对于server connections，这表示accepted socket，对于client connections
+ * 这代表连接到远端地址的socket
  *
  * TODO(jrajahalme): Hide internals (e.g., fd) from listener filters by providing callbacks filters
  * may need (set/getsockopt(), peek(), recv(), etc.)
@@ -30,6 +32,7 @@ class ConnectionSocket : public virtual Socket, public virtual ScopeTrackedObjec
 public:
   /**
    * Set detected transport protocol (e.g. RAW_BUFFER, TLS).
+   * 设置检测到的transport protocol
    */
   virtual void setDetectedTransportProtocol(absl::string_view protocol) PURE;
 
@@ -52,6 +55,7 @@ public:
 
   /**
    * Set requested server name (e.g. SNI in TLS).
+   * 设置请求的server name（例如SNI中的TLS）
    */
   virtual void setRequestedServerName(absl::string_view server_name) PURE;
 

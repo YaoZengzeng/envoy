@@ -12,6 +12,7 @@ namespace Envoy {
 namespace Quic {
 
 // A factory interface to provide quic::ProofSource.
+// 一个工厂接口用于提供quic::ProofSource
 class EnvoyQuicProofSourceFactoryInterface : public Config::TypedFactory {
 public:
   ~EnvoyQuicProofSourceFactoryInterface() override = default;

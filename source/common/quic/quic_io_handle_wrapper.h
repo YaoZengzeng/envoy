@@ -12,6 +12,8 @@ namespace Quic {
 
 // A wrapper class around IoHandle object which doesn't close() upon destruction. It is used to
 // create ConnectionSocket as the actual IoHandle instance should out live connection socket.
+// 对于IoHandle对象的一个wrapper class，它不会在析构的时候调用close()，它用于创建ConnectionSocket
+// 因为真正的IoHandle实例应该存活于connection socket之外
 class QuicIoHandleWrapper : public Network::IoHandle {
 public:
   QuicIoHandleWrapper(Network::IoHandle& io_handle) : io_handle_(io_handle) {}

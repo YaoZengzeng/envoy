@@ -73,6 +73,7 @@ public:
   /**
    * @return true if Batch Mode
    * @return false if PassThroughMode
+   * @如果是Batch Mode，返回true，否则是PassThroughMode
    */
   virtual bool isBatchMode() const PURE;
 
@@ -81,6 +82,9 @@ public:
    * it should be called iff the caller does not call writePacket
    * for the returned buffer. The caller is expected to call writePacket
    * with the buffer returned from this function to save a memcpy.
+   * @获取一个pointer指向internal buffer中的下一个write location
+   * 它应该被调用，如果caller没有对返回的buffer调用writePacket
+   * 调用者期望用返回的buffer调用writePacket来节约一个memcpy
    *
    * @param local_ip is the source address to be used to send.
    * @param peer_address is the destination address to send to.
@@ -93,6 +97,8 @@ public:
   /**
    * @brief Batch Mode: Try to send all buffered packets
    *        PassThrough Mode: NULL operation
+   * @对于Batch Mode：试着发送所有缓存的packets
+   * @对于PassThrough Mode，则是为NULL operation
    *
    * @return Api::IoCallUint64Result
    */

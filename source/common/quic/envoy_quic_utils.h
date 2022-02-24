@@ -179,10 +179,12 @@ createServerConnectionSocket(Network::IoHandle& io_handle,
                              const std::string& hostname, absl::string_view alpn);
 
 // Alter QuicConfig based on all the options in the supplied config.
+// 基于提供的config里的所有options转换QuicConfig
 void convertQuicConfig(const envoy::config::core::v3::QuicProtocolOptions& config,
                        quic::QuicConfig& quic_config);
 
 // Set initial flow control windows in quic_config according to the given Envoy config.
+// 根据给定的Envoy配置，设置quic_config中的初始化flow control window
 void configQuicInitialFlowControlWindow(const envoy::config::core::v3::QuicProtocolOptions& config,
                                         quic::QuicConfig& quic_config);
 

@@ -227,10 +227,12 @@ createServerConnectionSocket(Network::IoHandle& io_handle,
                              const quic::QuicSocketAddress& self_address,
                              const quic::QuicSocketAddress& peer_address,
                              const std::string& hostname, absl::string_view alpn) {
+  // 构建Network::ConnectionSocketImpl
   auto connection_socket = std::make_unique<Network::ConnectionSocketImpl>(
       std::make_unique<QuicIoHandleWrapper>(io_handle),
       quicAddressToEnvoyAddressInstance(self_address),
       quicAddressToEnvoyAddressInstance(peer_address));
+  // 设置connection socket中的一些参数
   connection_socket->setDetectedTransportProtocol("quic");
   connection_socket->setRequestedServerName(hostname);
   connection_socket->setRequestedApplicationProtocols({alpn});
@@ -240,6 +242,7 @@ createServerConnectionSocket(Network::IoHandle& io_handle,
 void convertQuicConfig(const envoy::config::core::v3::QuicProtocolOptions& config,
                        quic::QuicConfig& quic_config) {
   int32_t max_streams = PROTOBUF_GET_WRAPPED_OR_DEFAULT(config, max_concurrent_streams, 100);
+  // 设置最大的单向和双向streams的数目
   quic_config.SetMaxBidirectionalStreamsToSend(max_streams);
   quic_config.SetMaxUnidirectionalStreamsToSend(max_streams);
   configQuicInitialFlowControlWindow(config, quic_config);
@@ -266,6 +269,7 @@ void configQuicInitialFlowControlWindow(const envoy::config::core::v3::QuicProto
       Http3::Utility::OptionsLimits::DEFAULT_INITIAL_CONNECTION_WINDOW_SIZE);
   // Config connection level flow control window shouldn't be smaller than the minimum flow control
   // window supported in QUICHE which is 16kB.
+  // 配置连接级别的flow control window，不应该小于在QUICHE中支持的最小的flow control windwow，即16KB
   quic_config.SetInitialSessionFlowControlWindowToSend(
       std::max(quic::kMinimumFlowControlSendWindow,
                static_cast<quic::QuicByteCount>(session_flow_control_window_to_send)));

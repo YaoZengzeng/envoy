@@ -11,6 +11,7 @@ namespace Quic {
 
 // Derived to provide EnvoyQuicClock and default random generator and buffer
 // allocator.
+// 派生用于提供EnvoyQuicClock以及默认的random generator以及buffer allocator
 class EnvoyQuicConnectionHelper : public quic::QuicConnectionHelperInterface {
 public:
   EnvoyQuicConnectionHelper(Event::Dispatcher& dispatcher)
@@ -19,6 +20,7 @@ public:
   ~EnvoyQuicConnectionHelper() override = default;
 
   // QuicConnectionHelperInterface
+  // 覆写了QuicConnectionHelplerInterface接口
   const quic::QuicClock* GetClock() const override { return &clock_; }
   quic::QuicRandom* GetRandomGenerator() override { return random_generator_; }
   quic::QuicBufferAllocator* GetStreamSendBufferAllocator() override { return &buffer_allocator_; }

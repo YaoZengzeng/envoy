@@ -9,6 +9,8 @@ namespace Quic {
 // Converts a QuicStream instance to EnvoyQuicStream instance. The current stream implementation
 // inherits from these two interfaces, with the former one providing Quic interface and the latter
 // providing Envoy interface.
+// 转换一个QuicStream实例到EnvoyQuicStream实例，当前的stream实现，继承自这两个接口，前者提供了Quic接口
+// 后者提供了Envoy实例
 EnvoyQuicStream* quicStreamToEnvoyStream(quic::QuicStream* stream) {
   return dynamic_cast<EnvoyQuicStream*>(stream);
 }
@@ -35,8 +37,10 @@ QuicHttpServerConnectionImpl::QuicHttpServerConnectionImpl(
 }
 
 void QuicHttpServerConnectionImpl::onUnderlyingConnectionAboveWriteBufferHighWatermark() {
+  // 在Active Streams上执行action
   quic_server_session_.PerformActionOnActiveStreams([](quic::QuicStream* quic_stream) {
     ENVOY_LOG(debug, "runHighWatermarkCallbacks on stream {}", quic_stream->id());
+    // 转换回Envoy stream并且调用回调函数
     quicStreamToEnvoyStream(quic_stream)->runHighWatermarkCallbacks();
     return true;
   });
@@ -55,6 +59,7 @@ void QuicHttpServerConnectionImpl::shutdownNotice() {
 }
 
 void QuicHttpServerConnectionImpl::goAway() {
+  // 发送一个server的goaway
   quic_server_session_.SendHttp3GoAway(quic::QUIC_PEER_GOING_AWAY, "server shutdown imminent");
 }
 
@@ -78,8 +83,10 @@ void QuicHttpClientConnectionImpl::goAway() {
 Http::RequestEncoder&
 QuicHttpClientConnectionImpl::newStream(Http::ResponseDecoder& response_decoder) {
   EnvoyQuicClientStream* stream =
+      // 创建一个outgoing bidirectional stream
       quicStreamToEnvoyClientStream(quic_client_session_.CreateOutgoingBidirectionalStream());
   ASSERT(stream != nullptr, "Fail to create QUIC stream.");
+  // 设置response decoder
   stream->setResponseDecoder(response_decoder);
   if (quic_client_session_.aboveHighWatermark()) {
     stream->runHighWatermarkCallbacks();

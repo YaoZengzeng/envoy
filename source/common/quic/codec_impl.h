@@ -26,11 +26,13 @@ public:
   // Http::Connection
   Http::Status dispatch(Buffer::Instance& /*data*/) override {
     // Bypassed. QUIC connection already hands all data to streams.
+    // 直接旁路了dispatch方法，因为QUIC连接已经处理了stream的所有数据
     NOT_REACHED_GCOVR_EXCL_LINE;
   }
   Http::Protocol protocol() override { return Http::Protocol::Http3; }
   // Returns true if the session has data to send but queued in connection or
   // stream send buffer.
+  // 返回true，如果session有数据要发送，但是在连接或者stream的send buffer排队
   bool wantsToWrite() override;
 
 protected:

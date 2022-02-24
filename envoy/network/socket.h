@@ -160,6 +160,7 @@ using ConnectionInfoProviderSharedPtr = std::shared_ptr<const ConnectionInfoProv
 
 /**
  * Base class for Sockets
+ * Sockets的基类
  */
 class Socket {
 public:

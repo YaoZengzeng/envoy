@@ -278,6 +278,7 @@ public:
 
 /**
  * Utility struct that encapsulates the information from a udp socket's recvmmsg call.
+ * 工具结构用于封装一个来自udp socket的recvmmsg调用的信息
  */
 struct UdpRecvData {
   struct LocalPeerAddresses {
@@ -304,6 +305,7 @@ struct UdpRecvData {
 
 /**
  * Encapsulates the information needed to send a udp packet to a target
+ * 封装需要的信息用于发送一个udp packet到target
  */
 struct UdpSendData {
   const Address::Ip* local_ip_;
@@ -311,6 +313,7 @@ struct UdpSendData {
 
   // The buffer is a reference so that it can be reused by the sender to send different
   // messages
+  // 这个buffer是一个引用，因此它可以被sender重用来发送不同的messages
   Buffer::Instance& buffer_;
 };
 
@@ -370,6 +373,7 @@ public:
   /**
    * Returns the pointer to the udp_packet_writer associated with the
    * UdpListenerCallback
+   * 返回指向udp_packet_writer的pointer，和UdpListenerCallback相关
    */
   virtual UdpPacketWriter& udpPacketWriter() PURE;
 
@@ -381,6 +385,7 @@ public:
   /**
    * Called whenever data is received on the underlying udp socket, on
    * the destination worker for the datagram according to ``destination()``.
+   * 当data在底层的udp socket接收到的时候被调用，根据`destination()`函数决定destination worker
    */
   virtual void onDataWorker(Network::UdpRecvData&& data) PURE;
 
@@ -399,6 +404,7 @@ using UdpListenerCallbacksOptRef = absl::optional<std::reference_wrapper<UdpList
 
 /**
  * An abstract socket listener. Free the listener to stop listening on the socket.
+ * 一个抽象的socket listener，释放listener来停止在socket进行监听
  */
 class Listener {
 public:
@@ -417,6 +423,7 @@ public:
   /**
    * Set the fraction of incoming connections that will be closed immediately
    * after being opened.
+   * 设置一个比例，接收到的连接在打开之后会被立即关闭
    */
   virtual void setRejectFraction(UnitFloat reject_fraction) PURE;
 };
@@ -425,6 +432,7 @@ using ListenerPtr = std::unique_ptr<Listener>;
 
 /**
  * A UDP listener interface.
+ * 一个UDP listener的接口
  */
 class UdpListener : public virtual Listener {
 public:
@@ -432,6 +440,7 @@ public:
 
   /**
    * @return Event::Dispatcher& the dispatcher backing this listener.
+   * @返回这个listener背后的Event::Dispatcher&
    */
   virtual Event::Dispatcher& dispatcher() PURE;
 
@@ -443,6 +452,7 @@ public:
   /**
    * Send data through the underlying udp socket. If the send buffer of the socket FD is full, an
    * error code is returned.
+   * 通过底层的udp socket发送数据，如果socket FD已经满了，则返回一个error
    * TODO(sumukhs): We do not currently handle max MTU size of the datagram. Determine if we could
    * expose the path MTU information to the caller.
    *
@@ -456,6 +466,8 @@ public:
   /**
    * Flushes out remaining buffered data since last call of send().
    * This is a no-op if the implementation doesn't buffer data while sending.
+   * Flushes out所有缓存的数据，从上次调用send()之后
+   * 这是一个no-op，如果具体的实现在发送的时候没有缓存数据
    *
    * @return the error code of the underlying flush api.
    */
@@ -463,6 +475,7 @@ public:
 
   /**
    * Make this listener readable at the beginning of the next event loop.
+   * 将listener标记为可读，在下一次event loop的开始
    */
   virtual void activateRead() PURE;
 };

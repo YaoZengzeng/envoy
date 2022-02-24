@@ -713,6 +713,7 @@ HttpConnectionManagerConfig::createCodec(Network::Connection& connection,
         maxRequestHeadersKb(), maxRequestHeadersCount(), headersWithUnderscoresAction());
 #else
     // Should be blocked by configuration checking at an earlier point.
+    // 应该在之前对配置进行检查的时候就阻塞
     NOT_REACHED_GCOVR_EXCL_LINE;
 #endif
   case CodecType::AUTO:

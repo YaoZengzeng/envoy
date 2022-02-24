@@ -114,6 +114,7 @@ ActiveRawUdpListener::ActiveRawUdpListener(uint32_t worker_index, uint32_t concu
 
 void ActiveRawUdpListener::onDataWorker(Network::UdpRecvData&& data) {
   for (auto& read_filter : read_filters_) {
+    // 遍历read filters，调用各个onData函数
     Network::FilterStatus status = read_filter->onData(data);
     if (status == Network::FilterStatus::StopIteration) {
       return;

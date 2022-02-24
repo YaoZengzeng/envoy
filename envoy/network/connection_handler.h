@@ -17,6 +17,7 @@ namespace Network {
 
 /**
  * Abstract connection handler.
+ * 对于connection handler的抽象
  */
 class ConnectionHandler {
 public:
@@ -226,9 +227,12 @@ public:
    * @param worker_index The index of the worker this listener is being created on.
    * @参数worker_index是这个listener会监听的worker的索引
    * @param parent is the owner of the created ActiveListener objects.
+   * @参数parent是创建的ActiveListener这个对象的owner
    * @param dispatcher is used to create actual UDP listener.
+   * @参数dispatcher用于真正创建UDP listener
    * @param config provides information needed to create ActiveUdpListener and
    * UdpListener objects.
+   * @参数config提供信息用于创建ActiveUdpListener以及UdpListener对象
    * @return the ActiveUdpListener created.
    */
   virtual ConnectionHandler::ActiveUdpListenerPtr
@@ -237,11 +241,13 @@ public:
 
   /**
    * @return true if the UDP passing through listener doesn't form stateful connections.
+   * @返回true，如果UDP passing through listener不会构建stateful connnections
    */
   virtual bool isTransportConnectionless() const PURE;
 
   /**
    * @return socket options specific to this factory that should be applied to all sockets.
+   * @返回这个factory特定的socket options，应该被施加到所有的sockets中
    */
   virtual const Network::Socket::OptionsSharedPtr& socketOptions() const PURE;
 };
