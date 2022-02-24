@@ -29,6 +29,8 @@ EnvoyQuicServerStream::EnvoyQuicServerStream(
       EnvoyQuicStream(
           // Flow control receive window should be larger than 8k to fully utilize congestion
           // control window before it reaches the high watermark.
+          // Flow control receive window应该大于8k，来完全利用congestion control window，在它到达
+          // high watermark之前
           static_cast<uint32_t>(GetReceiveWindow().value()), *filterManagerConnection(),
           [this]() { runLowWatermarkCallbacks(); }, [this]() { runHighWatermarkCallbacks(); },
           stats, http3_options),
@@ -49,6 +51,7 @@ void EnvoyQuicServerStream::encodeHeaders(const Http::ResponseHeaderMap& headers
   // This is counting not serialized bytes in the send buffer.
   local_end_stream_ = end_stream;
   SendBufferMonitor::ScopedWatermarkBufferUpdater updater(this, this);
+  // 最终将envoy headers转换为spdy header block
   WriteHeaders(envoyHeadersToSpdyHeaderBlock(headers), end_stream, nullptr);
   if (local_end_stream_) {
     onLocalEndStream();
@@ -70,9 +73,12 @@ void EnvoyQuicServerStream::encodeData(Buffer::Instance& data, bool end_stream) 
   for (auto& slice : raw_slices) {
     ASSERT(slice.len_ != 0);
     // Move each slice into a stand-alone buffer.
+    // 将每个slice移动到一个独立的buffer
     // TODO(danzh): investigate the cost of allocating one buffer per slice.
     // If it turns out to be expensive, add a new function to free data in the middle in buffer
     // interface and re-design QuicMemSliceImpl.
+    // 调查每个slice一个buffer的开销，如果表明这很昂贵，增加一个新的函数在buffer接口的中间释放数据
+    // 并且重新设计QuicMemSliceImpl
     quic_slices.emplace_back(quic::QuicMemSliceImpl(data, slice.len_));
   }
   absl::Span<quic::QuicMemSlice> span(quic_slices);
@@ -146,11 +152,13 @@ void EnvoyQuicServerStream::OnInitialHeadersComplete(bool fin, size_t frame_len,
     return;
   }
 
+  // 接收到headers
   ENVOY_STREAM_LOG(debug, "Received headers: {}.", *this, header_list.DebugString());
   if (fin) {
     end_stream_decoded_ = true;
   }
   quic::QuicRstStreamErrorCode rst = quic::QUIC_STREAM_NO_ERROR;
+  // 解析出request headers
   std::unique_ptr<Http::RequestHeaderMapImpl> headers =
       quicHeadersToEnvoyHeaders<Http::RequestHeaderMapImpl>(
           header_list, *this, filterManagerConnection()->maxIncomingHeadersCount(), details_, rst);
@@ -165,6 +173,7 @@ void EnvoyQuicServerStream::OnInitialHeadersComplete(bool fin, size_t frame_len,
     onStreamError(absl::nullopt);
     return;
   }
+  // 最终调用request_decoder_，进入envoy对headers的处理逻辑
   request_decoder_->decodeHeaders(std::move(headers),
                                   /*end_stream=*/fin);
   ConsumeHeaderList();
@@ -266,17 +275,21 @@ bool EnvoyQuicServerStream::OnStopSending(quic::QuicResetStreamError error) {
   stats_.rx_reset_.inc();
   bool end_stream_encoded = local_end_stream_;
   // This call will close write.
+  // 这个调用会停止写
   if (!quic::QuicSpdyServerStreamBase::OnStopSending(error)) {
     return false;
   }
   ASSERT(write_side_closed());
   // Also stop reading because the peer already didn't care about the response any more.
+  // 同时停止读，因为对端已经不在乎response了
   if (!reading_stopped()) {
     StopReading();
   }
   if (!end_stream_encoded) {
     // If both directions are closed but end stream hasn't been encoded yet, notify reset callbacks.
     // Treat this as a remote reset, since the stream will be closed in both directions.
+    // 如果两端都已经关闭了，但是end stream还没有被encoded，通知reset callbacks
+    // 将这作为一个remote reset，因此stream会在两端被关闭
     runResetCallbacks(quicRstErrorToEnvoyRemoteResetReason(error.internal_code()));
   }
   return true;

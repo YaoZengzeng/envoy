@@ -99,6 +99,7 @@ public:
   void onGoAway(GoAwayErrorCode error_code) override;
 
   // Http::ServerConnectionCallbacks
+  // newStream是Http::ServerConnectionCallbacks的一个接口
   RequestDecoder& newStream(ResponseEncoder& response_encoder,
                             bool is_internally_created = false) override;
 

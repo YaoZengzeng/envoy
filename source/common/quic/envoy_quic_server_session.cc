@@ -56,14 +56,17 @@ quic::QuicSpdyStream* EnvoyQuicServerSession::CreateIncomingStream(quic::QuicStr
     return nullptr;
   }
   if (!codec_stats_.has_value() || !http3_options_.has_value()) {
+    // Quic session尝试在HCM filter初始化之前创建stream
     ENVOY_BUG(false,
               fmt::format(
                   "Quic session {} attempts to create stream {} before HCM filter is initialized.",
                   this->id(), id));
     return nullptr;
   }
+  // 构建Envoy Quic Server Stream
   auto stream = new EnvoyQuicServerStream(id, this, quic::BIDIRECTIONAL, codec_stats_.value(),
                                           http3_options_.value(), headers_with_underscores_action_);
+  // 对stream进行active
   ActivateStream(absl::WrapUnique(stream));
   if (aboveHighWatermark()) {
     stream->runHighWatermarkCallbacks();
@@ -75,6 +78,7 @@ quic::QuicSpdyStream* EnvoyQuicServerSession::CreateIncomingStream(quic::QuicStr
 quic::QuicSpdyStream*
 EnvoyQuicServerSession::CreateIncomingStream(quic::PendingStream* /*pending*/) {
   // Only client side server push stream should trigger this call.
+  // 只有客户端的server push stream可以触发这个函数
   NOT_REACHED_GCOVR_EXCL_LINE;
 }
 
@@ -89,7 +93,10 @@ quic::QuicSpdyStream* EnvoyQuicServerSession::CreateOutgoingUnidirectionalStream
 
 void EnvoyQuicServerSession::setUpRequestDecoder(EnvoyQuicServerStream& stream) {
   ASSERT(http_connection_callbacks_ != nullptr);
+  // 调用http_connection_callbacks_创建新的stream，其实是RequestDecoder
+  // 调用的其实是http connection manager的newStream函数
   Http::RequestDecoder& decoder = http_connection_callbacks_->newStream(stream);
+  // 再在stream中设置request decoder
   stream.setRequestDecoder(decoder);
 }
 

@@ -63,6 +63,7 @@ public:
             envoy::config::core::v3::HttpProtocolOptions::ALLOW)),
         response_headers_{{":status", "200"}, {"response-key", "response-value"}},
         response_trailers_{{"trailer-key", "trailer-value"}} {
+    // 直接设置mock Request Decoder
     quic_stream_->setRequestDecoder(stream_decoder_);
     quic_stream_->addCallbacks(stream_callbacks_);
     quic::test::QuicConnectionPeer::SetAddressValidated(&quic_connection_);
@@ -185,9 +186,12 @@ TEST_F(EnvoyQuicServerStreamTest, GetRequestAndResponse) {
   spdy_headers.AppendValueOrAddHeader("cookie", "a=b");
   spdy_headers.AppendValueOrAddHeader("cookie", "c=d");
   std::string payload = spdyHeaderToHttp3StreamPayload(spdy_headers);
+  // 构建Quic Stream Frame
   quic::QuicStreamFrame frame(stream_id_, true, 0, payload);
+  // 调用quic_stream_的OnStreamFrame函数
   quic_stream_->OnStreamFrame(frame);
   EXPECT_TRUE(quic_stream_->FinishedReadingHeaders());
+  // 最终对response_headers_进encode
   quic_stream_->encodeHeaders(response_headers_, /*end_stream=*/true);
 }
 

@@ -159,6 +159,7 @@ public:
   /**
    * Encode headers, optionally indicating end of stream. Response headers must
    * have a valid :status set.
+   * 对headers进行编码，可选地表示stream的结束，Response headers必须有一个合法的:status集合
    * @param headers supplies the header map to encode.
    * @param end_stream supplies whether this is a header only response.
    */
