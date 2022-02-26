@@ -512,14 +512,18 @@ void ListenerImpl::buildUdpListenerFactory(Network::Socket::Type socket_type,
     return;
   }
   if (!reuse_port_ && concurrency > 1) {
+    // 如果concurrency大于1但是没配置SO_REUSEPORT，会导致不稳定的packet proxying
+    // 配置reuse_port listener option或者设置concurrency为1
     throw EnvoyException("Listening on UDP when concurrency is > 1 without the SO_REUSEPORT "
                          "socket option results in "
                          "unstable packet proxying. Configure the reuse_port listener option or "
                          "set concurrency = 1.");
   }
 
+  // 获取udp listener config
   udp_listener_config_ = std::make_shared<UdpListenerConfigImpl>(config_.udp_listener_config());
   if (config_.udp_listener_config().has_quic_options()) {
+    // 如果有quic选项
 #ifdef ENVOY_ENABLE_QUIC
     if (config_.has_connection_balance_config()) {
       throw EnvoyException("connection_balance_config is configured for QUIC listener which "
@@ -534,6 +538,7 @@ void ListenerImpl::buildUdpListenerFactory(Network::Socket::Type socket_type,
     // wise to enable to globally for now. I will circle back and fix both of the above with
     // a non-QUICHE GSO implementation.
     if (Api::OsSysCallsSingleton::get().supportsUdpGso()) {
+      // 构建UDP GSO BATCH factory
       udp_listener_config_->writer_factory_ = std::make_unique<Quic::UdpGsoBatchWriterFactory>();
     }
 #endif
@@ -541,12 +546,15 @@ void ListenerImpl::buildUdpListenerFactory(Network::Socket::Type socket_type,
     throw EnvoyException("QUIC is configured but not enabled in the build.");
 #endif
   } else {
+    // 否则，构建普通的raw udp listener
     udp_listener_config_->listener_factory_ =
         std::make_unique<Server::ActiveRawUdpListenerFactory>(concurrency);
   }
+  // 构建listener worker router
   udp_listener_config_->listener_worker_router_ =
       std::make_unique<Network::UdpListenerWorkerRouterImpl>(concurrency);
   if (udp_listener_config_->writer_factory_ == nullptr) {
+    // 构建普通的udp writer factory
     udp_listener_config_->writer_factory_ = std::make_unique<Network::UdpDefaultWriterFactory>();
   }
 }

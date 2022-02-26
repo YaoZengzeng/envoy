@@ -135,6 +135,7 @@ void UdpListenerWorkerRouterImpl::registerWorkerForListener(UdpListenerCallbacks
 
   ASSERT(listener.workerIndex() < workers_.size());
   ASSERT(workers_.at(listener.workerIndex()) == nullptr);
+  // 设置workers
   workers_.at(listener.workerIndex()) = &listener;
 }
 

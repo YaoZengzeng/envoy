@@ -53,6 +53,7 @@ struct UdpGsoBatchWriterStats {
 /**
  * UdpPacketWriter implementation based on quic::QuicGsoBatchWriter to send packets
  * in batches, using UDP socket's generic segmentation offload(GSO) capability.
+ * UdpPacketWriter的实现，基于quic::QuicGsoBatchWriter批量发送packets，使用UDP的GSO能力
  */
 class UdpGsoBatchWriter : public quic::QuicGsoBatchWriter, public Network::UdpPacketWriter {
 public:

@@ -76,6 +76,7 @@ public:
 
 private:
   absl::Mutex mutex_;
+  // 包含了一系列的workers
   std::vector<UdpListenerCallbacks*> workers_ ABSL_GUARDED_BY(mutex_);
 };
 

@@ -86,6 +86,7 @@ public:
 
 /**
  * Configuration for a UDP listener.
+ * 一个UDP listener的配置
  */
 class UdpListenerConfig {
 public:
@@ -93,21 +94,25 @@ public:
 
   /**
    * @return factory for creating a listener.
+   * @返回factory用于创建listener
    */
   virtual ActiveUdpListenerFactory& listenerFactory() PURE;
 
   /**
    * @return factory for writing to a UDP socket.
+   * @返回factory用于写入一个UDP包
    */
   virtual UdpPacketWriterFactory& packetWriterFactory() PURE;
 
   /**
    * @return the UdpListenerWorkerRouter for this listener.
+   * @返回这个listener的UdpListenerWorkerRouter
    */
   virtual UdpListenerWorkerRouter& listenerWorkerRouter() PURE;
 
   /**
    * @return the configuration for the listener.
+   * @返回这个listener的配置
    */
   virtual const envoy::config::listener::v3::UdpListenerConfig& config() PURE;
 };
@@ -391,6 +396,7 @@ public:
 
   /**
    * Posts ``data`` to be delivered on this worker.
+   * 将``data``发送到这个worker
    */
   virtual void post(Network::UdpRecvData&& data) PURE;
 
@@ -518,6 +524,7 @@ using InternalListenerManagerOptRef =
 
 /**
  * Handles delivering datagrams to the correct worker.
+ * 处理将datagrams发送到正确的worker
  */
 class UdpListenerWorkerRouter {
 public:
@@ -526,17 +533,21 @@ public:
   /**
    * Registers a worker's callbacks for this listener. This worker must accept
    * packets until it calls ``unregisterWorker``.
+   * 注册一个worker的回调函数，用于这个listener，这个worker必须接收packets，直到它调用``unregisterWorker``
    */
   virtual void registerWorkerForListener(UdpListenerCallbacks& listener) PURE;
 
   /**
    * Unregisters a worker's callbacks for this listener.
+   * 从这个listener unregisters一个worker的callbacks
    */
   virtual void unregisterWorkerForListener(UdpListenerCallbacks& listener) PURE;
 
   /**
    * Deliver ``data`` to the correct worker by calling ``onDataWorker()``
    * or ``post()`` on one of the registered workers.
+   * 传递``data``到正确的worker，通过调用``onDataWorker()``或者``post()``函数
+   * 在某个已经注册的workers之上
    */
   virtual void deliver(uint32_t dest_worker_index, UdpRecvData&& data) PURE;
 };

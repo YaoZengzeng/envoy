@@ -401,6 +401,7 @@ private:
                const std::string& version_info, ListenerManagerImpl& parent,
                const std::string& name, bool added_via_api, bool workers_started, uint64_t hash);
   // Helpers for constructor.
+  // 构建函数的Helpers函数
   void buildAccessLog();
   void buildInternalListener();
   void validateConfig(Network::Socket::Type socket_type);

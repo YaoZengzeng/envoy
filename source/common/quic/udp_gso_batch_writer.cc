@@ -45,6 +45,7 @@ Api::IoCallUint64Result convertQuicWriteResult(quic::WriteResult quic_result, si
 } // namespace
 
 // Initialize QuicGsoBatchWriter, set io_handle_ and stats_
+// 初始化QuicGsoBatchWriter，设置io_handle_以及stats_
 UdpGsoBatchWriter::UdpGsoBatchWriter(Network::IoHandle& io_handle, Stats::Scope& scope)
     : quic::QuicGsoBatchWriter(io_handle.fdDoNotUse()), stats_(generateStats(scope)) {}
 
@@ -52,6 +53,7 @@ Api::IoCallUint64Result
 UdpGsoBatchWriter::writePacket(const Buffer::Instance& buffer, const Network::Address::Ip* local_ip,
                                const Network::Address::Instance& peer_address) {
   // Convert received parameters to relevant forms
+  // 将接收到的参数转换为相应的形式
   quic::QuicSocketAddress peer_addr = envoyIpAddressToQuicSocketAddress(peer_address.ip());
   quic::QuicSocketAddress self_addr = envoyIpAddressToQuicSocketAddress(local_ip);
   ASSERT(buffer.getRawSlices().size() == 1);
@@ -59,6 +61,7 @@ UdpGsoBatchWriter::writePacket(const Buffer::Instance& buffer, const Network::Ad
 
   // TODO(yugant): Currently we do not use PerPacketOptions with Quic, we may want to
   // specify this parameter here at a later stage.
+  // 调用quic::QuicGsoBatchWriter发送
   quic::WriteResult quic_result = WritePacket(static_cast<char*>(buffer.frontSlice().mem_),
                                               payload_len, self_addr.host(), peer_addr,
                                               /*quic::PerPacketOptions=*/nullptr);
