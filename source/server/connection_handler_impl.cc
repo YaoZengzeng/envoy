@@ -56,6 +56,7 @@ void ConnectionHandlerImpl::addListener(absl::optional<uint64_t> overridden_list
     details.typed_listener_ = *internal_listener;
     details.listener_ = std::move(internal_listener);
   } else if (config.listenSocketFactory().socketType() == Network::Socket::Type::Stream) {
+    // 如果是Stream类型的Socket
     if (!support_udp_in_place_filter_chain_update && overridden_listener.has_value()) {
       for (auto& listener : listeners_) {
         if (listener.second.listener_->listenerTag() == overridden_listener) {
@@ -73,11 +74,14 @@ void ConnectionHandlerImpl::addListener(absl::optional<uint64_t> overridden_list
     details.typed_listener_ = *tcp_listener;
     details.listener_ = std::move(tcp_listener);
   } else {
+    // 如果是DATAGRAM类型的socket
     ASSERT(config.udpListenerConfig().has_value(), "UDP listener factory is not initialized.");
     ASSERT(worker_index_.has_value());
+    // 创建udp listener
     ConnectionHandler::ActiveUdpListenerPtr udp_listener =
         config.udpListenerConfig()->listenerFactory().createActiveUdpListener(*worker_index_, *this,
                                                                               dispatcher_, config);
+    // 赋值给其中的typed_listener_和listener_
     details.typed_listener_ = *udp_listener;
     details.listener_ = std::move(udp_listener);
   }

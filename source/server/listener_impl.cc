@@ -364,12 +364,16 @@ ListenerImpl::ListenerImpl(const envoy::config::listener::v3::Listener& config,
   validateConfig(socket_type);
   // buildUdpListenerFactory() must come before buildListenSocketOptions() because the UDP
   // listener factory can provide additional options.
+  // buildUdpListenerFactory()必须在buildListenSocketOptions()之前运行，因为UDP listener factory
+  // 可以提供额外的options
   buildUdpListenerFactory(socket_type, concurrency);
   buildListenSocketOptions(socket_type);
   createListenerFilterFactories(socket_type);
   validateFilterChains(socket_type);
   buildFilterChains();
   if (socket_type != Network::Socket::Type::Datagram) {
+    // 如果socket的类型不是datagram，则构建socket options，original dst listener filter
+    // 以及proxy protocol listener filter
     buildSocketOptions();
     buildOriginalDstListenerFilter();
     buildProxyProtocolListenerFilter();

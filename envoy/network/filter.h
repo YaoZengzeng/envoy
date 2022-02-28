@@ -443,6 +443,7 @@ public:
 /**
  * Callbacks used by individual UDP listener read filter instances to communicate with the filter
  * manager.
+ * 由单个UDP listener read filter实例调用，用来和filter manager交互的回调函数
  */
 class UdpReadFilterCallbacks {
 public:
@@ -450,6 +451,7 @@ public:
 
   /**
    * @return the udp listener that owns this read filter.
+   * @返回拥有这个read filter的udp listener
    */
   virtual UdpListener& udpListener() PURE;
 };
@@ -489,6 +491,7 @@ using UdpListenerReadFilterPtr = std::unique_ptr<UdpListenerReadFilter>;
 
 /**
  * Interface for adding UDP listener filters to a manager.
+ * 接口用于添加UDP listener filters到一个manager
  */
 class UdpListenerFilterManager {
 public:
@@ -497,6 +500,7 @@ public:
   /**
    * Add a read filter to the udp listener. Filters are invoked in FIFO order (the
    * filter added first is called first).
+   * 增加一个read filter到udp listener，Filters按照FIFO的顺序被调用
    * @param filter supplies the filter being added.
    */
   virtual void addReadFilter(UdpListenerReadFilterPtr&& filter) PURE;
@@ -529,6 +533,7 @@ public:
    * Called to create the listener filter chain.
    * 被调用用于创建listener filter chain
    * @param listener supplies the listener to create the chain on.
+   * @参数listener提供了用于创建chain的listener
    * @return true if filter chain was created successfully. Otherwise false.
    */
   virtual bool createListenerFilterChain(ListenerFilterManager& listener) PURE;
@@ -538,7 +543,9 @@ public:
    * 被调用用于创建udp listener filter chain
    *
    * @param udp_listener supplies the listener to create the chain on.
+   * @参数udp_listener提供了listener用于创建chain
    * @param callbacks supplies the callbacks needed to create a filter.
+   * @参数callbacks提供了创建一个filter所需的callbacks
    */
   virtual void createUdpListenerFilterChain(UdpListenerFilterManager& udp_listener,
                                             UdpReadFilterCallbacks& callbacks) PURE;

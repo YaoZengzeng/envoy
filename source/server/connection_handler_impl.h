@@ -85,6 +85,7 @@ private:
         typed_listener_;
 
     // Helpers for accessing the data in the variant for cleaner code.
+    // Helplers用于在variant中访问数据，为了cleaner code
     ActiveTcpListenerOptRef tcpListener();
     UdpListenerCallbacksOptRef udpListener();
     ActiveInternalListenerOptRef internalListener();
