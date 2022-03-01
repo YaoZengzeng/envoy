@@ -38,8 +38,10 @@ void ActiveUdpListenerBase::post(Network::UdpRecvData&& data) {
   auto data_to_post = std::make_shared<Network::UdpRecvData>();
   *data_to_post = std::move(data);
 
+  // post到具体的worker
   udp_listener_->dispatcher().post(
       [data_to_post, tag = config_->listenerTag(), &parent = parent_]() {
+        // 获取相应的listener，再调用对应的onDataWorker函数
         Network::UdpListenerCallbacksOptRef listener = parent.getUdpListenerCallbacks(tag);
         if (listener.has_value()) {
           listener->get().onDataWorker(std::move(*data_to_post));
@@ -51,12 +53,14 @@ void ActiveUdpListenerBase::onData(Network::UdpRecvData&& data) {
   uint32_t dest = worker_index_;
 
   // For concurrency == 1, the packet will always go to the current worker.
+  // 如果concurrency为1， 则packet直接发往当前的worker
   if (concurrency_ > 1) {
     dest = destination(data);
     ASSERT(dest < concurrency_);
   }
 
   if (dest == worker_index_) {
+    // 如果目标就是当前的worker，直接调用onDataWorker，否则发送deliver
     onDataWorker(std::move(data));
   } else {
     config_->udpListenerConfig()->listenerWorkerRouter().deliver(dest, std::move(data));

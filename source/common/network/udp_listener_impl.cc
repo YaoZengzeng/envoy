@@ -88,7 +88,9 @@ void UdpListenerImpl::processPacket(Address::InstanceConstSharedPtr local_addres
                                     Buffer::InstancePtr buffer, MonotonicTime receive_time) {
   // UDP listeners are always configured with the socket option that allows pulling the local
   // address. This should never be null.
+  // UDP listeners总是配置socket options，允许拉取local address，这不允许为null
   ASSERT(local_address != nullptr);
+  // 构建UdpRecvData
   UdpRecvData recvData{
       {std::move(local_address), std::move(peer_address)}, std::move(buffer), receive_time};
   cb_.onData(std::move(recvData));
