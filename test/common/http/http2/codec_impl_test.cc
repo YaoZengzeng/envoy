@@ -134,12 +134,14 @@ public:
     }
   }
 
+  // 最终调用这个初始化函数
   virtual void initialize() {
     Runtime::LoaderSingleton::getExisting()->mergeValues(
         {{"envoy.reloadable_features.http2_new_codec_wrapper",
           enable_new_codec_wrapper_ ? "true" : "false"}});
     http2OptionsFromTuple(client_http2_options_, client_settings_);
     http2OptionsFromTuple(server_http2_options_, server_settings_);
+    // 构建TestClientConnectionImpl
     client_ = std::make_unique<TestClientConnectionImpl>(
         client_connection_, client_callbacks_, client_stats_store_, client_http2_options_, random_,
         max_request_headers_kb_, max_response_headers_count_, ProdNghttp2SessionFactory::get());
@@ -147,11 +149,13 @@ public:
     server_ = std::make_unique<TestServerConnectionImpl>(
         server_connection_, server_callbacks_, server_stats_store_, server_http2_options_, random_,
         max_request_headers_kb_, max_request_headers_count_, headers_with_underscores_action_);
+    // 创建request encoder
     request_encoder_ = &client_->newStream(response_decoder_);
     setupDefaultConnectionMocks();
 
     EXPECT_CALL(server_callbacks_, newStream(_, _))
         .WillRepeatedly(Invoke([&](ResponseEncoder& encoder, bool) -> RequestDecoder& {
+          // 设置response_encoder_
           response_encoder_ = &encoder;
           encoder.getStream().addCallbacks(server_stream_callbacks_);
           encoder.getStream().setFlushTimeout(std::chrono::milliseconds(30000));
@@ -165,10 +169,12 @@ public:
           if (corrupt_metadata_frame_) {
             corruptMetadataFramePayload(data);
           }
+          // client_connection_的write函数，最终会调用server_wrapper_的dispatch()
           server_wrapper_.dispatch(data, *server_).IgnoreError();
         }));
     ON_CALL(server_connection_, write(_, _))
         .WillByDefault(Invoke([&](Buffer::Instance& data, bool) -> void {
+          // server_connection_的write函数，最终会调用client_wrapper_的dispatch()
           client_wrapper_.dispatch(data, *client_).IgnoreError();
         }));
   }
@@ -316,6 +322,7 @@ public:
   bool stream_error_on_invalid_http_messaging_ = false;
   Stats::TestUtil::TestStore client_stats_store_;
   envoy::config::core::v3::Http2ProtocolOptions client_http2_options_;
+  // 是一个MockConnection
   NiceMock<Network::MockConnection> client_connection_;
   MockConnectionCallbacks client_callbacks_;
   std::unique_ptr<TestClientConnectionImpl> client_;

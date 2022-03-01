@@ -256,6 +256,7 @@ InternalAddressConfig::InternalAddressConfig(
         InternalAddressConfig& config)
     : unix_sockets_(config.unix_sockets()) {}
 
+// HttpConnectionManagerConfig的构造函数
 HttpConnectionManagerConfig::HttpConnectionManagerConfig(
     const envoy::extensions::filters::network::http_connection_manager::v3::HttpConnectionManager&
         config,
@@ -544,6 +545,7 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
     server_name_ = Http::DefaultServerString::get();
   }
 
+  // 根据http connection manager中指定的HTTP版本决定
   switch (config.codec_type()) {
   case envoy::extensions::filters::network::http_connection_manager::v3::HttpConnectionManager::
       AUTO:
@@ -690,6 +692,7 @@ void HttpConnectionManagerConfig::processDynamicFilterConfig(
 Http::ServerConnectionPtr
 HttpConnectionManagerConfig::createCodec(Network::Connection& connection,
                                          const Buffer::Instance& data,
+                                         // ServerConnectionCallbacks其实都是由HttpConnectionManager实现
                                          Http::ServerConnectionCallbacks& callbacks) {
   switch (codec_type_) {
   case CodecType::HTTP1: {
@@ -717,6 +720,7 @@ HttpConnectionManagerConfig::createCodec(Network::Connection& connection,
     NOT_REACHED_GCOVR_EXCL_LINE;
 #endif
   case CodecType::AUTO:
+    // 如果解码器的类型为AUTO
     return Http::ConnectionManagerUtility::autoCreateCodec(
         connection, data, callbacks, context_.scope(), context_.api().randomGenerator(),
         http1_codec_stats_, http2_codec_stats_, http1_settings_, http2_options_,

@@ -290,6 +290,7 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
       buffer_factory.createAccount(response_encoder.getStream());
   // 获取response_encoder中的stream并且设置account
   response_encoder.getStream().setAccount(downstream_stream_account);
+  // 基于response_encoder，即ServerConnectionImpl创建的stream，构建ActiveStream
   ActiveStreamPtr new_stream(new ActiveStream(*this, response_encoder.getStream().bufferLimit(),
                                               std::move(downstream_stream_account)));
 
@@ -316,6 +317,8 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
   new_stream->streamInfo().setDownstreamBytesMeter(response_encoder.getStream().bytesMeter());
   // If the network connection is backed up, the stream should be made aware of it on creation.
   // Both HTTP/1.x and HTTP/2 codecs handle this in StreamCallbackHelper::addCallbacksHelper.
+  // 如果网络连接已备份，stream应该意识到它自己的创建，Http/1.x和HTTP/2的codec在StreamCallbackHepler::addCallbacksHepler
+  // 处理这些
   ASSERT(read_callbacks_->connection().aboveHighWatermark() == false ||
          new_stream->filter_manager_.aboveHighWatermark());
   LinkedList::moveIntoList(std::move(new_stream), streams_);
@@ -336,6 +339,7 @@ void ConnectionManagerImpl::handleCodecError(absl::string_view error) {
 
 void ConnectionManagerImpl::createCodec(Buffer::Instance& data) {
   ASSERT(!codec_);
+  // 最终也是调用的config_的createCodec创建codec
   codec_ = config_.createCodec(read_callbacks_->connection(), data, *this);
 
   switch (codec_->protocol()) {
@@ -358,6 +362,7 @@ void ConnectionManagerImpl::createCodec(Buffer::Instance& data) {
 Network::FilterStatus ConnectionManagerImpl::onData(Buffer::Instance& data, bool) {
   if (!codec_) {
     // Http3 codec should have been instantiated by now.
+    // 对于http3，codec应该已经被实例化了
     createCodec(data);
   }
 
@@ -403,15 +408,19 @@ Network::FilterStatus ConnectionManagerImpl::onData(Buffer::Instance& data, bool
 Network::FilterStatus ConnectionManagerImpl::onNewConnection() {
   if (!read_callbacks_->connection().streamInfo().protocol()) {
     // For Non-QUIC traffic, continue passing data to filters.
+    // 对于非QUIC流量，继续传递data到后面的filters
     return Network::FilterStatus::Continue;
   }
   // Only QUIC connection's stream_info_ specifies protocol.
+  // 只有QUIC连接的stream_info_指定了协议
   Buffer::OwnedImpl dummy;
   createCodec(dummy);
   ASSERT(codec_->protocol() == Protocol::Http3);
   // Stop iterating through each filters for QUIC. Currently a QUIC connection
   // only supports one filter, HCM, and bypasses the onData() interface. Because
   // QUICHE already handles de-multiplexing.
+  // 对于QUIC，停止遍历每个filters，当前一个QUIC connection只支持一个filter，即HCM
+  // 并且bypass了onData()接口，因为QUICHE已经处理了de-multiplexing
   return Network::FilterStatus::StopIteration;
 }
 
@@ -514,6 +523,7 @@ void ConnectionManagerImpl::doConnectionClose(
 void ConnectionManagerImpl::onGoAway(GoAwayErrorCode) {
   // Currently we do nothing with remote go away frames. In the future we can decide to no longer
   // push resources if applicable.
+  // 当前对于远端的go away frames，我们什么都不做，在未来，我们可以决定不再推送资源，如果合适的话
 }
 
 void ConnectionManagerImpl::onIdleTimeout() {
@@ -635,6 +645,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
                       connection_manager_.codec_->protocol(), connection_manager_.timeSource(),
                       connection_manager_.read_callbacks_->connection().streamInfo().filterState(),
                       StreamInfo::FilterState::LifeSpan::Connection),
+      // 设置request reponse timespan
       request_response_timespan_(new Stats::HistogramCompletableTimespanImpl(
           connection_manager_.stats_.named_.downstream_rq_time_,
           connection_manager_.timeSource())) {
@@ -1571,6 +1582,8 @@ void ConnectionManagerImpl::ActiveStream::onResetStream(StreamResetReason reset_
 
   // Check if we're in the overload manager reset case.
   // encoder_details should be empty in this case as we don't have a codec error.
+  // 检查我们是否处于overload manager重置的情况，encoder_details应该为空，在这种情况下
+  // 因为我们没有一个codec errro
   if (encoder_details.empty() && reset_reason == StreamResetReason::OverloadManager) {
     filter_manager_.streamInfo().setResponseFlag(StreamInfo::ResponseFlag::OverloadManager);
     filter_manager_.streamInfo().setResponseCodeDetails(

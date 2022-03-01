@@ -232,9 +232,14 @@ public:
    * Called to create a codec for the connection manager. This function will be called when the
    * first byte of application data is received. This is done to support handling of ALPN, protocol
    * detection, etc.
+   * 被调用用于为connection manager创建一个codec，这个函数会在应用数据的第一个字节接收到时被调用
+   * 这用于支持对于ALPN，protocol detection的处理等等
    * @param connection supplies the owning connection.
+   * @参数connection提供了拥有的连接
    * @param data supplies the currently available read data.
+   * @参数data提供了当前的available read data
    * @param callbacks supplies the callbacks to install into the codec.
+   * @参数callbacks提供了安装到codec的callbacks
    * @return a codec or nullptr if no codec can be created.
    */
   virtual ServerConnectionPtr createCodec(Network::Connection& connection,
@@ -293,11 +298,13 @@ public:
 
   /**
    * @return maximum request headers size the connection manager will accept.
+   * @返回connection manager能接受的最大的request headers
    */
   virtual uint32_t maxRequestHeadersKb() const PURE;
 
   /**
    * @return maximum number of request headers the codecs will accept.
+   * @返回codec能接收的最大的request headers的数目
    */
   virtual uint32_t maxRequestHeadersCount() const PURE;
 
@@ -477,6 +484,7 @@ public:
   /**
    * @return the action HttpConnectionManager should take when receiving client request
    * headers containing underscore characters.
+   * @返回HttpConnectionManager应该采取的行动，当接收到包含下划线的client request headers
    */
   virtual envoy::config::core::v3::HttpProtocolOptions::HeadersWithUnderscoresAction
   headersWithUnderscoresAction() const PURE;

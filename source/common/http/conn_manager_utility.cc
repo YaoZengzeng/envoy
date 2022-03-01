@@ -37,12 +37,15 @@ absl::string_view getScheme(absl::string_view forwarded_proto, bool is_ssl) {
 std::string ConnectionManagerUtility::determineNextProtocol(Network::Connection& connection,
                                                             const Buffer::Instance& data) {
   if (!connection.nextProtocol().empty()) {
+    // 如果网络连接中包含next protocol
     return connection.nextProtocol();
   }
 
   // See if the data we have so far shows the HTTP/2 prefix. We ignore the case where someone sends
   // us the first few bytes of the HTTP/2 prefix since in all public cases we use SSL/ALPN. For
   // internal cases this should practically never happen.
+  // 看看我们当前接收到的数据是否显示了HTTP/2的前缀，我们忽略有人发送给我们一些HTTP/2前缀的情况
+  // 因为在所有的public cases，我们使用SSL/ALPN，对于internal cases，这永远不会发生
   if (data.startsWith(Http2::CLIENT_MAGIC_PREFIX)) {
     return Utility::AlpnNames::get().Http2;
   }
@@ -65,6 +68,7 @@ ServerConnectionPtr ConnectionManagerUtility::autoCreateCodec(
         connection, callbacks, stats, random, http2_options, max_request_headers_kb,
         max_request_headers_count, headers_with_underscores_action);
   } else {
+    // 如果无法从连接以及开始的数据判断是HTTP2协议，则直接构建Http1::ServerConnectionImpl
     Http1::CodecStats& stats = Http1::CodecStats::atomicGet(http1_codec_stats, scope);
     return std::make_unique<Http1::ServerConnectionImpl>(
         connection, stats, callbacks, http1_settings, max_request_headers_kb,

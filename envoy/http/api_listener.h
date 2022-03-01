@@ -7,6 +7,7 @@ namespace Http {
 
 /**
  * ApiListener that allows consumers to interact with HTTP streams via API calls.
+ * ApiListener允许消费者通过API调用和HTTP streams进行交互
  */
 // TODO(junr03): this is a replica of the functions in ServerConnectionCallbacks. It would be nice
 // to not duplicate this interface layout.
@@ -16,6 +17,7 @@ public:
 
   /**
    * Invoked when a new request stream is initiated by the remote.
+   * 当一个新的request stream由远端初始化的时候被调用
    * @param response_encoder supplies the encoder to use for creating the response. The request and
    *                         response are backed by the same Stream object.
    * @param is_internally_created indicates if this stream was originated by a

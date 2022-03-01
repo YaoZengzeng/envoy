@@ -50,6 +50,7 @@ struct UserAgentStats {
 
 /**
  * Stats support for specific user agents.
+ * 为特定的user agents的Stats support
  */
 class UserAgent {
 public:

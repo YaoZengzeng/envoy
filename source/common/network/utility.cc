@@ -587,6 +587,7 @@ Api::IoCallUint64Result Utility::readFromSocket(IoHandle& handle,
     IoHandle::RecvMsgOutput output(1, packets_dropped);
 
     // TODO(yugant): Avoid allocating 24k for each read by getting memory from UdpPacketProcessor
+    // 避免为每次读取分配24k，通过从UdpPacketProcessor获取内存
     const uint64_t max_rx_datagram_size_with_gro =
         NUM_DATAGRAMS_PER_RECEIVE * udp_packet_processor.maxDatagramSize();
     ENVOY_LOG_MISC(trace, "starting gro recvmsg with max={}", max_rx_datagram_size_with_gro);
@@ -603,6 +604,7 @@ Api::IoCallUint64Result Utility::readFromSocket(IoHandle& handle,
                    gso_size);
 
     // Skip gso segmentation and proceed as a single payload.
+    // 跳过gso segmentation并且作为单个负载进行处理
     if (gso_size == 0u) {
       passPayloadToProcessor(
           result.return_value_, std::move(buffer), std::move(output.msg_[0].peer_address_),
@@ -691,6 +693,7 @@ Api::IoCallUint64Result Utility::readFromSocket(IoHandle& handle,
   // 接收了result.return_value_个字节并且传递给processor
   ENVOY_LOG_MISC(trace, "recvmsg bytes {}", result.return_value_);
 
+  // 将payload 传递给udp packet processor
   passPayloadToProcessor(
       result.return_value_, std::move(buffer), std::move(output.msg_[0].peer_address_),
       std::move(output.msg_[0].local_address_), udp_packet_processor, receive_time);

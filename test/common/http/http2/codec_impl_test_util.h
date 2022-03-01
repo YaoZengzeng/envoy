@@ -111,6 +111,7 @@ public:
                            uint32_t max_request_headers_count,
                            Nghttp2SessionFactory& http2_session_factory)
       : TestCodecStatsProvider(scope),
+        // 构建ClientConnectionImpl
         ClientConnectionImpl(connection, callbacks, http2CodecStats(), random, http2_options,
                              max_request_headers_kb, max_request_headers_count,
                              http2_session_factory) {}

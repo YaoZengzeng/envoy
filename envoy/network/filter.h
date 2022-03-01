@@ -36,6 +36,7 @@ enum class FilterStatus {
 
 /**
  * Callbacks used by individual filter instances to communicate with the filter manager.
+ * 由单个的filter instances实例调用来和filter manager进行交互
  */
 class NetworkFilterCallbacks {
 public:
@@ -43,11 +44,13 @@ public:
 
   /**
    * @return the connection that owns this filter.
+   * @返回拥有这个filter的connection
    */
   virtual Connection& connection() PURE;
 
   /**
    * @return Socket the socket the filter is operating on.
+   * @返回这个filter正在操作的socket
    */
   virtual const Socket& socket() PURE;
 };
@@ -112,6 +115,7 @@ using WriteFilterSharedPtr = std::shared_ptr<WriteFilter>;
 
 /**
  * Callbacks used by individual read filter instances to communicate with the filter manager.
+ * 由单个read filters instances用于和filter manager进行交互的Callbacks
  */
 class ReadFilterCallbacks : public virtual NetworkFilterCallbacks {
 public:
@@ -121,7 +125,9 @@ public:
    * If a read filter stopped filter iteration, continueReading() can be called to continue the
    * filter chain. The next filter will be called with all currently available data in the read
    * buffer (it will also have onNewConnection() called on it if it was not previously called).
-   * 如果一个read filter停止了filter的迭代，continueReading()
+   * 如果一个read filter停止了filter的迭代，continueReading()会被调用来继续运行filter chain
+   * 下一个filter会用read buffer中当前所有可用的数据被调用（它同时也会调用onNewConnection()，如果它
+   * 之前没被调用的话）
    */
   virtual void continueReading() PURE;
 
@@ -132,6 +138,9 @@ public:
    * a filter to buffer data (or not) and then periodically inject data to subsequent filters,
    * indicating end_stream at an appropriate time. This can be used to implement rate limiting,
    * periodic data emission, etc.
+   * 将数据直接传递给filter chain中后面的filters，这个方法用在一些高级的场景，一个filter需要完全掌控
+   * 后续filters看到的数据并且不想要利用连接级别的缓存，使用这个方法允许一个filter缓存数据并且阶段性地
+   * 注入数据到后续的filters
    *
    * When using this callback, filters should generally move passed in buffer and return
    * FilterStatus::StopIteration from their onData() call, since use of this method
@@ -154,11 +163,14 @@ public:
    * Return the currently selected upstream host, if any. This can be used for communication
    * between multiple network level filters, for example the TCP proxy filter communicating its
    * selection to another filter for logging.
+   * 返回当前选择的upstream host，如果有的话，它可以用于多个network filters之间的交互，例如TCP proxy filter
+   * 将它的选择和另一个filter交互用于logging
    */
   virtual Upstream::HostDescriptionConstSharedPtr upstreamHost() PURE;
 
   /**
    * Set the currently selected upstream host for the connection.
+   * 为连接设置当前选择的upstream host
    */
   virtual void upstreamHost(Upstream::HostDescriptionConstSharedPtr host) PURE;
 };

@@ -432,9 +432,11 @@ void ConnectionImpl::ClientStreamImpl::decodeTrailers() {
 void ConnectionImpl::ServerStreamImpl::decodeHeaders() {
   auto& headers = absl::get<RequestHeaderMapPtr>(headers_or_trailers_);
   if (Http::Utility::isH2UpgradeRequest(*headers)) {
+    // 将来自H2的Upgrade Request转换到H1
     Http::Utility::transformUpgradeRequestFromH2toH1(*headers);
   }
   // 调用request_decoder_的decodeHeaders函数
+  // request_decoder_其实是ConnecitonManager创建的ActiveStream
   request_decoder_->decodeHeaders(std::move(headers), remote_end_stream_);
 }
 
@@ -819,6 +821,7 @@ void ConnectionImpl::sendKeepalive() {
 
 void ConnectionImpl::onKeepaliveResponse() {
   // Check the timers for nullptr in case the peer sent an unsolicited PING ACK.
+  // 检查timer是否为nullptr，万一peer发送一个不请自来的PING ACK
   if (keepalive_timeout_timer_ != nullptr) {
     keepalive_timeout_timer_->disableTimer();
   }
@@ -913,6 +916,7 @@ const ConnectionImpl::StreamImpl* ConnectionImpl::getStream(int32_t stream_id) c
 
 ConnectionImpl::StreamImpl* ConnectionImpl::getStream(int32_t stream_id) {
   StreamImpl* stream;
+  // 根据stream id获取StreamImpl对象
   if (use_new_codec_wrapper_) {
     stream = static_cast<StreamImpl*>(adapter_->GetStreamUserData(stream_id));
   } else {
@@ -993,11 +997,13 @@ Status ConnectionImpl::protocolErrorForTest() {
 }
 
 Status ConnectionImpl::onBeforeFrameReceived(const nghttp2_frame_hd* hd) {
+  // 准备接受frame
   ENVOY_CONN_LOG(trace, "about to recv frame type={}, flags={}, stream_id={}", connection_,
                  static_cast<uint64_t>(hd->type), static_cast<uint64_t>(hd->flags), hd->stream_id);
   ASSERT(!skip_dispatching_frames_for_closed_connection_ ||
          connection_.state() == Network::Connection::State::Open);
 
+  // 设置当前的stream_id
   current_stream_id_ = hd->stream_id;
   // Track all the frames without padding here, since this is the only callback we receive
   // for some of them (e.g. CONTINUATION frame, frames sent on closed streams, etc.).
@@ -1025,6 +1031,7 @@ enum GoAwayErrorCode ngHttp2ErrorCodeToErrorCode(uint32_t code) noexcept {
 
 // 对接收到的frame进行处理
 Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
+  // 真正接受到了frame
   ENVOY_CONN_LOG(trace, "recv frame type={}", connection_, static_cast<uint64_t>(frame->hd.type));
   ASSERT(!skip_dispatching_frames_for_closed_connection_ ||
          connection_.state() == Network::Connection::State::Open);
@@ -1038,6 +1045,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
   ASSERT(frame->hd.type != NGHTTP2_CONTINUATION);
 
   if ((frame->hd.type == NGHTTP2_PING) && (frame->ping.hd.flags & NGHTTP2_FLAG_ACK)) {
+    // 如果接收到的是PING的ACK
     // The ``opaque_data`` should be exactly what was sent in the ping, which is
     // was the current time when the ping was sent. This can be useful while debugging
     // to match the ping and ack.
@@ -1050,6 +1058,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
   }
 
   if (frame->hd.type == NGHTTP2_DATA) {
+    // 如果是一个DATA FRAME
     RETURN_IF_ERROR(trackInboundFrames(&frame->hd, frame->data.padlen));
   }
 
@@ -1066,6 +1075,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
   }
 
   if (frame->hd.type == NGHTTP2_SETTINGS && frame->hd.flags == NGHTTP2_FLAG_NONE) {
+    // 如果是SETTIGNS
     onSettings(frame->settings);
   }
 
@@ -1076,6 +1086,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
   }
 
   // Track bytes sent and received.
+  // 追踪发送以及接收的数据
   if (frame->hd.type != METADATA_FRAME_TYPE) {
     stream->bytes_meter_->addWireBytesReceived(frame->hd.length + H2_FRAME_HEADER_SIZE);
   }
@@ -1102,6 +1113,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
     case NGHTTP2_HCAT_HEADERS: {
       // It's possible that we are waiting to send a deferred reset, so only raise headers/trailers
       // if local is not complete.
+      // 可能我们正在等待发送一个deferred reset，因此只raise headers/trailers，如果local没有完成
       if (!stream->deferred_reset_) {
         const bool is_server_session = use_new_codec_wrapper_
                                            ? adapter_->IsServerSession()
@@ -1111,6 +1123,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
           stream->decodeTrailers();
         } else {
           // We're a client session and still waiting for non-informational headers.
+          // 我们是一个client session并且依然在等待non-informational headers
           stream->decodeHeaders();
         }
       }
@@ -1125,6 +1138,7 @@ Status ConnectionImpl::onFrameReceived(const nghttp2_frame* frame) {
     break;
   }
   case NGHTTP2_DATA: {
+    // 如果这是一个DATA类型的帧
     stream->remote_end_stream_ = frame->hd.flags & NGHTTP2_FLAG_END_STREAM;
 
     // It's possible that we are waiting to send a deferred reset, so only raise data if local
@@ -1674,6 +1688,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
 
   nghttp2_session_callbacks_set_on_begin_headers_callback(
       callbacks_, [](nghttp2_session*, const nghttp2_frame* frame, void* user_data) -> int {
+        // 调用onBeginHeaders()，在这个函数中创建stream
         auto status = static_cast<ConnectionImpl*>(user_data)->onBeginHeaders(frame);
         // 最后都会检查Status的callback
         return static_cast<ConnectionImpl*>(user_data)->setAndCheckNghttp2CallbackStatus(
@@ -1689,6 +1704,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
         name.setCopy(reinterpret_cast<const char*>(raw_name), name_length);
         HeaderString value;
         value.setCopy(reinterpret_cast<const char*>(raw_value), value_length);
+        // 调用onHeader
         return static_cast<ConnectionImpl*>(user_data)->onHeader(frame, std::move(name),
                                                                  std::move(value));
       });
@@ -1697,11 +1713,13 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
       callbacks_,
       [](nghttp2_session*, uint8_t, int32_t stream_id, const uint8_t* data, size_t len,
          void* user_data) -> int {
+        // 调用onData()函数
         return static_cast<ConnectionImpl*>(user_data)->onData(stream_id, data, len);
       });
 
   nghttp2_session_callbacks_set_on_begin_frame_callback(
       callbacks_, [](nghttp2_session*, const nghttp2_frame_hd* hd, void* user_data) -> int {
+        // 在收到frame之前
         auto status = static_cast<ConnectionImpl*>(user_data)->onBeforeFrameReceived(hd);
         return static_cast<ConnectionImpl*>(user_data)->setAndCheckNghttp2CallbackStatus(
             std::move(status));
@@ -1709,6 +1727,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
 
   nghttp2_session_callbacks_set_on_frame_recv_callback(
       callbacks_, [](nghttp2_session*, const nghttp2_frame* frame, void* user_data) -> int {
+        // 当收到frame的时候调用
         auto status = static_cast<ConnectionImpl*>(user_data)->onFrameReceived(frame);
         return static_cast<ConnectionImpl*>(user_data)->setAndCheckNghttp2CallbackStatus(
             std::move(status));
@@ -1723,6 +1742,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
 
   nghttp2_session_callbacks_set_on_frame_send_callback(
       callbacks_, [](nghttp2_session*, const nghttp2_frame* frame, void* user_data) -> int {
+        // 当发送frame的时候被调用
         return static_cast<ConnectionImpl*>(user_data)->onFrameSend(frame);
       });
 
@@ -1741,6 +1761,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
   nghttp2_session_callbacks_set_on_invalid_frame_recv_callback(
       callbacks_,
       [](nghttp2_session*, const nghttp2_frame* frame, int error_code, void* user_data) -> int {
+        // 当收到非法的frame的时候被调用
         return static_cast<ConnectionImpl*>(user_data)->onInvalidFrame(frame->hd.stream_id,
                                                                        error_code);
       });
@@ -1750,6 +1771,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
       [](nghttp2_session*, const nghttp2_frame_hd* hd, const uint8_t* data, size_t len,
          void* user_data) -> int {
         ASSERT(hd->length >= len);
+        // 当收到metadata的时候被调用
         return static_cast<ConnectionImpl*>(user_data)->onMetadataReceived(hd->stream_id, data,
                                                                            len);
       });
@@ -1761,6 +1783,7 @@ ConnectionImpl::Http2Callbacks::Http2Callbacks(bool use_new_codec_wrapper) {
       });
 
   // The new codec does not use the pack_extension callback.
+  // 新的codec不使用pack_extension callback
   if (!use_new_codec_wrapper) {
     nghttp2_session_callbacks_set_pack_extension_callback(
         callbacks_,
@@ -1951,11 +1974,12 @@ ClientConnectionImpl::ClientConnectionImpl(
     const envoy::config::core::v3::Http2ProtocolOptions& http2_options,
     const uint32_t max_response_headers_kb, const uint32_t max_response_headers_count,
     Nghttp2SessionFactory& http2_session_factory)
+      // 构建ConnectionImpl
     : ConnectionImpl(connection, stats, random_generator, http2_options, max_response_headers_kb,
                      max_response_headers_count),
       callbacks_(callbacks) {
   ClientHttp2Options client_http2_options(http2_options);
-  // 创建session_或者adapter_
+  // 创建session_或者adapter_并且初始化
   if (use_new_codec_wrapper_) {
     adapter_ = http2_session_factory.create(http2_callbacks_.callbacks(), base(),
                                             client_http2_options.options());
@@ -2085,6 +2109,7 @@ ServerConnectionImpl::ServerConnectionImpl(
 
 Status ServerConnectionImpl::onBeginHeaders(const nghttp2_frame* frame) {
   // For a server connection, we should never get push promise frames.
+  // 对于一个server connection，我们应该从不获取push promise frames
   ASSERT(frame->hd.type == NGHTTP2_HEADERS);
   ASSERT(!skip_dispatching_frames_for_closed_connection_ ||
          connection_.state() == Network::Connection::State::Open);
@@ -2095,6 +2120,7 @@ Status ServerConnectionImpl::onBeginHeaders(const nghttp2_frame* frame) {
     ASSERT(frame->headers.cat == NGHTTP2_HCAT_HEADERS);
 
     StreamImpl* stream = getStream(frame->hd.stream_id);
+    // 得到的其实是个trailer?
     stream->allocTrailers();
     return okStatus();
   }
@@ -2102,12 +2128,16 @@ Status ServerConnectionImpl::onBeginHeaders(const nghttp2_frame* frame) {
   // 创建一个stream server作为response encoder
   ServerStreamImplPtr stream(new ServerStreamImpl(*this, per_stream_buffer_limit_));
   if (connection_.aboveHighWatermark()) {
+    // 一开始就超过了high watermark?
     stream->runHighWatermarkCallbacks();
   }
   // 设置stream中的request_decoder_
   stream->request_decoder_ = &callbacks_.newStream(*stream);
   stream->stream_id_ = frame->hd.stream_id;
+  // 将stream加入到active_streams_
+  // active_streams_是包含在ConnectionImpl中的
   LinkedList::moveIntoList(std::move(stream), active_streams_);
+  // 在adapter或者nghttp2中设置stream，方便后续获取
   if (use_new_codec_wrapper_) {
     adapter_->SetStreamUserData(frame->hd.stream_id, active_streams_.front().get());
   } else {
@@ -2121,8 +2151,10 @@ Status ServerConnectionImpl::onBeginHeaders(const nghttp2_frame* frame) {
 int ServerConnectionImpl::onHeader(const nghttp2_frame* frame, HeaderString&& name,
                                    HeaderString&& value) {
   // For a server connection, we should never get push promise frames.
+  // 对于一个server连接，我们应该不得到push promise frames
   ASSERT(frame->hd.type == NGHTTP2_HEADERS);
   ASSERT(frame->headers.cat == NGHTTP2_HCAT_REQUEST || frame->headers.cat == NGHTTP2_HCAT_HEADERS);
+  // 保存headers
   return saveHeader(frame, std::move(name), std::move(value));
 }
 

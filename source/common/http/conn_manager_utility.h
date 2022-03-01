@@ -21,6 +21,7 @@ class ConnectionManagerUtility {
 public:
   /**
    * Determine the next protocol to used based both on ALPN as well as protocol inspection.
+   * 决定下一个使用的协议，基于ALPN以及protocol inspection
    * @param connection supplies the connection to determine a protocol for.
    * @param data supplies the currently available read data on the connection.
    */
@@ -29,6 +30,7 @@ public:
 
   /**
    * Create an HTTP codec given the connection and the beginning of the incoming data.
+   * 创建一个HTTP codec，给定连接以及接收到的数据的beginning
    * @param connection supplies the connection.
    * @param data supplies the initial data supplied by the client.
    * @param callbacks supplies the codec callbacks.

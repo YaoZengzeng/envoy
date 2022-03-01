@@ -83,11 +83,13 @@ public:
   virtual ~Nghttp2SessionFactory() = default;
 
   // Returns a new nghttp2_session to be used with |connection|.
+  // 返回一个新的nghttp2_session在|connection|中使用
   virtual nghttp2_session* createOld(const nghttp2_session_callbacks* callbacks,
                                      ConnectionImplType* connection,
                                      const nghttp2_option* options) PURE;
 
   // Initializes the |session|.
+  // 初始化|session|
   virtual void initOld(nghttp2_session* session, ConnectionImplType* connection,
                        const envoy::config::core::v3::Http2ProtocolOptions& options) PURE;
 
@@ -142,6 +144,8 @@ public:
 
   // Http::Connection
   // NOTE: the `dispatch` method is also overridden in the ServerConnectionImpl class
+  // Http::Connection
+  // 注意：`dispatch`方法同时在ServerConnectionImpl类中被重写
   Http::Status dispatch(Buffer::Instance& data) override;
   void goAway() override;
   Protocol protocol() override { return Protocol::Http2; }
@@ -155,6 +159,7 @@ public:
     }
   }
   // Propagate network connection watermark events to each stream on the connection.
+  // 传播network connection watermark的事件到连接中的每个stream
   void onUnderlyingConnectionAboveWriteBufferHighWatermark() override {
     for (auto& stream : active_streams_) {
       stream->runHighWatermarkCallbacks();
@@ -428,7 +433,7 @@ protected:
 
   /**
    * Server side stream (response).
-   * 服务端的stream（即response）
+   * 服务端的stream（即response），它是一个response encoder，用来encode来自upstream的response
    */
   struct ServerStreamImpl : public StreamImpl, public ResponseEncoder {
     ServerStreamImpl(ConnectionImpl& parent, uint32_t buffer_limit)
@@ -440,6 +445,8 @@ protected:
     // Enable deferred reset on downstream connections so outbound HTTP internal error replies are
     // written out before force resetting the stream, assuming there is enough H2 connection flow
     // control window is available.
+    // 使能对于downstream connections的deferred reset，这样outbound HTTP的内部错误的reply可以写出
+    // 在强制重置stream之前，假设有足够的H2连接的flow control window可用
     bool useDeferredReset() const override { return true; }
     StreamDecoder& decoder() override { return *request_decoder_; }
     void decodeHeaders() override;
@@ -469,6 +476,7 @@ protected:
     // ScopeTrackedObject
     void dumpState(std::ostream& os, int indent_level) const override;
 
+    // 包含了Request Decoder的对象
     RequestDecoder* request_decoder_{};
     absl::variant<RequestHeaderMapPtr, RequestTrailerMapPtr> headers_or_trailers_;
 
@@ -556,9 +564,12 @@ protected:
   // use_new_codec_wrapper_.
   Http2Callbacks http2_callbacks_;
 
+  // 一系列的active streams
   std::list<StreamImplPtr> active_streams_;
   // Tracks the stream id of the current stream we're processing.
+  // 追踪当前我们正在处理的stream的id
   // This should only be set while we're in the context of dispatching to nghttp2.
+  // 这只应该在nghttp2的分发上下文中设置
   absl::optional<int32_t> current_stream_id_;
   // Used iff use_new_codec_wrapper_ is false.
   // 如果use_new_codec_wrapper_为fasle的时候使用
@@ -608,6 +619,7 @@ private:
   friend class Http2CodecImplTestFixture;
 
   virtual ConnectionCallbacks& callbacks() PURE;
+  // 一系列注册到nghttp的回调函数
   virtual Status onBeginHeaders(const nghttp2_frame* frame) PURE;
   int onData(int32_t stream_id, const uint8_t* data, size_t len);
   Status onBeforeFrameReceived(const nghttp2_frame_hd* hd);

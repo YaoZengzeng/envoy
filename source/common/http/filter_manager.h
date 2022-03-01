@@ -368,6 +368,7 @@ using ActiveStreamEncoderFilterPtr = std::unique_ptr<ActiveStreamEncoderFilter>;
 /**
  * Callbacks invoked by the FilterManager to pass filter data/events back to the caller.
  * FilterManager调用的回调函数，用来传递filter的数据/事件到调用者
+ * 里面的方法主要是在链上所有的filters都已经遍历之后再调用
  */
 class FilterManagerCallbacks {
 public:
@@ -409,6 +410,7 @@ public:
 
   /**
    * Injects request trailers into a stream that originally did not have request trailers.
+   * 将request trailers注入到一个原先并没有request trailers的stream，
    */
   virtual void setRequestTrailers(RequestTrailerMapPtr&& request_trailers) PURE;
 
@@ -501,6 +503,7 @@ public:
 
   /**
    * Called when the stream should be re-created, e.g. for an internal redirect.
+   * 当stream需要被重新创建的时候被调用，例如一个internal redirect
    */
   virtual void recreateStream(StreamInfo::FilterStateSharedPtr filter_state) PURE;
 
@@ -526,11 +529,13 @@ public:
 
   /**
    * Sets the current route.
+   * 设置当前的路由
    */
   virtual void setRoute(Router::RouteConstSharedPtr route) PURE;
 
   /**
    * Clears the cached route.
+   * 清除缓存的路由
    */
   virtual void clearRouteCache() PURE;
 
@@ -569,12 +574,14 @@ public:
 
   /**
    * Called when a local reply is made by the filter manager.
+   * 当由filter manager构建了一个local reply的时候使用
    * @param code the response code of the local reply.
    */
   virtual void onLocalReply(Code code) PURE;
 
   /**
    * Returns the tracing configuration to use for this stream.
+   * 返回这个stream的tracing配置
    */
   virtual Tracing::Config& tracingConfig() PURE;
 

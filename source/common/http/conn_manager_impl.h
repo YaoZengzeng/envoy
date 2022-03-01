@@ -188,11 +188,13 @@ private:
     void onAboveWriteBufferHighWatermark() override;
     void onBelowWriteBufferLowWatermark() override;
 
+    // 继承了StreamDecoder和RequestDecoder类并覆盖
     // Http::StreamDecoder
     void decodeData(Buffer::Instance& data, bool end_stream) override;
     void decodeMetadata(MetadataMapPtr&&) override;
 
     // Http::RequestDecoder
+    // 继承了Http::RequestDecoder方法并覆盖
     void decodeHeaders(RequestHeaderMapPtr&& headers, bool end_stream) override;
     void decodeTrailers(RequestTrailerMapPtr&& trailers) override;
     StreamInfo::StreamInfo& streamInfo() override { return filter_manager_.streamInfo(); }
@@ -218,6 +220,7 @@ private:
     }
 
     // FilterManagerCallbacks
+    // 作为FilterManager所需的一些回调函数
     void encodeHeaders(ResponseHeaderMap& response_headers, bool end_stream) override;
     void encode1xxHeaders(ResponseHeaderMap& response_headers) override;
     void encodeData(Buffer::Instance& data, bool end_stream) override;
@@ -309,6 +312,7 @@ private:
     void refreshDurationTimeout();
 
     // All state for the stream. Put here for readability.
+    // stream所有的状态，放在这里用于可读性
     struct State {
       State()
           : codec_saw_local_complete_(false), saw_connection_close_(false),
@@ -366,11 +370,13 @@ private:
     // Note: The FM must outlive the above headers, as they are possibly accessed during filter
     // destruction.
     // 注意：FilterManager必须生存在headers之外，因为它们可能在filter析构的时候被访问
+    // Active Stream中包含http filter manager
     FilterManager filter_manager_;
 
     Router::ConfigConstSharedPtr snapped_route_config_;
     Router::ScopedConfigConstSharedPtr snapped_scoped_routes_config_;
     Tracing::SpanPtr active_span_;
+    // 包含了一个response_encoder
     ResponseEncoder* response_encoder_{};
     Stats::TimespanPtr request_response_timespan_;
     // Per-stream idle timeout. This timer gets reset whenever activity occurs on the stream, and,
@@ -433,7 +439,9 @@ private:
   ConnectionManagerConfig& config_;
   ConnectionManagerStats& stats_; // We store a reference here to avoid an extra stats() call on
                                   // the config in the hot path.
+  // server端的解码器
   ServerConnectionPtr codec_;
+  // 一系列的active stream
   std::list<ActiveStreamPtr> streams_;
   Stats::TimespanPtr conn_length_;
   const Network::DrainDecision& drain_close_;

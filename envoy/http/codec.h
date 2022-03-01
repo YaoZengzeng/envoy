@@ -284,6 +284,7 @@ public:
 
 /**
  * Callbacks that fire against a stream.
+ * 在一个stream中触发的callbacks
  */
 class StreamCallbacks {
 public:
@@ -358,10 +359,13 @@ public:
 
   /**
    * @return string_view optionally return the reason behind codec level errors.
+   * @可选地返回string_view类型，即codec级别错误的背后的原因
    *
    * This information is communicated via direct accessor rather than passed with the
    * CodecProtocolException so that the error can be associated only with the problematic stream and
    * not associated with every stream on the connection.
+   * 这个信息直接和direct accessor进行交互，而不是传递给CodecProtocolException，这样错误就能和有问题的stream
+   * 关联，而不是和连接中的每一个stream关联
    */
   virtual absl::string_view responseDetails() { return ""; }
 
