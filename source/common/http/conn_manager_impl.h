@@ -206,6 +206,7 @@ private:
     }
 
     // Tracing::TracingConfig
+    // trace的配置
     Tracing::OperationName operationName() const override;
     const Tracing::CustomTagMap* customTags() const override;
     bool verbose() const override;
@@ -360,9 +361,11 @@ private:
     // both locations, then refer to the FM when doing stream logs.
     const uint64_t stream_id_;
 
+    // 包含了request的header以及trailer
     RequestHeaderMapPtr request_headers_;
     RequestTrailerMapPtr request_trailers_;
 
+    // 包含response的header以及trailer
     ResponseHeaderMapPtr informational_headers_;
     ResponseHeaderMapPtr response_headers_;
     ResponseTrailerMapPtr response_trailers_;
@@ -394,6 +397,7 @@ private:
     Event::TimerPtr max_stream_duration_timer_;
     std::chrono::milliseconds idle_timeout_ms_{};
     State state_;
+    // 缓存的路由？
     absl::optional<Router::RouteConstSharedPtr> cached_route_;
     absl::optional<Upstream::ClusterInfoConstSharedPtr> cached_cluster_info_;
     const std::string* decorated_operation_{nullptr};

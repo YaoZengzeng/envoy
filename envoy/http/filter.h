@@ -1007,6 +1007,7 @@ public:
 
   /**
    * Add a decoder filter that is used when reading stream data.
+   * 添加一个decoder filter，在读取stream数据的时候使用
    * @param filter supplies the filter to add.
    */
   virtual void addStreamDecoderFilter(Http::StreamDecoderFilterSharedPtr filter) PURE;
@@ -1022,6 +1023,7 @@ public:
 
   /**
    * Add an encoder filter that is used when writing stream data.
+   * 添加一个encoder filter，在写入stream数据的时候使用
    * @param filter supplies the filter to add.
    */
   virtual void addStreamEncoderFilter(Http::StreamEncoderFilterSharedPtr filter) PURE;
@@ -1043,6 +1045,7 @@ public:
 
   /**
    * Add a decoder/encoder filter that is used both when reading and writing stream data.
+   * 增加一个decoder/encoder filter，用于读取和写入stream data
    * @param filter supplies the filter to add.
    * @param match_tree the MatchTree to associated with this filter.
    */
@@ -1051,12 +1054,14 @@ public:
 
   /**
    * Add an access log handler that is called when the stream is destroyed.
+   * 添加一个access log handler，它会在stream被摧毁的时候被调用
    * @param handler supplies the handler to add.
    */
   virtual void addAccessLogHandler(AccessLog::InstanceSharedPtr handler) PURE;
 
   /**
    * Allows filters to access the thread local dispatcher.
+   * 允许filters访问线程本地的dispatcher
    * @param return the worker thread's dispatcher.
    */
   virtual Event::Dispatcher& dispatcher() PURE;
@@ -1066,9 +1071,13 @@ public:
  * This function is used to wrap the creation of an HTTP filter chain for new streams as they
  * come in. Filter factories create the function at configuration initialization time, and then
  * they are used at runtime.
+ * 这个函数用于包装当新的streams来的时候，在它上面创建一个HTTP filter chain，Filter factories在配置初始化
+ * 的时候创建这个函数，并且在运行的时候使用它
  * @param callbacks supplies the callbacks for the stream to install filters to. Typically the
  * function will install a single filter, but it's technically possibly to install more than one
  * if desired.
+ * @参数callbacks提供了为stream安装filters的stream，一般来说这个函数会安装单个的filter，但是如果需要的话
+ * 也能安装超过一个
  */
 using FilterFactoryCb = std::function<void(FilterChainFactoryCallbacks& callbacks)>;
 
@@ -1077,6 +1086,9 @@ using FilterFactoryCb = std::function<void(FilterChainFactoryCallbacks& callback
  * new stream is created on the connection (either locally or remotely). Typically it would be
  * implemented by a configuration engine that would install a set of filters that are able to
  * process an application scenario on top of a stream.
+ * 一个FilterChainFactory由一个connection manager使用来创建一个HTTP级别的filter chain，当一个新的stream
+ * 在连接上被创建的时候（不管是本地的还是远程的），通常来说，它由一个configuration engine实现，它会安装
+ * 一系列的filters，它可以在配一个stream之上处理一个应用场景
  */
 class FilterChainFactory {
 public:
@@ -1084,6 +1096,7 @@ public:
 
   /**
    * Called when a new HTTP stream is created on the connection.
+   * 当一个新的HTTP stream在连接上创建的时候调用
    * @param callbacks supplies the "sink" that is used for actually creating the filter chain. @see
    *                  FilterChainFactoryCallbacks.
    */
@@ -1091,10 +1104,13 @@ public:
 
   /**
    * Called when a new upgrade stream is created on the connection.
+   * 当一个新的upgrade stream在连接上被创建的时候调用
    * @param upgrade supplies the upgrade header from downstream
+   * @参数upgrade提供了来自downstream的upgrade header
    * @param per_route_upgrade_map supplies the upgrade map, if any, for this route.
    * @param callbacks supplies the "sink" that is used for actually creating the filter chain. @see
    *                  FilterChainFactoryCallbacks.
+   * @参数callbacks提供了真正用来创建filter chain的"sink"
    * @return true if upgrades of this type are allowed and the filter chain has been created.
    *    returns false if this upgrade type is not configured, and no filter chain is created.
    */

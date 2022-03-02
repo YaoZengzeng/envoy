@@ -733,9 +733,10 @@ void HttpConnectionManagerConfig::createFilterChainForFactories(
     Http::FilterChainFactoryCallbacks& callbacks, const FilterFactoriesList& filter_factories) {
   bool added_missing_config_filter = false;
   for (const auto& filter_config_provider : filter_factories) {
+    // 遍历各个filter factory
     auto config = filter_config_provider->config();
     if (config.has_value()) {
-      // 创建filter
+      // 调用FilterFactoryCb，创建filter
       config.value()(callbacks);
       continue;
     }

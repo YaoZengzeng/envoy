@@ -328,6 +328,7 @@ protected:
 
     const StreamInfo::BytesMeterSharedPtr& bytesMeter() override { return bytes_meter_; }
     ConnectionImpl& parent_;
+    // 包含在StreamImpl的定义中
     int32_t stream_id_{-1};
     uint32_t unconsumed_bytes_{0};
     uint32_t read_disable_count_{0};
@@ -514,7 +515,9 @@ protected:
   /**
    * Call the sendPendingFrames() method and schedule disconnect callback when
    * sendPendingFrames() returns an error.
+   * 调用sendPendingFrames()方法并且调度disconnect的回调函数，当sendPendingFrames()返回错误的时候
    * Return true if the disconnect callback has been scheduled.
+   * 返回true，如果disconnect回调已经被调度
    */
   bool sendPendingFramesAndHandleError();
   // 一个protected方法

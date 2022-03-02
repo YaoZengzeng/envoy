@@ -677,6 +677,7 @@ public:
   FilterManager(FilterManagerCallbacks& filter_manager_callbacks, Event::Dispatcher& dispatcher,
                 const Network::Connection& connection, uint64_t stream_id,
                 Buffer::BufferMemoryAccountSharedPtr account, bool proxy_100_continue,
+                                       // 参数中就包含了FilterChainFactory
                 uint32_t buffer_limit, FilterChainFactory& filter_chain_factory,
                 const LocalReply::LocalReply& local_reply, Http::Protocol protocol,
                 TimeSource& time_source, StreamInfo::FilterStateSharedPtr parent_filter_state,
@@ -686,7 +687,7 @@ public:
         connection_(connection), stream_id_(stream_id), account_(std::move(account)),
         proxy_100_continue_(proxy_100_continue), buffer_limit_(buffer_limit),
         filter_chain_factory_(filter_chain_factory), local_reply_(local_reply),
-        // 构建自己的stream info
+        // 构建自己的stream info, filter manager也需要stream info?
         stream_info_(protocol, time_source, connection.connectionInfoProviderSharedPtr(),
                      parent_filter_state, filter_state_life_span) {}
   ~FilterManager() override {
@@ -856,6 +857,7 @@ public:
 
   /**
    * If end_stream is true, marks decoding as complete. This is a noop if end_stream is false.
+   * 如果end_stream为true，将decoding标记为完成，如果end_stream为false，则什么都不做
    * @param end_stream whether decoding is complete.
    */
   void maybeEndDecode(bool end_stream);
