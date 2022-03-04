@@ -248,6 +248,7 @@ public:
 /**
  * Stream decoder used for receiving a response (server to client). Virtual inheritance is required
  * due to a parallel implementation split between the shared base class and the derived class.
+ * Stream decoder用于接收一个response
  */
 class ResponseDecoder : public virtual StreamDecoder {
 public:

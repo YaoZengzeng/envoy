@@ -19,6 +19,7 @@ using Cancellable = ::Envoy::ConnectionPool::Cancellable;
 /**
  * Pool callbacks invoked in the context of a newStream() call, either synchronously or
  * asynchronously.
+ * 在一个newStream()中被调用的Pool callbacks，同步或者异步
  */
 class Callbacks {
 public:
@@ -84,12 +85,15 @@ public:
 
   /**
    * Determines whether the connection pool is actively processing any requests.
+   * 确定连接池是否在积极地处理请求
    * @return true if the connection pool has any pending requests or any active requests.
+   * @返回true，如果连接池有任何的pending requests或者任何的active requests
    */
   virtual bool hasActiveConnections() const PURE;
 
   /**
    * Create a new stream on the pool.
+   * 在连接池上创建一个新的stream
    * @param response_decoder supplies the decoder events to fire when the response is
    *                         available.
    * @param cb supplies the callbacks to invoke when the connection is ready or has failed. The
@@ -100,6 +104,9 @@ public:
    *                      callbacks is called and the routine returns nullptr. NOTE: Once a callback
    *                      is called, the handle is no longer valid and any further cancellation
    *                      should be done by resetting the stream.
+   * @返回Cancellable*，如果没有连接处于ready，callback不会被调用，并且返回一个handle可以用于取消请求
+   * 否则，其中一个callbacks被调用，并且routine返回nullptr，注意：一旦一个callback被调用，handle就不再合法
+   * 任何后续的cancellation应该通过重置stream执行
    * @warning Do not call cancel() from the callbacks, as the request is implicitly canceled when
    *          the callbacks are called.
    */

@@ -41,6 +41,7 @@
 namespace Envoy {
 namespace Router {
 
+// RouterFilterInterface其实就是connection manager的ActiveStream
 UpstreamRequest::UpstreamRequest(RouterFilterInterface& parent,
                                  std::unique_ptr<GenericConnPool>&& conn_pool)
       // parent_是RouterFilter的接口
@@ -53,6 +54,7 @@ UpstreamRequest::UpstreamRequest(RouterFilterInterface& parent,
       create_per_try_timeout_on_request_complete_(false), paused_for_connect_(false),
       record_timeout_budget_(parent_.cluster()->timeoutBudgetStats().has_value()) {
   if (parent_.config().start_child_span_) {
+    // 启动child span
     span_ = parent_.callbacks()->activeSpan().spawnChild(
         parent_.callbacks()->tracingConfig(), "router " + parent.cluster()->name() + " egress",
         parent.timeSource().systemTime());
@@ -66,6 +68,7 @@ UpstreamRequest::UpstreamRequest(RouterFilterInterface& parent,
   absl::optional<Upstream::ClusterInfoConstSharedPtr> cluster_info =
       parent_.callbacks()->streamInfo().upstreamClusterInfo();
   if (cluster_info.has_value()) {
+    // stream_info_中设置cluster信息
     stream_info_.setUpstreamClusterInfo(*cluster_info);
   }
 }

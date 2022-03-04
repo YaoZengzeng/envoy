@@ -327,6 +327,8 @@ using RouteConfigUpdatedCallbackSharedPtr = std::shared_ptr<RouteConfigUpdatedCa
 /**
  * Stream decoder filter callbacks add additional callbacks that allow a decoding filter to restart
  * decoding if they decide to hold data (e.g. for buffering or rate limiting).
+ * Stream decoder filter的回调函数，增加额外的callbacks，允许一个decoding filter重新开始decoding
+ * 如果它们决定保存数据（例如用于缓存或者限流）
  */
 class StreamDecoderFilterCallbacks : public virtual StreamFilterCallbacks {
 public:
@@ -720,6 +722,7 @@ public:
   /**
    * Called with decoded metadata. Add new metadata to metadata_map directly. Do not call
    * StreamDecoderFilterCallbacks::addDecodedMetadata() to add new metadata.
+   * 用decoded metadata调用，直接将metadata加入到metadata_map
    *
    * Note: decodeMetadata() currently cannot stop the filter iteration, and always returns Continue.
    * That means metadata will go through the complete filter chain at once, even if the other frame

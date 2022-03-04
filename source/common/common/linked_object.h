@@ -43,6 +43,7 @@ void moveIntoListBack(std::unique_ptr<T>&& item, std::list<std::unique_ptr<U>>& 
 /**
  * Mixin class that allows an object contained in a unique pointer to be easily linked and unlinked
  * from lists.
+ * 混合类，允许一个对象包含一个unique pointer来轻松地从lists被linked以及unlinked
  */
 template <class T> class LinkedObject {
 public:

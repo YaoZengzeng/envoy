@@ -1190,9 +1190,12 @@ class GenericUpstream;
 
 /**
  * An API for wrapping either an HTTP or a TCP connection pool.
+ * 一个API用来封装一个HTTP或者TCP连接池
  *
  * The GenericConnPool exists to create a GenericUpstream handle via a call to
  * newStream resulting in an eventual call to onPoolReady
+ * GenericConnPool存在用于创建一个GenericUpstream，通过调用newStream，最终会导致对
+ * onPoolReady的调用
  */
 class GenericConnPool {
 public:
@@ -1200,25 +1203,33 @@ public:
 
   /**
    * Called to create a new HTTP stream or TCP connection for "CONNECT streams".
+   * 调用来创建一个新的HTTP stream或者TCP连接，对于"CONNECT streams"
    *
    * The implementation of the GenericConnPool will either call
    * GenericConnectionPoolCallbacks::onPoolReady
    * when a stream is available or GenericConnectionPoolCallbacks::onPoolFailure
    * if stream creation fails.
+   * GenericConnPool的实现会在一个stream可用的时候调用GenericConnectionPoolCallbacks::onPoolReady
+   * 或者在stream创建失败的时候，调用GenericConnectionPoolCallbacks::onPoolFailure
    *
    * The caller is responsible for calling cancelAnyPendingStream() if stream
    * creation is no longer desired. newStream may only be called once per
    * GenericConnPool.
+   * 调用者负责调用cancelAnyPendingStream()，如果stream创建不再需要，newStream对于每个
+   * GenericConnPoll可能只会调用一次
    *
    * @param callbacks callbacks to communicate stream failure or creation on.
+   * @参数callbacks用来交互stream创建失败或者成功
    */
   virtual void newStream(GenericConnectionPoolCallbacks* callbacks) PURE;
   /**
    * Called to cancel any pending newStream request,
+   * 调用来取消任何的pending newStream request
    */
   virtual bool cancelAnyPendingStream() PURE;
   /**
    * @return optionally returns the host for the connection pool.
+   * @可选地返回一个连接池的host
    */
   virtual Upstream::HostDescriptionConstSharedPtr host() const PURE;
 };
@@ -1226,6 +1237,7 @@ public:
 /**
  * An API for the interactions the upstream stream needs to have with the downstream stream
  * and/or router components
+ * 一个API用于upstream stream用来和downstream stream以及路由组件进行交互
  */
 class UpstreamToDownstream : public Http::ResponseDecoder, public Http::StreamCallbacks {
 public:
@@ -1241,10 +1253,13 @@ public:
 
 /**
  * An API for wrapping callbacks from either an HTTP or a TCP connection pool.
+ * 一个API用于封装一个HTTP或者TCP连接池的回调函数
  *
  * Just like the connection pool callbacks, the GenericConnectionPoolCallbacks
  * will either call onPoolReady when a GenericUpstream is ready, or
  * onPoolFailure if a connection/stream can not be established.
+ * 就像connection pool callbacks，GenericConnectionPoolCallbacks要么在GenericUpstream处于
+ * ready的时候调用onPoolReady，要么在connection/stream不能建立的时候调用onPoolFailure
  */
 class GenericConnectionPoolCallbacks {
 public:
@@ -1252,6 +1267,7 @@ public:
 
   /**
    * Called to indicate a failure for GenericConnPool::newStream to establish a stream.
+   * 调用用来表示GenericConnPool::newStream建立一个新的stream失败
    *
    * @param reason supplies the failure reason.
    * @param transport_failure_reason supplies the details of the transport failure reason.
@@ -1263,8 +1279,10 @@ public:
                              Upstream::HostDescriptionConstSharedPtr host) PURE;
   /**
    * Called when GenericConnPool::newStream has established a new stream.
+   * 当GenericConnPool::newStream已经建立了一个新的stream的时候被调用
    *
    * @param upstream supplies the generic upstream for the stream.
+   * @参数upstream提供了这个stream的generic upstream
    * @param host supplies the description of the host that will carry the request. For logical
    *             connection pools the description may be different each time this is called.
    * @param upstream_local_address supplies the local address of the upstream connection.
@@ -1348,6 +1366,7 @@ using GenericConnPoolPtr = std::unique_ptr<GenericConnPool>;
 
 /*
  * A factory for creating generic connection pools.
+ * 一个工厂用于创建通用的连接池
  */
 class GenericConnPoolFactory : public Envoy::Config::TypedFactory {
 public:

@@ -30,6 +30,8 @@ public:
    * Compute and return an optional hash key to use during load balancing. This
    * method may modify internal state so it should only be called once per
    * routing attempt.
+   * 计算并且返回一个可选的hash key用于负载均衡，这个方法可能会修改内部状态，因此每次路由尝试都
+   * 只能被调用一次
    * @return absl::optional<uint64_t> the optional hash key to use.
    */
   virtual absl::optional<uint64_t> computeHashKey() PURE;
@@ -82,11 +84,13 @@ public:
 
   /**
    * Returns the set of socket options which should be applied on upstream connections
+   * 返回应该被施加到upstream connection的socket options
    */
   virtual Network::Socket::OptionsSharedPtr upstreamSocketOptions() const PURE;
 
   /**
    * Returns the transport socket options which should be applied on upstream connections
+   * 返回应该被施加到upstream connections的transport socket options
    */
   virtual Network::TransportSocketOptionsConstSharedPtr upstreamTransportSocketOptions() const PURE;
 

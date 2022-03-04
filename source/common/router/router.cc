@@ -365,6 +365,8 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   // Extract debug configuration from filter state. This is used further along to determine whether
   // we should append cluster and host headers to the response, and whether to forward the request
   // upstream.
+  // 从filter state抽取出debug信息，这用于决定是否我们应该添加cluster和host headers到response
+  // 以及是否转发请求到upstream
   const StreamInfo::FilterStateSharedPtr& filter_state = callbacks_->streamInfo().filterState();
   const DebugConfig* debug_config =
       filter_state->hasData<DebugConfig>(DebugConfig::key())
@@ -462,6 +464,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   if (request_vcluster_ != nullptr) {
     callbacks_->streamInfo().setVirtualClusterName(request_vcluster_->name());
   }
+  // 找到了对应的cluster
   ENVOY_STREAM_LOG(debug, "cluster '{}' match for URL '{}'", *callbacks_,
                    route_entry_->clusterName(), headers.getPathValue());
 
@@ -491,6 +494,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   }
 
   // See if we are supposed to immediately kill some percentage of this cluster's traffic.
+  // 如果我们应该立即杀死这个cluster的一部分流量
   if (cluster_->maintenanceMode()) {
     callbacks_->streamInfo().setResponseFlag(StreamInfo::ResponseFlag::UpstreamOverflow);
     chargeUpstreamCode(Http::Code::ServiceUnavailable, nullptr, true);
@@ -510,6 +514,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   }
 
   // Fetch a connection pool for the upstream cluster.
+  // 获取这个upstream cluster的连接池
   const auto& upstream_http_protocol_options = cluster_->upstreamHttpProtocolOptions();
 
   if (upstream_http_protocol_options.has_value() &&
@@ -551,6 +556,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
     }
   }
 
+  // 从FilterState获取transport_socket_options_
   transport_socket_options_ = Network::TransportSocketOptionsUtility::fromFilterState(
       *callbacks_->streamInfo().filterState());
 
@@ -578,9 +584,11 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
     Network::Socket::appendOptions(upstream_options_, callbacks_->getUpstreamSocketOptions());
   }
 
+  // 创建通用连接池
   std::unique_ptr<GenericConnPool> generic_conn_pool = createConnPool(*cluster);
 
   if (!generic_conn_pool) {
+    // 如果无法创建连接池，则发送No Healthy Upstream Response
     sendNoHealthyUpstreamResponse();
     return Http::FilterHeadersStatus::StopIteration;
   }
@@ -601,6 +609,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   }
 
   // If we've been instructed not to forward the request upstream, send an empty local response.
+  // 如果我们已经被要求不要转发请求到upstream，则发送一个空的local reponse
   if (debug_config && debug_config->do_not_forward_) {
     modify_headers = [modify_headers, debug_config](Http::ResponseHeaderMap& headers) {
       modify_headers(headers);
@@ -652,6 +661,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   callbacks_->streamInfo().setAttemptCount(attempt_count_);
 
   // Inject the active span's tracing context into the request headers.
+  // 注入active span的tracing context到request headers
   callbacks_->activeSpan().injectContext(headers);
 
   route_entry_->finalizeRequestHeaders(headers, callbacks_->streamInfo(),
@@ -663,6 +673,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   // Ensure an http transport scheme is selected before continuing with decoding.
   ASSERT(headers.Scheme());
 
+  // 构建retry state
   retry_state_ = createRetryState(
       route_entry_->retryPolicy(), headers, *cluster_, request_vcluster_, config_.runtime_,
       config_.random_, callbacks_->dispatcher(), config_.timeSource(), route_entry_->priority());
@@ -685,9 +696,12 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
   // Hang onto the modify_headers function for later use in handling upstream responses.
   modify_headers_ = modify_headers;
 
+  // 构建Upstream Request
   UpstreamRequestPtr upstream_request =
       std::make_unique<UpstreamRequest>(*this, std::move(generic_conn_pool));
+  // 保存upstream_request到upstream_requests_中
   LinkedList::moveIntoList(std::move(upstream_request), upstream_requests_);
+  // 调用upstream_request的encodeHeaders函数
   upstream_requests_.front()->encodeHeaders(end_stream);
   if (end_stream) {
     onRequestComplete();
@@ -700,6 +714,7 @@ std::unique_ptr<GenericConnPool>
 Filter::createConnPool(Upstream::ThreadLocalCluster& thread_local_cluster) {
   GenericConnPoolFactory* factory = nullptr;
   if (cluster_->upstreamConfig().has_value()) {
+    // 根据upstream的配置，构建GenericConnPoolFactory
     factory = Envoy::Config::Utility::getFactory<GenericConnPoolFactory>(
         cluster_->upstreamConfig().value());
     ENVOY_BUG(factory != nullptr,
@@ -715,9 +730,11 @@ Filter::createConnPool(Upstream::ThreadLocalCluster& thread_local_cluster) {
 
   if (route_entry_->connectConfig().has_value()) {
     auto method = downstream_headers_->getMethodValue();
+    // 如果http header里的方法为CONNECT
     should_tcp_proxy = (method == Http::Headers::get().MethodValues.Connect);
 
     // Allow POST for proxying raw TCP if it is configured.
+    // 允许POST来代理raw TCP，如果配置了的话
     if (!should_tcp_proxy && route_entry_->connectConfig().value().allow_post()) {
       should_tcp_proxy = (method == Http::Headers::get().MethodValues.Post);
     }
@@ -729,6 +746,7 @@ Filter::createConnPool(Upstream::ThreadLocalCluster& thread_local_cluster) {
 void Filter::sendNoHealthyUpstreamResponse() {
   callbacks_->streamInfo().setResponseFlag(StreamInfo::ResponseFlag::NoHealthyUpstream);
   chargeUpstreamCode(Http::Code::ServiceUnavailable, nullptr, false);
+  // 发送503，No Healthy Upstream
   callbacks_->sendLocalReply(Http::Code::ServiceUnavailable, "no healthy upstream", modify_headers_,
                              absl::nullopt,
                              StreamInfo::ResponseCodeDetails::get().NoHealthyUpstream);
@@ -875,11 +893,13 @@ void Filter::onRequestComplete() {
   // This should be called exactly once, when the downstream request has been received in full.
   // 这应该只被调用一次，当donwstream request被完全接收时
   ASSERT(!downstream_end_stream_);
+  // 已经完全从downstream接收到了请求
   downstream_end_stream_ = true;
   Event::Dispatcher& dispatcher = callbacks_->dispatcher();
   downstream_request_complete_time_ = dispatcher.timeSource().monotonicTime();
 
   // Possible that we got an immediate reset.
+  // 可能我们获取了一个immediate reset
   if (!upstream_requests_.empty()) {
     // Even if we got an immediate reset, we could still shadow, but that is a riskier change and
     // seems unnecessary right now.
@@ -887,6 +907,7 @@ void Filter::onRequestComplete() {
 
     if (timeout_.global_timeout_.count() > 0) {
       response_timeout_ = dispatcher.createTimer([this]() -> void { onResponseTimeout(); });
+      // 设置response_timeout
       response_timeout_->enableTimer(timeout_.global_timeout_);
     }
 
@@ -1138,6 +1159,7 @@ bool Filter::maybeRetryReset(Http::StreamResetReason reset_reason,
   return false;
 }
 
+// 当upstream重置的时候被调用
 void Filter::onUpstreamReset(Http::StreamResetReason reset_reason,
                              absl::string_view transport_failure_reason,
                              UpstreamRequest& upstream_request) {

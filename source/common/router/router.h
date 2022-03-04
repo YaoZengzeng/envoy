@@ -289,6 +289,7 @@ public:
   virtual uint32_t attemptCount() const PURE;
   virtual const VirtualCluster* requestVcluster() const PURE;
   virtual const RouteEntry* routeEntry() const PURE;
+  // 返回一系列的Upstream Requests
   virtual const std::list<UpstreamRequestPtr>& upstreamRequests() const PURE;
   virtual const UpstreamRequest* finalUpstreamRequest() const PURE;
   virtual TimeSource& timeSource() PURE;
@@ -296,6 +297,7 @@ public:
 
 /**
  * Service routing filter.
+ * 服务路由的filter
  */
 class Filter : Logger::Loggable<Logger::Id::router>,
                public Http::StreamDecoderFilter,
@@ -551,6 +553,7 @@ private:
   std::list<UpstreamRequestPtr> upstream_requests_;
   // Tracks which upstream request "wins" and will have the corresponding
   // response forwarded downstream
+  // 追踪哪个upstream request赢了并且有相应的response发送到downstream
   UpstreamRequest* final_upstream_request_;
   bool grpc_request_{};
   bool exclude_http_code_stats_ = false;

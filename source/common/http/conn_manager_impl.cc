@@ -1134,6 +1134,7 @@ void ConnectionManagerImpl::ActiveStream::traceRequest() {
   ConnectionManagerImpl::chargeTracingStats(tracing_decision.reason,
                                             connection_manager_.config_.tracingStats());
 
+  // 开始span
   active_span_ = connection_manager_.tracer().startSpan(
       *this, *request_headers_, filter_manager_.streamInfo(), tracing_decision);
 
@@ -1348,6 +1349,7 @@ void ConnectionManagerImpl::ActiveStream::refreshCachedRoute(const Router::Route
     }
   }
 
+  // 设置路由
   setRoute(route);
 }
 
