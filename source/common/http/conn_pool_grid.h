@@ -12,6 +12,7 @@ namespace Http {
 
 // An HTTP connection pool which will handle the connectivity grid of
 // [WiFi / cellular] [ipv4 / ipv6] [QUIC / TCP].
+// 一个HTTP连接池，可以处理[WiFi/cellular] [ipv4/ipv6] [QUIC/TCP]的连通性网络
 // Currently only [QUIC / TCP are handled]
 class ConnectivityGrid : public ConnectionPool::Instance,
                          protected Logger::Loggable<Logger::Id::pool> {

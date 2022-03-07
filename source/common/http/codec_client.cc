@@ -189,12 +189,14 @@ CodecClientProd::CodecClientProd(CodecType type, Network::ClientConnectionPtr&& 
   }
   case CodecType::HTTP3: {
 #ifdef ENVOY_ENABLE_QUIC
+    // 转换为quic session
     auto& quic_session = dynamic_cast<Quic::EnvoyQuicClientSession&>(*connection_);
     codec_ = std::make_unique<Quic::QuicHttpClientConnectionImpl>(
         quic_session, *this, host->cluster().http3CodecStats(), host->cluster().http3Options(),
         Http::DEFAULT_MAX_REQUEST_HEADERS_KB, host->cluster().maxResponseHeadersCount());
     // Initialize the session after max request header size is changed in above http client
     // connection creation.
+    // 初始化session，当在上面http client的连接创建的时候，最大的request header size发生了变更
     quic_session.Initialize();
     break;
 #else
@@ -203,6 +205,8 @@ CodecClientProd::CodecClientProd(CodecType type, Network::ClientConnectionPtr&& 
 #endif
   }
   }
+
+  // 调用connect函数
   connect();
 }
 

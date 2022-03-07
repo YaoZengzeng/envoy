@@ -66,18 +66,23 @@ public:
   }
 
   // Closes the underlying connection.
+  // 关闭底层的连接
   virtual void close() PURE;
   // Returns the ID of the underlying connection.
   virtual uint64_t id() const PURE;
   // Returns true if this closed with an incomplete stream, for stats tracking/ purposes.
   virtual bool closingWithIncompleteStream() const PURE;
   // Returns the number of active streams on this connection.
+  // 返回连接上的active streams的数目
   virtual uint32_t numActiveStreams() const PURE;
 
   // This function is called onStreamClosed to see if there was a negative delta
   // and (if necessary) update associated bookkeeping.
+  // 这个函数在onStreamClosed被调用来看是否有negative delta，并且如果必要的话，更新相关的bookkeeping
   // HTTP/1 and TCP pools can not have negative delta so the default implementation simply returns
   // false. The HTTP/2 connection pool can have this state, so overrides this function.
+  // HTTP/1和TCP连接池不会有negative delta，因此默认的实现简单地返回false，HTTP/2的连接池会有这个状态
+  // 因此，覆盖这个函数
   virtual bool hadNegativeDeltaOnStreamClosed() { return false; }
 
   enum class State {
@@ -194,6 +199,7 @@ public:
   void destructAllConnections();
 
   // Returns a new instance of ActiveClient.
+  // 返回一个ActiveClient的一个新实例
   virtual ActiveClientPtr instantiateActiveClient() PURE;
 
   // Gets a pointer to the list that currently owns this client.
@@ -278,6 +284,7 @@ public:
   }
 
   // Called when an upstream is ready to serve pending streams.
+  // 当一个upstream准备好服务pending streams的时候使用
   void onUpstreamReady();
 
 protected:
@@ -292,6 +299,7 @@ protected:
   };
   // Creates up to 3 connections, based on the preconnect ratio.
   // Returns the ConnectionResult of the last attempt.
+  // 创建三个连接，基于preconnect ratio，返回最后一次尝试的ConnectionResult
   ConnectionResult tryCreateNewConnections();
 
   // Creates a new connection if there is sufficient demand, it is allowed by resourceManager, or

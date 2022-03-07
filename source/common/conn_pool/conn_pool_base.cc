@@ -133,6 +133,7 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
     return ConnectionResult::ShouldNotConnect;
   }
 
+  // 访问resourceManager，决定是否可以创建连接
   const bool can_create_connection =
       host_->cluster().resourceManager(priority_).connections().canCreate();
   if (!can_create_connection) {
@@ -141,9 +142,12 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
   // If we are at the connection circuit-breaker limit due to other upstreams having
   // too many open connections, and this upstream has no connections, always create one, to
   // prevent pending streams being queued to this upstream with no way to be processed.
+  // 如果我们处于连接的circuit-breaker limit，因为其他的upstreams有太多的打开的连接
+  // 并且这个upstream没有连接，则总是创建一个，防止pending streams入队列而无法处理
   if (can_create_connection ||
       (ready_clients_.empty() && busy_clients_.empty() && connecting_clients_.empty())) {
     ENVOY_LOG(debug, "creating a new connection");
+    // 调用client_fn_创建新连接
     ActiveClientPtr client = instantiateActiveClient();
     if (client.get() == nullptr) {
       ENVOY_LOG(trace, "connection creation failed");
@@ -154,13 +158,16 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
            client->effectiveConcurrentStreamLimit());
     ASSERT(client->real_host_description_);
     // Increase the connecting capacity to reflect the streams this connection can serve.
+    // 增加connecting capacity来反映这个connection可以服务的streams
     state_.incrConnectingAndConnectedStreamCapacity(client->effectiveConcurrentStreamLimit());
     connecting_stream_capacity_ += client->effectiveConcurrentStreamLimit();
+    // 将client添加到对应状态的client的队列中
     LinkedList::moveIntoList(std::move(client), owningList(client->state()));
     return can_create_connection ? ConnectionResult::CreatedNewConnection
                                  : ConnectionResult::CreatedButRateLimited;
   } else {
     ENVOY_LOG(trace, "not creating a new connection: connection constrained");
+    // 不能创建一个新的连接，连接受限
     return ConnectionResult::NoConnectionRateLimited;
   }
 }
@@ -172,6 +179,7 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
 
   if (enforceMaxRequests() && !host_->cluster().resourceManager(priority_).requests().canCreate()) {
     ENVOY_LOG(debug, "max streams overflow");
+    // 超过了最多的streams的数目
     onPoolFailure(client.real_host_description_, absl::string_view(),
                   ConnectionPool::PoolFailureReason::Overflow, context);
     host_->cluster().stats().upstream_rq_pending_overflow_.inc();
@@ -206,6 +214,7 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
   host_->cluster().stats().upstream_rq_active_.inc();
   host_->cluster().resourceManager(priority_).requests().inc();
 
+  // 最终调用onPoolReady
   onPoolReady(client, context);
 }
 
@@ -258,6 +267,7 @@ ConnectionPool::Cancellable* ConnPoolImplBase::newStreamImpl(AttachContext& cont
     ENVOY_CONN_LOG(debug, "using existing connection", client);
     attachStreamToClient(client, context);
     // Even if there's a ready client, we may want to preconnect to handle the next incoming stream.
+    // 即使有一个ready client，我们可能还是想要preconnect来处理下一个stream
     tryCreateNewConnections();
     return nullptr;
   }
@@ -277,9 +287,12 @@ ConnectionPool::Cancellable* ConnPoolImplBase::newStreamImpl(AttachContext& cont
   auto old_capacity = connecting_stream_capacity_;
   // This must come after newPendingStream() because this function uses the
   // length of pending_streams_ to determine if a new connection is needed.
+  // 这必须在newPendingStream()之后，因为这个函数使用pending_streams_的长度
+  // 来决定是否需要一个新的连接
   const ConnectionResult result = tryCreateNewConnections();
   // If there is not enough connecting capacity, the only reason to not
   // increase capacity is if the connection limits are exceeded.
+  // 如果没有足够的connecting capacity，唯一的原因不增加capacity是已经超过了connection limits
   ENVOY_BUG(pending_streams_.size() <= connecting_stream_capacity_ ||
                 connecting_stream_capacity_ > old_capacity ||
                 (result == ConnectionResult::NoConnectionRateLimited ||
@@ -312,11 +325,13 @@ void ConnPoolImplBase::onUpstreamReady() {
     ActiveClientPtr& client = ready_clients_.front();
     ENVOY_CONN_LOG(debug, "attaching to next stream", *client);
     // Pending streams are pushed onto the front, so pull from the back.
+    // Pending streams被推送到前端，因此从后端开始拉取
     attachStreamToClient(*client, pending_streams_.back()->context());
     state_.decrPendingStreams(1);
     pending_streams_.pop_back();
   }
   if (!pending_streams_.empty()) {
+    // 如果还有pending streams，创建新的连接
     tryCreateNewConnections();
   }
 }
@@ -501,14 +516,18 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
       tryCreateNewConnections();
     }
   } else if (event == Network::ConnectionEvent::Connected) {
+    // 如果连接成功
     client.conn_connect_ms_->complete();
     client.conn_connect_ms_.reset();
+    // 之前连接的状态必须是CONNECTING
     ASSERT(client.state() == ActiveClient::State::CONNECTING);
     bool streams_available = client.currentUnusedCapacity() > 0;
+    // 将active client的状态设置为READY或者BUSY
     transitionActiveClientState(client, streams_available ? ActiveClient::State::READY
                                                           : ActiveClient::State::BUSY);
 
     // Now that the active client is ready, set up a timer for max connection duration.
+    // 现在active client已经处于ready状态，设置一个timer用于max connection duration
     const absl::optional<std::chrono::milliseconds> max_connection_duration =
         client.parent_.host()->cluster().maxConnectionDuration();
     if (max_connection_duration.has_value()) {
@@ -519,8 +538,10 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
 
     // At this point, for the mixed ALPN pool, the client may be deleted. Do not
     // refer to client after this point.
+    // 在这个点，对于mixed ALPN pool，client可能被删除，在这之后不再引用这个client
     onConnected(client);
     if (streams_available) {
+      // 调用onUpstreamReady
       onUpstreamReady();
     }
     checkForIdleAndCloseIdleConnsIfDraining();

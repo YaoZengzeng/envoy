@@ -10,6 +10,7 @@ namespace Upstream {
 
 // HttpPoolData returns information about a given pool as well as a function
 // to create streams on that pool.
+// HttpPoolData返回一个给定连接池的信息，以及一个函数用来在连接池上创建streams
 class HttpPoolData {
 public:
   using OnNewStreamFn = std::function<void()>;
@@ -72,6 +73,8 @@ private:
  * interactions. In general, an instance of ThreadLocalCluster can only be safely used in the
  * direct call context after it is retrieved from the cluster manager. See ClusterManager::get()
  * for more information.
+ * 一个thread local cluster实例可以用于直接的负载均衡以及host set交互，一般来说，一个ThreadLocalCluster
+ * 的实例只能安全地在直接的call context中使用，在它从cluster manager获取到之后
  */
 class ThreadLocalCluster {
 public:
@@ -85,6 +88,7 @@ public:
   /**
    * @return ClusterInfoConstSharedPtr the info for this cluster. The info is safe to store beyond
    * the lifetime of the ThreadLocalCluster instance itself.
+   * @返回关于这个cluster的信息，这个信息能够安全地进行存储，超过了ThreadLocalClsuter实例自身的生命周期
    */
   virtual ClusterInfoConstSharedPtr info() PURE;
 
@@ -97,6 +101,8 @@ public:
    * Allocate a load balanced HTTP connection pool for a cluster. This is *per-thread* so that
    * callers do not need to worry about per thread synchronization. The load balancing policy that
    * is used is the one defined on the cluster when it was created.
+   * 为cluster申请一个负载均衡的HTTP连接池，这是*每个线程的*，因此调用者不必担心线程同步，负载均衡策略
+   * 是在创建cluster时，其中定义的
    *
    * @param priority the connection pool priority.
    * @param downstream_protocol the downstream protocol (if one exists) to use in protocol
@@ -104,6 +110,7 @@ public:
    * @param context the optional load balancer context. Must continue to be
    *        valid until newConnection is called on the pool (if it is to be called).
    * @return the connection pool data or nullopt if there is no host available in the cluster.
+   * @返回连接池的data或者nullopt，如果cluster中没有可用的host
    */
   virtual absl::optional<HttpPoolData>
   httpConnPool(ResourcePriority priority, absl::optional<Http::Protocol> downstream_protocol,

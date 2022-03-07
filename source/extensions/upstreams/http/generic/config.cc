@@ -15,6 +15,7 @@ Router::GenericConnPoolPtr GenericGenericConnPoolFactory::createGenericConnPool(
     absl::optional<Envoy::Http::Protocol> downstream_protocol,
     Upstream::LoadBalancerContext* ctx) const {
   if (is_connect) {
+    // 如果是HTTP CONNECT，则建立TCP的连接池？
     auto ret = std::make_unique<Upstreams::Http::Tcp::TcpConnPool>(
         thread_local_cluster, is_connect, route_entry, downstream_protocol, ctx);
     return (ret->valid() ? std::move(ret) : nullptr);

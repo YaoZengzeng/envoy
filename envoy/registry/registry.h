@@ -606,6 +606,7 @@ private:
 
 /**
  * Macro used for static registration.
+ * 用于静态注册的宏
  */
 #define REGISTER_FACTORY(FACTORY, BASE)                                                            \
   ABSL_ATTRIBUTE_UNUSED void forceRegister##FACTORY() {}                                           \

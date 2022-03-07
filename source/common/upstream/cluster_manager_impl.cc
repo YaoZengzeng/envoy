@@ -965,14 +965,17 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPool(
     ResourcePriority priority, absl::optional<Http::Protocol> protocol,
     LoadBalancerContext* context) {
   // Select a host and create a connection pool for it if it does not already exist.
+  // 选择一个host并且为它创建一个连接池，如果没有已经存在的话
   auto pool = httpConnPoolImpl(priority, protocol, context, false);
   if (pool == nullptr) {
     return absl::nullopt;
   }
 
+  // 将连接池封装到HttpPoolData中
   HttpPoolData data(
       [this, priority, protocol, context]() -> void {
         // Now that a new stream is being established, attempt to preconnect.
+        // 现在一个新的stream已经建立了，试着preconnect
         maybePreconnect(*this, parent_.cluster_manager_state_,
                         [this, &priority, &protocol, &context]() {
                           return httpConnPoolImpl(priority, protocol, context, true);
@@ -1364,11 +1367,13 @@ void ClusterManagerImpl::ThreadLocalClusterManagerImpl::onHostHealthFailure(
 ClusterManagerImpl::ThreadLocalClusterManagerImpl::ConnPoolsContainer*
 ClusterManagerImpl::ThreadLocalClusterManagerImpl::getHttpConnPoolsContainer(
     const HostConstSharedPtr& host, bool allocate) {
+  // 首先找容器中有没有host对应的连接池
   auto container_iter = host_http_conn_pool_map_.find(host);
   if (container_iter == host_http_conn_pool_map_.end()) {
     if (!allocate) {
       return nullptr;
     }
+    // 否则构建一个ConnPoolsContainer
     ConnPoolsContainer container{thread_local_dispatcher_, host};
     container_iter = host_http_conn_pool_map_.emplace(host, std::move(container)).first;
   }
@@ -1522,6 +1527,8 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImp
   // We could do better here, and always use the ALPN pool and simply make sure
   // we end up on a connection of the correct protocol, but for simplicity we're
   // starting with something simpler.
+  // 现在，HTTP, HTTP/2和ALPN pools都是分开考虑的，这里可以做的更好，总是使用ALPN pool
+  // 并且简单地假设我们会让连接在正确的连接池中，为了简单，我们从最简化的开始
   auto upstream_protocols = host->cluster().upstreamHttpProtocol(downstream_protocol);
   std::vector<uint8_t> hash_key;
   hash_key.reserve(upstream_protocols.size());
@@ -1534,6 +1541,7 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImp
   Network::Socket::OptionsSharedPtr upstream_options(std::make_shared<Network::Socket::Options>());
   if (context) {
     // Inherit socket options from downstream connection, if set.
+    // 从downstream连接中，继承socket，如果设置了的话
     if (context->downstreamConnection()) {
       addOptionsIfNotNull(upstream_options, context->downstreamConnection()->socketOptions());
     }
@@ -1543,6 +1551,8 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImp
   // Use the socket options for computing connection pool hash key, if any.
   // This allows socket options to control connection pooling so that connections with
   // different options are not pooled together.
+  // 使用socket options计算连接池的哈希值，如果有的话
+  // 这允许socket options来控制连接池，这样有着不同options的连接不会落到同一个连接池
   for (const auto& option : *upstream_options) {
     option->hashKey(hash_key);
   }
@@ -1565,12 +1575,14 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::httpConnPoolImp
   // function. Otherwise, we'd need to capture a few of these variables by value.
   ConnPoolsContainer::ConnPools::PoolOptRef pool =
       container.pools_->getPool(priority, hash_key, [&]() {
+        // 分配一个连接池，最终调用的是ClusterManagerFactory的allocateConnPool
         auto pool = parent_.parent_.factory_.allocateConnPool(
             parent_.thread_local_dispatcher_, host, priority, upstream_protocols,
             alternate_protocol_options, !upstream_options->empty() ? upstream_options : nullptr,
             have_transport_socket_options ? context->upstreamTransportSocketOptions() : nullptr,
             parent_.parent_.time_source_, parent_.cluster_manager_state_);
 
+        // 添加idle callbacks
         pool->addIdleCallback([&parent = parent_, host, priority, hash_key]() {
           parent.httpConnPoolIsIdle(host, priority, hash_key);
         });
@@ -1721,6 +1733,7 @@ Http::ConnectionPool::InstancePtr ProdClusterManagerFactory::allocateConnPool(
     const Network::ConnectionSocket::OptionsSharedPtr& options,
     const Network::TransportSocketOptionsConstSharedPtr& transport_socket_options,
     TimeSource& source, ClusterConnectivityState& state) {
+  // 根据upstream protocols数目的不同，构建连接池
   if (protocols.size() == 3 &&
       context_.runtime().snapshot().featureEnabled("upstream.use_http3", 100)) {
     ASSERT(contains(protocols,
@@ -1746,6 +1759,7 @@ Http::ConnectionPool::InstancePtr ProdClusterManagerFactory::allocateConnPool(
         dispatcher, context_.api().randomGenerator(), host, priority, options,
         transport_socket_options, state);
   }
+  // 如果upstream只有一个协议
   if (protocols.size() == 1 && protocols[0] == Http::Protocol::Http2 &&
       context_.runtime().snapshot().featureEnabled("upstream.use_http2", 100)) {
     return Http::Http2::allocateConnPool(dispatcher, context_.api().randomGenerator(), host,

@@ -30,10 +30,13 @@ ConnPoolMap<KEY_TYPE, POOL_TYPE>::getPool(const KEY_TYPE& key, const PoolFactory
   if (pool_iter != active_pools_.end()) {
     return std::ref(*(pool_iter->second));
   }
+  // 获取连接池的resource limit
   ResourceLimit& connPoolResource = host_->cluster().resourceManager(priority_).connectionPools();
   // We need a new pool. Check if we have room.
+  // 我们需要一个新的连接池，检查是否还有空间
   if (!connPoolResource.canCreate()) {
     // We're full. Try to free up a pool. If we can't, bail out.
+    // 我们满了，试着释放一个连接池，如果不行的话，bail out
     if (!freeOnePool()) {
       host_->cluster().stats().upstream_cx_pool_overflow_.inc();
       return absl::nullopt;
@@ -50,12 +53,15 @@ ConnPoolMap<KEY_TYPE, POOL_TYPE>::getPool(const KEY_TYPE& key, const PoolFactory
   }
 
   // We have room for a new pool. Allocate one and let it know about any cached callbacks.
+  // 我们有空间创建一个新的连接池，分配一个新的并且让它知道任何缓存的callbacks
   auto new_pool = factory();
   connPoolResource.inc();
   for (const auto& cb : cached_callbacks_) {
+    // 在新的连接池中添加idle callback
     new_pool->addIdleCallback(cb);
   }
 
+  // 添加到active_pools_中
   auto inserted = active_pools_.emplace(key, std::move(new_pool));
   return std::ref(*inserted.first->second);
 }

@@ -1346,6 +1346,7 @@ public:
   virtual void readDisable(bool disable) PURE;
   /**
    * Reset the stream. No events will fire beyond this point.
+   * 重置stream，在这之后不会有新的events被触发
    */
   virtual void resetStream() PURE;
 
@@ -1374,6 +1375,7 @@ public:
 
   /*
    * @param options for creating the transport socket
+   * @参数提供了创建transport socket所需的options
    * @return may be null
    */
   virtual GenericConnPoolPtr

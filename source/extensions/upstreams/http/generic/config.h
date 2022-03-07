@@ -12,6 +12,7 @@ namespace Generic {
 
 /**
  * Config registration for the GenericConnPool. * @see Router::GenericConnPoolFactory
+ * GenericConnPool的配置注册
  */
 class GenericGenericConnPoolFactory : public Router::GenericConnPoolFactory {
 public:

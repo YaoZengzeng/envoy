@@ -39,10 +39,13 @@ class ActiveClient;
 
 /* An implementation of Envoy::ConnectionPool::ConnPoolImplBase for shared code
  * between HTTP/1.1 and HTTP/2
+ * Envoy::ConnectionPool::ConnPoolImplBase的一个实现，用于在HTTP/1.1和HTTP/2之间共享代码
  *
  * NOTE: The connection pool does NOT do DNS resolution. It assumes it is being given a numeric IP
  *       address. Higher layer code should handle resolving DNS on error and creating a new pool
  *       bound to a different IP address.
+ * 注意：连接池不做DNS解析，它假设给定的是numeric IP地址，高层代码应该处理DNS解析并且创建一个新的连接池
+ * 绑定到不同的IP地址
  */
 class HttpConnPoolImplBase : public Envoy::ConnectionPool::ConnPoolImplBase,
                              public Http::ConnectionPool::Instance {
@@ -144,11 +147,14 @@ public:
 };
 
 /* An implementation of Envoy::ConnectionPool::ConnPoolImplBase for HTTP/1 and HTTP/2
+ * 一个Envoy::ConnectionPool::ConnPoolImplBase的实现，用于HTTP/1和HTTP/2
  */
 class FixedHttpConnPoolImpl : public HttpConnPoolImplBase {
 public:
   using CreateClientFn =
+      // 构建ActiveClient
       std::function<Envoy::ConnectionPool::ActiveClientPtr(HttpConnPoolImplBase* pool)>;
+  // 构建codec client
   using CreateCodecFn = std::function<CodecClientPtr(Upstream::Host::CreateConnectionData& data,
                                                      HttpConnPoolImplBase* pool)>;
 
@@ -164,10 +170,12 @@ public:
     ASSERT(protocols.size() == 1);
   }
 
+  // 创建codec client
   CodecClientPtr createCodecClient(Upstream::Host::CreateConnectionData& data) override {
     return codec_fn_(data, this);
   }
 
+  // 创建active client
   Envoy::ConnectionPool::ActiveClientPtr instantiateActiveClient() override {
     return client_fn_(this);
   }

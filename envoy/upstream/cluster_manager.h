@@ -389,6 +389,7 @@ public:
   /**
    * Allocate an HTTP connection pool for the host. Pools are separated by 'priority',
    * 'protocol', and 'options->hashKey()', if any.
+   * 为host分配一个HTTP连接池，Pools通过`priority`, `protocol`以及`options->hashKey()`区分，如果有的话
    */
   virtual Http::ConnectionPool::InstancePtr
   allocateConnPool(Event::Dispatcher& dispatcher, HostConstSharedPtr host,

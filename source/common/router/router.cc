@@ -739,6 +739,7 @@ Filter::createConnPool(Upstream::ThreadLocalCluster& thread_local_cluster) {
       should_tcp_proxy = (method == Http::Headers::get().MethodValues.Post);
     }
   }
+  // 调用的是source/extensions/upstreams/http/generic/config.cc中的对应函数
   return factory->createGenericConnPool(thread_local_cluster, should_tcp_proxy, *route_entry_,
                                         callbacks_->streamInfo().protocol(), this);
 }

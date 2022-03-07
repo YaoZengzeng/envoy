@@ -30,6 +30,8 @@ public:
   /**
    * Returns an existing pool for `key`, or creates a new one using `factory`. Note that it is
    * possible for this to fail if a limit on the number of pools allowed is reached.
+   * 对于`key`，返回一个已经存在的连接池，或者用`factory`创建一个新的，注意这可能会失败，如果允许创建的
+   * 连接池数已经到达了
    * @return The pool corresponding to `key`, or `absl::nullopt`.
    */
   PoolOptRef getPool(const KEY_TYPE& key, const PoolFactory& factory);

@@ -82,9 +82,12 @@ void HttpConnPoolImplBase::onPoolReady(Envoy::ConnectionPool::ActiveClient& clie
                                        Envoy::ConnectionPool::AttachContext& context) {
   ActiveClient* http_client = static_cast<ActiveClient*>(&client);
   auto& http_context = typedContext<HttpAttachContext>(context);
+  // 从http context中获取response_decoder
   Http::ResponseDecoder& response_decoder = *http_context.decoder_;
+  // 获取connectionPool的callbacks
   Http::ConnectionPool::Callbacks& callbacks = *http_context.callbacks_;
   // 创建新的stream encoder
+  // 本质上是调用codec_client_，codec_client_调用ClientConnectionImpl创建新的stream
   Http::RequestEncoder& new_encoder = http_client->newStreamEncoder(response_decoder);
   callbacks.onPoolReady(new_encoder, client.real_host_description_,
                         http_client->codec_client_->streamInfo(),

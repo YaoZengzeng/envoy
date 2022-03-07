@@ -423,8 +423,10 @@ void UpstreamRequest::onPoolReady(
   // This may be called under an existing ScopeTrackerScopeState but it will unwind correctly.
   ScopeTrackerScopeState scope(&parent_.callbacks()->scope(), parent_.callbacks()->dispatcher());
   ENVOY_STREAM_LOG(debug, "pool ready", *parent_.callbacks());
+  // 对upstream_进行赋值
   upstream_ = std::move(upstream);
   // Have the upstream use the account of the downstream.
+  // 让upstream使用downstream的account
   upstream_->setAccount(parent_.callbacks()->account());
 
   if (parent_.requestVcluster()) {
@@ -449,6 +451,7 @@ void UpstreamRequest::onPoolReady(
     upstream_timing_.upstream_handshake_complete_ = upstream_timing.upstream_handshake_complete_;
   }
 
+  // 对stream_info_中的upstream相关进行一些设置
   stream_info_.setUpstreamFilterState(std::make_shared<StreamInfo::FilterStateImpl>(
       info.filterState().parent()->parent(), StreamInfo::FilterState::LifeSpan::Request));
   parent_.callbacks()->streamInfo().setUpstreamFilterState(
@@ -481,6 +484,8 @@ void UpstreamRequest::onPoolReady(
   // Make sure the connection manager will inform the downstream watermark manager when the
   // downstream buffers are overrun. This may result in immediate watermark callbacks referencing
   // the encoder.
+  // 确保connection manager会通知downstream watermark manager，当downstream buffers已经overrun的时候
+  // 这可能导致watermark callbacks的立即引用，对于encoder
   parent_.callbacks()->addDownstreamWatermarkCallbacks(downstream_watermark_manager_);
 
   calling_encode_headers_ = true;
@@ -517,6 +522,7 @@ void UpstreamRequest::onPoolReady(
     max_stream_duration_timer_->enableTimer(*max_stream_duration);
   }
 
+  // 调用upstream_的encodeHeaders函数
   const Http::Status status =
       upstream_->encodeHeaders(*parent_.downstreamHeaders(), shouldSendEndStream());
   calling_encode_headers_ = false;
@@ -524,6 +530,7 @@ void UpstreamRequest::onPoolReady(
   if (!status.ok()) {
     // It is possible that encodeHeaders() fails. This can happen if filters or other extensions
     // erroneously remove required headers.
+    // encodeHeaders()可能会失败，这可以会发生，当filters或者其他的扩展错误地移除了必须的headers
     stream_info_.setResponseFlag(StreamInfo::ResponseFlag::DownstreamProtocolError);
     const std::string details =
         absl::StrCat(StreamInfo::ResponseCodeDetails::get().FilterRemovedRequiredRequestHeaders,
