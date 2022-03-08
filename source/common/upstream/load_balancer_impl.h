@@ -26,6 +26,7 @@ static constexpr uint32_t kDefaultOverProvisioningFactor = 140;
 
 /**
  * Base class for all LB implementations.
+ * 所有LB实现的基类
  */
 class LoadBalancerBase : public LoadBalancer {
 public:
@@ -195,6 +196,7 @@ public:
 
 /**
  * Base class for zone aware load balancers
+ * 对于zone aware load balancer的基类
  */
 class ZoneAwareLoadBalancerBase : public LoadBalancerBase {
 public:

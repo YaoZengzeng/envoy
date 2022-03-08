@@ -890,6 +890,7 @@ public:
    *         Different filters may handle this situation in different ways. The implementation
    *         of this routine is typically based on randomness and may not return the same answer
    *         on each call.
+   * @返回这个cluster当前是否处于maintenance mode并且不应该路由到它
    */
   virtual bool maintenanceMode() const PURE;
 

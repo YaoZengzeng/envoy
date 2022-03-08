@@ -73,8 +73,10 @@ HttpConnPoolImplBase::newPendingStream(Envoy::ConnectionPool::AttachContext& con
   Http::ResponseDecoder& decoder = *typedContext<HttpAttachContext>(context).decoder_;
   Http::ConnectionPool::Callbacks& callbacks = *typedContext<HttpAttachContext>(context).callbacks_;
   ENVOY_LOG(debug, "queueing stream due to no available connections");
+  // 因为没有可用的连接，将stream加入到队列中
   Envoy::ConnectionPool::PendingStreamPtr pending_stream(
       new HttpPendingStream(*this, decoder, callbacks));
+  // 加入HttpConnPoolImplBase的基类，即ConnPoolImplBase的pending_streams_对象中
   return addPendingStream(std::move(pending_stream));
 }
 

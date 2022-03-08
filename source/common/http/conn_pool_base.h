@@ -23,10 +23,13 @@ struct HttpAttachContext : public Envoy::ConnectionPool::AttachContext {
 };
 
 // An implementation of Envoy::ConnectionPool::PendingStream for HTTP/1.1 and HTTP/2
+// 一个Envoy::ConnectionPool::PendingStream的实现，对于HTTP/1.1和HTTP/2
 class HttpPendingStream : public Envoy::ConnectionPool::PendingStream {
 public:
   // OnPoolSuccess for HTTP requires both the decoder and callbacks. OnPoolFailure
   // requires only the callbacks, but passes both for consistency.
+  // 对于HTTP，OnPoolSuccess同时需要decoder和callbacks，OnPoolFailure只需要callbacks
+  // 但是同时传递，为了一致性
   HttpPendingStream(Envoy::ConnectionPool::ConnPoolImplBase& parent, Http::ResponseDecoder& decoder,
                     Http::ConnectionPool::Callbacks& callbacks)
       : Envoy::ConnectionPool::PendingStream(parent), context_(&decoder, &callbacks) {}
@@ -74,6 +77,7 @@ public:
   bool hasActiveConnections() const override;
 
   // Creates a new PendingStream and enqueues it into the queue.
+  // 创建一个新的PendingStream并且将它加入到队列中
   ConnectionPool::Cancellable*
   newPendingStream(Envoy::ConnectionPool::AttachContext& context) override;
   void onPoolFailure(const Upstream::HostDescriptionConstSharedPtr& host_description,
@@ -122,8 +126,9 @@ public:
 
   void initialize(Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase& parent) {
     real_host_description_ = data.host_description_;
-    // 创建codec的client
+    // 调用parent创建codec的client
     codec_client_ = parent.createCodecClient(data);
+    // 在codec_client_中添加connection callbacks，当连接事件发生的时候，调用对应的回调函数
     codec_client_->addConnectionCallbacks(*this);
     codec_client_->setConnectionStats(
         {parent_.host()->cluster().stats().upstream_cx_rx_bytes_total_,
@@ -137,6 +142,7 @@ public:
   void close() override { codec_client_->close(); }
   virtual Http::RequestEncoder& newStreamEncoder(Http::ResponseDecoder& response_decoder) PURE;
   void onEvent(Network::ConnectionEvent event) override {
+    // 调用parent_，即连接池的onConnectionEvent函数
     parent_.onConnectionEvent(*this, codec_client_->connectionFailureReason(), event);
   }
   uint32_t numActiveStreams() const override { return codec_client_->numActiveRequests(); }
@@ -177,6 +183,7 @@ public:
 
   // 创建active client
   Envoy::ConnectionPool::ActiveClientPtr instantiateActiveClient() override {
+    // 将整个连接池对象作为参数传入
     return client_fn_(this);
   }
 

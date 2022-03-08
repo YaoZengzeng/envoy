@@ -124,6 +124,7 @@ struct SelectedPoolAndConnection {
 
 /**
  * Abstract load balancing interface.
+ * 抽象的负载均衡接口
  */
 class LoadBalancer {
 public:
@@ -131,6 +132,7 @@ public:
 
   /**
    * Ask the load balancer for the next host to use depending on the underlying LB algorithm.
+   * 通过LB获取下一个host，基于底层的LB算法
    * @param context supplies the load balancer context. Not all load balancers make use of all
    *        context information. Load balancers should be written to assume that context information
    *        is missing and use sensible defaults.
@@ -155,6 +157,7 @@ public:
 
   /**
    * Returns a specific pool and existing connection to be used for the specified host.
+   * 返回一个指定的pool以及一个存在的连接用于特定的host
    *
    * @return selected pool and connection to be used, or nullopt if no selection is made,
    *         for example if no matching connection is found.

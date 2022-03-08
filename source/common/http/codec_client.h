@@ -67,6 +67,7 @@ public:
 
   /**
    * Add a connection callback to the underlying network connection.
+   * 增加一个connection callback到底层的网络连接
    */
   void addConnectionCallbacks(Network::ConnectionCallbacks& cb) {
     connection_->addConnectionCallbacks(cb);

@@ -622,15 +622,21 @@ public:
 /**
  * Common base class for both decoder and encoder filters. Functions here are related to the
  * lifecycle of a filter. Currently the life cycle is as follows:
+ * 对于decoder以及encoder filters的公共基类，这里的函数和一个filter的生命周期相关，当前的生命周期如下：
+ * - 所有的filters接收到onStreamComplete()
  * - All filters receive onStreamComplete()
+ * - 所有的log handlers接收到log()
  * - All log handlers receive log()
+ * - 所有的filters接收到onDestroy()
  * - All filters receive onDestroy()
  *
  * This means:
  * - onStreamComplete can be used to make state changes that are intended to appear in the access
  * logs (like streamInfo().dynamicMetadata() or streamInfo().filterState()).
+ * - onStreamComplete可以用于应该出现在access logs中的状态变更
  * - onDestroy is used to cleanup all pending filter resources like pending http requests and
  * timers.
+ * - onDestroy用于清理所有的pending filter resources，例如pending http requets以及timers
  */
 class StreamFilterBase {
 public:
@@ -746,6 +752,7 @@ public:
 
   /**
    * Called at the end of the stream, when all data has been decoded.
+   * 在stream的结尾被调用，当所有的数据都已经被解码的时候
    */
   virtual void decodeComplete() {}
 };

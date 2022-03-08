@@ -18,6 +18,8 @@ class ConnPoolImplBase;
 
 // A placeholder struct for whatever data a given connection pool needs to
 // successfully attach and upstream connection to a downstream connection.
+// 一个placeholder结构，用于存放任何连接池需要成功attach并且关联upstream连接到downstream连接
+// 需要的结构
 struct AttachContext {
   // Add a virtual destructor to allow for the dynamic_cast ASSERT in typedContext.
   virtual ~AttachContext() = default;
@@ -114,6 +116,7 @@ public:
   // by configuration, or it will be set to std::numeric_limits<uint32_t>::max() to be
   // (functionally) unlimited.
   // TODO: this could be moved to an optional to make it actually unlimited.
+  // 配置的一些连接信息
   uint32_t remaining_streams_;
   uint32_t configured_stream_limit_;
   uint32_t concurrent_stream_limit_;
@@ -126,11 +129,13 @@ public:
   bool timed_out_{false};
 
 private:
+  // client的状态
   State state_{State::CONNECTING};
 };
 
 // PendingStream is the base class tracking streams for which a connection has been created but not
 // yet established.
+// PendingStream是一个基类用于追踪streams，当一个连接已经创建但是还没有建立
 class PendingStream : public LinkedObject<PendingStream>, public ConnectionPool::Cancellable {
 public:
   PendingStream(ConnPoolImplBase& parent);
