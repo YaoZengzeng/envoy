@@ -54,6 +54,7 @@ void TcpListenerImpl::onSocketEvent(short flags) {
     sockaddr_storage remote_addr;
     socklen_t remote_addr_len = sizeof(remote_addr);
 
+    // 调用系统调用accept函数，获取一个io_handle
     IoHandlePtr io_handle =
         socket_->ioHandle().accept(reinterpret_cast<sockaddr*>(&remote_addr), &remote_addr_len);
     if (io_handle == nullptr) {
@@ -73,6 +74,7 @@ void TcpListenerImpl::onSocketEvent(short flags) {
 
     // Get the local address from the new socket if the listener is listening on IP ANY
     // (e.g., 0.0.0.0 for IPv4) (local_address_ is nullptr in this case).
+    // 从新的socket中获取local address，如果listener监听在IP ANY
     const Address::InstanceConstSharedPtr& local_address =
         local_address_ ? local_address_ : io_handle->localAddress();
 
@@ -84,6 +86,7 @@ void TcpListenerImpl::onSocketEvent(short flags) {
     // effect if the socket is a v4 socket, but for v6 sockets this will create an IPv4 remote
     // address if an IPv4 local_address was created from an IPv6 mapped IPv4 address.
 
+    // 获取remote address
     const Address::InstanceConstSharedPtr remote_address =
         (remote_addr.ss_family == AF_UNIX)
             ? io_handle->peerAddress()
@@ -91,6 +94,7 @@ void TcpListenerImpl::onSocketEvent(short flags) {
                                                   local_address->ip()->version() ==
                                                       Address::IpVersion::v6);
 
+    // 调用ActiveTcpListener的onAccept回调函数
     cb_.onAccept(
         std::make_unique<AcceptedSocketImpl>(std::move(io_handle), local_address, remote_address));
   }
@@ -102,6 +106,7 @@ TcpListenerImpl::TcpListenerImpl(Event::DispatcherImpl& dispatcher, Random::Rand
     : BaseListenerImpl(dispatcher, std::move(socket)), cb_(cb), random_(random),
       bind_to_port_(bind_to_port), reject_fraction_(0.0),
       ignore_global_conn_limit_(ignore_global_conn_limit) {
+  // 只有绑定到端口的listener才会有事件处理函数
   if (bind_to_port) {
     // Although onSocketEvent drains to completion, use level triggered mode to avoid potential
     // loss of the trigger due to transient accept errors.

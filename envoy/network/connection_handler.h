@@ -25,6 +25,7 @@ public:
 
   /**
    * @return uint64_t the number of active connections owned by the handler.
+   * @返回这个handler拥有的active connections的数目
    */
   virtual uint64_t numConnections() const PURE;
 
@@ -53,6 +54,7 @@ public:
   /**
    * Remove listeners using the listener tag as a key. All connections owned by the removed
    * listeners will be closed.
+   * 用listener tag作为key，移除listeners，被移除的listeners所有的连接都会被关闭
    * @param listener_tag supplies the tag passed to addListener().
    */
   virtual void removeListeners(uint64_t listener_tag) PURE;
@@ -61,6 +63,8 @@ public:
    * Remove the filter chains and the connections in the listener. All connections owned
    * by the filter chains will be closed. Once all the connections are destroyed(connections
    * could be deferred deleted!), invoke the completion.
+   * 移除listener中的filter chains以及连接，filter chains所拥有的所有连接都会被关闭，一旦所有连接都被销毁
+   * 调用completion
    * @param listener_tag supplies the tag passed to addListener().
    * @param filter_chains supplies the filter chains to be removed.
    */
@@ -77,6 +81,7 @@ public:
 
   /**
    * Stop all listeners. This will not close any connections and is used for draining.
+   * 停止所有的listeners，这不会关闭任何的连接并且用于draining
    */
   virtual void stopListeners() PURE;
 
@@ -174,6 +179,7 @@ using ConnectionHandlerPtr = std::unique_ptr<ConnectionHandler>;
 
 /**
  * The connection handler from the view of a tcp listener.
+ * 从一个tcp listener角度看到的connection handler
  */
 class TcpConnectionHandler : public virtual ConnectionHandler {
 public:
@@ -181,6 +187,7 @@ public:
 
   /**
    * Obtain the rebalancer of the tcp listener.
+   * 获取tcp listener的rebalancer
    * @param listener_tag supplies the tag of the tcp listener that was passed to addListener().
    * @return BalancedConnectionHandlerOptRef the balancer attached to the listener. `nullopt` if
    * listener doesn't exist or rebalancer doesn't exist.

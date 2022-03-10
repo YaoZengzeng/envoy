@@ -41,6 +41,7 @@ public:
 /**
  * An implementation of a connection balancer. This abstracts the underlying policy (e.g., exact,
  * fuzzy, etc.).
+ * 一个conneciton balancer的实现，它抽象了底层的策略（例如，exact，fuzzy等等）
  */
 class ConnectionBalancer {
 public:
@@ -48,6 +49,7 @@ public:
 
   /**
    * Register a new handler with the balancer that is available for balancing.
+   * 在balancer中注册一个新的handler用于负载均衡
    */
   virtual void registerHandler(BalancedConnectionHandler& handler) PURE;
 
@@ -58,6 +60,7 @@ public:
 
   /**
    * Pick a target handler to send a connection to.
+   * 选择一个目标handler用于发送连接
    * @param current_handler supplies the currently executing connection handler.
    * @return current_handler if the connection should stay bound to the current handler, or a
    *         different handler if the connection should be rebalanced.

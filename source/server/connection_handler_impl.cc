@@ -43,6 +43,7 @@ void ConnectionHandlerImpl::addListener(absl::optional<uint64_t> overridden_list
   ActiveListenerDetails details;
   // 根据配置的类型，创建对应类型的listener并且加入到details中
   if (config.internalListenerConfig().has_value()) {
+    // 如果是internal listener
     if (overridden_listener.has_value()) {
       for (auto& listener : listeners_) {
         if (listener.second.listener_->listenerTag() == overridden_listener) {
@@ -52,6 +53,7 @@ void ConnectionHandlerImpl::addListener(absl::optional<uint64_t> overridden_list
       }
       NOT_REACHED_GCOVR_EXCL_LINE;
     }
+    // 构建internal listener
     auto internal_listener = std::make_unique<ActiveInternalListener>(*this, dispatcher(), config);
     details.typed_listener_ = *internal_listener;
     details.listener_ = std::move(internal_listener);

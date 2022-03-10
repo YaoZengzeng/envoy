@@ -109,6 +109,7 @@ public:
 
   /**
    * Register callbacks that fire when connection events occur.
+   * 注册callbacks，当连接事件发生的时候被触发
    */
   virtual void addConnectionCallbacks(ConnectionCallbacks& cb) PURE;
 
@@ -167,6 +168,7 @@ public:
 
   /**
    * Enable/Disable TCP NO_DELAY on the connection.
+   * 启动/禁用连接上的TCP NO_DELAY
    */
   virtual void noDelay(bool enable) PURE;
 
@@ -187,6 +189,8 @@ public:
   /**
    * Set if Envoy should detect TCP connection close when readDisable(true) is called.
    * By default, this is true on newly created connections.
+   * 设置Envoy是否应该检测TCP连接的关闭，当readDisable(true)被调用的时候，默认情况下，对于新创建的
+   * 连接为true
    *
    * @param should_detect supplies if disconnects should be detected when the connection has been
    * read disabled
@@ -345,6 +349,7 @@ using ConnectionPtr = std::unique_ptr<Connection>;
 
 /**
  * Connections servicing inbound connects.
+ * 服务inbound连接的Connections
  */
 class ServerConnection : public virtual Connection {
 public:
@@ -352,6 +357,7 @@ public:
    * Set the amount of time allowed for the transport socket to report that a connection is
    * established. The provided timeout is relative to the current time. If this method is called
    * after a connection has already been established, it is a no-op.
+   * 设置允许transport socket报告一个连接已经建立的超时时间
    *
    * If a timeout occurs, `timeout_stat` will be incremented.
    */

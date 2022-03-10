@@ -23,6 +23,7 @@ ActiveTcpListener::ActiveTcpListener(Network::TcpConnectionHandler& parent,
                                         *this, config.bindToPort(), config.ignoreGlobalConnLimit()),
                                     config),
       tcp_conn_handler_(parent) {
+  // 在connectionBalancer()中注册handler
   config.connectionBalancer().registerHandler(*this);
 }
 
@@ -72,6 +73,7 @@ void ActiveTcpListener::updateListenerConfig(Network::ListenerConfig& config) {
 
 void ActiveTcpListener::onAccept(Network::ConnectionSocketPtr&& socket) {
   if (listenerConnectionLimitReached()) {
+    // 到达了listener的连接上限
     RELEASE_ASSERT(socket->connectionInfoProvider().remoteAddress() != nullptr, "");
     ENVOY_LOG(trace, "closing connection from {}: listener connection limit reached for {}",
               socket->connectionInfoProvider().remoteAddress()->asString(), config_->name());
@@ -99,13 +101,16 @@ void ActiveTcpListener::onAcceptWorker(Network::ConnectionSocketPtr&& socket,
                                        bool rebalanced) {
   if (!rebalanced) {
     Network::BalancedConnectionHandler& target_handler =
+        // 选择一个balancer
         config_->connectionBalancer().pickTargetHandler(*this);
     if (&target_handler != this) {
+      // 将socket发送到目标balancer
       target_handler.post(std::move(socket));
       return;
     }
   }
 
+  // 构建ActiveTcpSocket
   auto active_socket = std::make_unique<ActiveTcpSocket>(*this, std::move(socket),
                                                          hand_off_restored_destination_connections);
 
@@ -132,16 +137,20 @@ ActiveTcpListener::getBalancedHandlerByAddress(const Network::Address::Instance&
 void ActiveTcpListener::newActiveConnection(const Network::FilterChain& filter_chain,
                                             Network::ServerConnectionPtr server_conn_ptr,
                                             std::unique_ptr<StreamInfo::StreamInfo> stream_info) {
+  // 从filter chain中获取或者创建ActiveConnections
   auto& active_connections = getOrCreateActiveConnections(filter_chain);
   auto active_connection =
       std::make_unique<ActiveTcpConnection>(active_connections, std::move(server_conn_ptr),
                                             dispatcher().timeSource(), std::move(stream_info));
   // If the connection is already closed, we can just let this connection immediately die.
+  // 如果连接已经关闭了，我们可以立刻让这个连接die
   if (active_connection->connection_->state() != Network::Connection::State::Closed) {
     ENVOY_CONN_LOG(
         debug, "new connection from {}", *active_connection->connection_,
         active_connection->connection_->connectionInfoProvider().remoteAddress()->asString());
+    // 在连接中，加入active Connection的回调函数
     active_connection->connection_->addConnectionCallbacks(*active_connection);
+    // 添加到active_connections的connections_中
     LinkedList::moveIntoList(std::move(active_connection), active_connections.connections_);
   }
 }

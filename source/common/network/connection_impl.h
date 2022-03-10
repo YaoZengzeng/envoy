@@ -46,6 +46,8 @@ public:
 /**
  * Implementation of Network::Connection, Network::FilterManagerConnection and
  * Envoy::ScopeTrackedObject.
+ * Network::Connection，Network::FilterManagerConnection以及Envoy::ScopeTrackedObject
+ * 的实现
  */
 class ConnectionImpl : public ConnectionImplBase, public TransportSocketCallbacks {
 public:
@@ -56,6 +58,7 @@ public:
   ~ConnectionImpl() override;
 
   // Network::FilterManager
+  // Network::FilterManager的接口
   void addWriteFilter(WriteFilterSharedPtr filter) override;
   void addFilter(FilterSharedPtr filter) override;
   void addReadFilter(ReadFilterSharedPtr filter) override;
@@ -63,6 +66,7 @@ public:
   bool initializeReadFilters() override;
 
   // Network::Connection
+  // Network::Connection的接口
   void addBytesSentCallback(BytesSentCb cb) override;
   void enableHalfClose(bool enabled) override;
   bool isHalfCloseEnabled() override { return enable_half_close_; }
@@ -97,6 +101,7 @@ public:
   absl::optional<std::chrono::milliseconds> lastRoundTripTime() const override;
 
   // Network::FilterManagerConnection
+  // Network::FilterManagerConnection的接口
   void rawWrite(Buffer::Instance& data, bool end_stream) override;
 
   // Network::ReadBufferSource
@@ -107,6 +112,7 @@ public:
   }
 
   // Network::TransportSocketCallbacks
+  // Network::TransportSocketCallbacks的接口
   IoHandle& ioHandle() final { return socket_->ioHandle(); }
   const IoHandle& ioHandle() const override { return socket_->ioHandle(); }
   Connection& connection() override { return *this; }
@@ -151,21 +157,27 @@ protected:
 
   // This is called when the underlying socket is connected, not when the
   // connected event is raised.
+  // 当底层的socket连接的时候被调用，而不是connected event发生时
   virtual void onConnected() {}
 
   TransportSocketPtr transport_socket_;
   ConnectionSocketPtr socket_;
   StreamInfo::StreamInfo& stream_info_;
+  // 包含了一个FilterManager的实现
   FilterManagerImpl filter_manager_;
 
   // This must be a WatermarkBuffer, but as it is created by a factory the ConnectionImpl only has
   // a generic pointer.
+  // 这必须是一个WatermarkBuffer，但是因为它由一个工厂创建，ConnectionImpl只有一个generic pointer
   // It MUST be defined after the filter_manager_ as some filters may have callbacks that
   // write_buffer_ invokes during its clean up.
+  // 它必须在filter_manager_之后被定义，因为一些filters可能有callbacks，它们会在清理的时候调用write_buffer_
   // This buffer is always allocated, never nullptr.
+  // 这个buffer总是被申请，从不为nullptr
   Buffer::InstancePtr write_buffer_;
   // Ensure that if the consumer of the data from this connection isn't
   // consuming, that the connection eventually stops reading from the wire.
+  // 确保如果数据的消费者不消费，连接最终停止从wire中读取
   // This buffer is always allocated, never nullptr.
   Buffer::InstancePtr read_buffer_;
   uint32_t read_buffer_limit_ = 0;
@@ -225,6 +237,7 @@ public:
                        bool connected);
 
   // ServerConnection impl
+  // 设置transport socket的连接超时
   void setTransportSocketConnectTimeout(std::chrono::milliseconds timeout,
                                         Stats::Counter& timeout_stat) override;
   void raiseEvent(ConnectionEvent event) override;
@@ -235,6 +248,8 @@ private:
   bool transport_connect_pending_{true};
   // Implements a timeout for the transport socket signaling connection. The timer is enabled by a
   // call to setTransportSocketConnectTimeout and is reset when the connection is established.
+  // 对transport socket signaling timeout设置一个超时，timer通过调用setTransportSocketConnectTimeout
+  // 使能并且在连接建立的时候重置
   Event::TimerPtr transport_socket_connect_timer_;
   Stats::Counter* transport_socket_timeout_stat_;
 };

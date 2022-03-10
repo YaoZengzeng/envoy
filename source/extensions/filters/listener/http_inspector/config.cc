@@ -23,6 +23,7 @@ public:
     ConfigSharedPtr config(std::make_shared<Config>(context.scope()));
     return
         [listener_filter_matcher, config](Network::ListenerFilterManager& filter_manager) -> void {
+          // 在filter manager中加入Accept Filter
           filter_manager.addAcceptFilter(listener_filter_matcher, std::make_unique<Filter>(config));
         };
   }

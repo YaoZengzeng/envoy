@@ -173,6 +173,7 @@ public:
 
   /**
    * @return the connection info provider backing this socket.
+   * @返回这个socket背后的connection info provider
    */
   virtual ConnectionInfoSetter& connectionInfoProvider() PURE;
   virtual const ConnectionInfoProvider& connectionInfoProvider() const PURE;

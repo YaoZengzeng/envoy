@@ -61,12 +61,14 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
     entry = std::next(filter->entry());
   }
 
+  // 遍历upstream_filters
   for (; entry != upstream_filters_.end(); entry++) {
     if (!(*entry)->filter_) {
       continue;
     }
     if (!(*entry)->initialized_) {
       (*entry)->initialized_ = true;
+      // 如果filter还没有初始化，则先调用onNewConnection()函数
       FilterStatus status = (*entry)->filter_->onNewConnection();
       if (status == FilterStatus::StopIteration || connection_.state() != Connection::State::Open) {
         return;
@@ -75,6 +77,7 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
 
     StreamBuffer read_buffer = buffer_source.getReadBuffer();
     if (read_buffer.buffer.length() > 0 || read_buffer.end_stream) {
+      // 调用各个filter的onData函数
       FilterStatus status = (*entry)->filter_->onData(read_buffer.buffer, read_buffer.end_stream);
       if (status == FilterStatus::StopIteration || connection_.state() != Connection::State::Open) {
         return;
@@ -84,6 +87,7 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
 }
 
 void FilterManagerImpl::onRead() {
+  // 确保upstream_filters_不为空
   ASSERT(!upstream_filters_.empty());
   onContinueReading(nullptr, connection_);
 }

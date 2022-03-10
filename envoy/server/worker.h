@@ -11,6 +11,7 @@ namespace Server {
 
 /**
  * Interface for a threaded connection handling worker. All routines are thread safe.
+ * 用于线程级别连接处理的worker，所有的routines都是线程安全的
  */
 class Worker {
 public:
@@ -19,12 +20,15 @@ public:
   /**
    * Completion called when a listener has been added on a worker and is listening for new
    * connections.
+   * 当一个listener被添加到worker并且监听新的连接时被调用，
    */
   using AddListenerCompletion = std::function<void()>;
 
   /**
    * Add a listener to the worker and replace the previous listener if any. If the previous listener
    * doesn't exist, the behavior should be equivalent to add a new listener.
+   * 添加一个listener到worker并且替换之前的listener，如果有的话，如果之前的listener不存在，行为和添加一个
+   * 新的listener一样
    * @param overridden_listener The previous listener tag to be replaced. nullopt if it's a new
    * listener.
    * @param listener supplies the listener to add.
@@ -42,6 +46,7 @@ public:
 
   /**
    * Start the worker thread.
+   * 启动worker thread
    * @param guard_dog supplies the guard dog to use for thread watching.
    * @param cb a callback to run when the worker thread starts running.
    */
@@ -50,6 +55,7 @@ public:
   /**
    * Initialize stats for this worker's dispatcher, if available. The worker will output
    * thread-specific stats under the given scope.
+   * 初始化这个worker的dispatcher，如果可用的话，worker会输出线程特定的数据，在给定的scope下
    * @param scope the scope to contain the new per-dispatcher stats created here.
    */
   virtual void initializeStats(Stats::Scope& scope) PURE;
@@ -81,6 +87,7 @@ public:
 
   /**
    * Stop a listener from accepting new connections. This is used for server draining.
+   * 停止一个listener继续接收新的连接，这主要用于server draining
    * @param listener supplies the listener to stop.
    * @param completion supplies the completion to be called when the listener has stopped
    * accepting new connections. This completion is called on the worker thread. No locking is

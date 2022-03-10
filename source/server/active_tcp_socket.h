@@ -22,6 +22,7 @@ class ActiveStreamListenerBase;
 
 /**
  * Wrapper for an active accepted socket owned by the active tcp listener.
+ * 返回active tcp listener所拥有的一个active accepted socket的Wrapper
  */
 struct ActiveTcpSocket : public Network::ListenerFilterManager,
                          public Network::ListenerFilterCallbacks,
@@ -37,6 +38,7 @@ struct ActiveTcpSocket : public Network::ListenerFilterManager,
   void unlink();
   void newConnection();
 
+  // 通用的listener filter
   class GenericListenerFilter : public Network::ListenerFilter {
   public:
     GenericListenerFilter(const Network::ListenerFilterMatcherSharedPtr& matcher,
@@ -50,6 +52,7 @@ struct ActiveTcpSocket : public Network::ListenerFilterManager,
     }
     /**
      * Check if this filter filter should be disabled on the incoming socket.
+     * 检查这个filter应该对incoming socket禁用
      * @param cb the callbacks the filter instance can use to communicate with the filter chain.
      **/
     bool isDisabled(ListenerFilterCallbacks& cb) {
@@ -88,9 +91,11 @@ struct ActiveTcpSocket : public Network::ListenerFilterManager,
   StreamInfo::FilterState& filterState() override { return *stream_info_->filterState().get(); }
 
   // The owner of this ActiveTcpSocket.
+  // 这个ActiveTcpSocket的所有者
   ActiveStreamListenerBase& listener_;
   Network::ConnectionSocketPtr socket_;
   const bool hand_off_restored_destination_connections_;
+  // 一系列的accept_filters
   std::list<ListenerFilterWrapperPtr> accept_filters_;
   std::list<ListenerFilterWrapperPtr>::iterator iter_;
   Event::TimerPtr timer_;

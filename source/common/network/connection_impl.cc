@@ -66,9 +66,12 @@ std::atomic<uint64_t> ConnectionImpl::next_global_id_;
 ConnectionImpl::ConnectionImpl(Event::Dispatcher& dispatcher, ConnectionSocketPtr&& socket,
                                TransportSocketPtr&& transport_socket,
                                StreamInfo::StreamInfo& stream_info, bool connected)
+      // 构建ConnectinoImplBase
     : ConnectionImplBase(dispatcher, next_global_id_++),
       transport_socket_(std::move(transport_socket)), socket_(std::move(socket)),
+                                 // 构建filter manager
       stream_info_(stream_info), filter_manager_(*this, *socket_),
+      // 设置write_buffer_和read_buffer_
       write_buffer_(dispatcher.getWatermarkFactory().createBuffer(
           [this]() -> void { this->onWriteBufferLowWatermark(); },
           [this]() -> void { this->onWriteBufferHighWatermark(); },
@@ -90,10 +93,12 @@ ConnectionImpl::ConnectionImpl(Event::Dispatcher& dispatcher, ConnectionSocketPt
 
   // We never ask for both early close and read at the same time. If we are reading, we want to
   // consume all available data.
+  // 我们从不请求early close和read同时发生，如果我们正在读取，我们想要消费所有可用的数据
   socket_->ioHandle().initializeFileEvent(
       dispatcher_, [this](uint32_t events) -> void { onFileEvent(events); }, trigger,
       Event::FileReadyType::Read | Event::FileReadyType::Write);
 
+  // 设置transport socket的callbacks
   transport_socket_->setTransportSocketCallbacks(*this);
 
   // TODO(soulxu): generate the connection id inside the addressProvider directly,
@@ -336,6 +341,7 @@ void ConnectionImpl::onRead(uint64_t read_buffer_size) {
     read_end_stream_raised_ = true;
   }
 
+  // 直接调用filter_manager_的onRead()函数
   filter_manager_.onRead();
 }
 
@@ -583,6 +589,8 @@ void ConnectionImpl::onFileEvent(uint32_t events) {
 
   // It's possible for a write event callback to close the socket (which will cause fd_ to be -1).
   // In this case ignore read event processing.
+  // 有可能一个write event callback会关闭连接（这会导致fd_为-1）
+  // 这种情况下忽略read event的处理
   if (ioHandle().isOpen() && (events & Event::FileReadyType::Read)) {
     onReadReady();
   }
@@ -615,6 +623,7 @@ void ConnectionImpl::onReadReady() {
   // reading from the transport if the read buffer is above high watermark at the start of the
   // method.
   transport_wants_read_ = false;
+  // 从transport socket中读取数据
   IoResult result = transport_socket_->doRead(*read_buffer_);
   uint64_t new_buffer_size = read_buffer_->length();
   updateReadBufferStats(result.bytes_processed_, new_buffer_size);
@@ -632,6 +641,7 @@ void ConnectionImpl::onReadReady() {
     // Skip onRead if no bytes were processed unless we explicitly want to force onRead for
     // buffered data. For instance, skip onRead if the connection was closed without producing
     // more data.
+    // 跳过onRead，如果没有字节被处理，除非我显式地想要强行onRead，对于缓存的数据
     onRead(new_buffer_size);
   }
 
@@ -795,6 +805,7 @@ ServerConnectionImpl::ServerConnectionImpl(Event::Dispatcher& dispatcher,
                                            ConnectionSocketPtr&& socket,
                                            TransportSocketPtr&& transport_socket,
                                            StreamInfo::StreamInfo& stream_info, bool connected)
+      // ServerConnectionImpl直接调用ConnectionImpl
     : ConnectionImpl(dispatcher, std::move(socket), std::move(transport_socket), stream_info,
                      connected) {}
 

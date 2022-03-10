@@ -233,6 +233,7 @@ using FilterSharedPtr = std::shared_ptr<Filter>;
 
 /**
  * Interface for adding individual network filters to a manager.
+ * 用于添加单个network filters到一个manager中的接口
  */
 class FilterManager {
 public:
@@ -264,7 +265,9 @@ public:
   /**
    * Initialize all of the installed read filters. This effectively calls onNewConnection() on
    * each of them.
+   * 初始化所有安装了的read filters，这有效地调用onNewConnection()
    * @return true if read filters were initialized successfully, otherwise false.
+   * @返回true，如果read filters已经成功初始化了
    */
   virtual bool initializeReadFilters() PURE;
 };
@@ -282,6 +285,7 @@ using FilterFactoryCb = std::function<void(FilterManager& filter_manager)>;
 /**
  * Callbacks used by individual listener filter instances to communicate with the listener filter
  * manager.
+ * 由单个listener filter实例使用，用来和lister filter manager进行交互的callbacks
  */
 class ListenerFilterCallbacks {
 public:
@@ -348,7 +352,9 @@ public:
 
   /**
    * Called when a new connection is accepted, but before a Connection is created.
+   * 当一个新的连接被接收的时候调用，但是在一个Connection创建之前
    * Filter chain iteration can be stopped if needed.
+   * Filter chain的迭代可以暂停，如果需要的话
    * @param cb the callbacks the filter instance can use to communicate with the filter chain.
    * @return status used by the filter manager to manage further filter iteration.
    */
@@ -359,6 +365,7 @@ using ListenerFilterPtr = std::unique_ptr<ListenerFilter>;
 
 /**
  * Interface for filter callbacks and adding listener filters to a manager.
+ * filter callbacks的接口并且增加listener filters到一个manager
  */
 class ListenerFilterManager {
 public:
@@ -367,8 +374,11 @@ public:
   /**
    * Add a filter to the listener. Filters are invoked in FIFO order (the filter added
    * first is called first).
+   * 增加一个filter到listener，Filters按照FIFO的顺序被调用
    * @param listener_filter_matcher supplies the matcher to decide when filter is enabled.
+   * @参数listener_filter_matcher提供了matcher用来决定何时使能filter
    * @param filter supplies the filter being added.
+   * @参数filter提供了被增加的filter
    */
   virtual void addAcceptFilter(const ListenerFilterMatcherSharedPtr& listener_filter_matcher,
                                ListenerFilterPtr&& filter) PURE;

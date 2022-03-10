@@ -606,11 +606,14 @@ void ListenerManagerImpl::addListenerToWorker(Worker& worker,
                                               ListenerImpl& listener,
                                               ListenerCompletionCallback completion_callback) {
   if (overridden_listener.has_value()) {
+    // 替换已有的listener
     ENVOY_LOG(debug, "replacing existing listener {}", overridden_listener.value());
   }
+  // 在worker中添加Listener
   worker.addListener(overridden_listener, listener, [this, completion_callback]() -> void {
     // The add listener completion runs on the worker thread. Post back to the main thread to
     // avoid locking.
+    // add listener completion在worker thread中运行，Post back到main thread来避免锁定
     server_.dispatcher().post([this, completion_callback]() -> void {
       stats_.listener_create_success_.inc();
       if (completion_callback) {
@@ -782,6 +785,7 @@ bool ListenerManagerImpl::removeListenerInternal(const std::string& name,
 }
 
 void ListenerManagerImpl::startWorkers(GuardDog& guard_dog, std::function<void()> callback) {
+  // 所有的依赖都已经初始化完成了，启动workers
   ENVOY_LOG(info, "all dependencies initialized. starting workers");
   ASSERT(!workers_started_);
   workers_started_ = true;
@@ -799,6 +803,7 @@ void ListenerManagerImpl::startWorkers(GuardDog& guard_dog, std::function<void()
       std::make_shared<std::atomic<uint64_t>>(workers_.size() * active_listeners_.size());
   ASSERT(warming_listeners_.empty());
   // We need to protect against inline deletion so have to use iterators directly.
+  // 遍历active listeners
   for (auto listener_it = active_listeners_.begin(); listener_it != active_listeners_.end();) {
     auto& listener = *listener_it;
     listener_it++;
@@ -809,6 +814,7 @@ void ListenerManagerImpl::startWorkers(GuardDog& guard_dog, std::function<void()
       continue;
     }
     for (const auto& worker : workers_) {
+      // 将listener添加到worker中
       addListenerToWorker(*worker, absl::nullopt, *listener,
                           [this, listeners_pending_init, callback]() {
                             if (--(*listeners_pending_init) == 0) {
@@ -820,6 +826,7 @@ void ListenerManagerImpl::startWorkers(GuardDog& guard_dog, std::function<void()
   }
   for (const auto& worker : workers_) {
     ENVOY_LOG(debug, "starting worker {}", i);
+    // 启动各个worker
     worker->start(guard_dog, worker_started_running);
     if (enable_dispatcher_stats_) {
       worker->initializeStats(*scope_);
@@ -828,6 +835,7 @@ void ListenerManagerImpl::startWorkers(GuardDog& guard_dog, std::function<void()
   }
 
   // Wait for workers to start running.
+  // 等待workers成功运行
   workers_waiting_to_run.Wait();
 
   if (active_listeners_.empty()) {

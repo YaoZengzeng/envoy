@@ -89,6 +89,7 @@ public:
 
   /**
    * Write data to the connection bypassing filter chain.
+   * 将数据写入连接，直接跳过filter chain
    *
    * I.e., consider a scenario where iteration over the filter chain is stopped at some point
    * and later is resumed via a call to WriteFilterCallbacks::injectWriteDataToFilterChain().
@@ -106,6 +107,7 @@ public:
 class FilterManagerImpl {
 public:
   FilterManagerImpl(FilterManagerConnection& connection, const Socket& socket)
+        // 构造函数只需要初始化connection_和socket_
       : connection_(connection), socket_(socket) {}
 
   void addWriteFilter(WriteFilterSharedPtr filter);
@@ -117,6 +119,7 @@ public:
   FilterStatus onWrite();
 
 private:
+  // 构建ActiveReadFilter
   struct ActiveReadFilter : public ReadFilterCallbacks, LinkedObject<ActiveReadFilter> {
     ActiveReadFilter(FilterManagerImpl& parent, ReadFilterSharedPtr filter)
         : parent_(parent), filter_(filter) {}
@@ -135,6 +138,7 @@ private:
       parent_.host_description_ = host;
     }
 
+    // 包含了指向Filter Manager和Read Filter的成员
     FilterManagerImpl& parent_;
     ReadFilterSharedPtr filter_;
     bool initialized_{};
@@ -142,6 +146,7 @@ private:
 
   using ActiveReadFilterPtr = std::unique_ptr<ActiveReadFilter>;
 
+  // 构建ActiveWriteFilter
   struct ActiveWriteFilter : public WriteFilterCallbacks, LinkedObject<ActiveWriteFilter> {
     ActiveWriteFilter(FilterManagerImpl& parent, WriteFilterSharedPtr filter)
         : parent_(parent), filter_(std::move(filter)) {}
@@ -164,9 +169,11 @@ private:
   FilterStatus onWrite(ActiveWriteFilter* filter, WriteBufferSource& buffer_source);
   void onResumeWriting(ActiveWriteFilter* filter, WriteBufferSource& buffer_source);
 
+  // filers对应的connection
   FilterManagerConnection& connection_;
   const Socket& socket_;
   Upstream::HostDescriptionConstSharedPtr host_description_;
+  // 包含的upstream_filters_和downstream_filters_
   std::list<ActiveReadFilterPtr> upstream_filters_;
   std::list<ActiveWriteFilterPtr> downstream_filters_;
 };

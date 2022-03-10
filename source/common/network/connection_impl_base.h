@@ -8,6 +8,7 @@
 namespace Envoy {
 namespace Network {
 
+// ConnectionImplBase主要的成员对象是callbacks_，用于注册connection event callbacks
 class ConnectionImplBase : public FilterManagerConnection,
                            protected Logger::Loggable<Logger::Id::connection> {
 public:
@@ -57,6 +58,7 @@ protected:
   std::chrono::milliseconds delayed_close_timeout_{0};
   Event::Dispatcher& dispatcher_;
   const uint64_t id_;
+  // 包含了注册的一系列Connection Callbacks
   std::list<ConnectionCallbacks*> callbacks_;
   std::unique_ptr<ConnectionStats> connection_stats_;
 

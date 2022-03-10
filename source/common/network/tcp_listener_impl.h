@@ -32,6 +32,7 @@ public:
   static const absl::string_view GlobalMaxCxRuntimeKey;
 
 protected:
+  // ActiveTcpListener的回调函数
   TcpListenerCallbacks& cb_;
 
 private:

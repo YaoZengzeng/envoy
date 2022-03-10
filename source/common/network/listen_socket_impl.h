@@ -195,11 +195,13 @@ public:
   Socket::Type socketType() const override { return Socket::Type::Stream; }
 
   // Network::ConnectionSocket
+  // 设置检测到的传输协议
   void setDetectedTransportProtocol(absl::string_view protocol) override {
     transport_protocol_ = std::string(protocol);
   }
   absl::string_view detectedTransportProtocol() const override { return transport_protocol_; }
 
+  // 设置请求的应用层协议
   void setRequestedApplicationProtocols(const std::vector<absl::string_view>& protocols) override {
     application_protocols_.clear();
     for (const auto& protocol : protocols) {
@@ -234,11 +236,14 @@ public:
   }
 
 protected:
+  // 传输层协议
   std::string transport_protocol_;
+  // 应用层协议，还是个数组？
   std::vector<std::string> application_protocols_;
 };
 
 // ConnectionSocket used with server connections.
+// ConnectionSocket用于server connections
 class AcceptedSocketImpl : public ConnectionSocketImpl {
 public:
   AcceptedSocketImpl(IoHandlePtr&& io_handle, const Address::InstanceConstSharedPtr& local_address,

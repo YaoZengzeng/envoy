@@ -233,6 +233,7 @@ private:
 /**
  * Maps proto config to runtime config for a listener with a network filter chain.
  * 对于一个有着network filter chain的listener，将proto config映射到runtime config
+ * 继承了ListenerConfig和FilterChainFactory
  */
 class ListenerImpl final : public Network::ListenerConfig,
                            public Network::FilterChainFactory,
@@ -361,6 +362,7 @@ public:
   // Network::FilterChainFactory
   bool createNetworkFilterChain(Network::Connection& connection,
                                 const std::vector<Network::FilterFactoryCb>& factories) override;
+  // ListenerImpl实现了create listener filter chain
   bool createListenerFilterChain(Network::ListenerFilterManager& manager) override;
   void createUdpListenerFilterChain(Network::UdpListenerFilterManager& udp_listener,
                                     Network::UdpReadFilterCallbacks& callbacks) override;

@@ -98,6 +98,8 @@ public:
 
     // Move active_socket to the sockets_ list if filter iteration needs to continue later.
     // Otherwise we let active_socket be destructed when it goes out of scope.
+    // 将active_socket移动到sockets_列表，如果filter迭代之后还要继续
+    // 否则，我们让active_socket被析构，当它超出范围之后
     if (active_socket->iter_ != active_socket->accept_filters_.end()) {
       active_socket->startTimer();
       LinkedList::moveIntoListBack(std::move(active_socket), sockets_);
@@ -117,6 +119,7 @@ public:
   }
 
   // Below members are open to access by ActiveTcpSocket.
+  // 以下成员能够被ActiveTcpSocket访问
   Network::ConnectionHandler& parent_;
   const std::chrono::milliseconds listener_filters_timeout_;
   const bool continue_on_listener_filters_timeout_;
@@ -152,6 +155,7 @@ class OwnedActiveStreamListenerBase;
 
 /**
  * Wrapper for a group of active connections which are attached to the same filter chain context.
+ * 对于一系列关联到同一个filter chain context的active connections的封装
  */
 class ActiveConnections : public Event::DeferredDeletable {
 public:
@@ -160,14 +164,17 @@ public:
   ~ActiveConnections() override;
 
   // listener filter chain pair is the owner of the connections
+  // listener filter chain pair是这个connections的owner
   OwnedActiveStreamListenerBase& listener_;
   const Network::FilterChain& filter_chain_;
   // Owned connections.
+  // 拥有的connections
   std::list<std::unique_ptr<ActiveTcpConnection>> connections_;
 };
 
 /**
  * Wrapper for an active TCP connection owned by this handler.
+ * 对于这个handler所拥有的TCP连接的封装，主要用于在connection和listener之间建立关联？
  */
 struct ActiveTcpConnection : LinkedObject<ActiveTcpConnection>,
                              public Event::DeferredDeletable,
@@ -178,6 +185,7 @@ struct ActiveTcpConnection : LinkedObject<ActiveTcpConnection>,
                       std::unique_ptr<StreamInfo::StreamInfo>&& stream_info);
   ~ActiveTcpConnection() override;
   // Network::ConnectionCallbacks
+  // 当连接事件发生时的处理函数
   void onEvent(Network::ConnectionEvent event) override;
   void onAboveWriteBufferHighWatermark() override {}
   void onBelowWriteBufferLowWatermark() override {}
@@ -212,16 +220,19 @@ public:
 protected:
   /**
    * Return the active connections container attached to the given filter chain.
+   * 返回和给定的filter chain相关的active connections container
    */
   ActiveConnections& getOrCreateActiveConnections(const Network::FilterChain& filter_chain);
 
   /**
    * Remove an filter chain. All the active connections that are attached to the filter chain will
    * be destroyed.
+   * 移除一个filter chain，所有关联到这个filter chain的active connections会被移除
    * @param filter_chain supplies the filter chain to remove.
    */
   void removeFilterChain(const Network::FilterChain* filter_chain) override;
 
+  // FilterChain到ActiveConnection之间的映射
   absl::flat_hash_map<const Network::FilterChain*, ActiveConnectionCollectionPtr>
       connections_by_context_;
 };

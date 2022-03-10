@@ -185,6 +185,7 @@ public:
   void inPlaceFilterChainUpdate(ListenerImpl& listener);
 
   // Server::ListenerManager
+  // Server::ListenerManager的接口
   bool addOrUpdateListener(const envoy::config::listener::v3::Listener& config,
                            const std::string& version_info, bool added_via_api) override;
   void createLdsApi(const envoy::config::core::v3::ConfigSource& lds_config,
@@ -319,6 +320,7 @@ private:
   std::list<DrainingListener> draining_listeners_;
   std::list<DrainingFilterChainsManager> draining_filter_chains_manager_;
 
+  // 包含了所有的workers
   std::vector<WorkerPtr> workers_;
   bool workers_started_{};
   absl::optional<StopListenersType> stop_listeners_type_;

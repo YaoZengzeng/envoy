@@ -172,6 +172,7 @@ Network::SocketSharedPtr ListenSocketFactoryImpl::createListenSocketAndApplyOpti
 Network::SocketSharedPtr ListenSocketFactoryImpl::getListenSocket(uint32_t worker_index) {
   // Per the TODO above, sockets at this point can never be null. That only happens in the
   // config validation path.
+  // 这个时候sockets不能为null，这只在config validation path的时候实现
   ASSERT(worker_index < sockets_.size() && sockets_[worker_index] != nullptr);
   return sockets_[worker_index];
 }
@@ -817,7 +818,9 @@ bool ListenerImpl::createNetworkFilterChain(
   return Configuration::FilterChainUtility::buildFilterChain(connection, filter_factories);
 }
 
+// 参数ListenerFilterManager其实是ActiveTcpSocket
 bool ListenerImpl::createListenerFilterChain(Network::ListenerFilterManager& manager) {
+  // 构建filter chain
   return Configuration::FilterChainUtility::buildFilterChain(manager, listener_filter_factories_);
 }
 

@@ -198,9 +198,12 @@ public:
 
   /**
    * Wraps an already-accepted socket in an instance of Envoy's server Network::Connection.
+   * 封装一个已经accept的socket到一个Envoy的server的Network::Connection的实例中
    * @param socket supplies an open file descriptor and connection metadata to use for the
    *        connection. Takes ownership of the socket.
+   * @参数socket提供了一个打开的fd以及连接的元数据用于connection
    * @param transport_socket supplies a transport socket to be used by the connection.
+   * @参数transport_socket提供了一个连接使用的transport socket
    * @param stream_info info object for the server connection
    * @return Network::ConnectionPtr a server connection that is owned by the caller.
    */
@@ -234,10 +237,14 @@ public:
    * Creates a listener on a specific port.
    * 在特定端口创建一个listener
    * @param socket supplies the socket to listen on.
+   * @参数socket提供了监听的socket
    * @param cb supplies the callbacks to invoke for listener events.
+   * @参数cb提供了当listener事件发生时的回调函数，其实就是 ActiveTcpListener
    * @param bind_to_port controls whether the listener binds to a transport port or not.
+   * @参数bind_to_port控制listener是否绑定到一个transport port
    * @param ignore_global_conn_limit controls whether the listener is limited by the global
    * connection limit.
+   * @参数ignore_global_conn_limit控制listener是否被全局的connection limit限制
    * @return Network::ListenerPtr a new listener that is owned by the caller.
    */
   virtual Network::ListenerPtr createListener(Network::SocketSharedPtr&& socket,

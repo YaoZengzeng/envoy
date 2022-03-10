@@ -58,6 +58,7 @@ public:
 
   ListenerStats stats_;
   PerHandlerListenerStats per_worker_stats_;
+  // listener的配置
   Network::ListenerConfig* config_{};
 };
 

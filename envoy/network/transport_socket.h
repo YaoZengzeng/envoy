@@ -38,6 +38,7 @@ struct IoResult {
 
 /**
  * Callbacks used by transport socket instances to communicate with connection.
+ * 供transport socket实例使用，用来和connection交互的callbacks
  */
 class TransportSocketCallbacks {
 public:
@@ -73,6 +74,8 @@ public:
   /**
    * Raise a connection event to the connection. This can be used by a secure socket (e.g. TLS)
    * to raise a connected event when handshake is done.
+   * 在connection上生成一个connection event，这可以由secure socket（例如，TLS）使用来生成一个connected event
+   * 当handshake完成的时候
    * @param event supplies the connection event
    */
   virtual void raiseEvent(ConnectionEvent event) PURE;
@@ -87,6 +90,7 @@ public:
 /**
  * A transport socket that does actual read / write. It can also do some transformations on
  * the data (e.g. TLS).
+ * 一个transport socket真正进行读写，它也可以对数据做一些转换（例如，TLS）
  */
 class TransportSocket {
 public:
@@ -95,12 +99,14 @@ public:
   /**
    * Called by connection once to initialize the transport socket callbacks that the transport
    * socket should use.
+   * 被connection调用一次来初始化transport socket的回调函数，transport socket会使用
    * @param callbacks supplies the callbacks instance.
    */
   virtual void setTransportSocketCallbacks(TransportSocketCallbacks& callbacks) PURE;
 
   /**
    * @return std::string the protocol to use as selected by network level negotiation. (E.g., ALPN).
+   * @返回网络层协商选择的协议（例如，ALPN）
    *         If network level negotiation is not supported by the connection or no protocol
    *         has been negotiated the empty string is returned.
    */
@@ -139,6 +145,7 @@ public:
 
   /**
    * Called when underlying transport is established.
+   * 当底层连接建立的时候被调用
    */
   virtual void onConnected() PURE;
 
@@ -149,6 +156,7 @@ public:
 
   /**
    * Instructs a transport socket to start using secure transport.
+   * 命令一个transport socket用secure transport启动
    * It is up to the caller of this method to manage the coordination between the client
    * and server with regard to when to start secure transport. This is typically done via
    * some signal message. See STARTTLS for an example of such negotiation.

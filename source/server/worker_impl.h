@@ -44,6 +44,7 @@ private:
 
 /**
  * A server threaded worker that wraps up a worker thread, event loop, etc.
+ * 封装了一个worker thread，event loop的server threaded worker
  */
 class WorkerImpl : public Worker, Logger::Loggable<Logger::Id::main> {
 public:
@@ -73,7 +74,9 @@ private:
 
   ThreadLocal::Instance& tls_;
   ListenerHooks& hooks_;
+  // 包含了一个dispatcher
   Event::DispatcherPtr dispatcher_;
+  // 每个worker包含一个connection handler
   Network::ConnectionHandlerPtr handler_;
   Api::Api& api_;
   Stats::Counter& reset_streams_counter_;

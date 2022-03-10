@@ -28,8 +28,10 @@ void ActiveStreamListenerBase::emitLogs(Network::ListenerConfig& config,
 void ActiveStreamListenerBase::newConnection(Network::ConnectionSocketPtr&& socket,
                                              std::unique_ptr<StreamInfo::StreamInfo> stream_info) {
   // Find matching filter chain.
+  // 找到匹配的filter chain
   const auto filter_chain = config_->filterChainManager().findFilterChain(*socket);
   if (filter_chain == nullptr) {
+    // 如果没有找到匹配的filter chain
     RELEASE_ASSERT(socket->connectionInfoProvider().remoteAddress() != nullptr, "");
     ENVOY_LOG(debug, "closing connection from {}: no matching filter chain found",
               socket->connectionInfoProvider().remoteAddress()->asString());
@@ -40,8 +42,11 @@ void ActiveStreamListenerBase::newConnection(Network::ConnectionSocketPtr&& sock
     socket->close();
     return;
   }
+  // 设置filter chain name
   stream_info->setFilterChainName(filter_chain->name());
+  // 创建transport socket factory
   auto transport_socket = filter_chain->transportSocketFactory().createTransportSocket(nullptr);
+  // 构建server connection
   auto server_conn_ptr = dispatcher().createServerConnection(
       std::move(socket), std::move(transport_socket), *stream_info);
   if (const auto timeout = filter_chain->transportSocketConnectTimeout();
@@ -51,13 +56,16 @@ void ActiveStreamListenerBase::newConnection(Network::ConnectionSocketPtr&& sock
   }
   server_conn_ptr->setBufferLimits(config_->perConnectionBufferLimitBytes());
   RELEASE_ASSERT(server_conn_ptr->connectionInfoProvider().remoteAddress() != nullptr, "");
+  // 构建network filter chain
   const bool empty_filter_chain = !config_->filterChainFactory().createNetworkFilterChain(
       *server_conn_ptr, filter_chain->networkFilterFactories());
   if (empty_filter_chain) {
+    // 如果没有filters，则直接关闭
     ENVOY_CONN_LOG(debug, "closing connection from {}: no filters", *server_conn_ptr,
                    server_conn_ptr->connectionInfoProvider().remoteAddress()->asString());
     server_conn_ptr->close(Network::ConnectionCloseType::NoFlush);
   }
+  // 构建新的active connection
   newActiveConnection(*filter_chain, std::move(server_conn_ptr), std::move(stream_info));
 }
 
@@ -71,6 +79,7 @@ ActiveConnections::~ActiveConnections() {
 }
 
 ActiveTcpConnection::ActiveTcpConnection(ActiveConnections& active_connections,
+                                         // 直接从ServerConnection转换成了普通的Connection指针
                                          Network::ConnectionPtr&& new_connection,
                                          TimeSource& time_source,
                                          std::unique_ptr<StreamInfo::StreamInfo>&& stream_info)
@@ -80,7 +89,9 @@ ActiveTcpConnection::ActiveTcpConnection(ActiveConnections& active_connections,
           active_connections_.listener_.stats_.downstream_cx_length_ms_, time_source)) {
   // We just universally set no delay on connections. Theoretically we might at some point want
   // to make this configurable.
+  // 我们只是一般地将连接设置为no delay，理论上来说，我们可能在将它设置为可配置的
   connection_->noDelay(true);
+  // 从active_connections_中获取listener_
   auto& listener = active_connections_.listener_;
   listener.stats_.downstream_cx_total_.inc();
   listener.stats_.downstream_cx_active_.inc();
@@ -111,8 +122,10 @@ ActiveTcpConnection::~ActiveTcpConnection() {
 void ActiveTcpConnection::onEvent(Network::ConnectionEvent event) {
   ENVOY_LOG(trace, "[C{}] connection on event {}", connection_->id(), static_cast<int>(event));
   // Any event leads to destruction of the connection.
+  // 任何导致这个连接析构的事件
   if (event == Network::ConnectionEvent::LocalClose ||
       event == Network::ConnectionEvent::RemoteClose) {
+    // 从listener中移除连接
     active_connections_.listener_.removeConnection(*this);
   }
 }

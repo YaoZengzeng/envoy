@@ -16,6 +16,7 @@ public:
   /**
    * @param socket the listening socket for this listener. It might be shared
    * with other listeners if all listeners use single listen socket.
+   * @参数socket是这个listener的监听端口，它可能和其他的listeners共享，如果所有的listeners使用单个的listener socket
    */
   BaseListenerImpl(Event::DispatcherImpl& dispatcher, SocketSharedPtr socket);
 

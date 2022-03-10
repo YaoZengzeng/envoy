@@ -190,6 +190,7 @@ public:
   /**
    * @return bool whether the listener should try to create a connection when listener filters
    *         time out.
+   * @返回是否listener应该试着创建一个新的连接，当listener filters超时的时候
    */
   virtual bool continueOnListenerFiltersTimeout() const PURE;
 
@@ -227,6 +228,8 @@ public:
   /**
    * @return the connection balancer for this listener. All listeners have a connection balancer,
    *         though the implementation may be a NOP balancer.
+   * @返回这个listener的connection balancer，所有的listeners有一个connection balancer，尽管有的实现可能是
+   * 一个NOP balancer
    */
   virtual ConnectionBalancer& connectionBalancer() PURE;
 
@@ -259,6 +262,7 @@ public:
 
 /**
  * Callbacks invoked by a listener.
+ * 由一个listener调用的callbacks
  */
 class TcpListenerCallbacks {
 public:
@@ -277,6 +281,7 @@ public:
   };
   /**
    * Called when a new connection is rejected.
+   * 当一个新的连接被拒绝的时候调用
    */
   virtual void onReject(RejectCause cause) PURE;
 };
@@ -418,6 +423,7 @@ public:
 
   /**
    * Temporarily disable accepting new connections.
+   * 暂时停止接收新的连接
    */
   virtual void disable() PURE;
 
@@ -505,6 +511,7 @@ using InternalListenerOptRef = OptRef<InternalListener>;
 
 /**
  * The query interface of the registered internal listener callbacks.
+ * 对于注册的internal listener callbacks的查询接口
  */
 class InternalListenerManager {
 public:
@@ -512,6 +519,7 @@ public:
 
   /**
    * Return the internal listener callbacks binding the listener address.
+   * 返回绑定listener address的internal listener callbacks
    *
    * @param listen_address the internal address of the expected internal listener.
    */
