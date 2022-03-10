@@ -120,6 +120,7 @@ ProdListenerComponentFactory::createListenerFilterFactoryList_(
                   static_cast<const Protobuf::Message&>(proto_config.typed_config())));
 
     // Now see if there is a factory that will accept the config.
+    // 现在看看是否有factory能接受这个config
     auto& factory =
         Config::Utility::getAndCheckFactory<Configuration::NamedListenerFilterConfigFactory>(
             proto_config);
@@ -359,11 +360,13 @@ bool ListenerManagerImpl::addOrUpdateListener(const envoy::config::listener::v3:
   if (!config.name().empty()) {
     name = config.name();
   } else {
+    // 如果没有指定名字，则创建一个uuid
     name = server_.api().randomGenerator().uuid();
   }
 
   auto it = error_state_tracker_.find(name);
   TRY_ASSERT_MAIN_THREAD {
+    // 更新listener
     return addOrUpdateListenerInternal(config, version_info, added_via_api, name);
   }
   END_TRY
@@ -394,6 +397,7 @@ bool ListenerManagerImpl::addOrUpdateListenerInternal(
   }
 
   const uint64_t hash = MessageUtil::hash(config);
+  // 开始添加/更新listener
   ENVOY_LOG(debug, "begin add/update listener: name={} hash={}", name, hash);
 
   auto existing_active_listener = getListenerByName(active_listeners_, name);
@@ -401,6 +405,7 @@ bool ListenerManagerImpl::addOrUpdateListenerInternal(
 
   // The listener should be updated back to its original state and the warming listener should be
   // removed.
+  // listener应该更新回之前的状态，warming listener需要被移除
   if (existing_warming_listener != warming_listeners_.end() &&
       existing_active_listener != active_listeners_.end() &&
       (*existing_active_listener)->blockUpdate(hash)) {
@@ -423,6 +428,7 @@ bool ListenerManagerImpl::addOrUpdateListenerInternal(
   ListenerImplPtr new_listener = nullptr;
 
   // In place filter chain update depends on the active listener at worker.
+  // filter chain的原地更新，基于worker中的active listener
   if (existing_active_listener != active_listeners_.end() &&
       (*existing_active_listener)->supportUpdateFilterChain(config, workers_started_)) {
     ENVOY_LOG(debug, "use in place update filter chain update path for listener name={} hash={}",
@@ -432,6 +438,7 @@ bool ListenerManagerImpl::addOrUpdateListenerInternal(
     stats_.listener_in_place_updated_.inc();
   } else {
     ENVOY_LOG(debug, "use full listener update path for listener name={} hash={}", name, hash);
+    // 构建一个新的listener
     new_listener =
         std::make_unique<ListenerImpl>(config, version_info, *this, name, added_via_api,
                                        workers_started_, hash, server_.options().concurrency());
@@ -444,6 +451,7 @@ bool ListenerManagerImpl::addOrUpdateListenerInternal(
     // In this case we can just replace inline.
     ASSERT(workers_started_);
     new_listener->debugLog("update warming listener");
+    // 更新warming cluster
     if (!(*existing_warming_listener)->hasCompatibleAddress(*new_listener)) {
       setNewOrDrainingSocketFactory(name, config.address(), *new_listener);
     } else {
@@ -468,12 +476,14 @@ bool ListenerManagerImpl::addOrUpdateListenerInternal(
   } else {
     // We have no warming or active listener so we need to make a new one. What we do depends on
     // whether workers have been started or not.
+    // 我们没有warming或者active listener，因此我们需要创建一个新的，我们怎么做决定于workers是否已经启动
     setNewOrDrainingSocketFactory(name, config.address(), *new_listener);
     if (workers_started_) {
       new_listener->debugLog("add warming listener");
       warming_listeners_.emplace_back(std::move(new_listener));
     } else {
       new_listener->debugLog("add active listener");
+      // 如果worker已经启动，直接加入到active_listeners_中
       active_listeners_.emplace_back(std::move(new_listener));
     }
 
@@ -626,6 +636,7 @@ void ListenerManagerImpl::addListenerToWorker(Worker& worker,
 void ListenerManagerImpl::onListenerWarmed(ListenerImpl& listener) {
   // The warmed listener should be added first so that the worker will accept new connections
   // when it stops listening on the old listener.
+  // warmed listener首先应该被添加，这样worker就会接受新的连接，当它停止在老的listener之上进行监听
   if (!doFinalPreWorkerListenerInit(listener)) {
     incListenerCreateFailureStat();
     // TODO(mattklein123): Technically we don't need to remove the active listener if one exists.
@@ -640,6 +651,7 @@ void ListenerManagerImpl::onListenerWarmed(ListenerImpl& listener) {
   auto existing_active_listener = getListenerByName(active_listeners_, listener.name());
   auto existing_warming_listener = getListenerByName(warming_listeners_, listener.name());
 
+  // warm结束，更新active listener
   (*existing_warming_listener)->debugLog("warm complete. updating active listener");
   if (existing_active_listener != active_listeners_.end()) {
     // Finish active_listeners_ transformation before calling `drainListener` as it depends on their
@@ -661,6 +673,7 @@ void ListenerManagerImpl::inPlaceFilterChainUpdate(ListenerImpl& listener) {
   ASSERT(existing_warming_listener != warming_listeners_.end());
   ASSERT(*existing_warming_listener != nullptr);
 
+  // 执行filter chain的原地升级
   (*existing_warming_listener)->debugLog("execute in place filter chain update");
 
   // Now that in place filter chain update was decided, the replaced listener must be in active
@@ -670,6 +683,7 @@ void ListenerManagerImpl::inPlaceFilterChainUpdate(ListenerImpl& listener) {
 
   for (const auto& worker : workers_) {
     // Explicitly override the existing listener with a new listener config.
+    // 用一个新的listener config显式地覆盖已经存在的listener
     addListenerToWorker(*worker, listener.listenerTag(), listener, nullptr);
   }
 
@@ -677,6 +691,7 @@ void ListenerManagerImpl::inPlaceFilterChainUpdate(ListenerImpl& listener) {
   *existing_active_listener = std::move(*existing_warming_listener);
   // Finish active_listeners_ transformation before calling `drainFilterChains` as it depends on
   // their state.
+  // 在调用`drainFilterChains`之前，结束active_listeners_的转换
   drainFilterChains(std::move(previous_listener), **existing_active_listener);
 
   warming_listeners_.erase(existing_warming_listener);
@@ -801,6 +816,7 @@ void ListenerManagerImpl::startWorkers(GuardDog& guard_dog, std::function<void()
   // case in main_common_test fails with ASAN error if we use "Cleanup" here.
   const auto listeners_pending_init =
       std::make_shared<std::atomic<uint64_t>>(workers_.size() * active_listeners_.size());
+  // 启动workers时，warming_listners_应该为空
   ASSERT(warming_listeners_.empty());
   // We need to protect against inline deletion so have to use iterators directly.
   // 遍历active listeners
@@ -840,6 +856,7 @@ void ListenerManagerImpl::startWorkers(GuardDog& guard_dog, std::function<void()
 
   if (active_listeners_.empty()) {
     stats_.workers_started_.set(1);
+    // 如果active_listeners变为空，则调用callback
     callback();
   }
 }
@@ -931,6 +948,7 @@ Network::DrainableFilterChainSharedPtr ListenerFilterChainFactoryBuilder::buildF
   auto& config_factory = Config::Utility::getAndCheckFactory<
       Server::Configuration::DownstreamTransportSocketConfigFactory>(transport_socket);
   // The only connection oriented UDP transport protocol right now is QUIC.
+  // 现在唯一面向连接的UDP传输协议就是QUIC
   const bool is_quic =
       listener_.udpListenerConfig().has_value() &&
       !listener_.udpListenerConfig()->listenerFactory().isTransportConnectionless();
@@ -974,6 +992,7 @@ Network::DrainableFilterChainSharedPtr ListenerFilterChainFactoryBuilder::buildF
           PROTOBUF_GET_MS_OR_DEFAULT(filter_chain, transport_socket_connect_timeout, 0)),
       filter_chain.name());
 
+  // 在filter chain中设置FilterChainFactoryContext
   filter_chain_res->setFilterChainFactoryContext(std::move(filter_chain_factory_context));
   return filter_chain_res;
 }

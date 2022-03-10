@@ -274,6 +274,7 @@ public:
 
   /**
    * Dump the response decoder to the specified ostream.
+   * 将response decoder dump到特定的ostream
    *
    * @param os the ostream to dump state to
    * @param indent_level the depth, for pretty-printing.

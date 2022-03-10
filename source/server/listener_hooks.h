@@ -25,6 +25,7 @@ public:
 
   /**
    * Called when all workers have started.
+   * 当所有workers已经启动时被调用
    */
   virtual void onWorkersStarted() PURE;
 };

@@ -104,6 +104,7 @@ public:
 
 /**
  * Common interface for downstream and upstream network filters.
+ * 对于downstream和upstream network filters的公共接口
  */
 class CommonFactoryContext : public FactoryContextBase {
 public:
@@ -181,6 +182,7 @@ public:
 
 /**
  * Context passed to network and HTTP filters to access server resources.
+ * 传递给network以及HTTP filters的上下文用来访问server resources
  * TODO(mattklein123): When we lock down visibility of the rest of the code, filters should only
  * access the rest of the server via interfaces exposed here.
  */

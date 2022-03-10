@@ -96,6 +96,7 @@ struct ServerStats {
 
 /**
  * Interface for creating service components during boot.
+ * 用于在启动的时候创建service components的接口
  */
 class ComponentFactory {
 public:
@@ -148,6 +149,7 @@ public:
 /**
  * This is a helper used by InstanceImpl::run() on the stack. It's broken out to make testing
  * easier.
+ * 这是一个由InstanceImpl::run()在stack上使用的helper，它拆分了来简化测试
  */
 class RunHelper : Logger::Loggable<Logger::Id::main> {
 public:

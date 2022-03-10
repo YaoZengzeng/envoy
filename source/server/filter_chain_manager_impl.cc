@@ -152,6 +152,7 @@ FilterChainManagerImpl::FilterChainManagerImpl(
     const Network::Address::InstanceConstSharedPtr& address,
     Configuration::FactoryContext& factory_context, Init::Manager& init_manager,
     const FilterChainManagerImpl& parent_manager)
+      // 提供了一些参数
     : address_(address), parent_context_(factory_context), origin_(&parent_manager),
       init_manager_(init_manager) {}
 
@@ -185,6 +186,7 @@ void FilterChainManagerImpl::addFilterChains(
                                        address_->asString(), filter_chain->name(),
                                        matching_iter->second));
     }
+    // 将匹配规则以及filter chain加入filter_chains
     filter_chains.insert({filter_chain_match, filter_chain->name()});
 
     auto createAddressVector = [](const auto& prefix_ranges) -> std::vector<std::string> {
@@ -226,6 +228,7 @@ void FilterChainManagerImpl::addFilterChains(
     // ListenerImpl维护FilterChainFactoryContext的依赖
     auto filter_chain_impl = findExistingFilterChain(*filter_chain);
     if (filter_chain_impl == nullptr) {
+      // 构建filter_chain_impl
       filter_chain_impl =
           filter_chain_factory_builder.buildFilterChain(*filter_chain, context_creator);
       ++new_filter_chain_size;

@@ -29,6 +29,7 @@ public:
 /**
  * Implemented by each listener filter and registered via Registry::registerFactory()
  * or the convenience class RegisterFactory.
+ * 实现了每个listener filter并且通过Registry::registerFactory()注册，或者方便的RegisterFactory类
  */
 class NamedListenerFilterConfigFactory : public ListenerFilterConfigFactoryBase {
 public:
@@ -40,7 +41,9 @@ public:
    * of general error or a Json::Exception if the json configuration is erroneous. The returned
    * callback should always be initialized.
    * @param config supplies the general protobuf configuration for the filter.
+   * @参数config提供了通用filter的protobuf配置
    * @param listener_filter_matcher supplies the matcher to decide when filter is enabled.
+   * @参数listenr_filter_matcher提供了matcher用来决定，什么时候filter被使能
    * @param context supplies the filter's context.
    * @return Network::ListenerFilterFactoryCb the factory creation function.
    */

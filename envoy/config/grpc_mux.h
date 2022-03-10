@@ -69,6 +69,8 @@ public:
    * Pause discovery requests for a given API type. This is useful when we're processing an update
    * for LDS or CDS and don't want a flood of updates for RDS or EDS respectively. Discovery
    * requests may later be resumed with resume().
+   * 对于给定的API类型，停止服务发现，这对于我们在处理LDS或者CDS并且不想有RDS或者EDS的flood of updates时是有用的
+   * Discovery requests可以在后面用resume()恢复
    * @param type_url type URL corresponding to xDS API, e.g.
    * type.googleapis.com/envoy.api.v2.Cluster.
    *

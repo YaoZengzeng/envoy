@@ -27,6 +27,7 @@ LdsApiImpl::LdsApiImpl(const envoy::config::core::v3::ConfigSource& lds_config,
     : Envoy::Config::SubscriptionBase<envoy::config::listener::v3::Listener>(validation_visitor,
                                                                              "name"),
       listener_manager_(lm), scope_(scope.createScope("listener_manager.lds.")), cm_(cm),
+                                     // 启动订阅 
       init_target_("LDS", [this]() { subscription_->start({}); }) {
   const auto resource_name = getResourceName();
   if (lds_resources_locator == nullptr) {
@@ -45,14 +46,18 @@ void LdsApiImpl::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& a
   Config::ScopedResume maybe_resume_rds;
   if (cm_.adsMux()) {
     const auto type_url = Config::getTypeUrl<envoy::config::route::v3::RouteConfiguration>();
+    // 停止RDS?
     maybe_resume_rds = cm_.adsMux()->pause(type_url);
   }
 
   bool any_applied = false;
+  // 开始Listener的更新
   listener_manager_.beginListenerUpdate();
 
   // We do all listener removals before adding the new listeners. This allows adding a new
   // listener with the same address as a listener that is to be removed. Do not change the order.
+  // 在添加新的listeners之前，先做listener的移除，这允许添加一个和即将移除的listener有同样地址的listener
+  // 不要改变顺序
   for (const auto& removed_listener : removed_resources) {
     if (listener_manager_.removeListener(removed_listener)) {
       ENVOY_LOG(info, "lds: remove listener '{}'", removed_listener);
@@ -73,6 +78,7 @@ void LdsApiImpl::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& a
         // applied.
         throw EnvoyException(fmt::format("duplicate listener {} found", listener.name()));
       }
+      // 添加或者更新listener
       if (listener_manager_.addOrUpdateListener(listener, resource.get().version(), true)) {
         ENVOY_LOG(info, "lds: add/update listener '{}'", listener.name());
         any_applied = true;
@@ -103,7 +109,9 @@ void LdsApiImpl::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& a
 void LdsApiImpl::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& resources,
                                 const std::string& version_info) {
   // We need to keep track of which listeners need to remove.
+  // 我们需要追踪哪些listeners需要被移除
   // Specifically, it's [listeners we currently have] - [listeners found in the response].
+  // 具体来说是[当前我们有的listeners] - [在response中找到的listeners]
   absl::node_hash_set<std::string> listeners_to_remove;
   for (const auto& listener :
        listener_manager_.listeners(ListenerManager::WARMING | ListenerManager::ACTIVE)) {
@@ -111,6 +119,7 @@ void LdsApiImpl::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& r
   }
   for (const auto& resource : resources) {
     // Remove its name from our delta removed pile.
+    // 如果WARMING或者ACTIVE Listeners还存在在resource中，则从to_remove中移除
     listeners_to_remove.erase(resource.get().name());
   }
   // Copy our delta removed pile into the desired format.

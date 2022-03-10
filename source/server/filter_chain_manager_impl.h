@@ -38,6 +38,7 @@ public:
 };
 
 // PerFilterChainFactoryContextImpl is supposed to be used by network filter chain.
+// PerFilterChainFactoryContextImpl应该被network filter chain使用
 // Its lifetime must cover the created network filter chain.
 // Its lifetime should be covered by the owned listeners so as to support replacing the active
 // filter chains in the listener.
@@ -131,8 +132,11 @@ public:
   absl::string_view name() const override { return name_; }
 
 private:
+  // filter chain factory的上下文
   Configuration::FilterChainFactoryContextPtr factory_context_;
+  // transport socket的factory
   const Network::TransportSocketFactoryPtr transport_socket_factory_;
+  // network filter factory的队列
   const std::vector<Network::FilterFactoryCb> filters_factory_;
   const std::chrono::milliseconds transport_socket_connect_timeout_;
   const std::string name_;
@@ -191,6 +195,7 @@ private:
 
 /**
  * Implementation of FilterChainManager. It owns and exchange filter chains.
+ * FilterChainManager的实现，它拥有并且交换filter chains
  */
 class FilterChainManagerImpl : public Network::FilterChainManager,
                                public FilterChainFactoryContextCreator,
@@ -367,6 +372,8 @@ private:
 
   // Mapping from filter chain message to filter chain. This is used by LDS response handler to
   // detect the filter chains in the intersection of existing listener and new listener.
+  // 将filter chain message映射到filter chain，这由LDS response handler使用用于检测filter chains
+  // 在和已经存在的listener以及新的listener的交互中
   FcContextMap fc_contexts_;
 
   absl::optional<envoy::config::listener::v3::FilterChain> default_filter_chain_message_;

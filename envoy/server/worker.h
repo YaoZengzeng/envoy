@@ -101,6 +101,7 @@ using WorkerPtr = std::unique_ptr<Worker>;
 
 /**
  * Factory for creating workers.
+ * 用于创建workers的工厂
  */
 class WorkerFactory {
 public:
@@ -109,6 +110,7 @@ public:
   /**
    * @param index supplies the index of the worker, in the range of [0, concurrency).
    * @param overload_manager supplies the server's overload manager.
+   * @参数overload_manager提供了server的overload manager
    * @param worker_name supplies the name of the worker, used for per-worker stats.
    * @return WorkerPtr a new worker.
    */

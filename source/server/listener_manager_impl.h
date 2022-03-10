@@ -70,6 +70,7 @@ public:
   // Server::ListenerComponentFactory
   LdsApiPtr createLdsApi(const envoy::config::core::v3::ConfigSource& lds_config,
                          const xds::core::v3::ResourceLocator* lds_resources_locator) override {
+    // 构建LdsApiImpl
     return std::make_unique<LdsApiImpl>(
         lds_config, lds_resources_locator, server_.clusterManager(), server_.initManager(),
         server_.stats(), server_.listenerManager(),
@@ -134,6 +135,7 @@ struct ListenerManagerStats {
 
 /**
  * Provides the draining filter chains and the functionality to schedule listener destroy.
+ * 提供draining filter chains以及功能用于调度schedule listener destroy
  */
 class DrainingFilterChainsManager {
 public:
@@ -200,6 +202,7 @@ public:
   void startWorkers(GuardDog& guard_dog, std::function<void()> callback) override;
   void stopListeners(StopListenersType stop_listeners_type) override;
   void stopWorkers() override;
+  // 清理error_state_tracker_
   void beginListenerUpdate() override { error_state_tracker_.clear(); }
   void endListenerUpdate(FailureStates&& failure_state) override;
   bool isWorkerStarted() override { return workers_started_; }
@@ -263,6 +266,7 @@ private:
   /**
    * Mark a listener for draining. The listener will no longer be considered active but will remain
    * present to allow connection draining.
+   * 将一个listener标记为draining，这个listener不会被认为active，但是依然会存在，从而允许连接draining
    * @param listener supplies the listener to drain.
    */
   void drainListener(ListenerImplPtr&& listener);
@@ -272,6 +276,8 @@ private:
    * new_listener. The new listener should have taken over the listener socket and partial of the
    * filter chains from listener. This method is used by in place filter chain update.
    * @param draining_listener supplies the listener to be replaced.
+   * 开始排干draining listener所有但是不是new_listener所有的filter chains，新的listener应该接过listener socket
+   * 以及部分的filter chains，这个方法用于filter chain的更新
    * @param new_listener supplies the new listener config which is going to replace the draining
    * listener.
    */

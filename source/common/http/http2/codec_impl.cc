@@ -1946,6 +1946,7 @@ void ConnectionImpl::StreamImpl::dumpState(std::ostream& os, int indent_level) c
 
 void ConnectionImpl::ClientStreamImpl::dumpState(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
+  // 调用StreamImpl的dumpState函数
   StreamImpl::dumpState(os, indent_level);
 
   // Dump header map

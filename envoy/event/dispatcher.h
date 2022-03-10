@@ -80,6 +80,7 @@ public:
 
 /**
  * Minimal interface to support ScopeTrackedObjects.
+ * 最小的接口用于支持ScopeTrackedObjects
  */
 class ScopeTracker {
 public:

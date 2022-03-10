@@ -22,6 +22,7 @@ namespace Server {
 
 /**
  * Interface for an LDS API provider.
+ * 一个LDS API provider的接口
  */
 class LdsApi {
 public:
@@ -29,6 +30,7 @@ public:
 
   /**
    * @return std::string the last received version by the xDS API for LDS.
+   * @返回通过LDS的xDS API的最新接收到的version
    */
   virtual std::string versionInfo() const PURE;
 };
@@ -62,6 +64,7 @@ public:
 
   /**
    * Creates a socket.
+   * 创建一个socket
    * @param address supplies the socket's address.
    * @param socket_type the type of socket (stream or datagram) to create.
    * @param options to be set on the created socket just before calling 'bind()'.
@@ -90,8 +93,11 @@ public:
 
   /**
    * Creates a list of listener filter factories.
+   * 创建一系列的listener filter factories
    * @param filters supplies the JSON configuration.
+   * @参数filters提供了JSON配置
    * @param context supplies the factory creation context.
+   * @参数context提供了factory创建的上下文
    * @return std::vector<Network::ListenerFilterFactoryCb> the list of filter factories.
    */
   virtual std::vector<Network::ListenerFilterFactoryCb> createListenerFilterFactoryList(
@@ -100,6 +106,7 @@ public:
 
   /**
    * Creates a list of UDP listener filter factories.
+   * 创建一系列的UDP listener filter factories
    * @param filters supplies the configuration.
    * @param context supplies the factory creation context.
    * @return std::vector<Network::UdpListenerFilterFactoryCb> the list of filter factories.
@@ -110,6 +117,7 @@ public:
 
   /**
    * @return DrainManagerPtr a new drain manager.
+   * @返回DrainManagerPtr，一个新的drain manager
    * @param drain_type supplies the type of draining to do for the owning listener.
    */
   virtual DrainManagerPtr
@@ -117,6 +125,7 @@ public:
 
   /**
    * @return uint64_t a listener tag usable for connection handler tracking.
+   * @返回uint64_t，一个listener tag，用于connection handler的追踪
    */
   virtual uint64_t nextListenerTag() PURE;
 };
@@ -155,6 +164,8 @@ public:
    * provide a unique name. The manager will search by name to find the existing listener that
    * should be updated. The old listener will be gracefully drained once the new listener is ready
    * to take traffic (e.g. when RDS has been initialized).
+   * 添加或者更新一个listener，Listener通过一个唯一的名字被引用，如果没有提供名字，manager会申请一个UUID
+   * 期望被动态更新的Listeners应该提供一个唯一的名字，manager会查找name来找到已经存在并且需要被更新的listener
    * old listener应该被优雅地排干，一旦新的listener已经准备好接收流量（例如，当RDS已经初始化完成）
    * @param config supplies the configuration proto.
    * @param version_info supplies the xDS version of the listener.
@@ -172,7 +183,10 @@ public:
    * Instruct the listener manager to create an LDS API provider. This is a separate operation
    * during server initialization because the listener manager is created prior to several core
    * pieces of the server existing.
+   * 命令listener manager创建一个LDS API provider，这是一个在server初始化时的独立操作，因为listener manager
+   * 在server的多个核心部分存在之前创建
    * @param lds_config supplies the management server configuration.
+   * @参数lds_config提供management server的配置
    * @param lds_resources_locator xds::core::v3::ResourceLocator for listener collection.
    */
   virtual void createLdsApi(const envoy::config::core::v3::ConfigSource& lds_config,
@@ -207,7 +221,9 @@ public:
    * Start all workers accepting new connections on all added listeners.
    * 启动所有的workers，在所有添加的listeners中接收新的连接
    * @param guard_dog supplies the guard dog to use for thread watching.
+   * @参数guard_dog提供了guard dog用于线程监控
    * @param callback supplies the callback to complete server initialization.
+   * @参数callback提供了回调函数用于完成server初始化
    */
   virtual void startWorkers(GuardDog& guard_dog, std::function<void()> callback) PURE;
 
@@ -216,6 +232,8 @@ public:
    * is used for server draining and /drain_listeners admin endpoint. This method directly stops the
    * listeners on workers. Once a listener is stopped, any listener modifications are not allowed.
    * @param stop_listeners_type indicates listeners to stop.
+   * 停止所有的listener接收新的连接，而不是真的移除他们，这用于server draining以及/drain_listeners的admin
+   * 接口，这个方法直接停止workers中的listener，一旦一个listener被停止，任何listener的修改都将不被允许
    */
   virtual void stopListeners(StopListenersType stop_listeners_type) PURE;
 
@@ -228,6 +246,7 @@ public:
   /*
    * Warn the listener manager of an impending update. This allows the listener to clear per-update
    * state.
+   * 警告listener manager关于即将到来的更新，这允许listener清理per-update state
    */
   virtual void beginListenerUpdate() PURE;
 

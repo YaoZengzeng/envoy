@@ -630,11 +630,13 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   // is constructed as part of the InstanceImpl and then populated once
   // cluster_manager_factory_ is available.
   // config_其实就是MainImpl，位于server/configuration_impl.cc
-  // 第二个参数为server
+  // 第二个参数为server，构建静态的secrets，clusters以及listeners
   config_.initialize(bootstrap_, *this, *cluster_manager_factory_);
 
   // Instruct the listener manager to create the LDS provider if needed. This must be done later
   // because various items do not yet exist when the listener manager is created.
+  // 命令listener manager去创建LDS provider，如果需要的话，这必须在稍后进行，因为各种
+  // items还不存在，当listener manager被创建的时候
   if (bootstrap_.dynamic_resources().has_lds_config() ||
       !bootstrap_.dynamic_resources().lds_resources_locator().empty()) {
     std::unique_ptr<xds::core::v3::ResourceLocator> lds_resources_locator;
@@ -669,6 +671,7 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   }
 
   // Now that we are initialized, notify the bootstrap extensions.
+  // 现在我们已经初始化完成了，通知bootstrap extension
   for (auto&& bootstrap_extension : bootstrap_extensions_) {
     bootstrap_extension->onServerInitialized();
   }
@@ -731,6 +734,7 @@ void InstanceImpl::onRuntimeReady() {
 
 void InstanceImpl::startWorkers() {
   // The callback will be called after workers are started.
+  // 当所有workers启动的时候，callback会被调用
   listener_manager_->startWorkers(*worker_guard_dog_, [this]() {
     if (isShutdown()) {
       return;
@@ -738,11 +742,14 @@ void InstanceImpl::startWorkers() {
 
     initialization_timer_->complete();
     // Update server stats as soon as initialization is done.
+    // 当初始化完成时，更新server stats
     updateServerStats();
     workers_started_ = true;
     hooks_.onWorkersStarted();
     // At this point we are ready to take traffic and all listening ports are up. Notify our
     // parent if applicable that they can stop listening and drain.
+    // 现在我们已经准备好接收流量，所有的监听端口都已经启动，通知parent，如果有的话，他们可以停止监听
+    // 并且开始draining
     restarter_.drainParentListeners();
     drain_manager_->startParentShutdownSequence();
   });
@@ -842,6 +849,7 @@ void InstanceImpl::run() {
   const auto run_helper = RunHelper(*this, options_, *dispatcher_, clusterManager(),
                                     access_log_manager_, init_manager_, overloadManager(), [this] {
                                       notifyCallbacksForStage(Stage::PostInit);
+                                      // 启动worers
                                       startWorkers();
                                     });
 

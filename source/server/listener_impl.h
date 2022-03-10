@@ -269,12 +269,14 @@ public:
   /**
    * Execute in place filter chain update. The filter chain update is less expensive than full
    * listener update because connections may not need to be drained.
+   * 执行原地的filter chain升级，filter chain升级比完整的listener update要容易，因为连接不用被排干
    */
   std::unique_ptr<ListenerImpl>
   newListenerWithFilterChain(const envoy::config::listener::v3::Listener& config,
                              bool workers_started, uint64_t hash);
   /**
    * Determine if in place filter chain update could be executed at this moment.
+   * 决定filter chain的原地更新，在当前是否可以执行
    */
   bool supportUpdateFilterChain(const envoy::config::listener::v3::Listener& config,
                                 bool worker_started);
@@ -288,6 +290,7 @@ public:
 
   /**
    * Helper functions to determine whether a listener is blocked for update or remove.
+   * 帮助函数，用来确定一个listener是否应该阻塞被更新或是移除
    */
   bool blockUpdate(uint64_t new_hash) { return new_hash == hash_ || !added_via_api_; }
   bool blockRemove() { return !added_via_api_; }
@@ -375,6 +378,7 @@ private:
         : config_(config) {}
 
     // Network::UdpListenerConfig
+    // Network::UdpListenerConfig的实现
     Network::ActiveUdpListenerFactory& listenerFactory() override { return *listener_factory_; }
     Network::UdpPacketWriterFactory& packetWriterFactory() override { return *writer_factory_; }
     Network::UdpListenerWorkerRouter& listenerWorkerRouter() override {
@@ -398,6 +402,8 @@ private:
   /**
    * Create a new listener from an existing listener and the new config message if the in place
    * filter chain update is decided. Should be called only by newListenerWithFilterChain().
+   * 从一个已经存在的listener以及新的config message创建一个新的listener，如果决定原地对filter chian
+   * 进行升级，只应该被newListenerWithFilterChain()所调用
    */
   ListenerImpl(ListenerImpl& origin, const envoy::config::listener::v3::Listener& config,
                const std::string& version_info, ListenerManagerImpl& parent,
@@ -421,6 +427,7 @@ private:
     Network::Socket::appendOptions(listen_socket_options_, options);
   }
 
+  // parent_是ListenerManager
   ListenerManagerImpl& parent_;
   Network::Address::InstanceConstSharedPtr address_;
 
@@ -448,6 +455,7 @@ private:
   std::vector<Network::UdpListenerFilterFactoryCb> udp_listener_filter_factories_;
   std::vector<AccessLog::InstanceSharedPtr> access_logs_;
   DrainManagerPtr local_drain_manager_;
+  // listener的配置
   const envoy::config::listener::v3::Listener config_;
   const std::string version_info_;
   Network::Socket::OptionsSharedPtr listen_socket_options_;
@@ -455,8 +463,10 @@ private:
   const bool continue_on_listener_filters_timeout_;
   std::shared_ptr<UdpListenerConfigImpl> udp_listener_config_;
   std::unique_ptr<Network::InternalListenerConfig> internal_listener_config_;
+  // connection balancer的实例
   Network::ConnectionBalancerSharedPtr connection_balancer_;
   std::shared_ptr<PerListenerFactoryContextImpl> listener_factory_context_;
+  // 包含了一个filter chain的manager
   FilterChainManagerImpl filter_chain_manager_;
   const bool reuse_port_;
 
@@ -471,6 +481,7 @@ private:
   // Important: local_init_watcher_ must be the last field in the class to avoid unexpected watcher
   // callback during the destroy of ListenerImpl.
   Init::WatcherImpl local_init_watcher_;
+  // 包含了transport socket factory context的实现
   std::shared_ptr<Server::Configuration::TransportSocketFactoryContextImpl>
       transport_factory_context_;
 

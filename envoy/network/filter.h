@@ -438,6 +438,7 @@ using FilterChainSharedPtr = std::shared_ptr<FilterChain>;
  */
 class DrainableFilterChain : public FilterChain {
 public:
+  // 开始draining
   virtual void startDraining() PURE;
 };
 

@@ -7,6 +7,7 @@ namespace Server {
 
 /**
  * Listener that allows consumer to interact with Envoy via a designated API.
+ * Listener允许消费者和Envoy通过指定的API进行交互
  */
 class ApiListener {
 public:

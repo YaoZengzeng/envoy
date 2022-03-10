@@ -334,16 +334,19 @@ ListenerImpl::ListenerImpl(const envoy::config::listener::v3::Listener& config,
       local_init_watcher_(fmt::format("Listener-local-init-watcher {}", name),
                           [this] {
                             if (workers_started_) {
+                              // 在构建Listener时，当worker已经启动，调用onListenerWarmed，将listener加入
                               parent_.onListenerWarmed(*this);
                             } else {
                               // Notify Server that this listener is
                               // ready.
+                              // 通知Server，listener已经处于ready
                               listener_init_target_.ready();
                             }
                           }),
       // 构建transport factory context
       transport_factory_context_(
           std::make_shared<Server::Configuration::TransportSocketFactoryContextImpl>(
+              // 将server的一系列配置，存放进TransportSocketFactoryContext中
               parent_.server_.admin(), parent_.server_.sslContextManager(), listenerScope(),
               parent_.server_.clusterManager(), parent_.server_.localInfo(),
               parent_.server_.dispatcher(), parent_.server_.stats(),
@@ -376,8 +379,11 @@ ListenerImpl::ListenerImpl(const envoy::config::listener::v3::Listener& config,
     // 如果socket的类型不是datagram，则构建socket options，original dst listener filter
     // 以及proxy protocol listener filter
     buildSocketOptions();
+    // 构建original dst listener filter
     buildOriginalDstListenerFilter();
+    // 构建proxy protocol listener filter
     buildProxyProtocolListenerFilter();
+    // 构建internal listener
     buildInternalListener();
   }
   if (!workers_started_) {
@@ -481,6 +487,7 @@ void ListenerImpl::buildAccessLog() {
 
 void ListenerImpl::buildInternalListener() {
   if (config_.address().has_envoy_internal_address()) {
+    // 如果地址是一个内部地址
     internal_listener_config_ = std::make_unique<Network::InternalListenerConfig>();
     if (config_.has_api_listener()) {
       throw EnvoyException(
@@ -611,6 +618,7 @@ void ListenerImpl::createListenerFilterFactories(Network::Socket::Type socket_ty
     case Network::Socket::Type::Stream:
       // 构建listener filter factories
       listener_filter_factories_ = parent_.factory_.createListenerFilterFactoryList(
+          // 传入配置中的listener_filters
           config_.listener_filters(), *listener_factory_context_);
       break;
     default:
@@ -652,10 +660,12 @@ void ListenerImpl::validateFilterChains(Network::Socket::Type socket_type) {
 }
 
 void ListenerImpl::buildFilterChains() {
+  // 在transport_factory_context_中设置InitManager
   transport_factory_context_->setInitManager(*dynamic_init_manager_);
   ListenerFilterChainFactoryBuilder builder(*this, *transport_factory_context_);
   // 增加filter chain
   filter_chain_manager_.addFilterChains(
+      // 传入配置中的filter_chains()
       config_.filter_chains(),
       config_.has_default_filter_chain() ? &config_.default_filter_chain() : nullptr, builder,
       filter_chain_manager_);
@@ -711,6 +721,7 @@ void ListenerImpl::buildOriginalDstListenerFilter() {
 
 void ListenerImpl::buildProxyProtocolListenerFilter() {
   // Add proxy protocol listener filter if 'use_proxy_proto' flag is set.
+  // 如果设置了'use_proxy_proto'这个flag，则增加proxy protocol listener filter
   // TODO(jrajahalme): This is the last listener filter on purpose. When filter chain matching
   //                   is implemented, this needs to be run after the filter chain has been
   //                   selected.
@@ -841,6 +852,7 @@ void ListenerImpl::initialize() {
   // If workers have already started, we shift from using the global init manager to using a local
   // per listener init manager. See ~ListenerImpl() for why we gate the onListenerWarmed() call
   // by resetting the watcher.
+  // 如果workers已经启动了，我们从使用global的init manager到使用一个local的每个listener的init manager
   if (workers_started_) {
     ENVOY_LOG_MISC(debug, "Initialize listener {} local-init-manager.", name_);
     // If workers_started_ is true, dynamic_init_manager_ should be initialized by listener
@@ -868,6 +880,7 @@ bool ListenerImpl::supportUpdateFilterChain(const envoy::config::listener::v3::L
                                             bool worker_started) {
   // The in place update needs the active listener in worker thread. worker_started guarantees the
   // existence of that active listener.
+  // 原地更新需要在worker thread中的active listener，worker_started确保active listener的存在
   if (!worker_started) {
     return false;
   }

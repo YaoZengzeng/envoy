@@ -698,6 +698,7 @@ public:
   // ScopeTrackedObject
   void dumpState(std::ostream& os, int indent_level = 0) const override {
     const char* spaces = spacesForLevel(indent_level);
+    // dump filter manager的状态
     os << spaces << "FilterManager " << this << DUMP_MEMBER(state_.has_1xx_headers_) << "\n";
 
     DUMP_DETAILS(filter_manager_callbacks_.requestHeaders());

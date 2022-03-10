@@ -56,6 +56,7 @@ public:
   const Server::Options& options() override { return options_; }
 
 private:
+  // 对一系列的资源提供访问
   Server::Admin& admin_;
   Ssl::ContextManager& context_manager_;
   Stats::Scope& stats_scope_;

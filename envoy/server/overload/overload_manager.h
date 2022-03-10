@@ -56,6 +56,7 @@ using OverloadActionStatsNames = ConstSingleton<OverloadActionStatsNameValues>;
  * The OverloadManager protects the Envoy instance from being overwhelmed by client
  * requests. It monitors a set of resources and notifies registered listeners if
  * configured thresholds for those resources have been exceeded.
+ * OverloadManager防止Envoy实例被客户端请求淹没
  */
 class OverloadManager {
 public:
@@ -70,6 +71,7 @@ public:
   /**
    * Register a callback to be invoked when the specified overload action changes state
    * (i.e., becomes activated or inactivated). Must be called before the start method is called.
+   * 注册一个回调函数，当特定的overload action改变了状态时被调用
    * @param action const std::string& the name of the overload action to register for
    * @param dispatcher Event::Dispatcher& the dispatcher on which callbacks will be posted
    * @param callback OverloadActionCb the callback to post when the overload action

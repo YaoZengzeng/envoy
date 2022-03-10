@@ -21,6 +21,7 @@ namespace Server {
 
 /**
  * LDS API implementation that fetches via Subscription.
+ * LDS API的实现，通过订阅获取
  */
 class LdsApiImpl : public LdsApi,
                    Envoy::Config::SubscriptionBase<envoy::config::listener::v3::Listener>,
