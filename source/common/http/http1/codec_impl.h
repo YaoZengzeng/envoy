@@ -469,6 +469,7 @@ protected:
    */
   struct ActiveRequest : public Event::DeferredDeletable {
     ActiveRequest(ServerConnectionImpl& connection, StreamInfo::BytesMeterSharedPtr&& bytes_meter)
+          // 构建Response Encoder
         : response_encoder_(connection, std::move(bytes_meter),
                             connection.codec_settings_.stream_error_on_invalid_http_message_) {}
     ~ActiveRequest() override = default;

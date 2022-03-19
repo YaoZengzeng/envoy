@@ -85,6 +85,7 @@ std::unique_ptr<quic::QuicSession> EnvoyQuicDispatcher::CreateQuicSession(
       /*owns_writer=*/false, quic::ParsedQuicVersionVector{version}, std::move(connection_socket));
   // 构建envoy quic server session
   auto quic_session = std::make_unique<EnvoyQuicServerSession>(
+                                                          // 第四个参数为QuicSession::Visitor
       quic_config, quic::ParsedQuicVersionVector{version}, std::move(quic_connection), this,
       session_helper(), crypto_config(), compressed_certs_cache(), dispatcher_,
       listener_config_->perConnectionBufferLimitBytes(), quic_stat_names_,

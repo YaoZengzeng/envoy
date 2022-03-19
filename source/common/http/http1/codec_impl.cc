@@ -1146,6 +1146,7 @@ Envoy::StatusOr<ParserStatus> ServerConnectionImpl::onHeadersCompleteBase() {
 Status ServerConnectionImpl::onMessageBeginBase() {
   if (!resetStreamCalled()) {
     ASSERT(active_request_ == nullptr);
+    // HTTP1构建一个ActiveRequest
     active_request_ = std::make_unique<ActiveRequest>(*this, std::move(bytes_meter_before_stream_));
     if (resetStreamCalled()) {
       return codecClientError("cannot create new streams after calling reset");
@@ -1269,6 +1270,7 @@ Status ServerConnectionImpl::checkHeaderNameForUnderscores() {
   return okStatus();
 }
 
+// ActiveRequest没有继承ScopeTrackedObject，但是依然实现了dumpState函数
 void ServerConnectionImpl::ActiveRequest::dumpState(std::ostream& os, int indent_level) const {
   (void)indent_level;
   os << DUMP_MEMBER_AS(
