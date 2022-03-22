@@ -1091,6 +1091,7 @@ TEST_P(Http2CodecImplTest, IdlePing) {
   EXPECT_TRUE(request_encoder2->encodeHeaders(request_headers, true).ok());
 }
 
+// dump没有streams的连接
 TEST_P(Http2CodecImplTest, DumpsStreamlessConnectionWithoutAllocatingMemory) {
   initialize();
   std::array<char, 1024> buffer;
@@ -1101,11 +1102,13 @@ TEST_P(Http2CodecImplTest, DumpsStreamlessConnectionWithoutAllocatingMemory) {
 
   EXPECT_EQ(memory_test.consumedBytes(), 0);
   // Check the entire dump to ensure correct formating.
+  // 检查整个dump来确保正确的格式
   // This test might be a little brittle because of this, and hence in the other
   // dump tests we focus on the particular substring of interest.
   EXPECT_THAT(ostream.contents(), StartsWith("  Http2::ConnectionImpl"));
   EXPECT_THAT(
       ostream.contents(),
+      // 包含子字符串
       HasSubstr(
           "max_headers_kb_: 60, max_headers_count_: 100, "
           "per_stream_buffer_limit_: 268435456, allow_metadata_: 0, "
@@ -1116,6 +1119,7 @@ TEST_P(Http2CodecImplTest, DumpsStreamlessConnectionWithoutAllocatingMemory) {
           "    ProtocolConstraints"));
   EXPECT_THAT(
       ostream.contents(),
+      // 以相应的字符串结尾
       EndsWith("outbound_frames_: 0, max_outbound_frames_: 10000, "
                "outbound_control_frames_: 0, max_outbound_control_frames_: 1000, "
                "consecutive_inbound_frames_with_empty_payload_: 0, "
@@ -1127,23 +1131,28 @@ TEST_P(Http2CodecImplTest, DumpsStreamlessConnectionWithoutAllocatingMemory) {
                "  current_slice_: null\n"));
 }
 
+// dump有active streams的连接
 TEST_P(Http2CodecImplTest, ShouldDumpActiveStreamsWithoutAllocatingMemory) {
   initialize();
   MockStreamCallbacks callbacks;
   request_encoder_->getStream().addCallbacks(callbacks);
 
   TestRequestHeaderMapImpl request_headers;
+  // 添加默认的headers
   HttpTestUtility::addDefaultHeaders(request_headers);
   TestRequestHeaderMapImpl expected_headers;
   HttpTestUtility::addDefaultHeaders(expected_headers);
   EXPECT_CALL(request_decoder_, decodeHeaders_(HeaderMapEqual(&expected_headers), false));
+  // 调用request_encoder_对headers进行解析
   EXPECT_TRUE(request_encoder_->encodeHeaders(request_headers, false).ok());
 
   TestResponseHeaderMapImpl response_headers{{":status", "200"}};
   EXPECT_CALL(response_decoder_, decodeHeaders_(_, true));
+  // 调用response_encoder_对header进行编码
   response_encoder_->encodeHeaders(response_headers, true);
 
   // Dump server
+  // 对server进行dump
   {
     std::array<char, 2048> buffer;
     OutputBufferStream ostream{buffer.data(), buffer.size()};
@@ -1152,11 +1161,13 @@ TEST_P(Http2CodecImplTest, ShouldDumpActiveStreamsWithoutAllocatingMemory) {
     server_->dumpState(ostream, 1);
     EXPECT_EQ(memory_test.consumedBytes(), 0);
     // Check contents for active stream, local_end_stream_, trailers to encode and header map.
+    // 检查active stream，local_end_stream_，trailers的内容以及header map
     EXPECT_THAT(
         ostream.contents(),
         HasSubstr(
             "Number of active streams: 1, current_stream_id_: null Dumping 1 Active Streams:\n"
             "  stream: \n"
+            // 对StreamImpl的内容进行dump
             "    ConnectionImpl::StreamImpl"));
     EXPECT_THAT(ostream.contents(), HasSubstr("local_end_stream_: 1"));
     EXPECT_THAT(ostream.contents(),
@@ -1170,6 +1181,7 @@ TEST_P(Http2CodecImplTest, ShouldDumpActiveStreamsWithoutAllocatingMemory) {
   }
 
   // Dump client
+  // 对client进行dump
   {
     std::array<char, 2048> buffer;
     OutputBufferStream ostream{buffer.data(), buffer.size()};
@@ -1210,9 +1222,11 @@ TEST_P(Http2CodecImplTest, ShouldDumpCurrentSliceWithoutAllocatingMemory) {
   EXPECT_TRUE(request_encoder_->encodeHeaders(request_headers, false).ok());
 
   // Send data payload, dump buffer as decoding data
+  // 发送data payload，dump buffer作为decoding data
   EXPECT_CALL(request_decoder_, decodeData(_, false)).WillOnce(Invoke([&](Buffer::Instance&, bool) {
     // dumpState here while we had a current slice of data. No Memory should be
     // allocated.
+    // 在这里进行dump，我们有一个current slice of data
     Stats::TestUtil::MemoryTest memory_test;
     server_->dumpState(ostream, 1);
     EXPECT_EQ(memory_test.consumedBytes(), 0);
@@ -1221,6 +1235,7 @@ TEST_P(Http2CodecImplTest, ShouldDumpCurrentSliceWithoutAllocatingMemory) {
   request_encoder_->encodeData(hello, false);
 
   // Check contents for the current slice information
+  // 检查当前的slice信息
   {
     EXPECT_THAT(
         ostream.contents(),
@@ -1229,10 +1244,12 @@ TEST_P(Http2CodecImplTest, ShouldDumpCurrentSliceWithoutAllocatingMemory) {
   }
 }
 
+// 客户端连接应该对相应的request进行dump
 TEST_P(Http2CodecImplTest, ClientConnectionShouldDumpCorrespondingRequestWithoutAllocatingMemory) {
   initialize();
   // Replace the request_encoder to use the UpstreamToDownstream
   // as it would if we weren't using as many mocks.
+  // 替换request_encoder来使用UpsteamToDownstream
   Router::MockUpstreamToDownstream upstream_to_downstream;
   request_encoder_ = &client_->newStream(upstream_to_downstream);
 
@@ -1242,6 +1259,7 @@ TEST_P(Http2CodecImplTest, ClientConnectionShouldDumpCorrespondingRequestWithout
   request_encoder_->getStream().addCallbacks(callbacks);
 
   // Send headers
+  // 发送headers
   TestRequestHeaderMapImpl request_headers;
   HttpTestUtility::addDefaultHeaders(request_headers);
   TestRequestHeaderMapImpl expected_headers;
@@ -1250,12 +1268,15 @@ TEST_P(Http2CodecImplTest, ClientConnectionShouldDumpCorrespondingRequestWithout
   EXPECT_TRUE(request_encoder_->encodeHeaders(request_headers, false).ok());
 
   // Prepare for state dump.
+  // 准备state dump
   EXPECT_CALL(upstream_to_downstream, dumpState(_, _));
 
   EXPECT_CALL(upstream_to_downstream, decodeHeaders(_, false)).WillOnce(InvokeWithoutArgs([&]() {
     // dumpState here while decodingHeaders in the client. This means we're
     // working on a particular stream, whose corresponding request, we'll dump.
     // No Memory should be allocated.
+    // 当在client中进行decodingHeaders的时候进行dumpState，这意味着我们工作在特定的
+    // stream，它对应的request，我们会进行dump
     Stats::TestUtil::MemoryTest memory_test;
     client_->dumpState(ostream, 1);
     EXPECT_EQ(memory_test.consumedBytes(), 0);
@@ -1265,6 +1286,7 @@ TEST_P(Http2CodecImplTest, ClientConnectionShouldDumpCorrespondingRequestWithout
   response_encoder_->encodeHeaders(response_headers, false);
 
   // Check contents for the corresponding downstream request.
+  // 检查对应的downstream request的内容
   EXPECT_THAT(
       ostream.contents(),
       HasSubstr("Number of active streams: 2, current_stream_id_: 1 Dumping current stream:\n"

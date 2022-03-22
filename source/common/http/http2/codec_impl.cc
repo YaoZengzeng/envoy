@@ -1862,14 +1862,18 @@ void ConnectionImpl::dumpState(std::ostream& os, int indent_level) const {
      << DUMP_MEMBER(raised_goaway_) << DUMP_MEMBER(pending_deferred_reset_streams_.size()) << '\n';
 
   // Dump the protocol constraints
+  // 对protocol constraints进行dump
   DUMP_DETAILS(&protocol_constraints_);
 
   // Dump either a targeted stream or several of the active streams.
+  // 对目标stream或者几个active stream进行dump
   dumpStreams(os, indent_level);
 
   // Dump the active slice
+  // 对当前活跃的slice进行dump
   if (current_slice_ == nullptr) {
     // No current slice, use macro for consistent formatting.
+    // 没有当前的slice，使用macro用于格式一致
     os << spaces << "current_slice_: null\n";
   } else {
     auto slice_view =
@@ -1885,15 +1889,18 @@ void ConnectionImpl::dumpStreams(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
 
   // Try to dump details for the current stream.
+  // 试着对当前的stream进行dump details
   // If none, dump a subset of our active streams.
   os << spaces << "Number of active streams: " << active_streams_.size()
      << DUMP_OPTIONAL_MEMBER(current_stream_id_);
 
   if (current_stream_id_.has_value()) {
     os << " Dumping current stream:\n";
+    // 对当前的streams进行dump
     const ConnectionImpl::StreamImpl* stream = getStream(current_stream_id_.value());
     DUMP_DETAILS(stream);
   } else {
+    // 对所有的active streams进行dump
     os << " Dumping " << std::min<size_t>(25, active_streams_.size()) << " Active Streams:\n";
     size_t count = 0;
     for (auto& stream : active_streams_) {
@@ -1929,6 +1936,7 @@ void ClientConnectionImpl::dumpStreams(std::ostream& os, int indent_level) const
   }
 }
 
+// 针对StreamImpl进行dump
 void ConnectionImpl::StreamImpl::dumpState(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
   os << spaces << "ConnectionImpl::StreamImpl " << this << DUMP_MEMBER(stream_id_)

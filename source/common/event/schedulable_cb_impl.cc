@@ -48,6 +48,7 @@ void SchedulableCallbackImpl::scheduleCallbackNextIteration() {
 // 将事件从libevent中删除，因此callback也不会再被调度
 void SchedulableCallbackImpl::cancel() { event_del(&raw_event_); }
 
+// 如果raw_event不是出于pending状态，则说明它在运行
 bool SchedulableCallbackImpl::enabled() { return 0 != evtimer_pending(&raw_event_, nullptr); }
 
 } // namespace Event

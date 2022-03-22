@@ -146,6 +146,7 @@ void EnvoyQuicServerStream::OnInitialHeadersComplete(bool fin, size_t frame_len,
   if (read_side_closed()) {
     return;
   }
+  // 调用QuicSpdyServerStreamBase的OnInitialHeadersComplete函数
   quic::QuicSpdyServerStreamBase::OnInitialHeadersComplete(fin, frame_len, header_list);
   if (!headers_decompressed() || header_list.empty()) {
     onStreamError(absl::nullopt);
@@ -214,6 +215,7 @@ void EnvoyQuicServerStream::OnBodyAvailable() {
       // A stream error has occurred, stop processing.
       return;
     }
+    // 调用request_decoder_的decodeData函数
     request_decoder_->decodeData(*buffer, fin_read_and_no_trailers);
   }
 
@@ -223,6 +225,7 @@ void EnvoyQuicServerStream::OnBodyAvailable() {
 
   // Trailers may arrived earlier and wait to be consumed after reading all the body. Consume it
   // here.
+  // Trailers可能更早到来并且等待被消费，在读取了所有的body之后，在这里消费它
   maybeDecodeTrailers();
 
   OnFinRead();
@@ -250,10 +253,12 @@ void EnvoyQuicServerStream::OnHeadersTooLarge() {
 void EnvoyQuicServerStream::maybeDecodeTrailers() {
   if (sequencer()->IsClosed() && !FinishedReadingTrailers()) {
     // Only decode trailers after finishing decoding body.
+    // 只有在结束解码body之后，才对trailers进行解码
     end_stream_decoded_ = true;
     updateReceivedContentBytes(0, true);
     if (stream_error() != quic::QUIC_STREAM_NO_ERROR) {
       // A stream error has occurred, stop processing.
+      // 发生了一个stream error，停止处理
       return;
     }
     quic::QuicRstStreamErrorCode rst = quic::QUIC_STREAM_NO_ERROR;
@@ -264,6 +269,7 @@ void EnvoyQuicServerStream::maybeDecodeTrailers() {
       onStreamError(close_connection_upon_invalid_header_, rst);
       return;
     }
+    // 调用decodeTrailers
     request_decoder_->decodeTrailers(std::move(trailers));
     MarkTrailersConsumed();
   }
@@ -323,6 +329,7 @@ void EnvoyQuicServerStream::OnConnectionClosed(quic::QuicErrorCode error,
                                                quic::ConnectionCloseSource source) {
   // Run reset callback before closing the stream so that the watermark change will not trigger
   // callbacks.
+  // 在关闭stream之前运行reset callback，这样watermark的变更不会触发回调
   if (!local_end_stream_) {
     runResetCallbacks(source == quic::ConnectionCloseSource::FROM_SELF
                           ? quicErrorCodeToEnvoyLocalResetReason(error)

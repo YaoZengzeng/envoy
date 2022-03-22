@@ -248,6 +248,7 @@ SignalEventPtr DispatcherImpl::listenForSignal(signal_t signal_num, SignalCb cb)
   return SignalEventPtr{new SignalEventImpl(*this, signal_num, cb)};
 }
 
+// post就是将回调函数加入post_callbacks_，并在适当的时候运行
 void DispatcherImpl::post(std::function<void()> callback) {
   bool do_post;
   {
@@ -258,7 +259,7 @@ void DispatcherImpl::post(std::function<void()> callback) {
   }
 
   if (do_post) {
-    // 如果post_callbacks_为空
+    // 如果post_callbacks_为空，最终运行post_callbacks_中的插入的回调函数
     post_cb_->scheduleCallbackCurrentIteration();
   }
 }
@@ -355,6 +356,8 @@ void DispatcherImpl::runPostCallbacks() {
     // Take ownership of the callbacks under the post_lock_. The lock must be released before
     // callbacks execute. Callbacks added after this transfer will re-arm post_cb_ and will execute
     // later in the event loop.
+    // 在post_lock_的保护之下获取callbacks的所有权，这个lock在callbacks之前执行必须被释放
+    // 在这之后添加的Callbacks也会重新武装post_cb_并且会在之后的event loop中执行
     Thread::LockGuard lock(post_lock_);
     // 将post_callbacks_移动到callbacks
     callbacks = std::move(post_callbacks_);

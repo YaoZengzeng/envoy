@@ -2113,15 +2113,18 @@ TEST_F(Http1ServerConnectionImplTest,
                             "Connection: keep-alive\r\n"
                             "Unfinished-Header: Not-Finished-Value");
 
+  // 先分发headers
   auto status = codec_->dispatch(headers);
   EXPECT_TRUE(status.ok());
 
   // Dumps the header map without allocating memory
+  // dump the header map而没有分配内存
   Stats::TestUtil::MemoryTest memory_test;
   dynamic_cast<Http1::ServerConnectionImpl*>(codec_.get())->dumpState(ostream, 0);
   EXPECT_EQ(memory_test.consumedBytes(), 0);
 
   // Check dump contents for completed headers and partial headers.
+  // 检查dump的内容，包含完整的headers以及部分的headers
   EXPECT_THAT(
       ostream.contents(),
       testing::HasSubstr("absl::get<RequestHeaderMapPtr>(headers_or_trailers_): \n  ':authority', "
@@ -2153,6 +2156,7 @@ TEST_F(Http1ServerConnectionImplTest, ShouldDumpDispatchBufferWithoutAllocatingM
   EXPECT_CALL(decoder, decodeData(_, _))
       .WillOnce(Invoke([&](Buffer::Instance&, bool) {
         // dumpState here before buffers are drained. No memory should be allocated.
+        // 在这里进行dumpState，在buffers被排干之前，没有内存应该被分配
         Stats::TestUtil::MemoryTest memory_test;
         dynamic_cast<Http1::ServerConnectionImpl*>(codec_.get())->dumpState(ostream, 0);
         EXPECT_EQ(memory_test.consumedBytes(), 0);
@@ -2163,6 +2167,7 @@ TEST_F(Http1ServerConnectionImplTest, ShouldDumpDispatchBufferWithoutAllocatingM
   EXPECT_TRUE(status.ok());
 
   // Check dump contents
+  // 检查dump的内容
   EXPECT_THAT(ostream.contents(), HasSubstr("buffered_body_.length(): 5, header_parsing_state_: "
                                             "Done, current_header_field_: , current_header_value_: "
                                             "\nactive_request_: \n, request_url_: null"

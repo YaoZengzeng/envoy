@@ -351,6 +351,7 @@ protected:
     std::unique_ptr<MetadataEncoder> metadata_encoder_old_;
     absl::optional<StreamResetReason> deferred_reset_;
     HeaderString cookies_;
+    // 一系列布尔或者整数类型的成员可以进行dump
     bool local_end_stream_sent_ : 1;
     bool remote_end_stream_ : 1;
     bool data_deferred_ : 1;
@@ -583,6 +584,7 @@ protected:
 
   CodecStats& stats_;
   Network::Connection& connection_;
+  // 对整数以及布尔类型的成员进行dump
   const uint32_t max_headers_kb_;
   const uint32_t max_headers_count_;
   uint32_t per_stream_buffer_limit_;

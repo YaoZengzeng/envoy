@@ -55,6 +55,8 @@ void forEachSampleStat(int num_clusters, bool include_other_stats,
 // Tracks memory consumption over a span of time. Test classes instantiate a
 // MemoryTest object to start measuring heap memory, and call consumedBytes() to
 // determine how many bytes have been consumed since the class was instantiated.
+// 追踪一段时间的内存消耗，Test类初始化一个MemoryTest对象来开始计算heap memory，并且调用
+// consumedBytes()来确定有多少内存被消耗了，从这个类初始化之后
 //
 // That value should then be passed to EXPECT_MEMORY_EQ and EXPECT_MEMORY_LE,
 // defined below, as the interpretation of this value can differ based on

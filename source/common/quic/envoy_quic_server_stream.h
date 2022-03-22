@@ -38,6 +38,7 @@ public:
   void resetStream(Http::StreamResetReason reason) override;
 
   // quic::QuicSpdyStream
+  // quic::QuicSpdyStream的一系列方法
   void OnBodyAvailable() override;
   bool OnStopSending(quic::QuicResetStreamError error) override;
   void OnStreamReset(const quic::QuicRstStreamFrame& frame) override;
@@ -61,6 +62,7 @@ protected:
   Network::Connection* connection() override;
 
   // quic::QuicSpdyStream
+  // quic::QuicSpdyStream的一系列方法
   void OnInitialHeadersComplete(bool fin, size_t frame_len,
                                 const quic::QuicHeaderList& header_list) override;
   void OnTrailingHeadersComplete(bool fin, size_t frame_len,
@@ -79,6 +81,7 @@ private:
   QuicFilterManagerConnectionImpl* filterManagerConnection();
 
   // Deliver awaiting trailers if body has been delivered.
+  // 传输等待的trailers，如果body已经被传输了的话
   void maybeDecodeTrailers();
 
   Http::RequestDecoder* request_decoder_{nullptr};
