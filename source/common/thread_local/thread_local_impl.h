@@ -49,6 +49,7 @@ private:
     bool currentThreadRegistered() override;
     void set(InitializeCb cb) override;
 
+    // 主要的字段就是parent和index_
     InstanceImpl& parent_;
     const uint32_t index_;
     // The following is used to safely verify via weak_ptr that this slot is still alive. This
@@ -76,6 +77,7 @@ private:
   void runOnAllThreads(Event::PostCb cb, Event::PostCb main_callback);
   static void setThreadLocal(uint32_t index, ThreadLocalObjectSharedPtr object);
 
+  // 线程本地的对象
   static thread_local ThreadLocalData thread_local_data_;
 
   Thread::MainThread main_thread_;
@@ -83,6 +85,7 @@ private:
   // A list of index of freed slots.
   // 一个freed slots的索引的列表
   std::list<uint32_t> free_slot_indexes_;
+  // 注册的一系列thread
   std::list<std::reference_wrapper<Event::Dispatcher>> registered_threads_;
   Event::Dispatcher* main_thread_dispatcher_{};
   std::atomic<bool> shutdown_{};

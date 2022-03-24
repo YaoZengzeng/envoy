@@ -239,7 +239,9 @@ RdsRouteConfigProviderImpl::RdsRouteConfigProviderImpl(
   } else {
     initial_config = std::make_shared<NullConfigImpl>();
   }
+  // 在对应的slot设置initial_config，参数为Dispatcher
   tls_.set([initial_config](Event::Dispatcher&) {
+    // 构建并且返回一个ThreadLocal对象
     return std::make_shared<ThreadLocalConfig>(initial_config);
   });
   // It should be 1:1 mapping due to shared rds config.

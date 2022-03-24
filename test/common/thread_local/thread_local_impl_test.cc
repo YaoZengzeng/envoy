@@ -52,6 +52,7 @@ public:
 class ThreadLocalInstanceImplTest : public testing::Test {
 public:
   ThreadLocalInstanceImplTest() {
+    // 注册main thread
     tls_.registerThread(main_dispatcher_, true);
     EXPECT_EQ(&main_dispatcher_, &tls_.dispatcher());
     EXPECT_CALL(thread_dispatcher_, post(_));
@@ -73,6 +74,7 @@ public:
     return object_ref;
   }
   int freeSlotIndexesListSize() { return tls_.free_slot_indexes_.size(); }
+  // 包含另一个tls实例
   InstanceImpl tls_;
 
   Event::MockDispatcher main_dispatcher_{"test_main_thread"};
@@ -83,6 +85,7 @@ TEST_F(ThreadLocalInstanceImplTest, All) {
   InSequence s;
 
   // Free a slot without ever calling set.
+  // 直接释放一个slot，甚至没有调用set
   EXPECT_CALL(thread_dispatcher_, post(_));
   TypedSlotPtr<> slot1 = TypedSlot<>::makeUnique(tls_);
   slot1.reset();
@@ -90,6 +93,8 @@ TEST_F(ThreadLocalInstanceImplTest, All) {
 
   // Create a new slot which should take the place of the old slot. ReturnPointee() is used to
   // avoid "leaks" when using InSequence and shared_ptr.
+  // 创建一个新的slot，它应该占据之前的old slot的位置，ReturnPointee()用于防止"leaks"
+  // 当使用InSequence和shared_ptr
   TypedSlotPtr<> slot2 = TypedSlot<>::makeUnique(tls_);
   TestThreadLocalObject& object_ref2 = setObject(*slot2);
   EXPECT_EQ(freeSlotIndexesListSize(), 0);
@@ -193,11 +198,13 @@ TEST_F(ThreadLocalInstanceImplTest, UpdateCallback) {
   uint32_t update_called = 0;
 
   TestThreadLocalObject& object_ref = setObject(slot);
+  // 创建update callbacks
   auto update_cb = [&update_called](OptRef<ThreadLocalObject>) { ++update_called; };
   EXPECT_CALL(thread_dispatcher_, post(_));
   EXPECT_CALL(object_ref, onDestroy());
   slot.runOnAllThreads(update_cb);
 
+  // 一个worker，一个main thread，各运行一次
   EXPECT_EQ(2, update_called); // 1 worker, 1 main thread.
 
   tls_.shutdownGlobalThreading();

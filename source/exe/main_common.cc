@@ -69,6 +69,7 @@ MainCommonBase::MainCommonBase(const Server::Options& options, Event::TimeSystem
   case Server::Mode::Serve: {
     configureHotRestarter(*random_generator);
 
+    // 构建tls_对象
     tls_ = std::make_unique<ThreadLocal::InstanceImpl>();
     Thread::BasicLockable& log_lock = restarter_->logLock();
     Thread::BasicLockable& access_log_lock = restarter_->accessLogLock();

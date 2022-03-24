@@ -1958,6 +1958,7 @@ void ConnectionImpl::ClientStreamImpl::dumpState(std::ostream& os, int indent_le
   StreamImpl::dumpState(os, indent_level);
 
   // Dump header map
+  // 对header map进行dump，针对的是ResponseHeader
   if (absl::holds_alternative<ResponseHeaderMapPtr>(headers_or_trailers_)) {
     DUMP_DETAILS(absl::get<ResponseHeaderMapPtr>(headers_or_trailers_));
   } else {
@@ -1970,6 +1971,7 @@ void ConnectionImpl::ServerStreamImpl::dumpState(std::ostream& os, int indent_le
   StreamImpl::dumpState(os, indent_level);
 
   // Dump header map
+  // 对于server stream，同样要对header进行dump，不过针对的是RequestHeader
   if (absl::holds_alternative<RequestHeaderMapPtr>(headers_or_trailers_)) {
     DUMP_DETAILS(absl::get<RequestHeaderMapPtr>(headers_or_trailers_));
   } else {

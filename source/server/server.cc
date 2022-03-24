@@ -67,6 +67,7 @@ InstanceImpl::InstanceImpl(
     Network::Address::InstanceConstSharedPtr local_address, ListenerHooks& hooks,
     HotRestart& restarter, Stats::StoreRoot& store, Thread::BasicLockable& access_log_lock,
     ComponentFactory& component_factory, Random::RandomGeneratorPtr&& random_generator,
+    // 包含了tls对象
     ThreadLocal::Instance& tls, Thread::ThreadFactory& thread_factory,
     Filesystem::Instance& file_system, std::unique_ptr<ProcessContext> process_context,
     Buffer::WatermarkFactorySharedPtr watermark_factory)

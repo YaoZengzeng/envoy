@@ -26,6 +26,7 @@ SlotPtr InstanceImpl::allocateSlot() {
   ASSERT(!shutdown_);
 
   if (free_slot_indexes_.empty()) {
+    // 如果没有free slot的索引了，则创建一个slot并推入到slots_中
     SlotPtr slot = std::make_unique<SlotImpl>(*this, slots_.size());
     slots_.push_back(slot.get());
     return slot;
@@ -34,6 +35,7 @@ SlotPtr InstanceImpl::allocateSlot() {
   free_slot_indexes_.pop_front();
   ASSERT(idx < slots_.size());
   SlotPtr slot = std::make_unique<SlotImpl>(*this, idx);
+  // 构建一个新的Slot，对slots_进行赋值
   slots_[idx] = slot.get();
   return slot;
 }
@@ -64,6 +66,7 @@ bool InstanceImpl::SlotImpl::currentThreadRegistered() {
 
 ThreadLocalObjectSharedPtr InstanceImpl::SlotImpl::getWorker(uint32_t index) {
   ASSERT(currentThreadRegisteredWorker(index));
+  // 根据index获取其中的thread local对象
   return thread_local_data_.data_[index];
 }
 
@@ -71,12 +74,14 @@ ThreadLocalObjectSharedPtr InstanceImpl::SlotImpl::get() { return getWorker(inde
 
 Event::PostCb InstanceImpl::SlotImpl::dataCallback(const UpdateCb& cb) {
   // See the header file comments for still_alive_guard_ for why we capture index_.
+  // 返回一个闭包，最终还是在目标线程运行
   return [still_alive_guard = std::weak_ptr<bool>(still_alive_guard_), cb, index = index_] {
     // This duplicates logic in wrapCallback() (above). Using wrapCallback also
     // works, but incurs another indirection of lambda at runtime. As the
     // duplicated logic is only an if-statement and a bool function, it doesn't
     // seem worth factoring that out to a helper function.
     if (!still_alive_guard.expired()) {
+      // 找到对应的index
       cb(getWorker(index));
     }
   };
@@ -94,13 +99,16 @@ void InstanceImpl::SlotImpl::set(InitializeCb cb) {
   ASSERT_IS_MAIN_OR_TEST_THREAD();
   ASSERT(!parent_.shutdown_);
 
+  // 比那里注册的dispatchers
   for (Event::Dispatcher& dispatcher : parent_.registered_threads_) {
     // See the header file comments for still_alive_guard_ for why we capture index_.
     dispatcher.post(wrapCallback(
+        // 传入index                                                         // 运行cb获取thread local storage
         [index = index_, cb, &dispatcher]() -> void { setThreadLocal(index, cb(dispatcher)); }));
   }
 
   // Handle main thread.
+  // 处理main thread中的逻辑
   setThreadLocal(index_, cb(*parent_.main_thread_dispatcher_));
 }
 
@@ -109,13 +117,14 @@ void InstanceImpl::registerThread(Event::Dispatcher& dispatcher, bool main_threa
   ASSERT(!shutdown_);
 
   if (main_thread) {
+    // 设置main thread dispatcher
     main_thread_dispatcher_ = &dispatcher;
     thread_local_data_.dispatcher_ = &dispatcher;
   } else {
     ASSERT(!containsReference(registered_threads_, dispatcher));
     // 将dispatcher加入registered_threads_
     registered_threads_.push_back(dispatcher);
-    // 设置thread_local_data_中的dispatcher_
+    // 设置dispatcher对应的thread_local_data_中的dispatcher_
     dispatcher.post([&dispatcher] { thread_local_data_.dispatcher_ = &dispatcher; });
   }
 }
@@ -152,10 +161,12 @@ void InstanceImpl::runOnAllThreads(Event::PostCb cb) {
   ASSERT(!shutdown_);
 
   for (Event::Dispatcher& dispatcher : registered_threads_) {
+    // 利用各个注册的thread的dispatcher的post方法
     dispatcher.post(cb);
   }
 
   // Handle main thread.
+  // 在main thread中处理
   cb();
 }
 
@@ -183,6 +194,7 @@ void InstanceImpl::setThreadLocal(uint32_t index, ThreadLocalObjectSharedPtr obj
     thread_local_data_.data_.resize(index + 1);
   }
 
+  // 在thread_local_data_中设置对象
   thread_local_data_.data_[index] = object;
 }
 

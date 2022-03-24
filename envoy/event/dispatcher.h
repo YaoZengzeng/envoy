@@ -109,7 +109,7 @@ public:
 /**
  * Abstract event dispatching loop.
  */
-class Dispatcher : public DispatcherBase, public ScopeTracker {
+class eDispatcher : public DispatcherBase, public ScopeTracker {
 public:
   /**
    * Returns the name that identifies this dispatcher, such as "worker_2" or "main_thread".

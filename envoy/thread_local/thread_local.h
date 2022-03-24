@@ -17,6 +17,7 @@ namespace ThreadLocal {
 /**
  * An individual allocated TLS slot. When the slot is destroyed the stored thread local will
  * be freed on each thread.
+ * 单个已分配的TLS slot，当slot被摧毁时，存储的thread local对象会在每个thread中被摧毁
  */
 class Slot {
 public:
@@ -24,16 +25,20 @@ public:
 
   /**
    * Returns if there is thread local data for this thread.
+   * 返回这个thread是否有thread local data
    *
    * This should return true for Envoy worker threads and false for threads which do not have thread
    * local storage allocated.
+   * 这对于Envoy worker threads应该返回true，而对于没有分配thread local storage的threads应该返回false
    *
    * @return true if registerThread has been called for this thread, false otherwise.
+   * @返回true，如果这个thread已经调用了registerThread，否则返回false
    */
   virtual bool currentThreadRegistered() PURE;
 
   /**
    * @return ThreadLocalObjectSharedPtr a thread local object stored in the slot.
+   * @返回在slot中存储的thread local对象
    */
   virtual ThreadLocalObjectSharedPtr get() PURE;
 
@@ -42,6 +47,7 @@ public:
    * type. Since the slot only stores pointers to the base interface, the static_cast operates
    * in production for performance, and the dynamic_cast validates correctness in tests and debug
    * builds.
+   * 因为slot中只存储指向base interface的指针，在生产中使用static_cast用于性能，而测试中使用dynamic_cast
    */
   template <class T> T& getTyped() {
     ASSERT(std::dynamic_pointer_cast<T>(get()) != nullptr);
@@ -50,10 +56,14 @@ public:
 
   /**
    * Set thread local data on all threads previously registered via registerThread().
+   * 在所有之前通过registerThread()注册的threads上设置thread local data
    * @param initializeCb supplies the functor that will be called *on each thread*. The functor
    *                     returns the thread local object which is then stored. The storage is via
    *                     a shared_ptr. Thus, this is a flexible mechanism that can be used to share
    *                     the same data across all threads or to share different data on each thread.
+   * @参数initializeCb提供了会在每个thread之上被调用的函数，函数返回thread local对象，它之后会被存储
+   * 存储通过shared_ptr，因此这是一个灵活的机制，可以用于在所有线程之间共享相同的数据，或者在每个thread共享
+   * 不同的数据
    *
    * NOTE: The initialize callback is not supposed to capture the Slot, or its owner, as the owner
    * may be destructed in main thread before the update_cb gets called in a worker thread.
@@ -71,6 +81,8 @@ protected:
    * NOTE: The update callback is not supposed to capture the Slot, or its
    * owner, as the owner may be destructed in main thread before the update_cb
    * gets called in a worker thread.
+   * 注意：update callbacks不应该获取Slot，或者它的owner，因为owner可能在main thread中析构
+   * 在update_cb在一个worker thread被调用之前
    **/
   using UpdateCb = std::function<void(ThreadLocalObjectSharedPtr)>;
 
@@ -90,6 +102,7 @@ public:
 
   /**
    * @return SlotPtr a dedicated slot for use in further calls to get(), set(), etc.
+   * @返回SlotPter，一个专用的slot，在后续调用get()，set()的时候使用
    */
   virtual SlotPtr allocateSlot() PURE;
 };
@@ -113,6 +126,7 @@ public:
     return std::make_unique<TypedSlot>(allocator);
   }
 
+  // 直接申请一个SLOT
   explicit TypedSlot(SlotAllocator& allocator) : slot_(allocator.allocateSlot()) {}
 
   /**

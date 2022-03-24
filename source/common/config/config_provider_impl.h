@@ -232,6 +232,8 @@ protected:
   absl::optional<LastConfigInfo> config_info_;
   // This slot holds a Config implementation in each thread, which is intended to be shared between
   // config providers from the same config source.
+  // 这个slot在每个thread中维护了一个Config的实现，它主要用于来自同一个config source之间的config providers
+  // 共享
   ThreadLocal::TypedSlot<ThreadLocalConfig> tls_;
 
 private:

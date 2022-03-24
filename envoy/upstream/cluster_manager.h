@@ -42,6 +42,7 @@ namespace Upstream {
 /**
  * ClusterUpdateCallbacks provide a way to exposes Cluster lifecycle events in the
  * ClusterManager.
+ * ClusterUpdateCallbacks提供了一个方法用于暴露Cluster生命周期的事件到ClusterManager
  */
 class ClusterUpdateCallbacks {
 public:

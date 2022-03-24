@@ -98,6 +98,8 @@ public:
   /**
    * @return ThreadLocal::SlotAllocator& the thread local storage engine for the server. This is
    *         used to allow runtime lockless updates to configuration, etc. across multiple threads.
+   * @返回ThreadLocal::SlotAllocator&，对于server来说是线程本地的存储引擎，这用于允许运行时无锁地更新配置
+   * 跨越多个线程
    */
   virtual ThreadLocal::SlotAllocator& threadLocal() PURE;
 };

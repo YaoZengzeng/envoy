@@ -100,6 +100,7 @@ protected:
   Router::Context& router_context_;
   Server::Admin& admin_;
   Stats::Store& stats_;
+  // 包含对于tls的引用
   ThreadLocal::Instance& tls_;
   Network::DnsResolverSharedPtr dns_resolver_;
   Ssl::ContextManager& ssl_context_manager_;
@@ -359,6 +360,8 @@ private:
    * Thread local cached cluster data. Each thread local cluster gets updates from the parent
    * central dynamic cluster (if applicable). It maintains load balancer state and any created
    * connection pools.
+   * 线程本地缓存的cluster数据，每个thread local cluster从parent central dynamic cluster（如果使用的话）
+   * 获取更新，它维护本地的负载均衡状态和创建的任何线程池
    */
   struct ThreadLocalClusterManagerImpl : public ThreadLocal::ThreadLocalObject {
     struct ConnPoolsContainer {
@@ -501,6 +504,7 @@ private:
 
     ClusterManagerImpl& parent_;
     Event::Dispatcher& thread_local_dispatcher_;
+    // 线程本地的一些数据
     absl::flat_hash_map<std::string, ClusterEntryPtr> thread_local_clusters_;
 
     ClusterConnectivityState cluster_manager_state_;
