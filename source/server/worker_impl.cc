@@ -21,7 +21,7 @@ WorkerPtr ProdWorkerFactory::createWorker(uint32_t index, OverloadManager& overl
       api_.allocateDispatcher(worker_name, overload_manager.scaledTimerFactory()));
   // 构建connection handler impl
   auto conn_handler = std::make_unique<ConnectionHandlerImpl>(*dispatcher, index);
-  // 再构建WorkerImpl
+  // 再构建WorkerImpl，将tls_作为参数传入
   return std::make_unique<WorkerImpl>(tls_, hooks_, std::move(dispatcher), std::move(conn_handler),
                                       overload_manager, api_, stat_names_);
 }
@@ -30,6 +30,7 @@ WorkerImpl::WorkerImpl(ThreadLocal::Instance& tls, ListenerHooks& hooks,
                        Event::DispatcherPtr&& dispatcher, Network::ConnectionHandlerPtr handler,
                        OverloadManager& overload_manager, Api::Api& api,
                        WorkerStatNames& stat_names)
+                                // worker初始化自己的dispatcher
     : tls_(tls), hooks_(hooks), dispatcher_(std::move(dispatcher)), handler_(std::move(handler)),
       api_(api), reset_streams_counter_(
                      api_.rootScope().counterFromStatName(stat_names.reset_high_memory_stream_)) {
@@ -143,6 +144,8 @@ void WorkerImpl::threadRoutine(GuardDog& guard_dog, const Event::PostCb& cb) {
   // We must close all active connections before we actually exit the thread. This prevents any
   // destructors from running on the main thread which might reference thread locals. Destroying
   // the handler does this which additionally purges the dispatcher delayed deletion list.
+  // 我们必须关闭所有的active connections，在我们真正退出thread之前，这防止任何在main thread运行的destructors
+  // 可能会引用thread locals
   handler_.reset();
   tls_.shutdownThread();
   watch_dog_.reset();

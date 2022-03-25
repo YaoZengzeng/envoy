@@ -84,6 +84,7 @@ void ClusterManagerInitHelper::addCluster(ClusterManagerCluster& cm_cluster) {
   Cluster& cluster = cm_cluster.cluster();
   if (cluster.initializePhase() == Cluster::InitializePhase::Primary) {
     // Remove the previous cluster before the cluster object is destroyed.
+    // 移除之前的cluster，在cluster对象被摧毁之前
     primary_init_clusters_.insert_or_assign(cm_cluster.cluster().info()->name(), &cm_cluster);
     cluster.initialize(initialize_cb);
   } else {
@@ -305,6 +306,7 @@ ClusterManagerImpl::ClusterManagerImpl(
     local_cluster_name_ = cm_config.local_cluster_name();
   }
 
+  // 加载bootstrap中的动态资源
   const auto& dyn_resources = bootstrap.dynamic_resources();
 
   // Cluster loading happens in two phases: first all the primary clusters are loaded, and then all
@@ -314,6 +316,10 @@ ClusterManagerImpl::ClusterManagerImpl(
   // loading is done because in v2 configuration each EDS cluster individually sets up a
   // subscription. When this subscription is an API source the cluster will depend on a non-EDS
   // cluster, so the non-EDS clusters must be loaded first.
+  // Cluster的加载分为两部分：首先加载所有的primary clusters，之后是secondary clusters，primary是指所有的
+  // 非EDS clusters以及EDS的load endpoint来自文件，而来自(REST, GRPC, DELTA_GRPC)的EDS clusters是secondary
+  // 之所以分两阶段是在v2配置中，每个EDS cluster单独设置subscription，当这个subscription是一个API source时
+  // cluster会依赖non-EDS cluster，这样的话，non-EDS必须先加载
   auto is_primary_cluster = [](const envoy::config::cluster::v3::Cluster& cluster) -> bool {
     return cluster.type() != envoy::config::cluster::v3::Cluster::EDS ||
            (cluster.type() == envoy::config::cluster::v3::Cluster::EDS &&
@@ -387,6 +393,7 @@ ClusterManagerImpl::ClusterManagerImpl(
             Envoy::Config::Utility::parseRateLimitSettings(dyn_resources.ads_config()), local_info,
             bootstrap.dynamic_resources().ads_config().set_node_on_first_message_only());
       } else {
+        // 构建ads_mux_
         ads_mux_ = std::make_shared<Config::GrpcMuxImpl>(
             local_info,
             Config::Utility::factoryForGrpcApiConfigSource(*async_client_manager_,
@@ -437,16 +444,19 @@ ClusterManagerImpl::ClusterManagerImpl(
   // we can instantiate the thread local cluster manager.
   // 一旦初始的静态bootstrap clusters创建完成（包括local cluster），我们可以初始化thread local cluster manager
   tls_.set([this, local_cluster_params](Event::Dispatcher& dispatcher) {
+    // 构建Thread local cluster manager
     return std::make_shared<ThreadLocalClusterManagerImpl>(*this, dispatcher, local_cluster_params);
   });
 
   // We can now potentially create the CDS API once the backing cluster exists.
+  // 我们现在可以创建CDS API，一旦背后的cluster已经存在了
   if (dyn_resources.has_cds_config() || !dyn_resources.cds_resources_locator().empty()) {
     std::unique_ptr<xds::core::v3::ResourceLocator> cds_resources_locator;
     if (!dyn_resources.cds_resources_locator().empty()) {
       cds_resources_locator = std::make_unique<xds::core::v3::ResourceLocator>(
           Config::XdsResourceIdentifier::decodeUrl(dyn_resources.cds_resources_locator()));
     }
+    // 构建cds_api_
     cds_api_ = factory_.createCds(dyn_resources.cds_config(), cds_resources_locator.get(), *this);
     init_helper_.setCds(cds_api_.get());
   } else {
@@ -464,6 +474,7 @@ ClusterManagerImpl::ClusterManagerImpl(
 
   // Potentially move to secondary initialization on the static bootstrap clusters if all primary
   // clusters have already initialized. (E.g., if all static).
+  // 开始对静态的bootstrap clusters的secondary进行初始化，如果所有的primary clusters都已经初始化完成了
   init_helper_.onStaticLoadComplete();
 
   // 启动ads_mux_
@@ -920,6 +931,7 @@ void ClusterManagerImpl::updateClusterCounts() {
 }
 
 ThreadLocalCluster* ClusterManagerImpl::getThreadLocalCluster(absl::string_view cluster) {
+  // 直接引用tls_就能解析出cluster_manager
   ThreadLocalClusterManagerImpl& cluster_manager = *tls_;
 
   auto entry = cluster_manager.thread_local_clusters_.find(cluster);
@@ -1013,6 +1025,7 @@ void ClusterManagerImpl::drainConnections(const std::string& cluster) {
                   cluster);
 
   tls_.runOnAllThreads([cluster](OptRef<ThreadLocalClusterManagerImpl> cluster_manager) {
+    // 将slot中的指针转换为了thread local cluster manager
     auto cluster_entry = cluster_manager->thread_local_clusters_.find(cluster);
     if (cluster_entry != cluster_manager->thread_local_clusters_.end()) {
       cluster_entry->second->drainAllConnPools();
@@ -1208,6 +1221,7 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ThreadLocalClusterManagerImpl
     const absl::optional<LocalClusterParams>& local_cluster_params)
     : parent_(parent), thread_local_dispatcher_(dispatcher) {
   // If local cluster is defined then we need to initialize it first.
+  // 如果定义了local cluster，那么我需要首先对它进行初始化
   if (local_cluster_params.has_value()) {
     const auto& local_cluster_name = local_cluster_params->info_->name();
     ENVOY_LOG(debug, "adding TLS local cluster {}", local_cluster_name);

@@ -110,6 +110,7 @@ public:
 // Provides a typesafe API for slots. The slot data must be derived from
 // ThreadLocalObject. If there is no slot data, you can instantiated TypedSlot
 // with the default type param: TypedSlot<> tls_;
+// 提供一个typesafe的API用于slots，这个slot data必须继承自ThreadLocalObject
 //
 // TODO(jmarantz): Rename the Slot class to something like RawSlot, where the
 // only reference is from TypedSlot, which we can then rename to Slot.
@@ -170,6 +171,7 @@ public:
   /**
    * Helper function to get access to a T&. The caller is responsible for
    * ensuring that get().has_value() is true.
+   * 帮助函数用来直接访问T&，调用者负责get().has_value()为true
    *
    * @return a reference to the thread local object.
    */

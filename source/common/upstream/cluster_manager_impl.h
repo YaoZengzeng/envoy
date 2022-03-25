@@ -59,6 +59,7 @@ public:
                  singleton_manager, validation_context.staticValidationVisitor(), stats, tls),
         validation_context_(validation_context), http_context_(http_context),
         grpc_context_(grpc_context), router_context_(router_context), admin_(admin), stats_(stats),
+        // 构建tls slot
         tls_(tls), dns_resolver_(dns_resolver), ssl_context_manager_(ssl_context_manager),
                                                                   // 构建log_manager_
         local_info_(local_info), secret_manager_(secret_manager), log_manager_(log_manager),
@@ -142,7 +143,8 @@ public:
 /**
  * This is a helper class used during cluster management initialization. Dealing with primary
  * clusters, secondary clusters, and CDS, is quite complicated, so this makes it easier to test.
- * 在cluster management初始化期间的一个helper class
+ * 在cluster management初始化期间的一个helper class，处理primary clusters, secondary clusters以及CDS
+ * 非常复杂，因此用这个结构来方便测试
  */
 class ClusterManagerInitHelper : Logger::Loggable<Logger::Id::upstream> {
 public:
@@ -615,6 +617,8 @@ private:
   /**
    * @return ClusterDataPtr contains the previous cluster in the cluster_map, or
    * nullptr if cluster_map did not contain the same cluster.
+   * @返回在cluster_map中包含previous cluser的ClusterDataPtr，或者nullptr，如果cluster_map中
+   * 不包含同样的cluster
    */
   ClusterDataPtr loadCluster(const envoy::config::cluster::v3::Cluster& cluster,
                              const uint64_t cluster_hash, const std::string& version_info,
