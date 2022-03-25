@@ -71,6 +71,7 @@ quic::QuicSpdyStream* EnvoyQuicServerSession::CreateIncomingStream(quic::QuicStr
   if (aboveHighWatermark()) {
     stream->runHighWatermarkCallbacks();
   }
+  // 设置Request Decoder
   setUpRequestDecoder(*stream);
   return stream;
 }
@@ -91,6 +92,7 @@ quic::QuicSpdyStream* EnvoyQuicServerSession::CreateOutgoingUnidirectionalStream
   NOT_REACHED_GCOVR_EXCL_LINE;
 }
 
+// 在EnvoyQuicServerStream之上构建request decoder
 void EnvoyQuicServerSession::setUpRequestDecoder(EnvoyQuicServerStream& stream) {
   ASSERT(http_connection_callbacks_ != nullptr);
   // 调用http_connection_callbacks_创建新的stream，其实是RequestDecoder

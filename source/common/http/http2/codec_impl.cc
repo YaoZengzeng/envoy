@@ -1913,6 +1913,7 @@ void ConnectionImpl::dumpStreams(std::ostream& os, int indent_level) const {
 }
 
 void ClientConnectionImpl::dumpStreams(std::ostream& os, int indent_level) const {
+  // 调用ConnectionImpl的dumpStreams函数
   ConnectionImpl::dumpStreams(os, indent_level);
 
   if (!current_stream_id_.has_value()) {
@@ -1968,6 +1969,7 @@ void ConnectionImpl::ClientStreamImpl::dumpState(std::ostream& os, int indent_le
 
 void ConnectionImpl::ServerStreamImpl::dumpState(std::ostream& os, int indent_level) const {
   const char* spaces = spacesForLevel(indent_level);
+  // 首先调用公共的StreamImpl的dumpState()函数
   StreamImpl::dumpState(os, indent_level);
 
   // Dump header map

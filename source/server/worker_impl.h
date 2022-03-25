@@ -72,6 +72,7 @@ private:
   void rejectIncomingConnectionsCb(OverloadActionState state);
   void resetStreamsUsingExcessiveMemory(OverloadActionState state);
 
+  // 每个worker都有线程本地的Instance
   ThreadLocal::Instance& tls_;
   ListenerHooks& hooks_;
   // 包含了一个dispatcher

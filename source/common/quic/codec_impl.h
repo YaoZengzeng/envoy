@@ -36,6 +36,7 @@ public:
   bool wantsToWrite() override;
 
 protected:
+  // 包含了一个quic_session
   QuicFilterManagerConnectionImpl& quic_session_;
   Http::Http3::CodecStats& stats_;
 };
@@ -60,6 +61,7 @@ public:
   EnvoyQuicServerSession& quicServerSession() { return quic_server_session_; }
 
 private:
+  // 包含了一个Quic Server Session
   EnvoyQuicServerSession& quic_server_session_;
 };
 

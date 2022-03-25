@@ -55,6 +55,7 @@ namespace Quic {
 class ActiveQuicListenerPeer {
 public:
   static EnvoyQuicDispatcher* quicDispatcher(ActiveQuicListener& listener) {
+    // 从listener中抽取出quic_dispatcher_
     return listener.quic_dispatcher_.get();
   }
 
@@ -126,6 +127,7 @@ protected:
   void initialize() {
     listener_factory_ = createQuicListenerFactory(yamlForQuicConfig());
     EXPECT_CALL(listener_config_, filterChainManager())
+        // 直接返回指定的filter_chain_manager
         .WillRepeatedly(ReturnRef(filter_chain_manager_));
     // 构建quic listener
     quic_listener_ =
@@ -352,6 +354,7 @@ TEST_P(ActiveQuicListenerTest, ReceiveCHLO) {
       quic::test::QuicDispatcherPeer::FindSession(quic_dispatcher_, connection_id);
   ASSERT(session != nullptr);
   // 1024 is too small for QUICHE, should be adjusted to the minimum supported by QUICHE.
+  // 对于QUICHE来说1024太小了，应该调整到QUICHE支持的最小值
   EXPECT_EQ(quic::kMinimumFlowControlSendWindow, const_cast<quic::QuicSession*>(session)
                                                      ->config()
                                                      ->GetInitialSessionFlowControlWindowToSend());
