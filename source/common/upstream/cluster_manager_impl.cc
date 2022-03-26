@@ -80,12 +80,14 @@ void ClusterManagerInitHelper::addCluster(ClusterManagerCluster& cm_cluster) {
   // server initialization.
   ASSERT(state_ != State::AllClustersInitialized);
 
+  // 回调函数，最终会调用onClusterInit函数
   const auto initialize_cb = [&cm_cluster, this] { onClusterInit(cm_cluster); };
   Cluster& cluster = cm_cluster.cluster();
   if (cluster.initializePhase() == Cluster::InitializePhase::Primary) {
     // Remove the previous cluster before the cluster object is destroyed.
     // 移除之前的cluster，在cluster对象被摧毁之前
     primary_init_clusters_.insert_or_assign(cm_cluster.cluster().info()->name(), &cm_cluster);
+    // 对cluster进行初始化，调用的是upstream.cc中的函数
     cluster.initialize(initialize_cb);
   } else {
     ASSERT(cluster.initializePhase() == Cluster::InitializePhase::Secondary);
@@ -458,6 +460,7 @@ ClusterManagerImpl::ClusterManagerImpl(
     }
     // 构建cds_api_
     cds_api_ = factory_.createCds(dyn_resources.cds_config(), cds_resources_locator.get(), *this);
+    // 在init_helper_中设置cds
     init_helper_.setCds(cds_api_.get());
   } else {
     init_helper_.setCds(nullptr);
@@ -526,6 +529,7 @@ void ClusterManagerImpl::onClusterInit(ClusterManagerCluster& cm_cluster) {
   }
 
   // Now setup for cross-thread updates.
+  // 现在构建跨线程的更新
   cluster_data->second->member_update_cb_ = cluster.prioritySet().addMemberUpdateCb(
       [&cluster, this](const HostVector&, const HostVector& hosts_removed) -> void {
         if (cluster.info()->lbConfig().close_connections_on_host_set_change()) {
@@ -1096,8 +1100,10 @@ void ClusterManagerImpl::postThreadLocalClusterUpdate(ClusterManagerCluster& cm_
         ENVOY_LOG(debug, "adding TLS cluster {}", info->name());
       }
 
+      // 构建thread local的cluster entry
       new_cluster = new ThreadLocalClusterManagerImpl::ClusterEntry(*cluster_manager, info,
                                                                     load_balancer_factory);
+      // 设置其中的thread local clusters
       cluster_manager->thread_local_clusters_[info->name()].reset(new_cluster);
     }
 

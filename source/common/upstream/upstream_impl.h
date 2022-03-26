@@ -830,6 +830,7 @@ createTransportSocketFactory(const envoy::config::cluster::v3::Cluster& config,
 
 /**
  * Base class all primary clusters.
+ * 所有primary clusters的基类
  */
 class ClusterImplBase : public Cluster, protected Logger::Loggable<Logger::Id::upstream> {
 
@@ -897,6 +898,7 @@ protected:
   /**
    * Overridden by every concrete cluster. The cluster should do whatever pre-init is needed. E.g.,
    * query DNS, contact EDS, etc.
+   * 由每个具体的cluster覆盖，这个cluster应该做任何pre-init需要做的
    */
   virtual void startPreInit() PURE;
 
@@ -904,6 +906,7 @@ protected:
    * Called by every concrete cluster when pre-init is complete. At this point,
    * shared init starts init_manager_ initialization and determines if there
    * is an initial health check pass needed, etc.
+   * 由每个具体的cluster，在pre-init完成之后被调用
    */
   void onPreInitComplete();
 

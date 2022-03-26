@@ -233,6 +233,7 @@ HostDescriptionImpl::HostDescriptionImpl(
       metadata_(metadata), locality_(locality),
       locality_zone_stat_name_(locality.zone(), cluster->statsScope().symbolTable()),
       priority_(priority),
+                      // 构建socket factory
       socket_factory_(resolveTransportSocketFactory(dest_address, metadata_.get())),
       creation_time_(time_source.monotonicTime()) {
   if (health_check_config.port_value() != 0 && dest_address->type() != Network::Address::Type::Ip) {
@@ -1167,6 +1168,7 @@ ResourceManager& ClusterInfoImpl::resourceManager(ResourcePriority priority) con
 void ClusterImplBase::initialize(std::function<void()> callback) {
   ASSERT(!initialization_started_);
   ASSERT(initialization_complete_callback_ == nullptr);
+  // 添加initialization_complete_callback_
   initialization_complete_callback_ = callback;
   startPreInit();
 }
@@ -1181,6 +1183,7 @@ void ClusterImplBase::onPreInitComplete() {
   ENVOY_LOG(debug, "initializing {} cluster {} completed",
             initializePhase() == InitializePhase::Primary ? "Primary" : "Secondary",
             info()->name());
+  // 调用init_manager_进行初始化
   init_manager_.initialize(init_watcher_);
 }
 

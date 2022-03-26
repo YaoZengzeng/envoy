@@ -418,6 +418,8 @@ public:
    * Install a callback that will be invoked when a host set changes. Triggers when any change
    * happens to the hosts within the host set. If hosts are added/removed from the host set, the
    * added/removed hosts will be passed to the callback.
+   * 安装一个回调函数，会在host set发生变更的时候被调用，当host set中的hosts发生了任何变更的时候被触发
+   * 如果hosts从host set中添加/移除，添加/移除的hosts会被传递到callback
    *
    * @param callback supplies the callback to invoke.
    * @return Common::CallbackHandlePtr a handle which can be used to unregister the callback.
@@ -1071,6 +1073,8 @@ class HealthChecker;
 /**
  * An upstream cluster (group of hosts). This class is the "primary" singleton cluster used amongst
  * all forwarding threads/workers. Individual HostSets are used on the workers themselves.
+ * 一个upstream cluster （一系列的hosts），这个类是"primary" singleton cluster，在所有forwarding threads
+ * workers中使用，单个的HostSets在workers中使用
  */
 class Cluster {
 public:
@@ -1099,6 +1103,7 @@ public:
   /**
    * Initialize the cluster. This will be called either immediately at creation or after all primary
    * clusters have been initialized (determined via initializePhase()).
+   * 初始化cluster，这个会在创建的时候立即调用或者等到所有的primary clusters都已经初始化之后才调用（由initializePhase()决定）
    * @param callback supplies a callback that will be invoked after the cluster has undergone first
    *        time initialization. E.g., for a dynamic DNS cluster the initialize callback will be
    *        called when initial DNS resolution is complete.
@@ -1109,6 +1114,8 @@ public:
    * @return the phase in which the cluster is initialized at boot. This mechanism is used such that
    *         clusters that depend on other clusters can correctly initialize. (E.g., an EDS cluster
    *         that depends on resolution of the EDS server itself).
+   * @返回cluster在启动时初始化的phase，这个机制是用于那些依赖其他clusters才能正确初始化的clusters
+   * （例如，一个EDS cluster依赖EDS server自身的解析）
    */
   virtual InitializePhase initializePhase() const PURE;
 

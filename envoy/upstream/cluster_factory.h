@@ -35,6 +35,8 @@ namespace Upstream {
 /**
  * Context passed to cluster factory to access envoy resources. Cluster factory should only access
  * the rest of the server through this context object.
+ * 传递给cluster factory的上下文用于访问envoy资源，Cluster factory应该只通过这个context对象访问server的剩余
+ * 部分
  */
 class ClusterFactoryContext : public Server::Configuration::FactoryContextBase {
 public:
@@ -90,6 +92,7 @@ public:
   /**
    * Create a new instance of cluster. If the implementation is unable to produce a cluster instance
    * with the provided parameters, it should throw an EnvoyException in the case of general error.
+   * 创建一个cluster的新实例，如果implementation不能根据提供的参数生成cluster实例，它应该抛出异常
    * @param cluster supplies the general protobuf configuration for the cluster.
    * @param context supplies the cluster's context.
    * @return a pair containing the cluster instance as well as an option thread aware load

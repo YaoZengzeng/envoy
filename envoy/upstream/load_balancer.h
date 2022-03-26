@@ -187,6 +187,7 @@ using LoadBalancerFactorySharedPtr = std::shared_ptr<LoadBalancerFactory>;
 /**
  * A thread aware load balancer is a load balancer that is global to all workers on behalf of a
  * cluster. These load balancers are harder to write so not every load balancer has to be one.
+ * 一个thread aware load balancer是一个对于所有workers全局的load balancer，代表一个cluster
  * If a load balancer is a thread aware load balancer, the following semantics are used:
  * 1) A single instance is created on the main thread.
  * 2) The shared factory is passed to all workers.
