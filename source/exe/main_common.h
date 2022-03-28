@@ -25,6 +25,7 @@ namespace Envoy {
 class ProdComponentFactory : public Server::ComponentFactory {
 public:
   // Server::DrainManagerFactory
+  // 创建drain manager
   Server::DrainManagerPtr createDrainManager(Server::Instance& server) override;
   Runtime::LoaderPtr createRuntime(Server::Instance& server,
                                    Server::Configuration::Initial& config) override;
@@ -34,6 +35,7 @@ class MainCommonBase {
 public:
   // Consumer must guarantee that all passed references are alive until this object is
   // destructed.
+  // Consumer必须确保所有传入的references都处于alive状态，直到这个对象被销毁
   MainCommonBase(const Server::Options& options, Event::TimeSystem& time_system,
                  ListenerHooks& listener_hooks, Server::ComponentFactory& component_factory,
                  std::unique_ptr<Server::Platform> platform_impl,
@@ -79,6 +81,7 @@ protected:
   std::unique_ptr<Server::HotRestart> restarter_;
   Stats::ThreadLocalStoreImplPtr stats_store_;
   std::unique_ptr<Logger::Context> logging_context_;
+  // 构建名为"Server"的Init::Manager
   std::unique_ptr<Init::Manager> init_manager_{std::make_unique<Init::ManagerImpl>("Server")};
   std::unique_ptr<Server::InstanceImpl> server_;
 
@@ -126,10 +129,12 @@ public:
   /**
    * Instantiates a MainCommon using default factory implements, parses args,
    * and runs an event loop depending on the mode.
+   * 初始化一个MainCommon，使用默认的工厂实现，解析args并且运行event loop，基于mode
    *
    * Note that MainCommonBase can also be directly instantiated, providing the
    * opportunity to override subsystem implementations for custom
    * implementations.
+   * 注意MainCommonBase也可以直接被初始化，提供机会用自定义的实现覆盖子系统的实现
    *
    * @param argc number of command-line args
    * @param argv command-line argument array

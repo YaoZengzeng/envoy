@@ -51,8 +51,11 @@ public:
   /**
    * onClusterAddOrUpdate is called when a new cluster is added or an existing cluster
    * is updated in the ClusterManager.
+   * onClusterAddOrUpdate在ClusterManager中一个新的cluster被添加或者一个已经存在的cluster被更新
+   * 时的回调函数
    * @param cluster is the ThreadLocalCluster that represents the updated
    * cluster.
+   * @参数cluster代表已经更新的cluster
    */
   virtual void onClusterAddOrUpdate(ThreadLocalCluster& cluster) PURE;
 

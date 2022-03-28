@@ -138,6 +138,7 @@ ScopedResume GrpcMuxImpl::pause(const std::string& type_url) {
 ScopedResume GrpcMuxImpl::pause(const std::vector<std::string> type_urls) {
   for (const auto& type_url : type_urls) {
     ApiState& api_state = apiStateFor(type_url);
+    // 暂停对于指定URL的监听
     ENVOY_LOG(debug, "Pausing discovery requests for {} (previous count {})", type_url,
               api_state.pauses_);
     ++api_state.pauses_;
@@ -161,6 +162,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
     std::unique_ptr<envoy::service::discovery::v3::DiscoveryResponse>&& message,
     ControlPlaneStats& control_plane_stats) {
   const std::string type_url = message->type_url();
+  // 收到了gRPC message，用于特定的url，指定了版本
   ENVOY_LOG(debug, "Received gRPC message for {} at version {}", type_url, message->version_info());
   if (api_state_.count(type_url) == 0) {
     // TODO(yuval-k): This should never happen. consider dropping the stream as this is a
@@ -228,6 +230,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
                         resource.type_url(), type_url, message->DebugString()));
       }
 
+      // 解析出资源
       auto decoded_resource =
           DecodedResourceImpl::fromResource(resource_decoder, resource, message->version_info());
 
@@ -249,6 +252,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
       // Listener) even if the message does not have resources so that update_empty stat
       // is properly incremented and state-of-the-world semantics are maintained.
       if (watch->resources_.empty()) {
+        // 调用onConfigUpdate
         watch->callbacks_.onConfigUpdate(all_resource_refs, message->version_info());
         continue;
       }

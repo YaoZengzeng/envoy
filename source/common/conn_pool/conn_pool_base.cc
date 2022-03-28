@@ -372,10 +372,12 @@ void ConnPoolImplBase::addIdleCallbackImpl(Instance::IdleCb cb) { idle_callbacks
 
 void ConnPoolImplBase::closeIdleConnectionsForDrainingPool() {
   // Create a separate list of elements to close to avoid mutate-while-iterating problems.
+  // 创建一个分开的元素列表来关闭，来避免mutate-while-iterating的问题
   std::list<ActiveClient*> to_close;
 
   for (auto& client : ready_clients_) {
     if (client->numActiveStreams() == 0) {
+      // 将没有active streams的clients加入
       to_close.push_back(client.get());
     }
   }
@@ -395,6 +397,7 @@ void ConnPoolImplBase::closeIdleConnectionsForDrainingPool() {
 
 void ConnPoolImplBase::drainConnectionsImpl(DrainBehavior drain_behavior) {
   if (drain_behavior == Envoy::ConnectionPool::DrainBehavior::DrainAndDelete) {
+    // 排干并且删除
     is_draining_for_deletion_ = true;
     checkForIdleAndCloseIdleConnsIfDraining();
     return;
@@ -433,6 +436,7 @@ void ConnPoolImplBase::checkForIdleAndCloseIdleConnsIfDraining() {
   if (isIdleImpl()) {
     ENVOY_LOG(debug, "invoking idle callbacks - is_draining_for_deletion_={}",
               is_draining_for_deletion_);
+    // 调用idle callbacks
     for (const Instance::IdleCb& cb : idle_callbacks_) {
       cb();
     }

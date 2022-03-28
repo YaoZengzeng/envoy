@@ -28,6 +28,7 @@ public:
 
   /**
    * Pass an init manager to register dynamic secret provider.
+   * 传入一个init manager来注册动态的secret provider
    * @param init_manager instance of init manager.
    */
   void setInitManager(Init::Manager& init_manager) { init_manager_ = &init_manager; }

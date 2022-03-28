@@ -645,6 +645,7 @@ private:
 
 /**
  * Random load balancer that picks a random host out of all hosts.
+ * Random load balancer在所有的hosts中随机挑选一个host
  */
 class RandomLoadBalancer : public ZoneAwareLoadBalancerBase,
                            Logger::Loggable<Logger::Id::upstream> {

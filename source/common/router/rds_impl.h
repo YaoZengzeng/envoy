@@ -113,6 +113,7 @@ class RdsRouteConfigProviderImpl;
 /**
  * A class that fetches the route configuration dynamically using the RDS API and updates them to
  * RDS config providers.
+ * 一个使用RDS API动态获取路由配置的类并且把他们更新到RDS config providers
  */
 class RdsRouteConfigSubscription
     : Envoy::Config::SubscriptionBase<envoy::config::route::v3::RouteConfiguration>,
@@ -162,6 +163,7 @@ private:
   // Init watcher on RDS and VHDS ready event. This watcher marks parent_init_target_ ready.
   Init::WatcherImpl local_init_watcher_;
   // Target which starts the RDS subscription.
+  // 开始RDS订阅的target
   Init::TargetImpl local_init_target_;
   Init::ManagerImpl local_init_manager_;
   std::string stat_prefix_;

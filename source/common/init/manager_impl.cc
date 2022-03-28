@@ -21,6 +21,7 @@ void ManagerImpl::add(const Target& target) {
   switch (state_) {
   case State::Uninitialized:
     // If the manager isn't initialized yet, save the target handle to be initialized later.
+    // 如果manager没有初始化完成，保存target handler，后面再初始化
     ENVOY_LOG(debug, "added {} to {}", target.name(), name_);
     target_handles_.push_back(std::move(target_handle));
     return;
@@ -29,6 +30,7 @@ void ManagerImpl::add(const Target& target) {
     // it's important in this case that count_ was incremented above before calling the target,
     // because if the target calls the init manager back immediately, count_ will be decremented
     // here (see the definition of watcher_ above).
+    // 如果manager正在初始化，立即初始化new target
     target_handle->initialize(watcher_);
     return;
   case State::Initialized:
@@ -42,6 +44,7 @@ void ManagerImpl::initialize(const Watcher& watcher) {
   ASSERT(state_ == State::Uninitialized, fmt::format("attempted to initialize {} twice", name_));
 
   // Create a handle to notify when initialization is complete.
+  // 创建一个handler用于通知，当初始化完成的时候
   watcher_handle_ = watcher.createHandle(name_);
 
   if (count_ == 0) {
@@ -50,11 +53,13 @@ void ManagerImpl::initialize(const Watcher& watcher) {
     ready();
   } else {
     // If we have some targets, start initialization...
+    // 如果我们有一些targets，开始初始化
     ENVOY_LOG(debug, "{} initializing", name_);
     state_ = State::Initializing;
 
     // Attempt to initialize each target. If a target is unavailable, treat it as though it
     // completed immediately.
+    // 试着初始化每个target，如果一个target已经不可用，把它作为已经初始化完成
     for (const auto& target_handle : target_handles_) {
       if (!target_handle->initialize(watcher_)) {
         onTargetReady(target_handle->name());

@@ -78,13 +78,14 @@ InstanceImpl::InstanceImpl(
       time_source_(time_system), restarter_(restarter), start_time_(time(nullptr)),
       original_start_time_(start_time_), stats_store_(store), thread_local_(tls),
       random_generator_(std::move(random_generator)),
+      // 构建API对象
       api_(new Api::Impl(
           thread_factory, store, time_system, file_system, *random_generator_, bootstrap_,
           process_context ? ProcessContextOptRef(std::ref(*process_context)) : absl::nullopt,
           watermark_factory)),
       dispatcher_(api_->allocateDispatcher("main_thread")),
       singleton_manager_(new Singleton::ManagerImpl(api_->threadFactory())),
-      // 一个server实例只包含一个connection handler?
+      // 一个server实例只包含一个connection handler? -> 每个线程一个connection handler
       handler_(new ConnectionHandlerImpl(*dispatcher_, absl::nullopt)),
       listener_component_factory_(*this), worker_factory_(thread_local_, *api_, hooks),
       access_log_manager_(options.fileFlushIntervalMsec(), *api_, *dispatcher_, access_log_lock,
@@ -109,8 +110,11 @@ InstanceImpl::InstanceImpl(
       }
     }
 
+    // 启动hot restarter
     restarter_.initialize(*dispatcher_, *this);
+    // 创建drain manager
     drain_manager_ = component_factory.createDrainManager(*this);
+    // 进行初始化
     initialize(std::move(local_address), component_factory);
   }
   END_TRY
@@ -156,6 +160,7 @@ InstanceImpl::~InstanceImpl() {
 
 Upstream::ClusterManager& InstanceImpl::clusterManager() {
   ASSERT(config_.clusterManager() != nullptr);
+  // 从config中获取cluster manager
   return *config_.clusterManager();
 }
 
@@ -374,11 +379,13 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
             options_.restartEpoch(), restarter_.baseId(), restarter_.version());
 
   ENVOY_LOG(info, "statically linked extensions:");
+  // 静态加载的extensions
   for (const auto& ext : Envoy::Registry::FactoryCategoryRegistry::registeredFactories()) {
     ENVOY_LOG(info, "  {}: {}", ext.first, absl::StrJoin(ext.second->registeredNames(), ", "));
   }
 
   // Handle configuration that needs to take place prior to the main configuration load.
+  // 处理需要在main配置加载之前发生的配置
   InstanceUtil::loadBootstrapConfig(bootstrap_, options_,
                                     messageValidationContext().staticValidationVisitor(), *api_);
   bootstrap_config_update_time_ = time_source_.systemTime();
@@ -783,6 +790,7 @@ RunHelper::RunHelper(Instance& instance, const Options& options, Event::Dispatch
                      std::function<void()> post_init_cb)
     : init_watcher_("RunHelper", [&instance, post_init_cb]() {
         if (!instance.isShutdown()) {
+          // 运行pos_init_cb()
           post_init_cb();
         }
       }) {
@@ -836,17 +844,21 @@ RunHelper::RunHelper(Instance& instance, const Options& options, Event::Dispatch
     }
 
     ENVOY_LOG(info, "all clusters initialized. initializing init manager");
+    // 在server的init manager中注册init_watcher_
     init_manager.initialize(init_watcher_);
 
     // Now that we're execute all the init callbacks we can resume RDS
     // as we've subscribed to all the statically defined RDS resources.
     // This is done by tearing down the maybe_resume_rds Cleanup object.
+    // 现在我们执行了所有的init callbacks，我们可以继续RDS，因为我们订阅了所有
+    // 静态定义的RDS资源，这是通过tearing down maybe_resume_rds Cleanup对象做到的
   });
 }
 
 void InstanceImpl::run() {
   // RunHelper exists primarily to facilitate testing of how we respond to early shutdown during
   // startup (see RunHelperTest in server_test.cc).
+  // RunHelper主要存在用于辅助测试，关于如何在启动的时候处理early shutdown
   const auto run_helper = RunHelper(*this, options_, *dispatcher_, clusterManager(),
                                     access_log_manager_, init_manager_, overloadManager(), [this] {
                                       notifyCallbacksForStage(Stage::PostInit);
@@ -859,6 +871,7 @@ void InstanceImpl::run() {
   auto watchdog = main_thread_guard_dog_->createWatchDog(api_->threadFactory().currentThreadId(),
                                                          "main_thread", *dispatcher_);
   dispatcher_->post([this] { notifyCallbacksForStage(Stage::Startup); });
+  // 其实就是运行dispatcher
   dispatcher_->run(Event::Dispatcher::RunType::Block);
   ENVOY_LOG(info, "main dispatch loop exited");
   main_thread_guard_dog_->stopWatching(watchdog);

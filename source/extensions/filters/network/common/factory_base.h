@@ -14,6 +14,7 @@ namespace Common {
 /**
  * Common base class for network filter factory registrations. Removes a substantial amount of
  * boilerplate.
+ * 公共的基类用于network filter factory的注册
  */
 template <class ConfigProto, class ProtocolOptionsProto = ConfigProto>
 class FactoryBase : public Server::Configuration::NamedNetworkFilterConfigFactory {

@@ -413,8 +413,10 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
       RouteSpecifierCase::kRds:
   case envoy::extensions::filters::network::http_connection_manager::v3::HttpConnectionManager::
       RouteSpecifierCase::kRouteConfig:
+    // 创建route config provider
     route_config_provider_ = Router::RouteConfigProviderUtil::create(
         config, context_.getServerFactoryContext(), context_.messageValidationVisitor(),
+        // 此处的initManager是listener impl的init manager?
         context_.initManager(), stats_prefix_, route_config_provider_manager_);
     break;
   case envoy::extensions::filters::network::http_connection_manager::v3::HttpConnectionManager::

@@ -220,6 +220,7 @@ public:
                            ConnectionPool::PoolFailureReason pool_failure_reason);
 
   // Closes any idle connections as this pool is drained.
+  // 关闭所有的idle connections，因为连接池正在被排干
   void closeIdleConnectionsForDrainingPool();
 
   // Changes the state_ of an ActiveClient and moves to the appropriate list.
@@ -230,6 +231,7 @@ public:
                          Network::ConnectionEvent event);
 
   // See if the pool has gone idle. If we're draining, this will also close idle connections.
+  // 看看连接池是否变为空闲，如果我们正在draining，这会选择关闭idle connections
   void checkForIdleAndCloseIdleConnsIfDraining();
 
   void scheduleOnUpstreamReady();

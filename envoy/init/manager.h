@@ -12,6 +12,12 @@ namespace Init {
 
 /**
  * Init::Manager coordinates initialization of one or more "targets." A typical flow would be:
+ * Init::Manager协调一个或者多个"targets"的初始化，一个典型的流程如下：
+ *
+ *   - 一个或者多个初始化的targets通过"add"注册到manager
+ *   - manager被告知`初始化`所有的targets，给定一个Watcher用于通知，当所有注册的targets都已经初始化之后
+ *   - 每个target会初始化，立即或者异步地，并且会发送信号`ready`到manager，当初始化完成的时候
+ *   - 当所有的targets都初始化完毕，manager会发送信号`ready`到它之前给定的watcher
  *
  *   - One or more initialization targets are registered with a manager using `add`.
  *   - The manager is told to `initialize` all its targets, given a Watcher to notify when all
@@ -64,6 +70,9 @@ struct Manager {
    * will be saved for invocation later, when `initialize` is called. If the current state is
    * initializing, the target will be invoked immediately. It is an error to register a target with
    * a manager that is already in initialized state.
+   * 注册一个initialization target，如果manager的current state是未初始化，target会被保存用于后续调用，
+   * 当`initialize`被调用，如果当前的状态为initializing，target会被立即调用，注册一个target到一个已经
+   * 处于初始化状态的manager会引发错误
    * @param target the target to be invoked when initialization begins.
    */
   virtual void add(const Target& target) PURE;

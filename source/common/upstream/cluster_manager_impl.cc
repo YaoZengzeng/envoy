@@ -514,6 +514,8 @@ void ClusterManagerImpl::onClusterInit(ClusterManagerCluster& cm_cluster) {
   // of operations here is important. We start by initializing the thread aware load balancer if
   // needed. This must happen first so cluster updates are heard first by the load balancer.
   // Also, it assures that all of clusters which this function is called should be always active.
+  // 这个routine是在一个cluster结束初始化的时候被调用，cluster还没被设置好用于cross-thread更新，来避免
+  // 在初始化期间没有必要的更新
   auto& cluster = cm_cluster.cluster();
   auto cluster_data = warming_clusters_.find(cluster.info()->name());
   // We have a situation that clusters will be immediately active, such as static and primary
@@ -535,6 +537,7 @@ void ClusterManagerImpl::onClusterInit(ClusterManagerCluster& cm_cluster) {
         if (cluster.info()->lbConfig().close_connections_on_host_set_change()) {
           for (const auto& host_set : cluster.prioritySet().hostSetsPerPriority()) {
             // This will drain all tcp and http connection pools.
+            // 这会排干所有的tcp以及http连接池
             postThreadLocalRemoveHosts(cluster, host_set->hosts());
           }
         } else {
@@ -551,10 +554,12 @@ void ClusterManagerImpl::onClusterInit(ClusterManagerCluster& cm_cluster) {
       });
 
   cluster_data->second->priority_update_cb_ = cluster.prioritySet().addPriorityUpdateCb(
+      // 参数是添加或者移除的hosts
       [&cm_cluster, this](uint32_t priority, const HostVector& hosts_added,
                           const HostVector& hosts_removed) {
         // This fires when a cluster is about to have an updated member set. We need to send this
         // out to all of the thread local configurations.
+        // 当一个cluster有一个已经更新的member set的时候触发，我们需要将它发送到所有的thread local配置
 
         // Should we save this update and merge it with other updates?
         //
@@ -581,6 +586,7 @@ void ClusterManagerImpl::onClusterInit(ClusterManagerCluster& cm_cluster) {
         }
 
         // If an update was not scheduled for later, deliver it immediately.
+        // 如果一个更新不能之后再调度，立即deliver
         if (!scheduled) {
           cm_stats_.cluster_updated_.inc();
           postThreadLocalClusterUpdate(
@@ -666,6 +672,7 @@ bool ClusterManagerImpl::scheduleUpdate(ClusterManagerCluster& cluster, uint32_t
 void ClusterManagerImpl::applyUpdates(ClusterManagerCluster& cluster, uint32_t priority,
                                       PendingUpdates& updates) {
   // Deliver pending updates.
+  // 传送挂起的updates
 
   // Remember that these merged updates are _only_ for updates related to
   // HC/weight/metadata changes. That's why added/removed are empty. All
@@ -1076,6 +1083,7 @@ void ClusterManagerImpl::postThreadLocalClusterUpdate(ClusterManagerCluster& cm_
 
   LoadBalancerFactorySharedPtr load_balancer_factory;
   if (add_or_update_cluster) {
+    // 获取lb factory
     load_balancer_factory = cm_cluster.loadBalancerFactory();
   }
 
@@ -1091,6 +1099,7 @@ void ClusterManagerImpl::postThreadLocalClusterUpdate(ClusterManagerCluster& cm_
 
   tls_.runOnAllThreads([info = cm_cluster.cluster().info(), params = std::move(params),
                         add_or_update_cluster, load_balancer_factory, map = std::move(host_map)](
+                           // 从slot中找到对应的thread local cluster manager
                            OptRef<ThreadLocalClusterManagerImpl> cluster_manager) {
     ThreadLocalClusterManagerImpl::ClusterEntry* new_cluster = nullptr;
     if (add_or_update_cluster) {
@@ -1116,6 +1125,7 @@ void ClusterManagerImpl::postThreadLocalClusterUpdate(ClusterManagerCluster& cm_
 
     if (new_cluster != nullptr) {
       for (auto& cb : cluster_manager->update_callbacks_) {
+        // 调用cluster添加或者更新的回调函数
         cb->onClusterAddOrUpdate(*new_cluster);
       }
     }
@@ -1161,12 +1171,14 @@ void ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::updateHost
     LocalityWeightsConstSharedPtr locality_weights, const HostVector& hosts_added,
     const HostVector& hosts_removed, absl::optional<uint32_t> overprovisioning_factor,
     HostMapConstSharedPtr cross_priority_host_map) {
+  // 对于TLS cluster，添加/移除membership
   ENVOY_LOG(debug, "membership update for TLS cluster {} added {} removed {}", name,
             hosts_added.size(), hosts_removed.size());
   priority_set_.updateHosts(priority, std::move(update_hosts_params), std::move(locality_weights),
                             hosts_added, hosts_removed, overprovisioning_factor,
                             std::move(cross_priority_host_map));
   // If an LB is thread aware, create a new worker local LB on membership changes.
+  // 如果这个LB是thread aware，创建一个新的worker local LB，在membership更新的时候
   if (lb_factory_ != nullptr) {
     ENVOY_LOG(debug, "re-creating local LB for TLS cluster {}", name);
     lb_ = lb_factory_->create();
@@ -1261,8 +1273,10 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::~ThreadLocalClusterManagerImp
 void ClusterManagerImpl::ThreadLocalClusterManagerImpl::drainConnPools(const HostVector& hosts) {
   for (const HostSharedPtr& host : hosts) {
     {
+      // 获取这个host的连接池容器
       auto container = getHttpConnPoolsContainer(host);
       if (container != nullptr) {
+        // 排干连接池
         drainConnPools(host, *container);
       }
     }
@@ -1278,6 +1292,7 @@ void ClusterManagerImpl::ThreadLocalClusterManagerImpl::drainConnPools(const Hos
 void ClusterManagerImpl::ThreadLocalClusterManagerImpl::drainConnPools(
     HostSharedPtr old_host, ConnPoolsContainer& container) {
   // Make a copy to protect against erasure in the callback.
+  // 创建一个拷贝用于保护，防止擦除callback
   std::shared_ptr<ConnPoolsContainer::ConnPools> pools = container.pools_;
   container.draining_ = true;
 
@@ -1329,14 +1344,19 @@ void ClusterManagerImpl::ThreadLocalClusterManagerImpl::removeHosts(
     const std::string& name, const HostVector& hosts_removed) {
   ASSERT(thread_local_clusters_.find(name) != thread_local_clusters_.end());
   const auto& cluster_entry = thread_local_clusters_[name];
+  // 若干个hosts被移除
   ENVOY_LOG(debug, "removing hosts for TLS cluster {} removed {}", name, hosts_removed.size());
 
   // We need to go through and purge any connection pools for hosts that got deleted.
+  // 我们需要遍历并且清理任何被删除的hosts的连接池
   // Even if two hosts actually point to the same address this will be safe, since if a
   // host is readded it will be a different physical HostSharedPtr.
+  // 即使两个hosts真的指向同一个地址，都是安全的，因为如果一个host被重新添加，它会有一个不同的
+  // 物理HostSharedPtr
   cluster_entry->drainConnPools(hosts_removed);
 }
 
+// 更新Cluster的MemberShip
 void ClusterManagerImpl::ThreadLocalClusterManagerImpl::updateClusterMembership(
     const std::string& name, uint32_t priority, PrioritySet::UpdateHostsParams update_hosts_params,
     LocalityWeightsConstSharedPtr locality_weights, const HostVector& hosts_added,
@@ -1414,6 +1434,7 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::ClusterEntry(
                          parent_.parent_.http_context_, parent_.parent_.router_context_) {
   priority_set_.getOrCreateHostSet(0);
 
+  // 构建LB
   // TODO(mattklein123): Consider converting other LBs over to thread local. All of them could
   // benefit given the healthy panic, locality, and priority calculations that take place.
   if (cluster->lbSubsetInfo().isEnabled()) {

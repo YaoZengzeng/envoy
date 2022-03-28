@@ -132,9 +132,11 @@ class MutableConfigProviderCommonBase;
 
 /**
  * Provides common DS API subscription functionality required by the ConfigProvider::ApiType.
+ * 提供通用的DS API订阅功能，被ConfigProvider::ApiType需要
  *
  * This class can not be instantiated directly; instead, it provides the foundation for
  * config subscription implementations which derive from it.
+ * 这个类不能直接被实例化，相反，它提供了配置订阅功能实现的基础，需要从它派生出来
  *
  * A subscription is intended to be co-owned by config providers with the same config source, it's
  * designed to be created/destructed on admin thread only.
@@ -245,6 +247,7 @@ private:
   Init::WatcherImpl local_init_watcher_;
   // Local manager that tracks the subscription initialization, it is also used for sub-resource
   // initialization if the sub-resource is not initialized.
+  // Local manager追踪订阅的初始化，它同时用于子资源的初始化，如果子资源没有被初始化的话
   Init::ManagerImpl local_init_manager_;
 
   const uint64_t manager_identifier_;

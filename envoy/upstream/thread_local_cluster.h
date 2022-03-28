@@ -94,6 +94,7 @@ public:
 
   /**
    * @return LoadBalancer& the backing load balancer.
+   * @返回背后的load balancer
    */
   virtual LoadBalancer& loadBalancer() PURE;
 

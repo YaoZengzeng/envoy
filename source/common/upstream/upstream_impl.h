@@ -463,6 +463,7 @@ using HostSetImplPtr = std::unique_ptr<HostSetImpl>;
 
 /**
  * A class for management of the set of hosts in a given cluster.
+ * 一个类用来管理一个给定cluster的一系列hosts
  */
 class PrioritySetImpl : public PrioritySet {
 public:
@@ -480,6 +481,7 @@ public:
     return host_sets_;
   }
   // Get the host set for this priority level, creating it if necessary.
+  // 获取这个优先级级别的host set，创建之，如果有必要的话
   const HostSet&
   getOrCreateHostSet(uint32_t priority,
                      absl::optional<uint32_t> overprovisioning_factor = absl::nullopt);
@@ -514,9 +516,12 @@ protected:
   // This vector will generally have at least one member, for priority level 0.
   // It will expand as host sets are added but currently does not shrink to
   // avoid any potential lifetime issues.
+  // 这个vector通常至少有一个成员，对于priority 0
+  // 当有host sets增加的时候会扩展，但是当前不会shrink
   std::vector<std::unique_ptr<HostSet>> host_sets_;
 
   // Read only all host map for fast host searching. This will never be null.
+  // 只读的所有hosts的map，用于快速查找host，这永不为null
   mutable HostMapConstSharedPtr const_cross_priority_host_map_{std::make_shared<HostMap>()};
 
 private:

@@ -197,6 +197,7 @@ void ListenSocketFactoryImpl::doFinalPreWorkerInit() {
     }
   };
   // On all platforms we should listen on the first socket.
+  // 在所有的平台，我们应该监听第一个socket
   auto iterator = sockets_.begin();
   listen_and_apply_options(*iterator, tcp_backlog_size_);
   ++iterator;
@@ -312,7 +313,9 @@ ListenerImpl::ListenerImpl(const envoy::config::listener::v3::Listener& config,
                          : parent_.server_.messageValidationContext().staticValidationVisitor()),
       ignore_global_conn_limit_(config.ignore_global_conn_limit()),
       listener_init_target_(fmt::format("Listener-init-target {}", name),
+                                        // 调用dynamic_init_manager的initialize函数
                             [this]() { dynamic_init_manager_->initialize(local_init_watcher_); }),
+      // 构建Init::ManagerImpl
       dynamic_init_manager_(std::make_unique<Init::ManagerImpl>(
           fmt::format("Listener-local-init-manager {} {}", name, hash))),
       config_(config), version_info_(version_info),
@@ -331,6 +334,7 @@ ListenerImpl::ListenerImpl(const envoy::config::listener::v3::Listener& config,
       open_connections_(std::make_shared<BasicResourceLimitImpl>(
           std::numeric_limits<uint64_t>::max(), listener_factory_context_->runtime(),
           cx_limit_runtime_key_)),
+      // ListenerImpl本地的watcher
       local_init_watcher_(fmt::format("Listener-local-init-watcher {}", name),
                           [this] {
                             if (workers_started_) {
@@ -391,6 +395,7 @@ ListenerImpl::ListenerImpl(const envoy::config::listener::v3::Listener& config,
     // NOTE: listener_init_target_ should be added to parent's initManager at the end of the
     // listener constructor so that this listener's children entities could register their targets
     // with their parent's initManager.
+    // 从Server的init manager初始化dynamic_init_manager_，如果它没有被初始化的话
     parent_.server_.initManager().add(listener_init_target_);
   }
 }
@@ -662,6 +667,7 @@ void ListenerImpl::validateFilterChains(Network::Socket::Type socket_type) {
 void ListenerImpl::buildFilterChains() {
   // 在transport_factory_context_中设置InitManager
   transport_factory_context_->setInitManager(*dynamic_init_manager_);
+  // 构建listener filter chain factory的builder
   ListenerFilterChainFactoryBuilder builder(*this, *transport_factory_context_);
   // 增加filter chain
   filter_chain_manager_.addFilterChains(
@@ -857,6 +863,8 @@ void ListenerImpl::initialize() {
     ENVOY_LOG_MISC(debug, "Initialize listener {} local-init-manager.", name_);
     // If workers_started_ is true, dynamic_init_manager_ should be initialized by listener
     // manager directly.
+    // 如果workers_started_为true，dynamic_init_manager_应该直接被listener manager初始化
+    // 当dynamic_init_manager_初始化完成之后调用local_init_watcher_
     dynamic_init_manager_->initialize(local_init_watcher_);
   }
 }

@@ -33,6 +33,7 @@ public:
    * pointers to the RouteConfigProviders. Clean up of the pointers happen from the destructor of
    * the RouteConfigProvider. This method creates a RouteConfigProvider which may share the
    * underlying RDS subscription with the same (route_config_name, cluster).
+   * 从RDS中为一个route获取一个RouteConfigProviderPtr，RouteConfigProvider的所有者是调用这个函数的HttpConnectionManagers
    * @param rds supplies the proto configuration of an RDS-configured RouteConfigProvider.
    * @param optional_http_filters a set of optional http filter names.
    * @param factory_context is the context to use for the route config provider.

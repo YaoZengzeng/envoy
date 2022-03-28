@@ -15,6 +15,7 @@ namespace Init {
 /**
  * Init::ManagerImpl coordinates initialization of one or more "targets." See comments in
  * include/envoy/init/manager.h for an overview.
+ * Init::ManagerImpl协调一个或者多个"targets"的初始化
  *
  * When the logging level is set to "debug" or "trace," the log will contain entries for all
  * significant events in the initialization flow:

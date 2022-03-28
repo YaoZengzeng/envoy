@@ -61,6 +61,7 @@ public:
   }
   void closeAllSockets() override {
     for (auto& socket : sockets_) {
+      // 遍历socket，调用close
       socket->close();
     }
   }
@@ -446,9 +447,12 @@ private:
   const bool ignore_global_conn_limit_;
 
   // A target is added to Server's InitManager if workers_started_ is false.
+  // 添加到Server的InitManager的target，如果worker_started_为false的话
   Init::TargetImpl listener_init_target_;
   // This init manager is populated with targets from the filter chain factories, namely
   // RdsRouteConfigSubscription::init_target_, so the listener can wait for route configs.
+  // 这个init manager用从来自filter chain factories中的targets填充，命名为RdsRouteConfigSubscription::init_target_
+  // 因此listener可以等待路由配置
   std::unique_ptr<Init::Manager> dynamic_init_manager_;
 
   std::vector<Network::ListenerFilterFactoryCb> listener_filter_factories_;
@@ -478,6 +482,7 @@ private:
 
   // This init watcher, if workers_started_ is false, notifies the "parent" listener manager when
   // listener initialization is complete.
+  // init watcher，如果workers_started_为false，通知"parent" listener manager，当listener初始化完成了
   // Important: local_init_watcher_ must be the last field in the class to avoid unexpected watcher
   // callback during the destroy of ListenerImpl.
   Init::WatcherImpl local_init_watcher_;

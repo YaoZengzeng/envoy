@@ -391,6 +391,7 @@ using HostSetPtr = std::unique_ptr<HostSet>;
 /**
  * This class contains all of the HostSets for a given cluster grouped by priority, for
  * ease of load balancing.
+ * 这个类包含了一个给定cluster的所有HostSets，基于优先级，为了简化负载均衡
  */
 class PrioritySet {
 public:
@@ -440,6 +441,7 @@ public:
 
   /**
    * Parameter class for updateHosts.
+   * updateHosts的参数类
    */
   struct UpdateHostsParams {
     HostVectorConstSharedPtr hosts;
@@ -823,6 +825,7 @@ public:
   /**
    * @return the load balancer factory for this cluster if the load balancing type is
    * LOAD_BALANCING_POLICY_CONFIG.
+   * @返回这个cluster的load balancer factory，如果load balancing类型为LOAD_BALACING_POLICY_CONFIG
    */
   virtual TypedLoadBalancerFactory* loadBalancerFactory() const PURE;
 

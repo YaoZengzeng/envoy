@@ -76,6 +76,7 @@ void fillState(envoy::admin::v3::ListenersConfigDump::DynamicListenerState& stat
 }
 } // namespace
 
+// 创建network filter factory list
 std::vector<Network::FilterFactoryCb> ProdListenerComponentFactory::createNetworkFilterFactoryList_(
     const Protobuf::RepeatedPtrField<envoy::config::listener::v3::Filter>& filters,
     Server::Configuration::FilterChainFactoryContext& filter_chain_factory_context) {
@@ -89,6 +90,7 @@ std::vector<Network::FilterFactoryCb> ProdListenerComponentFactory::createNetwor
                   static_cast<const Protobuf::Message&>(proto_config.typed_config())));
 
     // Now see if there is a factory that will accept the config.
+    // 现在查看是否有一个工厂能接受这个配置
     auto& factory =
         Config::Utility::getAndCheckFactory<Configuration::NamedNetworkFilterConfigFactory>(
             proto_config);
@@ -99,6 +101,7 @@ std::vector<Network::FilterFactoryCb> ProdListenerComponentFactory::createNetwor
         filters[i].name(), factory.name(), "network",
         factory.isTerminalFilterByProto(*message, filter_chain_factory_context),
         i == filters.size() - 1);
+    // 从proto配置中创建FilterFactoryCb
     Network::FilterFactoryCb callback =
         factory.createFilterFactoryFromProto(*message, filter_chain_factory_context);
     ret.push_back(callback);
@@ -513,19 +516,24 @@ bool ListenerManagerImpl::hasListenerWithCompatibleAddress(const ListenerList& l
 
 void ListenerManagerImpl::drainListener(ListenerImplPtr&& listener) {
   // First add the listener to the draining list.
+  // 首先添加listener到draining list
   std::list<DrainingListener>::iterator draining_it = draining_listeners_.emplace(
       draining_listeners_.begin(), std::move(listener), workers_.size());
 
   // Using set() avoids a multiple modifiers problem during the multiple processes phase of hot
   // restart. Same below inside the lambda.
+  // 使用set()来避免一个multiple modifier problem，在hot restart的多阶段处理
   stats_.total_listeners_draining_.set(draining_listeners_.size());
 
   // Tell all workers to stop accepting new connections on this listener.
+  // 告诉所有的workers在这个listener之上停止接收新的连接
   draining_it->listener_->debugLog("draining listener");
   const uint64_t listener_tag = draining_it->listener_->listenerTag();
+  // 停止listeners
   stopListener(*draining_it->listener_, [this, listener_tag]() {
     for (auto& listener : draining_listeners_) {
       if (listener.listener_->listenerTag() == listener_tag) {
+        // 关闭listener的所有sockets
         listener.listener_->listenSocketFactory().closeAllSockets();
       }
     }
@@ -533,18 +541,24 @@ void ListenerManagerImpl::drainListener(ListenerImplPtr&& listener) {
 
   // Start the drain sequence which completes when the listener's drain manager has completed
   // draining at whatever the server configured drain times are.
+  // 启动drain sequence，当listener的drain manager已经完成draining，不管server配置的drain times是
+  // 什么
   draining_it->listener_->localDrainManager().startDrainSequence([this, draining_it]() -> void {
     draining_it->listener_->debugLog("removing draining listener");
     for (const auto& worker : workers_) {
       // Once the drain time has completed via the drain manager's timer, we tell the workers
       // to remove the listener.
+      // 一旦drain time已经结束，通过drain manager的timer，我们告诉workers去移除listener
       worker->removeListener(*draining_it->listener_, [this, draining_it]() -> void {
         // The remove listener completion is called on the worker thread. We post back to the
         // main thread to avoid locking. This makes sure that we don't destroy the listener
         // while filters might still be using its context (stats, etc.).
+        // remove listener completion在worker thread中被调用，我们post back到main thread来避免锁
+        // 这确保我们没有摧毁listener，当filters仍然在使用context
         server_.dispatcher().post([this, draining_it]() -> void {
           if (--draining_it->workers_pending_removal_ == 0) {
             draining_it->listener_->debugLog("draining listener removal complete");
+            // 从draining_listeners_中移除
             draining_listeners_.erase(draining_it);
             stats_.total_listeners_draining_.set(draining_listeners_.size());
           }
@@ -645,6 +659,7 @@ void ListenerManagerImpl::onListenerWarmed(ListenerImpl& listener) {
     return;
   }
   for (const auto& worker : workers_) {
+    // 将workers都加入到listener中
     addListenerToWorker(*worker, absl::nullopt, listener, nullptr);
   }
 
@@ -656,10 +671,12 @@ void ListenerManagerImpl::onListenerWarmed(ListenerImpl& listener) {
   if (existing_active_listener != active_listeners_.end()) {
     // Finish active_listeners_ transformation before calling `drainListener` as it depends on their
     // state.
+    // 结束active_listeners_的转换，在调用`drainListener`之前，因为这依赖他们的状态
     auto listener = std::move(*existing_active_listener);
     *existing_active_listener = std::move(*existing_warming_listener);
     drainListener(std::move(listener));
   } else {
+    // 将warming listener加入到active listeners
     active_listeners_.emplace_back(std::move(*existing_warming_listener));
   }
 
@@ -990,6 +1007,7 @@ Network::DrainableFilterChainSharedPtr ListenerFilterChainFactoryBuilder::buildF
                                                                  *filter_chain_factory_context),
       std::chrono::milliseconds(
           PROTOBUF_GET_MS_OR_DEFAULT(filter_chain, transport_socket_connect_timeout, 0)),
+      // filter chain的名字
       filter_chain.name());
 
   // 在filter chain中设置FilterChainFactoryContext

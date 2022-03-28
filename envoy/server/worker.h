@@ -67,6 +67,7 @@ public:
 
   /**
    * Remove a listener from the worker.
+   * 从worker中移除一个listener
    * @param listener supplies the listener to remove.
    * @param completion supplies the completion to be called when the listener has been removed.
    *        This completion is called on the worker thread. No locking is performed by the worker.

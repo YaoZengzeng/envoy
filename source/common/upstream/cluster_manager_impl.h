@@ -333,6 +333,7 @@ protected:
   virtual void postThreadLocalRemoveHosts(const Cluster& cluster, const HostVector& hosts_removed);
 
   // Parameters for calling postThreadLocalClusterUpdate()
+  // 用于调用postThreadLocalClusterUpdate()的参数
   struct ThreadLocalClusterUpdateParams {
     struct PerPriority {
       PerPriority(uint32_t priority, const HostVector& hosts_added, const HostVector& hosts_removed)
@@ -434,6 +435,7 @@ private:
       Http::AsyncClient& httpAsyncClient() override;
 
       // Updates the hosts in the priority set.
+      // 更新priority set中的hosts
       void updateHosts(const std::string& name, uint32_t priority,
                        PrioritySet::UpdateHostsParams&& update_hosts_params,
                        LocalityWeightsConstSharedPtr locality_weights,
@@ -442,6 +444,7 @@ private:
                        HostMapConstSharedPtr cross_priority_host_map);
 
       // Drains any connection pools associated with the removed hosts.
+      // 排干和移除的hosts相关的conneciton pools
       void drainConnPools(const HostVector& hosts_removed);
       // Drains idle clients in connection pools for all hosts.
       void drainConnPools();
@@ -462,8 +465,12 @@ private:
       // LB factory if applicable. Not all load balancer types have a factory. LB types that have
       // a factory will create a new LB on every membership update. LB types that don't have a
       // factory will create an LB on construction and use it forever.
+      // LB factory，如果适用的话，不是所有的load balancer类型都有一个factory，LB类型中有factory的
+      // 会在每个membership更新的时候创建一个新的LB，没有factory的类型会在构建的时候创建一个LB并且一直
+      // 适用
       LoadBalancerFactorySharedPtr lb_factory_;
       // Current active LB.
+      // 当前活跃的LB
       LoadBalancerPtr lb_;
       ClusterInfoConstSharedPtr cluster_info_;
       Http::AsyncClientImpl http_async_client_;

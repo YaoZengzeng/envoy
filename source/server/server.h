@@ -104,6 +104,7 @@ public:
 
   /**
    * @return DrainManagerPtr a new drain manager for the server.
+   * @返回DrainManagerPtr，为server创建一个新的drain manager
    */
   virtual DrainManagerPtr createDrainManager(Instance& server) PURE;
 

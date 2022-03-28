@@ -542,6 +542,7 @@ const HostSet&
 PrioritySetImpl::getOrCreateHostSet(uint32_t priority,
                                     absl::optional<uint32_t> overprovisioning_factor) {
   if (host_sets_.size() < priority + 1) {
+    // 创建hosts_sets_
     for (size_t i = host_sets_.size(); i <= priority; ++i) {
       HostSetImplPtr host_set = createHostSet(i, overprovisioning_factor);
       host_sets_priority_update_cbs_.push_back(
@@ -555,6 +556,7 @@ PrioritySetImpl::getOrCreateHostSet(uint32_t priority,
   return *host_sets_[priority];
 }
 
+// 更新Hosts，指定priority
 void PrioritySetImpl::updateHosts(uint32_t priority, UpdateHostsParams&& update_hosts_params,
                                   LocalityWeightsConstSharedPtr locality_weights,
                                   const HostVector& hosts_added, const HostVector& hosts_removed,
@@ -562,12 +564,16 @@ void PrioritySetImpl::updateHosts(uint32_t priority, UpdateHostsParams&& update_
                                   HostMapConstSharedPtr cross_priority_host_map) {
   // Update cross priority host map first. In this way, when the update callbacks of the priority
   // set are executed, the latest host map can always be obtained.
+  // 首先更新跨priority的host map，这样，当priority set的update callbacks被执行的时候，最后的host map
+  // 总是能被获取到
   if (cross_priority_host_map != nullptr) {
     const_cross_priority_host_map_ = std::move(cross_priority_host_map);
   }
 
   // Ensure that we have a HostSet for the given priority.
+  // 确保对于给定的priority，我们有一个HostSet
   getOrCreateHostSet(priority, overprovisioning_factor);
+  // 获取到HostSetImpl
   static_cast<HostSetImpl*>(host_sets_[priority].get())
       ->updateHosts(std::move(update_hosts_params), std::move(locality_weights), hosts_added,
                     hosts_removed, overprovisioning_factor);

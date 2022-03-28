@@ -68,6 +68,7 @@ public:
   void addIdleCallback(IdleCb cb) override { addIdleCallbackImpl(cb); }
   bool isIdle() const override { return isIdleImpl(); }
   void drainConnections(Envoy::ConnectionPool::DrainBehavior drain_behavior) override {
+    // 调用drain connection impl
     drainConnectionsImpl(drain_behavior);
   }
   Upstream::HostDescriptionConstSharedPtr host() const override { return host_; }

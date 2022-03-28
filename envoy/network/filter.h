@@ -276,9 +276,13 @@ public:
  * This function is used to wrap the creation of a network filter chain for new connections as
  * they come in. Filter factories create the lambda at configuration initialization time, and then
  * they are used at runtime.
+ * 这个函数用于在新的连接进来的时候封装一个network filter的创建，Filter factories在配置初始化的时候创建
+ * lambda，并且在运行时使用它们
  * @param filter_manager supplies the filter manager for the connection to install filters
  * to. Typically the function will install a single filter, but it's technically possibly to
  * install more than one if desired.
+ * @参数filter_manager提供了filter manager用于在连接上安装filters，一般来说这个函数会安装一个filter
+ * 但是从技术上来说允许安装多个，如果需要的话
  */
 using FilterFactoryCb = std::function<void(FilterManager& filter_manager)>;
 

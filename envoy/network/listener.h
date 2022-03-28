@@ -70,6 +70,7 @@ public:
 
   /**
    * Close all sockets. This is used during draining scenarios.
+   * 关闭所有的sockets，这用于draining场景
    */
   virtual void closeAllSockets() PURE;
 

@@ -52,9 +52,11 @@ MainCommonBase::MainCommonBase(const Server::Options& options, Event::TimeSystem
       component_factory_(component_factory), stats_allocator_(symbol_table_) {
   // Process the option to disable extensions as early as possible,
   // before we do any configuration loading.
+  // 处理option来尽早地关闭extensions，在我们能做任何配置加载之前
   OptionsImpl::disableExtensions(options.disabledExtensions());
 
   // Enable core dumps as early as possible.
+  // 尽早使能coredump
   if (options_.coreDumpEnabled()) {
     const auto ret = platform_impl_->enableCoreDump();
     if (ret) {
@@ -67,10 +69,12 @@ MainCommonBase::MainCommonBase(const Server::Options& options, Event::TimeSystem
   switch (options_.mode()) {
   case Server::Mode::InitOnly:
   case Server::Mode::Serve: {
+    // 配置hot restarter
     configureHotRestarter(*random_generator);
 
     // 构建tls_对象
     tls_ = std::make_unique<ThreadLocal::InstanceImpl>();
+    // 获取hot restarter的两个锁
     Thread::BasicLockable& log_lock = restarter_->logLock();
     Thread::BasicLockable& access_log_lock = restarter_->accessLogLock();
     auto local_address = Network::Utility::getLocalAddress(options_.localAddressIpVersion());
@@ -86,8 +90,10 @@ MainCommonBase::MainCommonBase(const Server::Options& options, Event::TimeSystem
 
     stats_store_ = std::make_unique<Stats::ThreadLocalStoreImpl>(stats_allocator_);
 
+    // 构建server instance
     server_ = std::make_unique<Server::InstanceImpl>(
         *init_manager_, options_, time_system, local_address, listener_hooks, *restarter_,
+                                                                                  // 将tls_作为参数传入
         *stats_store_, access_log_lock, component_factory, std::move(random_generator), *tls_,
         platform_impl_->threadFactory(), platform_impl_->fileSystem(), std::move(process_context));
 
@@ -205,6 +211,7 @@ MainCommon::MainCommon(const std::vector<std::string>& args)
 
 MainCommon::MainCommon(int argc, const char* const* argv)
     : options_(argc, argv, &MainCommon::hotRestartVersion, spdlog::level::info),
+      // 构建MainCommonBase
       base_(options_, real_time_system_, default_listener_hooks_, prod_component_factory_,
             std::make_unique<PlatformImpl>(), std::make_unique<Random::RandomGeneratorImpl>(),
             nullptr) {}
@@ -232,8 +239,10 @@ int MainCommon::main(int argc, char** argv, PostServerHook hook) {
   // Initialize the server's main context under a try/catch loop and simply return EXIT_FAILURE
   // as needed. Whatever code in the initialization path that fails is expected to log an error
   // message so the user can diagnose.
+  // 在一个try/catch loop初始化server的main context，并且简单地返回EXIT_FAILURE，如果需要的话
   TRY_ASSERT_MAIN_THREAD {
     main_common = std::make_unique<Envoy::MainCommon>(argc, argv);
+    // 获取Server的instance
     Envoy::Server::Instance* server = main_common->server();
     if (server != nullptr && hook != nullptr) {
       hook(*server);
@@ -254,6 +263,8 @@ int MainCommon::main(int argc, char** argv, PostServerHook hook) {
 
   // Run the server listener loop outside try/catch blocks, so that unexpected exceptions
   // show up as a core-dumps for easier diagnostics.
+  // 在try/catch blocks之外运行server listener loop，这样意料之外的异常在core-dumps中呈现，用于
+  // 更好地诊断
   return main_common->run() ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 

@@ -69,6 +69,7 @@ void LdsApiImpl::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& a
   absl::node_hash_set<std::string> listener_names;
   std::string message;
   for (const auto& resource : added_resources) {
+    // 新添加的listener资源
     envoy::config::listener::v3::Listener listener;
     TRY_ASSERT_MAIN_THREAD {
       listener =
