@@ -103,10 +103,14 @@ void AccessLogFileImpl::doWrite(Buffer::Instance& buffer) {
   // different AccessLogFileImpl pointing to the same underlying file. This can happen either via
   // hot restart or if calling code opens the same underlying file into a different
   // AccessLogFileImpl in the same process.
+  // 我们必须在持有锁的情况下进行真正的写，这样我们不会和指向同一个底层文件，但是不同的AccessLogFileImpl的
+  // chunks发生冲突，这会发生在hot restart或者调用代码在同一个进程中打开了指向同一个底层文件的不同AccessLogFileImpl
   // TODO PERF: Currently, we use a single cross process lock to serialize all disk writes. This
   //            will never block network workers, but does mean that only a single flush thread can
   //            actually flush to disk. In the future it would be nice if we did away with the cross
   //            process lock or had multiple locks.
+  // TODO 性能：当前我们使用单个的跨进程锁来序列化所有的磁盘写操作，这不会阻塞任何的network workers，但是意味着只有
+  // 一个flush thread可以真正刷到磁盘，在未来，如果我们移除cross process lock或者有多个locks会更好
   {
     Thread::LockGuard lock(file_lock_);
     for (const Buffer::RawSlice& slice : slices) {

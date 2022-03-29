@@ -75,6 +75,9 @@ SharedMemory* attachSharedMemory(uint32_t base_id, uint32_t restart_epoch) {
   // in a finer way. This will cause the startup to fail with an error code early, without
   // affecting any currently running processes. The process runner should try again later with some
   // back off and with the same hot restart epoch number.
+  // 这里我们遇到了这个情况，当一个新的Envoy启动的时候，当前的Envoy还没有完全完成初始化，启动的逻辑非常复杂
+  // 以一种很好的方式处理它是不值得的，这会让startup尽早以一个error code结束，而不会影响当前正在运行的进程
+  // 进程应该在做一些回退之后再次尝试，用同样的hot restart epoch number
   uint64_t old_flags = shmem->flags_.fetch_or(SHMEM_FLAGS_INITIALIZING);
   if (old_flags & SHMEM_FLAGS_INITIALIZING) {
     throw EnvoyException("previous envoy process is still initializing");
@@ -98,7 +101,9 @@ void initializeMutex(pthread_mutex_t& mutex) {
 HotRestartImpl::HotRestartImpl(uint32_t base_id, uint32_t restart_epoch,
                                const std::string& socket_path, mode_t socket_mode)
     : base_id_(base_id), scaled_base_id_(base_id * 10),
+      // 将scaled_base_id_作为socket的路径，创建child socket并且监听
       as_child_(HotRestartingChild(scaled_base_id_, restart_epoch, socket_path, socket_mode)),
+      // 创建parent socket并且监听
       as_parent_(HotRestartingParent(scaled_base_id_, restart_epoch, socket_path, socket_mode)),
       shmem_(attachSharedMemory(scaled_base_id_, restart_epoch)), log_lock_(shmem_->log_lock_),
       access_log_lock_(shmem_->access_log_lock_) {
@@ -112,6 +117,7 @@ void HotRestartImpl::drainParentListeners() {
   as_child_.drainParentListeners();
   // At this point we are initialized and a new Envoy can startup if needed.
   // 现在我们已经初始化完成并且一个新的Envoy可以启动，如果需要的话
+  // 此时真正初始化完成
   shmem_->flags_ &= ~SHMEM_FLAGS_INITIALIZING;
 }
 
@@ -120,6 +126,7 @@ int HotRestartImpl::duplicateParentListenSocket(const std::string& address, uint
 }
 
 void HotRestartImpl::initialize(Event::Dispatcher& dispatcher, Server::Instance& server) {
+  // 首先作为parent进行初始化
   as_parent_.initialize(dispatcher, server);
 }
 

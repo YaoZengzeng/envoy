@@ -53,6 +53,7 @@ private:
   Event::Dispatcher& dispatcher_;
   Thread::BasicLockable& lock_;
   AccessLogFileStats file_stats_;
+  // 包含了一系列access log的对象
   absl::node_hash_map<std::string, AccessLogFileSharedPtr> access_logs_;
 };
 

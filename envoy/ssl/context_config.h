@@ -46,6 +46,7 @@ public:
   /**
    * @return std::vector<std::reference_wrapper<const TlsCertificateConfig>> TLS
    * certificate configs.
+   * TLS证书的配置
    */
   virtual std::vector<std::reference_wrapper<const TlsCertificateConfig>>
   tlsCertificates() const PURE;

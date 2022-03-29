@@ -88,6 +88,7 @@ InstanceImpl::InstanceImpl(
       // 一个server实例只包含一个connection handler? -> 每个线程一个connection handler
       handler_(new ConnectionHandlerImpl(*dispatcher_, absl::nullopt)),
       listener_component_factory_(*this), worker_factory_(thread_local_, *api_, hooks),
+      // 构建Access log manager
       access_log_manager_(options.fileFlushIntervalMsec(), *api_, *dispatcher_, access_log_lock,
                           store),
       terminated_(false),
@@ -489,8 +490,10 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   Configuration::InitialImpl initial_config(bootstrap_);
 
   // Learn original_start_time_ if our parent is still around to inform us of it.
+  // 学习original_start_time_，如果我们的parent依然存在，能够通知我们这些
   const auto parent_admin_shutdown_response = restarter_.sendParentAdminShutdownRequest();
   if (parent_admin_shutdown_response.has_value()) {
+    // 获取original start time和是否使能reuse port
     original_start_time_ = parent_admin_shutdown_response.value().original_start_time_;
     enable_reuse_port_default_ = parent_admin_shutdown_response.value().enable_reuse_port_default_
                                      ? ReusePortDefault::True
@@ -585,11 +588,14 @@ void InstanceImpl::initialize(Network::Address::InstanceConstSharedPtr local_add
   //    initialized.
   // 2. Cluster manager初始化完成并且所有的primary clusters已经初始化完成
   // 3. Various services are initialized and configured using the bootstrap config.
+  // 3. 各种services被初始化并且使用bootstrap config进行配置
   // 4. RTDS is initialized using primary clusters. This  allows runtime overrides to be fully
   //    configured before the rest of xDS configuration is provisioned.
+  // 4. RTDS使用primary clusters初始化，这允许runtime overrides被完整配置，在剩余的xDS配置生效之前
   // 5. Secondary clusters (with endpoint assignments provisioned by xDS servers) are initialized.
   // 5. Secondary clusters（endpoint assignments由xDS servers提供）初始化完成
   // 6. The rest of the dynamic configuration is provisioned.
+  // 6. 剩余的动态配置被provisioned
   //
   // Please note: this order requires that RTDS is provisioned using a primary cluster. If RTDS is
   // provisioned through ADS then ADS must use primary cluster as well. This invariant is enforced
@@ -759,6 +765,7 @@ void InstanceImpl::startWorkers() {
     // 现在我们已经准备好接收流量，所有的监听端口都已经启动，通知parent，如果有的话，他们可以停止监听
     // 并且开始draining
     restarter_.drainParentListeners();
+    // 下面这个函数最终会调用restarter_.sendParentTerminateRequest()，在配置的结束时间之后
     drain_manager_->startParentShutdownSequence();
   });
 }
@@ -933,6 +940,7 @@ void InstanceImpl::terminate() {
 Runtime::Loader& InstanceImpl::runtime() { return Runtime::LoaderSingleton::get(); }
 
 void InstanceImpl::shutdown() {
+  // 关闭server实例的同时，也关闭parent?
   ENVOY_LOG(info, "shutting down server instance");
   shutdown_ = true;
   restarter_.sendParentTerminateRequest();

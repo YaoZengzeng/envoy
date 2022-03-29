@@ -17,12 +17,14 @@ using HotRestartMessage = envoy::HotRestartMessage;
 HotRestartingParent::HotRestartingParent(int base_id, int restart_epoch,
                                          const std::string& socket_path, mode_t socket_mode)
     : HotRestartingBase(base_id), restart_epoch_(restart_epoch) {
+  // 构建child的地址
   child_address_ = createDomainSocketAddress(restart_epoch_ + 1, "child", socket_path, socket_mode);
   bindDomainSocket(restart_epoch_, "parent", socket_path, socket_mode);
 }
 
 void HotRestartingParent::initialize(Event::Dispatcher& dispatcher, Server::Instance& server) {
   socket_event_ = dispatcher.createFileEvent(
+      // 对parent domain socket创建File Event
       myDomainSocket(),
       [this](uint32_t events) -> void {
         ASSERT(events == Event::FileReadyType::Read);
@@ -32,6 +34,7 @@ void HotRestartingParent::initialize(Event::Dispatcher& dispatcher, Server::Inst
   internal_ = std::make_unique<Internal>(&server);
 }
 
+// 作为hot restarter的parent对来自child的事件进行处理
 void HotRestartingParent::onSocketEvent() {
   std::unique_ptr<HotRestartMessage> wrapped_request;
   while ((wrapped_request = receiveHotRestartMessage(Blocking::No))) {
@@ -44,11 +47,13 @@ void HotRestartingParent::onSocketEvent() {
     }
     switch (wrapped_request->request().request_case()) {
     case HotRestartMessage::Request::kShutdownAdmin: {
+      // 如果是ShutdownAdmin命令
       sendHotRestartMessage(child_address_, internal_->shutdownAdmin());
       break;
     }
 
     case HotRestartMessage::Request::kPassListenSocket: {
+      // 如果是传输listener socket的命令
       sendHotRestartMessage(child_address_,
                             internal_->getListenSocketsForChild(wrapped_request->request()));
       break;
@@ -56,18 +61,21 @@ void HotRestartingParent::onSocketEvent() {
 
     case HotRestartMessage::Request::kStats: {
       HotRestartMessage wrapped_reply;
+      // 将stats传递给child
       internal_->exportStatsToChild(wrapped_reply.mutable_reply()->mutable_stats());
       sendHotRestartMessage(child_address_, wrapped_reply);
       break;
     }
 
     case HotRestartMessage::Request::kDrainListeners: {
+      // 将listener排干
       internal_->drainListeners();
       break;
     }
 
     case HotRestartMessage::Request::kTerminate: {
       ENVOY_LOG(info, "shutting down due to child request");
+      // 关闭自身
       kill(getpid(), SIGTERM);
       break;
     }
@@ -91,6 +99,7 @@ HotRestartingParent::Internal::Internal(Server::Instance* server) : server_(serv
 }
 
 HotRestartMessage HotRestartingParent::Internal::shutdownAdmin() {
+  // 调用server_的shutdownAdmin()这个函数
   server_->shutdownAdmin();
   HotRestartMessage wrapped_reply;
   // 设置reply message
@@ -106,6 +115,7 @@ HotRestartingParent::Internal::getListenSocketsForChild(const HotRestartMessage:
   HotRestartMessage wrapped_reply;
   // 设置reply message
   wrapped_reply.mutable_reply()->mutable_pass_listen_socket()->set_fd(-1);
+  // 获取请求中要求的地址
   Network::Address::InstanceConstSharedPtr addr =
       Network::Utility::resolveUrl(request.pass_listen_socket().address());
   // 遍历listener manager中的listeners
@@ -155,7 +165,9 @@ void HotRestartingParent::Internal::exportStatsToChild(HotRestartMessage::Reply:
       }
     }
   });
+  // 设置已经分配的内存
   stats->set_memory_allocated(Memory::Stats::totalCurrentlyAllocated());
+  // 设置当前的连接数
   stats->set_num_connections(server_->listenerManager().numConnections());
 }
 
@@ -172,6 +184,7 @@ void HotRestartingParent::Internal::recordDynamics(HotRestartMessage::Reply::Sta
 
   // Convert that C++ structure (controlled by stat_merger.cc) into a protobuf
   // for serialization.
+  // 将c++结构转换为protobuf用于序列化
   if (!spans.empty()) {
     HotRestartMessage::Reply::RepeatedSpan spans_proto;
     for (const Stats::DynamicSpan& span : spans) {

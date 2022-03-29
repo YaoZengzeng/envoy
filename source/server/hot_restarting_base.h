@@ -76,9 +76,12 @@ private:
 
   // An int in [0, MaxConcurrentProcesses). As hot restarts happen, each next process gets the
   // next of 0,1,2,0,1,...
+  // 范围在[0, MaxConcurrentProcesses)的整数，当hot restarts开始的时候，每个进程获取下一个0, 1, 2, 0, 1
   // A HotRestartingBase's domain socket's name contains its base_id_ value, and so we can use
   // this value to determine which domain socket name to treat as our parent, and which to treat as
   // our child. (E.g. if we are 2, 1 is parent and 0 is child).
+  // HotRestartingBase的domain socket的名字中包含base_id_的值，我们可以用这个值决定哪个domain socket name
+  // 作为parent，将哪个作为child
   const uint64_t base_id_;
   int my_domain_socket_{-1};
 

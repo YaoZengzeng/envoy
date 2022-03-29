@@ -191,6 +191,7 @@ public:
 
   /**
    * Used to duplicate the underlying file descriptor of the socket.
+   * 用于复制socket底层的文件描述符
    * @return a pointer to the new Socket.
    */
   virtual std::unique_ptr<Socket> duplicate() PURE;

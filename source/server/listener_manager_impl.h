@@ -37,6 +37,8 @@ class ListenerFilterChainFactoryBuilder;
  * Prod implementation of ListenerComponentFactory that creates real sockets and attempts to fetch
  * sockets from the parent process via the hot restarter. The filter factory list is created from
  * statically registered filters.
+ * ListenerComponentFactory的生产级实现，创建真正的sockets并且试着通过hot restarter从parent获取sockets
+ * filter factory list是通过静态注册的filters创建的
  */
 class ProdListenerComponentFactory : public ListenerComponentFactory,
                                      Logger::Loggable<Logger::Id::config> {

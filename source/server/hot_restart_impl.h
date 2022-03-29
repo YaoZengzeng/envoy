@@ -40,6 +40,7 @@ static const uint64_t SHMEM_FLAGS_INITIALIZING = 0x1;
 /**
  * Initialize the shared memory segment, depending on whether we are the first running
  * envoy, or a host restarted envoy process.
+ * 初始化shared memory segment，基于我们是第一个运行的envoy还是一个hot restarted envoy
  *
  * @param base_id uint32_t that is the base id flag used to start this Envoy.
  * @param restart_epoch uint32_t the restart epoch flag used to start this Envoy.
@@ -53,6 +54,7 @@ void initializeMutex(pthread_mutex_t& mutex);
 
 /**
  * Implementation of Thread::BasicLockable that operates on a process shared pthread mutex.
+ * Thread::BasicLockable的实现，在一个进程共享的pthread mutex进行操作
  */
 class ProcessSharedMutex : public Thread::BasicLockable {
 public:
@@ -129,6 +131,7 @@ private:
   HotRestartingParent as_parent_;
   // This pointer is shared memory, and is expected to exist until process end.
   // It will automatically be unmapped when the process terminates.
+  // 这个指针指向共享内存，并且期望存在直到process结束，它会自动地unmap，当process结束之后
   SharedMemory* shmem_;
   ProcessSharedMutex log_lock_;
   ProcessSharedMutex access_log_lock_;

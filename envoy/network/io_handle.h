@@ -280,6 +280,7 @@ public:
 
   /**
    * Duplicates the handle. This is intended to be used only on listener sockets. (see man dup)
+   * 复制handle，这只能被listener sockets使用
    * @return a pointer to the new handle.
    */
   virtual std::unique_ptr<IoHandle> duplicate() PURE;

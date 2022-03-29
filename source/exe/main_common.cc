@@ -121,6 +121,7 @@ void MainCommonBase::configureHotRestarter(Random::RandomGenerator& random_gener
   if (!options_.hotRestartDisabled()) {
     uint32_t base_id = options_.baseId();
 
+    // 使用动态的base id
     if (options_.useDynamicBaseId()) {
       ASSERT(options_.restartEpoch() == 0, "cannot use dynamic base id during hot restart");
 

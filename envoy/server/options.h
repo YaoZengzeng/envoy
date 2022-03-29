@@ -199,6 +199,7 @@ public:
 
   /**
    * @return std::chrono::milliseconds the duration in msec between log flushes.
+   * 日志进行flush的时间间隔
    */
   virtual std::chrono::milliseconds fileFlushIntervalMsec() const PURE;
 

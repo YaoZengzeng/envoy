@@ -89,6 +89,10 @@ private:
   // 1) All are null when doing config validation.
   // 2) A single socket has been duplicated for each worker (no reuse_port).
   // 3) A unique socket for each worker (reuse_port).
+  // 一个worker一个socket，在workers获取到sockets之前提前创建，有以下三种不同的情况：
+  // 1) 当做配置校验时，全部为null
+  // 2) 单个socket被复制到每个worker（没有reuse_port）
+  // 3) 每个worker都有唯一的socket（reuse_port）
   //
   // TODO(mattklein123): If a listener does not bind, it still has a socket. This is confusing
   // and not needed and can be cleaned up.

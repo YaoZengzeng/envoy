@@ -187,6 +187,7 @@ public:
 
   /**
    * @return the time that the server started the first hot restart epoch.
+   * @返回server在第一个hot restart epoch启动的时间
    */
   virtual time_t startTimeFirstEpoch() PURE;
 

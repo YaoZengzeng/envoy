@@ -10,11 +10,13 @@ using HotRestartMessage = envoy::HotRestartMessage;
 HotRestartingChild::HotRestartingChild(int base_id, int restart_epoch,
                                        const std::string& socket_path, mode_t socket_mode)
     : HotRestartingBase(base_id), restart_epoch_(restart_epoch) {
+  // 将parent_address_置为0，设置AF_UNIX
   initDomainSocketAddress(&parent_address_);
   if (restart_epoch_ != 0) {
     parent_address_ =
         createDomainSocketAddress(restart_epoch_ + -1, "parent", socket_path, socket_mode);
   }
+  // 创建child socket并且绑定
   bindDomainSocket(restart_epoch_, "child", socket_path, socket_mode);
 }
 

@@ -168,6 +168,7 @@ private:
 
   bool started_;
   Event::Dispatcher& dispatcher_;
+  // 保存了ThreadLocalOverloadStateImpl
   ThreadLocal::TypedSlot<ThreadLocalOverloadStateImpl> tls_;
   NamedOverloadActionSymbolTable action_symbol_table_;
   const std::chrono::milliseconds refresh_interval_;

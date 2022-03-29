@@ -105,6 +105,7 @@ ListenSocketFactoryImpl::ListenSocketFactoryImpl(
             local_address_->asString());
 
   // Now create the remainder of the sockets that will be used by the rest of the workers.
+  // 现在创建sockets的剩余部分，它会被剩余的workers使用
   for (uint32_t i = 1; i < num_sockets; i++) {
     if (bind_type_ != ListenerComponentFactory::BindType::ReusePort && sockets_[0] != nullptr) {
       sockets_.push_back(sockets_[0]->duplicate());
@@ -144,13 +145,16 @@ Network::SocketSharedPtr ListenSocketFactoryImpl::createListenSocketAndApplyOpti
   // Socket might be nullptr when doing server validation.
   // TODO(mattklein123): See the comment in the validation code. Make that code not return nullptr
   // so this code can be simpler.
+  // 调用factory创建一个socket
   Network::SocketSharedPtr socket = factory.createListenSocket(
       local_address_, socket_type, options_, bind_type_, socket_creation_options_, worker_index);
 
   // Binding is done by now.
+  // 现在进行binding
   ENVOY_LOG(debug, "Create listen socket for listener {} on address {}", listener_name_,
             local_address_->asString());
   if (socket != nullptr && options_ != nullptr) {
+    // 应用options
     const bool ok = Network::Socket::applyOptions(
         options_, *socket, envoy::config::core::v3::SocketOption::STATE_BOUND);
     const std::string message =
@@ -174,6 +178,7 @@ Network::SocketSharedPtr ListenSocketFactoryImpl::getListenSocket(uint32_t worke
   // config validation path.
   // 这个时候sockets不能为null，这只在config validation path的时候实现
   ASSERT(worker_index < sockets_.size() && sockets_[worker_index] != nullptr);
+  // 找回worker_index对应的listener socket
   return sockets_[worker_index];
 }
 

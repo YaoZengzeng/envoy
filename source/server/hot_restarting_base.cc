@@ -34,6 +34,7 @@ sockaddr_un HotRestartingBase::createDomainSocketAddress(uint64_t id, const std:
                                                          mode_t socket_mode) {
   // Right now we only allow a maximum of 3 concurrent envoy processes to be running. When the third
   // starts up it will kill the oldest parent.
+  // 现在我们只允许最多三个envoy进程并行运行，当第三个启动时，它会kill最老的parent
   static constexpr uint64_t MaxConcurrentProcesses = 3;
   id = id % MaxConcurrentProcesses;
   sockaddr_un address;
@@ -51,6 +52,7 @@ void HotRestartingBase::bindDomainSocket(uint64_t id, const std::string& role,
   Api::OsSysCalls& os_sys_calls = Api::OsSysCallsSingleton::get();
   // This actually creates the socket and binds it. We use the socket in datagram mode so we can
   // easily read single messages.
+  // 这里真正创建socket并且绑定它，我们使用datagram模式的socket，这样我们可以很容易地读取单个的message
   my_domain_socket_ = socket(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK, 0);
   sockaddr_un address = createDomainSocketAddress(id, role, socket_path, socket_mode);
   unlink(address.sun_path);

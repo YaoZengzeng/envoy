@@ -50,6 +50,7 @@ enum class DnsLookupFamily { V4Only, V6Only, Auto, V4Preferred, All };
 
 /**
  * An asynchronous DNS resolver.
+ * 一个异步的DNS resolver
  */
 class DnsResolver {
 public:
@@ -62,6 +63,7 @@ public:
 
   /**
    * Called when a resolution attempt is complete.
+   * 当一个resolution attemp完成之后被调用
    * @param status supplies the final status of the resolution.
    * @param response supplies the list of resolved IP addresses and TTLs.
    */

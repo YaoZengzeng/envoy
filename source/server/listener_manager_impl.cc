@@ -178,6 +178,7 @@ Network::SocketSharedPtr ProdListenerComponentFactory::createListenSocket(
          socket_type == Network::Socket::Type::Datagram);
 
   // First we try to get the socket from our parent if applicable in each case below.
+  // 首先从parent获取socket，如果合适的话
   if (address->type() == Network::Address::Type::Pipe) {
     if (socket_type != Network::Socket::Type::Stream) {
       // This could be implemented in the future, since Unix domain sockets
@@ -187,10 +188,12 @@ Network::SocketSharedPtr ProdListenerComponentFactory::createListenSocket(
           fmt::format("socket type {} not supported for pipes", toString(socket_type)));
     }
     const std::string addr = fmt::format("unix://{}", address->asString());
+    // 从parent获取fd
     const int fd = server_.hotRestart().duplicateParentListenSocket(addr, worker_index);
     Network::IoHandlePtr io_handle = std::make_unique<Network::IoSocketHandleImpl>(fd);
     if (io_handle->isOpen()) {
       ENVOY_LOG(debug, "obtained socket for address {} from parent", addr);
+      // 从parent处获取了fd
       return std::make_shared<Network::UdsListenSocket>(std::move(io_handle), address);
     }
     return std::make_shared<Network::UdsListenSocket>(address);
