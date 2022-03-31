@@ -17,6 +17,8 @@ namespace ConnectionPool {
  * UpstreamCallbacks for connection pool upstream connection callbacks and data. Note that
  * onEvent(Connected) is never triggered since the event always occurs before a ConnectionPool
  * caller is assigned a connection.
+ * UpstreamCallbacks用于连接池的connection callbacks以及数据，注意onEvent(Connected)从不会被触发，因为
+ * 这个事件总是在一个ConnectionPool的调用者被赋予一个连接池之前到来的
  */
 class UpstreamCallbacks : public Network::ConnectionCallbacks {
 public:

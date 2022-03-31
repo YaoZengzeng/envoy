@@ -303,10 +303,12 @@ public:
     // Either parent_ or drainer_ will be non-NULL, but never both. This could be
     // logically be represented as a union, but saving one pointer of memory is
     // outweighed by more type safety/better error handling.
-    //
+    // parent_或者drainer_为非NULL，但是不能同时是
     // Parent starts out as non-NULL. If the downstream connection is closed while
     // the upstream connection still has buffered data to flush, drainer_ becomes
     // non-NULL and parent_ is set to NULL.
+    // 开始的时候Parent为非NULL，如果downstream connection被关闭，但是upstream connection
+    // 还有缓存的数据去flush，drainer_变为非NULL并且parent_设置为NULL
     Filter* parent_{};
     Drainer* drainer_{};
 

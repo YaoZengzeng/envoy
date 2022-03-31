@@ -112,6 +112,7 @@ public:
 /**
  * Implemented by each network filter and registered via Registry::registerFactory()
  * or the convenience class RegisterFactory.
+ * 由每个network filter实现并且通过Registry::registerFactory()注册，或者convenience class RegistryFactory
  */
 class NamedNetworkFilterConfigFactory : public ProtocolOptionsFactory {
 public:

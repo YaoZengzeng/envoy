@@ -127,6 +127,7 @@ public:
   /**
    * Enable half-close semantics on this connection. Reading a remote half-close
    * will not fully close the connection. This is off by default.
+   * 在连接上使能half-close语义，读取一个远端的half-close不会完全关闭连接，这默认关闭
    * @param enabled Whether to set half-close semantics as enabled or disabled.
    */
   virtual void enableHalfClose(bool enabled) PURE;

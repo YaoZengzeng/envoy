@@ -226,6 +226,7 @@ public:
 
   /**
    * @return bool if these filters are created under the scope of a Quic listener.
+   * @返回true，如果这些filters是在一个Quic listener的范围内创建的
    */
   virtual bool isQuicListener() const PURE;
 

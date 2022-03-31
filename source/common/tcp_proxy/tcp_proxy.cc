@@ -169,6 +169,7 @@ UpstreamDrainManager& Config::drainManager() {
 
 Filter::Filter(ConfigSharedPtr config, Upstream::ClusterManager& cluster_manager)
     : config_(config), cluster_manager_(cluster_manager), downstream_callbacks_(*this),
+      // 构建upstream callbacks
       upstream_callbacks_(new UpstreamCallbacks(this)) {
   ASSERT(config != nullptr);
 }
@@ -187,23 +188,29 @@ TcpProxyStats Config::SharedConfig::generateStats(Stats::Scope& scope) {
 }
 
 void Filter::initializeReadFilterCallbacks(Network::ReadFilterCallbacks& callbacks) {
+  // 调用callback，对tcp_proxy这个filter进行初始化
   initialize(callbacks, true);
 }
 
 void Filter::initialize(Network::ReadFilterCallbacks& callbacks, bool set_connection_stats) {
+  // 对read_callbacks_进行赋值
   read_callbacks_ = &callbacks;
   ENVOY_CONN_LOG(debug, "new tcp proxy session", read_callbacks_->connection());
 
   read_callbacks_->connection().addConnectionCallbacks(downstream_callbacks_);
+  // 使能half close
   read_callbacks_->connection().enableHalfClose(true);
 
   // Need to disable reads so that we don't write to an upstream that might fail
   // in onData(). This will get re-enabled when the upstream connection is
   // established.
+  // 需要禁止读入，这样我们不会写入到upstream，这会导致在onData()的时候失败，当upstream connection
+  // 建立的时候，这会重新使能
   read_callbacks_->connection().readDisable(true);
 
   config_->stats().downstream_cx_total_.inc();
   if (set_connection_stats) {
+    // 设置connection stats
     read_callbacks_->connection().setConnectionStats(
         {config_->stats().downstream_cx_rx_bytes_total_,
          config_->stats().downstream_cx_rx_bytes_buffered_,
@@ -436,7 +443,7 @@ bool Filter::maybeTunnel(Upstream::ThreadLocalCluster& cluster) {
     return false;
   }
 
-  // 构建连接池
+  // 用tunnel配置构建连接池
   generic_conn_pool_ = factory->createGenericConnPool(cluster, config_->tunnelingConfig(), this,
                                                       *upstream_callbacks_);
   if (generic_conn_pool_) {
@@ -657,6 +664,7 @@ void Filter::onIdleTimeout() {
 void Filter::onMaxDownstreamConnectionDuration() {
   ENVOY_CONN_LOG(debug, "max connection duration reached", read_callbacks_->connection());
   getStreamInfo().setResponseFlag(StreamInfo::ResponseFlag::DurationTimeout);
+  // stats()设置max_downstream_connection_duraion
   config_->stats().max_downstream_connection_duration_.inc();
   read_callbacks_->connection().close(Network::ConnectionCloseType::NoFlush);
 }
