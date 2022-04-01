@@ -216,12 +216,14 @@ public:
   /**
    * Start a configuration subscription asynchronously. This should be called once and will continue
    * to fetch throughout the lifetime of the Subscription object.
+   * 异步地开始一个配置的订阅，这应该只被调用一次并且会持续地进行抓取，在这个Subscription的生命周期内
    * @param resources set of resource names to fetch.
    */
   virtual void start(const absl::flat_hash_set<std::string>& resource_names) PURE;
 
   /**
    * Update the resources to fetch.
+   * 更新资源进行抓取
    * @param resources vector of resource names to fetch.
    */
   virtual void
@@ -229,6 +231,7 @@ public:
 
   /**
    * Creates a discovery request for resources.
+   * 为资源创建一个discovery request
    * @param add_these_names resource ids for inclusion in the discovery request.
    */
   virtual void requestOnDemandUpdate(const absl::flat_hash_set<std::string>& add_these_names) PURE;

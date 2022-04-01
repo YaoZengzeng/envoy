@@ -47,7 +47,9 @@ public:
 
   /**
    * @return an LDS API provider.
+   * @返回一个LDS API provider
    * @param lds_config supplies the management server configuration.
+   * @参数lds_config提供了控制面的server配置 
    * @param lds_resources_locator xds::core::v3::ResourceLocator for listener collection.
    */
   virtual LdsApiPtr createLdsApi(const envoy::config::core::v3::ConfigSource& lds_config,

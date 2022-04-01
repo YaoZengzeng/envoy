@@ -184,6 +184,8 @@ private:
   // cannot be sent due to the gRPC stream being down, this queue does not
   // store them; rather, they are simply dropped. This string is a type
   // URL.
+  // 一个队列用于存储请求，当被限速时，注意，当请求因为gRPC stream下线而不能被发送
+  // 这个队列不会储存他们，而是会直接把它们丢弃
   std::unique_ptr<std::queue<std::string>> request_queue_;
 
   Event::Dispatcher& dispatcher_;

@@ -22,11 +22,12 @@ TcpProxy::GenericConnPoolPtr GenericConnPoolFactory::createGenericConnPool(
       pool_type = Http::CodecType::HTTP2;
     } else if ((thread_local_cluster.info()->features() & Upstream::ClusterInfo::Features::HTTP3) !=
                0) {
+      // 如果是HTTP3类型的upstream cluster
       pool_type = Http::CodecType::HTTP3;
     } else {
       pool_type = Http::CodecType::HTTP1;
     }
-    // 构建HTTP连接池
+    // 构建HTTP连接池，基于tunnel config，通过HTTP CONNECT将TCP负载进行隧道
     auto ret = std::make_unique<TcpProxy::HttpConnPool>(
         thread_local_cluster, context, config.value(), upstream_callbacks, pool_type);
     return (ret->valid() ? std::move(ret) : nullptr);

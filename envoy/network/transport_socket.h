@@ -238,6 +238,7 @@ public:
 
   /**
    * @return bool whether the transport socket implements secure transport.
+   * @返回布尔值，表示transport socket是否实现了secure transport
    */
   virtual bool implementsSecureTransport() const PURE;
 

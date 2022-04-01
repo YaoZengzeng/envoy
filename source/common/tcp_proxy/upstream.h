@@ -75,11 +75,13 @@ public:
     virtual ~Callbacks() = default;
     virtual void onSuccess(Http::RequestEncoder& request_encoder) {
       ASSERT(conn_pool_ != nullptr);
+      // 最终调用连接池的onGenericPoolReady函数，最终调用tcp_proxy的onGenericPoolReady函数
       conn_pool_->onGenericPoolReady(host_, request_encoder.getStream().connectionLocalAddress(),
                                      ssl_info_);
     }
     virtual void onFailure() {
       ASSERT(conn_pool_ != nullptr);
+      // 最终调用onGenericPoolFailure函数
       conn_pool_->callbacks_->onGenericPoolFailure(
           ConnectionPool::PoolFailureReason::RemoteConnectionFailure, host_);
     }
@@ -88,8 +90,11 @@ public:
     Callbacks() = default;
 
   private:
+    // http连接池
     HttpConnPool* conn_pool_{};
+    // upstream的描述
     Upstream::HostDescriptionConstSharedPtr host_;
+    // ssl信息
     Ssl::ConnectionInfoConstSharedPtr ssl_info_;
   };
 
@@ -148,6 +153,7 @@ public:
 
   virtual void setRequestEncoder(Http::RequestEncoder& request_encoder, bool is_ssl) PURE;
   void setConnPoolCallbacks(std::unique_ptr<HttpConnPool::Callbacks>&& callbacks) {
+    // 设置连接池的回调函数
     conn_pool_callbacks_ = std::move(callbacks);
   }
 
@@ -162,6 +168,7 @@ protected:
   const StreamInfo::StreamInfo& downstream_info_;
 
 private:
+  // 在tcp场景下，对ResponseDecoder进行一次转换
   class DecoderShim : public Http::ResponseDecoder {
   public:
     DecoderShim(HttpUpstream& parent) : parent_(parent) {}
@@ -169,8 +176,10 @@ private:
     void decode1xxHeaders(Http::ResponseHeaderMapPtr&&) override {}
     void decodeHeaders(Http::ResponseHeaderMapPtr&& headers, bool end_stream) override {
       if (!parent_.isValidResponse(*headers) || end_stream) {
+        // 如果不是合法的response或者到了end_stream，则直接关闭
         parent_.resetEncoder(Network::ConnectionEvent::LocalClose);
       } else if (parent_.conn_pool_callbacks_ != nullptr) {
+        // 调用onSuccess
         parent_.conn_pool_callbacks_->onSuccess(*parent_.request_encoder_);
         parent_.conn_pool_callbacks_.reset();
       }
@@ -178,6 +187,7 @@ private:
     void decodeData(Buffer::Instance& data, bool end_stream) override {
       parent_.upstream_callbacks_.onUpstreamData(data, end_stream);
       if (end_stream) {
+        // 如果读完data了，则调用donReading
         parent_.doneReading();
       }
     }
@@ -188,6 +198,7 @@ private:
     }
 
   private:
+    // parent就是HttpUpstream
     HttpUpstream& parent_;
   };
   DecoderShim response_decoder_;
@@ -205,6 +216,7 @@ public:
   Http1Upstream(Tcp::ConnectionPool::UpstreamCallbacks& callbacks, const TunnelingConfig& config,
                 const StreamInfo::StreamInfo& downstream_info);
 
+  // HTTP1比HTTP2多了一个encodeData函数
   void encodeData(Buffer::Instance& data, bool end_stream) override;
   void setRequestEncoder(Http::RequestEncoder& request_encoder, bool is_ssl) override;
   bool isValidResponse(const Http::ResponseHeaderMap& headers) override;

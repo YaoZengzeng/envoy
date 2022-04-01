@@ -126,6 +126,7 @@ using GrpcMuxSharedPtr = std::shared_ptr<GrpcMux>;
 template <class ResponseProto> using ResponseProtoPtr = std::unique_ptr<ResponseProto>;
 /**
  * A grouping of callbacks that a GrpcMux should provide to its GrpcStream.
+ * 一系列GrpcMux应该提供给它的GrpcStream的回调函数
  */
 template <class ResponseProto> class GrpcStreamCallbacks {
 public:

@@ -468,6 +468,7 @@ void Filter::onGenericPoolFailure(ConnectionPool::PoolFailureReason reason,
   switch (reason) {
   case ConnectionPool::PoolFailureReason::Overflow:
   case ConnectionPool::PoolFailureReason::LocalConnectionFailure:
+    // 调用upstream_callbacks_的回调函数
     upstream_callbacks_->onEvent(Network::ConnectionEvent::LocalClose);
     break;
 
@@ -489,6 +490,7 @@ void Filter::onGenericPoolReady(StreamInfo::StreamInfo* info,
                                 Upstream::HostDescriptionConstSharedPtr& host,
                                 const Network::Address::InstanceConstSharedPtr& local_address,
                                 Ssl::ConnectionInfoConstSharedPtr ssl_info) {
+  // 设置upstream
   upstream_ = std::move(upstream);
   generic_conn_pool_.reset();
   read_callbacks_->upstreamHost(host);
@@ -584,8 +586,10 @@ void Filter::onDownstreamEvent(Network::ConnectionEvent event) {
 }
 
 void Filter::onUpstreamData(Buffer::Instance& data, bool end_stream) {
+  // 从上端接收到数据
   ENVOY_CONN_LOG(trace, "upstream connection received {} bytes, end_stream={}",
                  read_callbacks_->connection(), data.length(), end_stream);
+  // 将数据写入连接
   read_callbacks_->connection().write(data, end_stream);
   ASSERT(0 == data.length());
   resetIdleTimer(); // TODO(ggreenway) PERF: do we need to reset timer on both send and receive?

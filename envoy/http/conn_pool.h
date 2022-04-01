@@ -27,6 +27,7 @@ public:
 
   /**
    * Called when a pool error occurred and no connection could be acquired for making the request.
+   * 当出现了pool error，或者没有连接可以用来创建请求的时候被调用
    * @param reason supplies the failure reason.
    * @param transport_failure_reason supplies the details of the transport failure reason.
    * @param host supplies the description of the host that caused the failure. This may be nullptr
@@ -37,6 +38,7 @@ public:
 
   /**
    * Called when a connection is available to process a request/response.
+   * 当有一个连接可以用来处理request/response的时候被调用
    * @param encoder supplies the request encoder to use.
    * @param host supplies the description of the host that will carry the request. For logical
    *             connection pools the description may be different each time this is called.

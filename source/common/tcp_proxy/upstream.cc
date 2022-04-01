@@ -40,6 +40,7 @@ void TcpUpstream::encodeData(Buffer::Instance& data, bool end_stream) {
 }
 
 void TcpUpstream::addBytesSentCallback(Network::Connection::BytesSentCb cb) {
+  // 调用upstream连接的，添加了字节之后的回调函数
   upstream_conn_data_->connection().addBytesSentCallback(cb);
 }
 
@@ -60,8 +61,10 @@ TcpUpstream::onDownstreamEvent(Network::ConnectionEvent event) {
 HttpUpstream::HttpUpstream(Tcp::ConnectionPool::UpstreamCallbacks& callbacks,
                            const TunnelingConfig& config,
                            const StreamInfo::StreamInfo& downstream_info)
+                                                          // 初始化response_decoder
     : config_(config), downstream_info_(downstream_info), response_decoder_(*this),
       upstream_callbacks_(callbacks) {
+  // 配置header parser
   header_parser_ = Envoy::Router::HeaderParser::configure(config_.headers_to_add());
 }
 
@@ -79,6 +82,7 @@ void HttpUpstream::encodeData(Buffer::Instance& data, bool end_stream) {
   if (!request_encoder_) {
     return;
   }
+  // 对数据进行encode
   request_encoder_->encodeData(data, end_stream);
   if (end_stream) {
     doneWriting();
@@ -118,13 +122,17 @@ void HttpUpstream::resetEncoder(Network::ConnectionEvent event, bool inform_down
   if (!request_encoder_) {
     return;
   }
+  // 移除stream中的callbacks
   request_encoder_->getStream().removeCallbacks(*this);
   if (!write_half_closed_ || !read_half_closed_) {
     request_encoder_->getStream().resetStream(Http::StreamResetReason::LocalReset);
   }
+  // 设置request_encoder_为nullptr
   request_encoder_ = nullptr;
   // If we did not receive a valid CONNECT response yet we treat this as a pool
   // failure, otherwise we forward the event downstream.
+  // 如果我们还没有收到一个合法的CONNECT response，我们将它作为一个pool failure
+  // 否则，我们将事件转发到downstream
   if (conn_pool_callbacks_ != nullptr) {
     conn_pool_callbacks_->onFailure();
     return;
@@ -142,8 +150,10 @@ void HttpUpstream::doneReading() {
 }
 
 void HttpUpstream::doneWriting() {
+  // 写结束
   write_half_closed_ = true;
   if (read_half_closed_) {
+    // 如果读也结束了，则重置Encoder
     resetEncoder(Network::ConnectionEvent::LocalClose);
   }
 }
@@ -162,6 +172,7 @@ TcpConnPool::~TcpConnPool() {
   }
 }
 
+// 参数其实是tcp proxy filter
 void TcpConnPool::newStream(GenericConnectionPoolCallbacks& callbacks) {
   callbacks_ = &callbacks;
   // Given this function is reentrant, make sure we only reset the upstream_handle_ if given a
@@ -209,6 +220,7 @@ HttpConnPool::HttpConnPool(Upstream::ThreadLocalCluster& thread_local_cluster,
     protocol = Http::Protocol::Http2;
   }
   conn_pool_data_ =
+      // 构建HTTP连接池
       thread_local_cluster.httpConnPool(Upstream::ResourcePriority::Default, protocol, context);
 }
 
@@ -220,14 +232,17 @@ HttpConnPool::~HttpConnPool() {
   }
 }
 
+// 参数其实是tcp proxy filter
 void HttpConnPool::newStream(GenericConnectionPoolCallbacks& callbacks) {
   callbacks_ = &callbacks;
   if (type_ == Http::CodecType::HTTP1) {
     upstream_ = std::make_unique<Http1Upstream>(upstream_callbacks_, config_, downstream_info_);
   } else {
+    // 构建一个HTTP2 stream，如果是HTTP3呢？
     upstream_ = std::make_unique<Http2Upstream>(upstream_callbacks_, config_, downstream_info_);
   }
   Tcp::ConnectionPool::Cancellable* handle =
+                                        // 仅仅只使用upstream_中的responseDecoder()?
       conn_pool_data_.value().newStream(upstream_->responseDecoder(), *this);
   if (handle != nullptr) {
     upstream_handle_ = handle;
@@ -237,6 +252,7 @@ void HttpConnPool::newStream(GenericConnectionPoolCallbacks& callbacks) {
 void HttpConnPool::onPoolFailure(ConnectionPool::PoolFailureReason reason, absl::string_view,
                                  Upstream::HostDescriptionConstSharedPtr host) {
   upstream_handle_ = nullptr;
+  // 最终调用参数的onGenericPoolFailure
   callbacks_->onGenericPoolFailure(reason, host);
 }
 
@@ -244,6 +260,7 @@ void HttpConnPool::onPoolReady(Http::RequestEncoder& request_encoder,
                                Upstream::HostDescriptionConstSharedPtr host,
                                const StreamInfo::StreamInfo& info, absl::optional<Http::Protocol>) {
   upstream_handle_ = nullptr;
+  // 在upstream_中设置RequestEncoder
   upstream_->setRequestEncoder(request_encoder,
                                host->transportSocketFactory().implementsSecureTransport());
   upstream_->setConnPoolCallbacks(std::make_unique<HttpConnPool::Callbacks>(
@@ -253,6 +270,7 @@ void HttpConnPool::onPoolReady(Http::RequestEncoder& request_encoder,
 void HttpConnPool::onGenericPoolReady(Upstream::HostDescriptionConstSharedPtr& host,
                                       const Network::Address::InstanceConstSharedPtr& local_address,
                                       Ssl::ConnectionInfoConstSharedPtr ssl_info) {
+  // 最终调用tcp_proxy的onGenericPoolReady函数
   callbacks_->onGenericPoolReady(nullptr, std::move(upstream_), host, local_address, ssl_info);
 }
 
@@ -270,10 +288,13 @@ bool Http2Upstream::isValidResponse(const Http::ResponseHeaderMap& headers) {
 
 void Http2Upstream::setRequestEncoder(Http::RequestEncoder& request_encoder, bool is_ssl) {
   request_encoder_ = &request_encoder;
+  // 在stream中添加回调函数
   request_encoder_->getStream().addCallbacks(*this);
 
+  // 判断scheme是https还是http
   const std::string& scheme =
       is_ssl ? Http::Headers::get().SchemeValues.Https : Http::Headers::get().SchemeValues.Http;
+  // 构建Request Header的Map
   auto headers = Http::createHeaderMap<Http::RequestHeaderMapImpl>({
       {Http::Headers::get().Method, config_.use_post() ? "POST" : "CONNECT"},
       {Http::Headers::get().Host, config_.hostname()},
@@ -287,8 +308,10 @@ void Http2Upstream::setRequestEncoder(Http::RequestEncoder& request_encoder, boo
   }
 
   header_parser_->evaluateHeaders(*headers, downstream_info_);
+  // 对header进行encode
   const auto status = request_encoder_->encodeHeaders(*headers, false);
   // Encoding can only fail on missing required request headers.
+  // Encoding只有可能在缺少必要的request headers的时候失败
   ASSERT(status.ok());
 }
 
@@ -328,6 +351,7 @@ bool Http1Upstream::isValidResponse(const Http::ResponseHeaderMap& headers) {
 }
 
 void Http1Upstream::encodeData(Buffer::Instance& data, bool end_stream) {
+  // 确保request_encoder_不为空
   if (!request_encoder_) {
     return;
   }
