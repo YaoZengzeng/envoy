@@ -113,6 +113,7 @@ private:
       std::copy(resources.begin(), resources.end(), std::inserter(resources_, resources_.begin()));
       // move this watch to the beginning of the list
       iter_ = watches_.emplace(watches_.begin(), this);
+      // 放入队列
       parent_.queueDiscoveryRequest(type_url_);
     }
 
@@ -161,10 +162,13 @@ private:
   }
   void expiryCallback(absl::string_view type_url, const std::vector<std::string>& expired);
   // Request queue management logic.
+  // 请求的队列管理逻辑
   void queueDiscoveryRequest(absl::string_view queue_item);
   // Invoked when dynamic context parameters change for a resource type.
+  // 当一个资源类型的动态的context参数发生变化时被调用
   void onDynamicContextUpdate(absl::string_view resource_type_url);
 
+  // 构建grpc stream
   GrpcStream<envoy::service::discovery::v3::DiscoveryRequest,
              envoy::service::discovery::v3::DiscoveryResponse>
       grpc_stream_;

@@ -22,9 +22,12 @@ namespace Config {
 
 // Manages subscriptions to one or more type of resource. The logical protocol
 // state of those subscription(s) is handled by DeltaSubscriptionState.
+// 管理对于一个或者多个资源类型的订阅，这些订阅的逻辑协议状态是由DeltaSubscriptionState实现的
 // This class owns the GrpcStream used to talk to the server, maintains queuing
 // logic to properly order the subscription(s)' various messages, and allows
 // starting/stopping/pausing of the subscriptions.
+// 这个类拥有GrpcStream用于和server进行交互，维护队列逻辑用于合适地处理各种message的订阅
+// 并且允许启动/停止/暂停订阅
 class NewGrpcMuxImpl
     : public GrpcMux,
       public GrpcStreamCallbacks<envoy::service::discovery::v3::DeltaDiscoveryResponse>,

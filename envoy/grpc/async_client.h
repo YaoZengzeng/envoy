@@ -95,6 +95,7 @@ public:
 
 /**
  * Notifies caller of async gRPC stream status.
+ * 异步的gRPC stream status的Notifies caller
  * Note the gRPC stream is full-duplex, even if the local to remote stream has been ended by
  * AsyncStream.close(), AsyncStreamCallbacks can continue to receive events until the remote
  * to local stream is closed (onRemoteClose), and vice versa. Once the stream is closed remotely, no

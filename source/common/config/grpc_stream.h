@@ -28,6 +28,7 @@ template <class ResponseProto> using ResponseProtoPtr = std::unique_ptr<Response
 // Oversees communication for gRPC xDS implementations (parent to both regular xDS and delta
 // xDS variants). Reestablishes the gRPC channel when necessary, and provides rate limiting of
 // requests.
+// 监督gRPC xDS实现的交互，有必要的话重新建立gRPC channel，并且提供对于请求的限速
 template <class RequestProto, class ResponseProto>
 class GrpcStream : public Grpc::AsyncStreamCallbacks<ResponseProto>,
                    public Logger::Loggable<Logger::Id::config> {
@@ -232,18 +233,21 @@ private:
   ControlPlaneStats control_plane_stats_;
 
   // Reestablishes the gRPC channel when necessary, with some backoff politeness.
+  // 重新建立gRPC channel，当有必要的时候，伴随着一些backoff politeness
   Event::TimerPtr retry_timer_;
   Random::RandomGenerator& random_;
   TimeSource& time_source_;
   BackOffStrategyPtr backoff_strategy_;
 
   // Prevents the Envoy from making too many requests.
+  // 防止Envoy创建过多的请求
   TokenBucketPtr limit_request_;
   const bool rate_limiting_enabled_;
   Event::TimerPtr drain_request_timer_;
 
   // Records the initial message and timestamp of the most recent remote closes with the same
   // status.
+  // 记录初始的message以及最近的有着同样状态的remote class的时间戳
   absl::optional<Grpc::Status::GrpcStatus> last_close_status_;
   std::string last_close_message_;
   MonotonicTime last_close_time_;

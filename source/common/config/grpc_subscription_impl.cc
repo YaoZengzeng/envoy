@@ -22,6 +22,7 @@ GrpcSubscriptionImpl::GrpcSubscriptionImpl(GrpcMuxSharedPtr grpc_mux,
                                            Event::Dispatcher& dispatcher,
                                            std::chrono::milliseconds init_fetch_timeout,
                                            bool is_aggregated, const SubscriptionOptions& options)
+      // 包含一个grpc_mux_，其实就是ads mux
     : grpc_mux_(grpc_mux), callbacks_(callbacks), resource_decoder_(resource_decoder),
       stats_(stats), type_url_(type_url), dispatcher_(dispatcher),
       init_fetch_timeout_(init_fetch_timeout), is_aggregated_(is_aggregated), options_(options) {}
@@ -72,6 +73,7 @@ void GrpcSubscriptionImpl::onConfigUpdate(const std::vector<Config::DecodedResou
   // version_info. This way, both types of versions can be tracked and exposed for debugging by
   // the configuration update targets.
   auto start = dispatcher_.timeSource().monotonicTime();
+  // 调用它的callbacks_的onConfigUpdate
   callbacks_.onConfigUpdate(resources, version_info);
   std::chrono::milliseconds update_duration = std::chrono::duration_cast<std::chrono::milliseconds>(
       dispatcher_.timeSource().monotonicTime() - start);

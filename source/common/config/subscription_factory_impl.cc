@@ -115,6 +115,7 @@ SubscriptionPtr SubscriptionFactoryImpl::subscriptionFromConfigSource(
   case envoy::config::core::v3::ConfigSource::ConfigSourceSpecifierCase::kAds: {
     // 如果是ADS
     return std::make_unique<GrpcSubscriptionImpl>(
+        // 从cluster manager获取ads
         cm_.adsMux(), callbacks, resource_decoder, stats, type_url, dispatcher_,
         Utility::configSourceInitialFetchTimeout(config), true, options);
   }

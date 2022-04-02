@@ -81,9 +81,11 @@ public:
    * Mutates response headers in various ways. This functionality is broken out because of its
    * complexity for ease of testing. See the method itself for detailed comments on what
    * mutations are performed.
+   * 用各种方式变更response header，这个函数因为复杂性被拆分用于方便测试
    *
    * Note this function may be called twice on the response path if there are
    * 100-Continue headers.
+   * 这个函数在response path可能被调用两次，如果有100-Continue headers
    *
    * @param response_headers the headers to mutate.
    * @param request_headers the request headers.

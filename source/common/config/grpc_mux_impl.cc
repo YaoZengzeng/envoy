@@ -37,10 +37,12 @@ GrpcMuxImpl::GrpcMuxImpl(const LocalInfo::LocalInfo& local_info,
                          const Protobuf::MethodDescriptor& service_method,
                          Random::RandomGenerator& random, Stats::Scope& scope,
                          const RateLimitSettings& rate_limit_settings, bool skip_subsequent_node)
+      // 构建grpc stream，包含了一个裸的、异步的client
     : grpc_stream_(this, std::move(async_client), service_method, random, dispatcher, scope,
                    rate_limit_settings),
       local_info_(local_info), skip_subsequent_node_(skip_subsequent_node),
       first_stream_request_(true), dispatcher_(dispatcher),
+      // 增加dynamic update callback handle
       dynamic_update_callback_handle_(local_info.contextProvider().addDynamicContextUpdateCallback(
           [this](absl::string_view resource_type_url) {
             onDynamicContextUpdate(resource_type_url);
@@ -62,8 +64,10 @@ void GrpcMuxImpl::onDynamicContextUpdate(absl::string_view resource_type_url) {
   queueDiscoveryRequest(resource_type_url);
 }
 
+// 构建新的stream
 void GrpcMuxImpl::start() { grpc_stream_.establishNewStream(); }
 
+// 发送discovery request
 void GrpcMuxImpl::sendDiscoveryRequest(absl::string_view type_url) {
   if (shutdown_) {
     return;
@@ -106,6 +110,7 @@ GrpcMuxWatchPtr GrpcMuxImpl::addWatch(const std::string& type_url,
                                       SubscriptionCallbacks& callbacks,
                                       OpaqueResourceDecoder& resource_decoder,
                                       const SubscriptionOptions&) {
+  // 构建GrpcMuxWatchImpl
   auto watch =
       std::make_unique<GrpcMuxWatchImpl>(resources, callbacks, resource_decoder, type_url, *this);
   ENVOY_LOG(debug, "gRPC mux addWatch for " + type_url);
@@ -158,6 +163,7 @@ ScopedResume GrpcMuxImpl::pause(const std::vector<std::string> type_urls) {
   });
 }
 
+// 当收到Discovery Response的时候
 void GrpcMuxImpl::onDiscoveryResponse(
     std::unique_ptr<envoy::service::discovery::v3::DiscoveryResponse>&& message,
     ControlPlaneStats& control_plane_stats) {
@@ -186,6 +192,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
 
   if (api_state.watches_.empty()) {
     // update the nonce as we are processing this response.
+    // 更新nonce，因为我们正在处理这个response
     api_state.request_.set_response_nonce(message->nonce());
     if (message->resources().empty()) {
       // No watches and no resources. This can happen when envoy unregisters from a
@@ -193,6 +200,10 @@ void GrpcMuxImpl::onDiscoveryResponse(
       // triggers un-watching the ClusterLoadAssignment watch, and at the same time the
       // xDS server sends an empty list of ClusterLoadAssignment resources. we'll accept
       // this update. no need to send a discovery request, as we don't watch for anything.
+      // 没有watches也没有resources，这个可能在envoy刚刚解注册了一个resource，而它也刚好从server移除的时候发生
+      // 例如一个cluster的删除触发了对一个ClusterLoadAssignment watch的un-watching，同时，xDS
+      // server发送了一个空的ClusterLoadAssignment资源，我们会接收这次更新，没有必要发送一个discovery request
+      // 因为我们不再watch
       api_state.request_.set_version_info(message->version_info());
     } else {
       // No watches and we have resources - this should not happen. send a NACK (by not
@@ -321,6 +332,7 @@ void GrpcMuxImpl::queueDiscoveryRequest(absl::string_view queue_item) {
     api_state.pending_ = true;
     return; // Drop this request; the unpause will enqueue a new one.
   }
+  // 加入reque_queue_
   request_queue_->emplace(std::string(queue_item));
   drainRequests();
 }

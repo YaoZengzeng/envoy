@@ -398,6 +398,7 @@ ClusterManagerImpl::ClusterManagerImpl(
         // 构建ads_mux_
         ads_mux_ = std::make_shared<Config::GrpcMuxImpl>(
             local_info,
+            // 构建异步的raw client
             Config::Utility::factoryForGrpcApiConfigSource(*async_client_manager_,
                                                            dyn_resources.ads_config(), stats, false)
                 ->createUncachedRawAsyncClient(),

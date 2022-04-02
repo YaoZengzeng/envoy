@@ -266,6 +266,7 @@ public:
    * of xDS. This is treated somewhat as a special case in ClusterManager, since it does not relate
    * logically to the management of clusters but instead is required early in ClusterManager/server
    * initialization and in various sites that need ClusterManager for xDS API interfacing.
+   * 返回upstream control plane的xDS-over-gRPC provider的单例，通过xDS进行多路复用
    *
    * @return GrpcMux& ADS API provider referencee.
    */
