@@ -53,6 +53,7 @@ void StreamRateLimiter::onTokenTimer() {
 
   // Try to obtain that as many tokens as bytes in the buffer, and then
   // figure out how many bytes to write given the number of tokens we actually got.
+  // 从buffer中获取尽量多的tokens，并且搞清楚写入多少字节，基于我们真正获取的tokens数目
   const uint64_t tokens_obtained = token_bucket_->consume(buffer_.length(), true);
   const uint64_t bytes_to_write = std::min(tokens_obtained, buffer_.length());
   ENVOY_LOG(debug,
@@ -91,6 +92,7 @@ void StreamRateLimiter::onTokenTimer() {
 void StreamRateLimiter::writeData(Buffer::Instance& incoming_buffer, bool end_stream,
                                   bool trailer_added) {
   auto len = incoming_buffer.length();
+  // 直接将数据移入缓存
   buffer_.move(incoming_buffer);
   saw_end_stream_ = end_stream;
   // If trailer_added is true, set saw_trailers_ to true to continue encode trailers, added

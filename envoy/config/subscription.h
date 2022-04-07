@@ -70,8 +70,11 @@ public:
 
   /**
    * @param resource some opaque resource (ProtobufWkt::Any).
+   * @参数resource是一些不透明的资源（ProtobufWkt::Any）
    * @return ProtobufTypes::MessagePtr decoded protobuf message in the opaque resource, e.g. the
    *         RouteConfiguration for an Any containing envoy.config.route.v3.RouteConfiguration.
+   * @返回ProtobufTypes::MessagePtr，即opaque resource中解析的protobuf message，例如对于任何包含
+   * envoy.config.route.v3.RouteConfiguration的RouteConfiguration
    */
   virtual ProtobufTypes::MessagePtr decodeResource(const ProtobufWkt::Any& resource) PURE;
 

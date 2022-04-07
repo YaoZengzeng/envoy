@@ -11,6 +11,7 @@ TokenBucketImpl::TokenBucketImpl(uint64_t max_tokens, TimeSource& time_source, d
 uint64_t TokenBucketImpl::consume(uint64_t tokens, bool allow_partial) {
   if (tokens_ < max_tokens_) {
     const auto time_now = time_source_.monotonicTime();
+    // 从上次填充到现在以来能填充的tokens是数目和现在剩下的tokens的数目，获取两者之间的较小值
     tokens_ = std::min((std::chrono::duration<double>(time_now - last_fill_).count() * fill_rate_) +
                            tokens_,
                        max_tokens_);
@@ -18,6 +19,7 @@ uint64_t TokenBucketImpl::consume(uint64_t tokens, bool allow_partial) {
   }
 
   if (allow_partial) {
+    // 如果允许部分获取tokens
     tokens = std::min(tokens, static_cast<uint64_t>(std::floor(tokens_)));
   }
 
@@ -38,6 +40,7 @@ uint64_t TokenBucketImpl::consume(uint64_t tokens, bool allow_partial,
 
 std::chrono::milliseconds TokenBucketImpl::nextTokenAvailable() {
   // If there are tokens available, return immediately.
+  // 如果没有可用的tokens可用，立即返回
   if (tokens_ >= 1) {
     return std::chrono::milliseconds(0);
   }

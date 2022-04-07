@@ -45,6 +45,7 @@ public:
     retry_timer_ = dispatcher.createTimer([this]() -> void { establishNewStream(); });
     if (rate_limiting_enabled_) {
       // Default Bucket contains 100 tokens maximum and refills at 10 tokens/sec.
+      // 默认的Bucket最多包含100个tokens并且以10个tokens每秒的速率进行填充
       limit_request_ = std::make_unique<TokenBucketImpl>(
           rate_limit_settings.max_tokens_, time_source_, rate_limit_settings.fill_rate_);
       drain_request_timer_ = dispatcher.createTimer([this]() {
@@ -143,6 +144,7 @@ public:
 
 private:
   void setRetryTimer() {
+    // 设置重试时间
     retry_timer_->enableTimer(std::chrono::milliseconds(backoff_strategy_->nextBackOffMs()));
   }
 

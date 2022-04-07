@@ -78,6 +78,7 @@ void GrpcMuxImpl::sendDiscoveryRequest(absl::string_view type_url) {
   request.mutable_resource_names()->Clear();
 
   // Maintain a set to avoid dupes.
+  // 维护一个set来防止重复
   absl::node_hash_set<std::string> resources;
   for (const auto* watch : api_state.watches_) {
     for (const std::string& resource : watch->resources_) {
@@ -90,12 +91,14 @@ void GrpcMuxImpl::sendDiscoveryRequest(absl::string_view type_url) {
 
   if (api_state.must_send_node_ || !skip_subsequent_node_ || first_stream_request_) {
     // Node may have been cleared during a previous request.
+    // Node已经被清除，在上次的request中
     request.mutable_node()->CopyFrom(local_info_.node());
     api_state.must_send_node_ = false;
   } else {
     request.clear_node();
   }
   ENVOY_LOG(trace, "Sending DiscoveryRequest for {}: {}", type_url, request.ShortDebugString());
+  // 发送前request
   grpc_stream_.sendMessage(request);
   first_stream_request_ = false;
 
@@ -146,8 +149,10 @@ ScopedResume GrpcMuxImpl::pause(const std::vector<std::string> type_urls) {
     // 暂停对于指定URL的监听
     ENVOY_LOG(debug, "Pausing discovery requests for {} (previous count {})", type_url,
               api_state.pauses_);
+    // 对pauses_进行++
     ++api_state.pauses_;
   }
+  // 返回一个Cleanup结构
   return std::make_unique<Cleanup>([this, type_urls]() {
     for (const auto& type_url : type_urls) {
       ApiState& api_state = apiStateFor(type_url);
@@ -156,6 +161,7 @@ ScopedResume GrpcMuxImpl::pause(const std::vector<std::string> type_urls) {
       ASSERT(api_state.paused());
 
       if (--api_state.pauses_ == 0 && api_state.pending_ && api_state.subscribed_) {
+        // 重新加入请求队列
         queueDiscoveryRequest(type_url);
         api_state.pending_ = false;
       }
@@ -173,6 +179,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
   if (api_state_.count(type_url) == 0) {
     // TODO(yuval-k): This should never happen. consider dropping the stream as this is a
     // protocol violation
+    // 当前没有在subscribers在订阅这个类型的URL
     ENVOY_LOG(warn, "Ignoring the message for type URL {} as it has no current subscribers.",
               type_url);
     return;
@@ -208,6 +215,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
     } else {
       // No watches and we have resources - this should not happen. send a NACK (by not
       // updating the version).
+      // 没有watches并且我们有resources - 这不应该发生，发送一个NACK（通过不更新version）
       ENVOY_LOG(warn, "Ignoring unwatched type URL {}", type_url);
       queueDiscoveryRequest(type_url);
     }
@@ -218,6 +226,8 @@ void GrpcMuxImpl::onDiscoveryResponse(
   // delta and NewGRpcMuxImpl, independent watch additions/removals trigger updates regardless of
   // the delta state. The proper fix for this is to converge these implementations,
   // see https://github.com/envoyproxy/envoy/issues/11477.
+  // 我们停止对于同一种类型的更新，这对于SotW和GrpcMuxImpl是必须的，因为不像delta和NewGrpcMuxImpl，
+  // 独立的watch增加/移除会触发updates，而不管delta状态
   same_type_resume = pause(type_url);
   TRY_ASSERT_MAIN_THREAD {
     // To avoid O(n^2) explosion (e.g. when we have 1000s of EDS watches), we
@@ -225,6 +235,8 @@ void GrpcMuxImpl::onDiscoveryResponse(
     // We have to walk all watches (and need an efficient map as a result) to
     // ensure we deliver empty config updates when a resource is dropped. We make the map ordered
     // for test determinism.
+    // 我们必须遍历所有的watches（并且需要一个高效的map作为result）来确保传送一个空的config updates
+    // 当一个resource被丢弃的时候，我们将map排序来保证测试的确定性
     std::vector<DecodedResourceImplPtr> resources;
     absl::btree_map<std::string, DecodedResourceRef> resource_ref_map;
     std::vector<DecodedResourceRef> all_resource_refs;
@@ -262,6 +274,9 @@ void GrpcMuxImpl::onDiscoveryResponse(
       // onConfigUpdate should be called in all cases for single watch xDS (Cluster and
       // Listener) even if the message does not have resources so that update_empty stat
       // is properly incremented and state-of-the-world semantics are maintained.
+      // onConfigUpdate应该在所有情况下被调用，对于单个的watch xDS（Cluster以及Listener）
+      // 即使message没有包含resources，这样update_empty stat会被正确增加，而state-of-the-world的语义
+      // 也能维持
       if (watch->resources_.empty()) {
         // 调用onConfigUpdate
         watch->callbacks_.onConfigUpdate(all_resource_refs, message->version_info());
@@ -277,6 +292,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
 
       // onConfigUpdate should be called only on watches(clusters/routes) that have
       // updates in the message for EDS/RDS.
+      // onConfigUpdate应该只有EDS/RDS的message更新的时候才调用的watches（clusters/routes）
       if (!found_resources.empty()) {
         watch->callbacks_.onConfigUpdate(found_resources, message->version_info());
       }
@@ -324,12 +340,14 @@ void GrpcMuxImpl::onEstablishmentFailure() {
 void GrpcMuxImpl::queueDiscoveryRequest(absl::string_view queue_item) {
   if (!grpc_stream_.grpcStreamAvailable()) {
     ENVOY_LOG(debug, "No stream available to queueDiscoveryRequest for {}", queue_item);
+    // 丢弃请求，重新连接会将一个新的入队
     return; // Drop this request; the reconnect will enqueue a new one.
   }
   ApiState& api_state = apiStateFor(queue_item);
   if (api_state.paused()) {
     ENVOY_LOG(trace, "API {} paused during queueDiscoveryRequest(), setting pending.", queue_item);
     api_state.pending_ = true;
+    // 丢弃这个请求，unpause会将一个新的入队
     return; // Drop this request; the unpause will enqueue a new one.
   }
   // 加入reque_queue_
@@ -367,6 +385,7 @@ GrpcMuxImpl::ApiState& GrpcMuxImpl::apiStateFor(absl::string_view type_url) {
   auto itr = api_state_.find(type_url);
   if (itr == api_state_.end()) {
     api_state_.emplace(
+        // 构建ApiState
         type_url, std::make_unique<ApiState>(dispatcher_, [this, type_url](const auto& expired) {
           expiryCallback(type_url, expired);
         }));
@@ -378,6 +397,7 @@ GrpcMuxImpl::ApiState& GrpcMuxImpl::apiStateFor(absl::string_view type_url) {
 void GrpcMuxImpl::drainRequests() {
   while (!request_queue_->empty() && grpc_stream_.checkRateLimitAllowsDrain()) {
     // Process the request, if rate limiting is not enabled at all or if it is under rate limit.
+    // 处理请求，如果没有使能rate limiting或者还在rate limit之下
     sendDiscoveryRequest(request_queue_->front());
     request_queue_->pop();
   }

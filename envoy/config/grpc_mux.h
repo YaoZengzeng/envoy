@@ -76,6 +76,8 @@ public:
    *
    * @return a ScopedResume object, which when destructed, resumes the paused discovery requests.
    * A discovery request will be sent if one would have been sent during the pause.
+   * @返回一个ScopedResume对象，当被摧毁的时候，恢复被停止的discovery requets，一个discovery request
+   * 会被发送，如果它本该在pause的时候被发送
    */
   ABSL_MUST_USE_RESULT virtual ScopedResume pause(const std::string& type_url) PURE;
 
@@ -146,6 +148,7 @@ public:
 
   /**
    * For the GrpcStream to pass received protos to the context.
+   * 对于GrpcStream，将接收到的protos到context
    */
   virtual void onDiscoveryResponse(ResponseProtoPtr<ResponseProto>&& message,
                                    ControlPlaneStats& control_plane_stats) PURE;

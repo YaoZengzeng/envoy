@@ -107,17 +107,20 @@ private:
     void update(const absl::flat_hash_set<std::string>& resources) override {
       watches_.erase(iter_);
       if (!resources_.empty()) {
+        // 将请求加入队列
         parent_.queueDiscoveryRequest(type_url_);
       }
       resources_.clear();
       std::copy(resources.begin(), resources.end(), std::inserter(resources_, resources_.begin()));
       // move this watch to the beginning of the list
+      // 将它移动到watches_的头部
       iter_ = watches_.emplace(watches_.begin(), this);
       // 放入队列
       parent_.queueDiscoveryRequest(type_url_);
     }
 
     // Maintain deterministic wire ordering via ordered std::set.
+    // 通过有序的std::set，维护确定性的线序
     std::set<std::string> resources_;
     SubscriptionCallbacks& callbacks_;
     OpaqueResourceDecoder& resource_decoder_;
@@ -126,11 +129,13 @@ private:
 
   private:
     using WatchList = std::list<GrpcMuxWatchImpl*>;
+    // 一系列的GrpcMuxWatchImpl的实现
     WatchList& watches_;
     WatchList::iterator iter_;
   };
 
   // Per muxed API state.
+  // 每个多路复用的API状态
   struct ApiState {
     ApiState(Event::Dispatcher& dispatcher,
              std::function<void(const std::vector<std::string>&)> callback)
@@ -141,18 +146,22 @@ private:
     // Watches on the returned resources for the API;
     std::list<GrpcMuxWatchImpl*> watches_;
     // Current DiscoveryRequest for API.
+    // 对于API的当前的DiscoveryRequest
     envoy::service::discovery::v3::DiscoveryRequest request_;
     // Count of unresumed pause() invocations.
+    // 当前的未恢复的pause()调用的数目
     uint32_t pauses_{};
     // Was a DiscoveryRequest elided during a pause?
     bool pending_{};
     // Has this API been tracked in subscriptions_?
+    // 这个API是否在subscriptions_中被追踪
     bool subscribed_{};
     // This resource type must have a Node sent at next request.
     bool must_send_node_{};
     TtlManager ttl_;
     // The identifier for the server that sent the most recent response, or
     // empty if there is none.
+    // 最近发送response的server的标识符，或者empty，如果没有的话
     std::string control_plane_identifier_{};
   };
 
@@ -177,6 +186,7 @@ private:
   bool first_stream_request_;
 
   // Helper function for looking up and potentially allocating a new ApiState.
+  // 帮助函数用于寻找以及潜在地申请一个新的ApiState结构
   ApiState& apiStateFor(absl::string_view type_url);
 
   absl::node_hash_map<std::string, std::unique_ptr<ApiState>> api_state_;

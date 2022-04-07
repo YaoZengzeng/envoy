@@ -27,6 +27,9 @@ namespace Common {
  * max rate. It calls appropriate callbacks when the buffered data crosses certain high and low
  * watermarks based on the max buffer size. It's used by the fault filter and bandwidth filter as
  * the core logic for their stream limit functionality.
+ * 一个通用的HTTP stream rate limiter，它限制一个stream的传输速率到指定的最大值，它调用合适的回调函数
+ * 当缓存的数据超过了特定的high以及low watermarks，基于最大的缓存值，它由fault filter以及bandwidth filter
+ * 作为核心逻辑，对于它们的stream limit功能
  */
 class StreamRateLimiter : Logger::Loggable<Logger::Id::filter> {
 public:
@@ -85,6 +88,7 @@ private:
   const std::function<void()> continue_cb_;
   const std::function<void(uint64_t, bool)> write_stats_cb_;
   const ScopeTrackedObject& scope_;
+  // 包含一个token_bucket
   std::shared_ptr<TokenBucket> token_bucket_;
   Event::TimerPtr token_timer_;
   bool saw_end_stream_{};

@@ -50,11 +50,13 @@ public:
 
 /**
  * RateLimitSettings for discovery requests.
+ * discovery requests的限流配置
  */
 struct RateLimitSettings {
   // Default Max Tokens.
   static const uint32_t DefaultMaxTokens = 100;
   // Default Fill Rate.
+  // 默认的填充率
   static constexpr double DefaultFillRate = 10;
 
   uint32_t max_tokens_{DefaultMaxTokens};
@@ -100,6 +102,7 @@ public:
    * Extract initial_fetch_timeout as a std::chrono::milliseconds from
    * envoy::config::core::v3::ApiConfigSource. If request_timeout isn't set in the config source, a
    * default value of 0s will be returned.
+   * 抽取出initial_fetch_timeout，如果request_timeout没有在config source中配置，一个默认值0s将被返回
    */
   static std::chrono::milliseconds
   configSourceInitialFetchTimeout(const envoy::config::core::v3::ConfigSource& config_source);

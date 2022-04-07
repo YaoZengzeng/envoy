@@ -9,6 +9,7 @@ namespace Envoy {
 
 /**
  * A class that implements token bucket interface (not thread-safe).
+ * 实现了令牌桶接口的类
  */
 class TokenBucketImpl : public TokenBucket {
 public:
@@ -17,6 +18,7 @@ public:
    * @param time_source supplies the time source.
    * @param fill_rate supplies the number of tokens that will return to the bucket on each second.
    * The default is 1.
+   * @参数fill_rate提供了会返回到桶里的tokens的数据，默认为1
    */
   explicit TokenBucketImpl(uint64_t max_tokens, TimeSource& time_source, double fill_rate = 1);
 
@@ -31,6 +33,7 @@ private:
   const double max_tokens_;
   const double fill_rate_;
   double tokens_;
+  // 上一次填充的时间
   MonotonicTime last_fill_;
   TimeSource& time_source_;
 };

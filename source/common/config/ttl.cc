@@ -25,6 +25,7 @@ TtlManager::TtlManager(std::function<void(const std::vector<std::string>&)> call
     }
 
     if (!expired.empty()) {
+      // 调用callbacks
       callback_(expired);
     }
   });
