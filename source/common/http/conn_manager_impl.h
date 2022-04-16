@@ -475,6 +475,7 @@ private:
   bool enable_internal_redirects_with_body_{};
   // Hop by hop headers should always be cleared for Envoy-as-a-proxy but will
   // not be for Envoy-mobile.
+  // 当Envoy作为proxy，Hop by hop headers总应该被清除，但是对于Envoy-mobile则不是
   bool clear_hop_by_hop_response_headers_{true};
   // The number of requests accumulated on the current connection.
   uint64_t accumulated_requests_{};

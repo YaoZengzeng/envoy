@@ -1404,6 +1404,7 @@ void ConnectionManagerImpl::ActiveStream::onLocalReply(Code code) {
 void ConnectionManagerImpl::ActiveStream::encode1xxHeaders(ResponseHeaderMap& response_headers) {
   // Strip the T-E headers etc. Defer other header additions as well as drain-close logic to the
   // continuation headers.
+  // 剥离T-E headers等等，延迟其他header的添加以及drain-close的逻辑到continuation headers
   ConnectionManagerUtility::mutateResponseHeaders(
       response_headers, request_headers_.get(), connection_manager_.config_, EMPTY_STRING,
       connection_manager_.clear_hop_by_hop_response_headers_);
@@ -1434,6 +1435,7 @@ void ConnectionManagerImpl::ActiveStream::encodeHeaders(ResponseHeaderMap& heade
        headers.Server() == nullptr)) {
     headers.setReferenceServer(connection_manager_.config_.serverName());
   }
+  // 对response headers进行处理
   ConnectionManagerUtility::mutateResponseHeaders(
       headers, request_headers_.get(), connection_manager_.config_,
       connection_manager_.config_.via(), connection_manager_.clear_hop_by_hop_response_headers_);

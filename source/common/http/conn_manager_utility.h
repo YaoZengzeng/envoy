@@ -93,10 +93,12 @@ public:
    * @param via the via header to append, if any.
    * @param clear_hop_by_hop_headers true if hop by hop headers should be
    *        cleared. This should only ever be false for envoy-mobile.
+   * @参数clear_hop_by_hop_headers为true，如果hop by hop headers应该被清理
    */
   static void mutateResponseHeaders(ResponseHeaderMap& response_headers,
                                     const RequestHeaderMap* request_headers,
                                     ConnectionManagerConfig& config, const std::string& via,
+                                    // 默认clear_hop_by_hop_headers为true
                                     bool clear_hop_by_hop_headers = true);
 
   enum class NormalizePathAction {

@@ -203,6 +203,7 @@ HttpConnectionManagerFilterConfigFactory::createFilterFactoryFromProtoTyped(
     const envoy::extensions::filters::network::http_connection_manager::v3::HttpConnectionManager&
         proto_config,
     Server::Configuration::FactoryContext& context) {
+  // hop by hop默认为true
   return createFilterFactoryFromProtoAndHopByHop(proto_config, context, true);
 }
 

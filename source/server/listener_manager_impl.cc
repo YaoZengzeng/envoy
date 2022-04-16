@@ -628,6 +628,7 @@ bool ListenerManagerImpl::doFinalPreWorkerListenerInit(ListenerImpl& listener) {
   }
 }
 
+// 添加listener到worker中
 void ListenerManagerImpl::addListenerToWorker(Worker& worker,
                                               absl::optional<uint64_t> overridden_listener,
                                               ListenerImpl& listener,
@@ -662,7 +663,7 @@ void ListenerManagerImpl::onListenerWarmed(ListenerImpl& listener) {
     return;
   }
   for (const auto& worker : workers_) {
-    // 将workers都加入到listener中
+    // 将workers都加入到listener中，最后的回调函数为空
     addListenerToWorker(*worker, absl::nullopt, listener, nullptr);
   }
 

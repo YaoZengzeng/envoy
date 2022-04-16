@@ -701,6 +701,7 @@ void ListenerImpl::buildSocketOptions() {
     // Not in place listener update.
     if (config_.has_connection_balance_config()) {
       // Currently exact balance is the only supported type and there are no options.
+      // 当前exact balance是唯一支持的类型并且没有其他的options
       ASSERT(config_.connection_balance_config().has_exact_balance());
       connection_balancer_ = std::make_shared<Network::ExactConnectionBalancerImpl>();
     } else {
