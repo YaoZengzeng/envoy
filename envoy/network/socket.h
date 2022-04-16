@@ -61,6 +61,7 @@ public:
   /**
    * @return true if the local address has been restored to a value that is different from the
    *         address the socket was initially accepted at.
+   * @返回true，如果local address已经被restore了，它和初始接收到的socket的地址不一样
    */
   virtual bool localAddressRestored() const PURE;
 

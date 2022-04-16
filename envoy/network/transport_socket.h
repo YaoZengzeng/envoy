@@ -56,6 +56,7 @@ public:
 
   /**
    * @return Network::Connection& the connection interface.
+   * @返回connection接口
    */
   virtual Network::Connection& connection() PURE;
 

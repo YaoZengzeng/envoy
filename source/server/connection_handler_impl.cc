@@ -247,6 +247,7 @@ ConnectionHandlerImpl::getBalancedHandlerByAddress(const Network::Address::Insta
                    });
 
   // If there is exact address match, return the corresponding listener.
+  // 如果地址能够完全匹配上，返回对应的listener
   if (listener_it != listeners_.end()) {
     return Network::BalancedConnectionHandlerOptRef(
         listener_it->second.tcpListener().value().get());
@@ -254,6 +255,7 @@ ConnectionHandlerImpl::getBalancedHandlerByAddress(const Network::Address::Insta
 
   // Otherwise, we need to look for the wild card match, i.e., 0.0.0.0:[address_port].
   // We do not return stopped listeners.
+  // 否则，我们需要找到wild card match
   // TODO(wattli): consolidate with previous search for more efficiency.
   if (Runtime::runtimeFeatureEnabled(
           "envoy.reloadable_features.listener_wildcard_match_ip_family")) {

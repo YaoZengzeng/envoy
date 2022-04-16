@@ -143,6 +143,7 @@ public:
 
     /**
      * Update the listener config.
+     * 更新listener的配置
      */
     virtual void updateListenerConfig(Network::ListenerConfig& config) PURE;
 
@@ -196,9 +197,13 @@ public:
 
   /**
    * Obtain the rebalancer of the tcp listener.
+   * 获取tcp listener的rebalancer
    * @param address supplies the address of the tcp listener.
+   * @参数address提供了tcp listener的地址
    * @return BalancedConnectionHandlerOptRef the balancer attached to the listener. ``nullopt`` if
    * listener doesn't exist or rebalancer doesn't exist.
+   * @返回BalancedConnectionHandlerOptRef和listener绑定的balancer，返回``nullopt``如果listener不存在或者
+   * rebalancer不存在
    */
   virtual BalancedConnectionHandlerOptRef
   getBalancedHandlerByAddress(const Network::Address::Instance& address) PURE;

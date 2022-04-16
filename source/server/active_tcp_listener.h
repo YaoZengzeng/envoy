@@ -81,6 +81,7 @@ public:
   Network::TcpConnectionHandler& tcp_conn_handler_;
   // The number of connections currently active on this listener. This is typically used for
   // connection balancing across per-handler listeners.
+  // 当前这个listener中正处于active状态的连接数目，这主要用于在每个handler的listeners之间进行均衡
   std::atomic<uint64_t> num_listener_connections_{};
 };
 

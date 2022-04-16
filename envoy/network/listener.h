@@ -65,6 +65,7 @@ public:
 
   /**
    * Clone this socket factory so it can be used by a new listener (e.g., if the address is shared).
+   * 克隆这个socket factory，这样它可以被一个新的listener使用（如果地址是共享的）
    */
   virtual ListenSocketFactoryPtr clone() const PURE;
 
