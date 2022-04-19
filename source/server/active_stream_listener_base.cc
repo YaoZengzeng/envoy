@@ -44,7 +44,7 @@ void ActiveStreamListenerBase::newConnection(Network::ConnectionSocketPtr&& sock
   }
   // 设置filter chain name
   stream_info->setFilterChainName(filter_chain->name());
-  // 创建transport socket factory
+  // 创建transport socket
   auto transport_socket = filter_chain->transportSocketFactory().createTransportSocket(nullptr);
   // 构建server connection
   auto server_conn_ptr = dispatcher().createServerConnection(

@@ -228,6 +228,8 @@ public:
   /**
    * @return ThreadLocalCluster* the thread local cluster with the given name or nullptr if it
    * does not exist. This is thread safe.
+   * @返回ThreadLocalCluster*，有着给定名字的thread local cluster，或者nullptr，如果不存在的话
+   * 这个函数是线程安全的
    *
    * NOTE: The pointer returned by this function is ONLY safe to use in the context of the owning
    * call (or if the caller knows that the cluster is fully static and will never be deleted). In
@@ -238,6 +240,8 @@ public:
    * NOTE: This method may return nullptr even if the cluster exists (if it hasn't been warmed yet,
    * propagated to workers, etc.). Use clusters() for general configuration checking on the main
    * thread.
+   * 注意：即使cluster存在，这个方法也可能返回nullptr（它还没有被warmed并且传播到workers），在main thread中
+   * 使用clusters()用于configuration checking
    */
   virtual ThreadLocalCluster* getThreadLocalCluster(absl::string_view cluster) PURE;
 

@@ -143,6 +143,11 @@ protected:
   // In either case the filter chain would like to process data from the read buffer or transport
   // socket. If the read count is greater than one, or equal to one when the buffer is not overrun,
   // then the filter chain has called readDisable, and does not want additional data.
+  // 一个convenience函数，在以下情况返回true：
+  // 1) read disable count为0
+  // 2) read disable count为1，因为read buffer过载了
+  // 无论哪种情况，filter chain都想要处理来自read buffer或者transport socket的数据，如果read count大于1
+  // 或者等于1，同时buffer没有overrun，那么意味着filter chain已经调用了readDisable，不想要新的数据了
   bool filterChainWantsData();
 
   // Network::ConnectionImplBase

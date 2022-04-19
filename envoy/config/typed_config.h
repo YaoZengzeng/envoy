@@ -36,6 +36,7 @@ public:
 
 /**
  * Base class for an extension factory configured by a typed proto message.
+ * 用于一个通过typed proto message配置的extension factory的基类
  */
 class TypedFactory : public UntypedFactory {
 public:

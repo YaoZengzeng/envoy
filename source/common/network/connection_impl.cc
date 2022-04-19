@@ -68,6 +68,7 @@ ConnectionImpl::ConnectionImpl(Event::Dispatcher& dispatcher, ConnectionSocketPt
                                StreamInfo::StreamInfo& stream_info, bool connected)
       // 构建ConnectinoImplBase
     : ConnectionImplBase(dispatcher, next_global_id_++),
+      // 构建transport socket
       transport_socket_(std::move(transport_socket)), socket_(std::move(socket)),
                                  // 构建filter manager
       stream_info_(stream_info), filter_manager_(*this, *socket_),
@@ -647,6 +648,7 @@ void ConnectionImpl::onReadReady() {
   }
 
   // The read callback may have already closed the connection.
+  // read callback可能已经关闭了连接
   if (result.action_ == PostIoAction::Close || bothSidesHalfClosed()) {
     ENVOY_CONN_LOG(debug, "remote close", *this);
     closeSocket(ConnectionEvent::RemoteClose);

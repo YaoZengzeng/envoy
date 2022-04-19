@@ -38,6 +38,7 @@ TcpProxy::GenericConnPoolPtr GenericConnPoolFactory::createGenericConnPool(
   return (ret->valid() ? std::move(ret) : nullptr);
 }
 
+// 注册factory
 REGISTER_FACTORY(GenericConnPoolFactory, TcpProxy::GenericConnPoolFactory);
 
 } // namespace Generic

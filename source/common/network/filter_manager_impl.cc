@@ -23,6 +23,7 @@ void FilterManagerImpl::addFilter(FilterSharedPtr filter) {
 
 void FilterManagerImpl::addReadFilter(ReadFilterSharedPtr filter) {
   ASSERT(connection_.state() == Connection::State::Open);
+  // 构建ActiveReadFilter，真正的filter可以从它获取连接等一系列信息
   ActiveReadFilterPtr new_filter = std::make_unique<ActiveReadFilter>(*this, filter);
   filter->initializeReadFilterCallbacks(*new_filter);
   LinkedList::moveIntoListBack(std::move(new_filter), upstream_filters_);
@@ -41,6 +42,7 @@ bool FilterManagerImpl::initializeReadFilters() {
   if (upstream_filters_.empty()) {
     return false;
   }
+  // 传入的第一个参数为nullptr
   onContinueReading(nullptr, connection_);
   return true;
 }
@@ -49,6 +51,7 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
                                           ReadBufferSource& buffer_source) {
   // Filter could return status == FilterStatus::StopIteration immediately, close the connection and
   // use callback to call this function.
+  // Filter应该立即返回status == FilterStatus::StopIteration，关闭连接并且使用callback来调用这个函数
   if (connection_.state() != Connection::State::Open) {
     return;
   }
@@ -56,6 +59,7 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
   std::list<ActiveReadFilterPtr>::iterator entry;
   if (!filter) {
     connection_.streamInfo().addBytesReceived(buffer_source.getReadBuffer().buffer.length());
+    // 初始化entry
     entry = upstream_filters_.begin();
   } else {
     entry = std::next(filter->entry());
@@ -75,6 +79,7 @@ void FilterManagerImpl::onContinueReading(ActiveReadFilter* filter,
       }
     }
 
+    // 从连接中获取read buffer
     StreamBuffer read_buffer = buffer_source.getReadBuffer();
     if (read_buffer.buffer.length() > 0 || read_buffer.end_stream) {
       // 调用各个filter的onData函数

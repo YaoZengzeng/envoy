@@ -116,6 +116,7 @@ using GenericConnPoolPtr = std::unique_ptr<GenericConnPool>;
 
 /*
  * A factory for creating generic connection pools.
+ * 一个factory用于创建通用的连接池
  */
 class GenericConnPoolFactory : public Envoy::Config::TypedFactory {
 public:
@@ -126,9 +127,13 @@ public:
 
   /*
    * @param thread_local_cluster the thread local cluster to use for conn pool creation.
+   * @参数thread_local_cluster用于连接池创建的thread local cluster
    * @param config the tunneling config, if doing connect tunneling.
+   * @参数config是tunneling config，如果需要做connect tunneling的话
    * @param context the load balancing context for this connection.
+   * @参数context是这个连接的load balancing context
    * @param upstream_callbacks the callbacks to provide to the connection if successfully created.
+   * @参数upstream_callbacks是提供给连接的callbacks，如果成功被创建的话
    * @return may be null if there is no cluster with the given name.
    */
   virtual GenericConnPoolPtr

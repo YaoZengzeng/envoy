@@ -31,6 +31,7 @@ namespace Configuration {
 
 bool FilterChainUtility::buildFilterChain(Network::FilterManager& filter_manager,
                                           const std::vector<Network::FilterFactoryCb>& factories) {
+  // 遍历network filter factory，在连接之上构建network filter
   for (const Network::FilterFactoryCb& factory : factories) {
     factory(filter_manager);
   }

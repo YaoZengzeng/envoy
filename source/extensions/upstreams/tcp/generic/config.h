@@ -12,9 +12,11 @@ namespace Generic {
 
 /**
  * Config registration for the GenericConnPool. * @see TcpProxy::GenericConnPoolFactory
+ * 对于GenericConnPool的Config registration
  */
 class GenericConnPoolFactory : public TcpProxy::GenericConnPoolFactory {
 public:
+  // tcp generic connection pools的名字
   std::string name() const override { return "envoy.filters.connection_pools.tcp.generic"; }
   std::string category() const override { return "envoy.upstreams"; }
   TcpProxy::GenericConnPoolPtr createGenericConnPool(

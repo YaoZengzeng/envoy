@@ -136,6 +136,7 @@ public:
    * 基于downstream连接的参数找到哪个cluster，upstream connection应该连接
    * @param connection supplies the parameters of the downstream connection for
    * which the proxy needs to open the corresponding upstream.
+   * @参数connection提供了proxy需要的downstream connection的参数用于打开对应的upstream
    * @return the route to be used for the upstream connection.
    * If no route applies, returns nullptr.
    */
@@ -392,6 +393,9 @@ protected:
 // This class deals with an upstream connection that needs to finish flushing, when the downstream
 // connection has been closed. The TcpProxy is destroyed when the downstream connection is closed,
 // so handling the upstream connection here allows it to finish draining or timeout.
+// 当downstream connection被关闭时，这个类用于处理需要结束flushing的upstream connection
+// 当downstream connection被关闭的时候，TcpProxy需要被摧毁，因此这里对于upstream connection的处理
+// 允许结束draining或者超时
 class Drainer : public Event::DeferredDeletable, protected Logger::Loggable<Logger::Id::filter> {
 public:
   Drainer(UpstreamDrainManager& parent, const Config::SharedConfigSharedPtr& config,

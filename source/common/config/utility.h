@@ -278,6 +278,7 @@ public:
 
   /**
    * Get a Factory from the registry with a particular name or return nullptr.
+   * 用特定的名字从registry获取一个Factory或者返回nullptr
    * @param name string identifier for the particular implementation.
    */
   template <class Factory> static Factory* getFactoryByName(const std::string& name) {

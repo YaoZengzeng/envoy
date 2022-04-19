@@ -124,6 +124,7 @@ private:
     ActiveReadFilter(FilterManagerImpl& parent, ReadFilterSharedPtr filter)
         : parent_(parent), filter_(filter) {}
 
+    // 提供接口，用于让network filter能够获取connection, socket等信息
     Connection& connection() override { return parent_.connection_; }
     const Socket& socket() override { return parent_.socket_; }
     void continueReading() override { parent_.onContinueReading(this, parent_.connection_); }
@@ -141,6 +142,7 @@ private:
     // 包含了指向Filter Manager和Read Filter的成员
     FilterManagerImpl& parent_;
     ReadFilterSharedPtr filter_;
+    // 是否初始化完成
     bool initialized_{};
   };
 

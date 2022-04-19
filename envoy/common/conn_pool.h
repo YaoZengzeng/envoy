@@ -91,6 +91,7 @@ public:
 
   /**
    * @return Upstream::HostDescriptionConstSharedPtr the host for which connections are pooled.
+   * @返回Upstream::HostDescriptionConstSharedPtr，即连接池化的host
    */
   virtual Upstream::HostDescriptionConstSharedPtr host() const PURE;
 

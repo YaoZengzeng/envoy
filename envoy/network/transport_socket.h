@@ -26,12 +26,14 @@ struct IoResult {
 
   /**
    * Number of bytes processed by the I/O event.
+   * 通过I/O事件处理的字节的数目
    */
   uint64_t bytes_processed_;
 
   /**
    * True if an end-of-stream was read from a connection. This
    * can only be true for read operations.
+   * True，如果从一个连接中读到end-of-stream，只有在读操作的时候可能为true
    */
   bool end_stream_read_;
 };
@@ -132,14 +134,17 @@ public:
 
   /**
    * @param buffer supplies the buffer to read to.
+   * @参数buffer提供了buffer用于读取
    * @return IoResult the result of the read action.
    */
   virtual IoResult doRead(Buffer::Instance& buffer) PURE;
 
   /**
    * @param buffer supplies the buffer to write from
+   * @参数buffer提供了用于写入的buffer
    * @param end_stream supplies whether this is the end of the stream. If true and all
    *        data in buffer is written, the connection will be half-closed.
+   * @参数end_stream提供了是否这是stream的end，如果为true并且buffer内所有的数据都被写入，连接会被half-closed
    * @return IoResult the result of the write action.
    */
   virtual IoResult doWrite(Buffer::Instance& buffer, bool end_stream) PURE;
@@ -254,6 +259,7 @@ public:
 
   /**
    * @return bool whether the transport socket will use proxy protocol options.
+   * 返回布尔值，表示transport socket是否会使用proxy protocol options
    */
   virtual bool usesProxyProtocolOptions() const PURE;
 

@@ -29,7 +29,9 @@ public:
    * ConnectionPool::Instance caller.
    * 当data从upstream connection传入的时候被调用，同时连接被ConnectionPool::Instance的调用者所有
    * @param data supplies data from the upstream
+   * @参数data提供了来自upstream的data
    * @param end_stream whether the data is the last data frame
+   * @参数end_stream表明data是不是最后一个data frame
    */
   virtual void onUpstreamData(Buffer::Instance& data, bool end_stream) PURE;
 };

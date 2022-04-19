@@ -96,6 +96,7 @@ Config::Config(const envoy::extensions::filters::network::tcp_proxy::v3::TcpProx
   });
 
   if (!config.cluster().empty()) {
+    // 如果配置中指定了cluster，设置默认路由
     default_route_ = std::make_shared<const SimpleRouteImpl>(*this, config.cluster());
   }
 
@@ -111,6 +112,7 @@ Config::Config(const envoy::extensions::filters::network::tcp_proxy::v3::TcpProx
   }
 
   // Weighted clusters will be enabled only if the default cluster is absent.
+  // 只有在默认cluster不存在的时候，才会使能Weighted clusters
   if (default_route_ == nullptr && config.has_weighted_clusters()) {
     total_cluster_weight_ = 0;
     for (const envoy::extensions::filters::network::tcp_proxy::v3::TcpProxy::WeightedCluster::
@@ -144,6 +146,7 @@ RouteConstSharedPtr Config::getRegularRouteFromEntries(Network::Connection& conn
     return std::make_shared<const SimpleRouteImpl>(*this, per_connection_cluster.value());
   }
 
+  // 如果有默认路由，直接返回
   if (default_route_ != nullptr) {
     return default_route_;
   }
@@ -197,6 +200,7 @@ void Filter::initialize(Network::ReadFilterCallbacks& callbacks, bool set_connec
   read_callbacks_ = &callbacks;
   ENVOY_CONN_LOG(debug, "new tcp proxy session", read_callbacks_->connection());
 
+  // 在donwstream connection加入callback，当有事件来时进行处理
   read_callbacks_->connection().addConnectionCallbacks(downstream_callbacks_);
   // 使能half close
   read_callbacks_->connection().enableHalfClose(true);
@@ -348,6 +352,7 @@ Network::FilterStatus Filter::initializeUpstreamConnection() {
       cluster_manager_.getThreadLocalCluster(cluster_name);
 
   if (thread_local_cluster) {
+    // 建立到某个cluster的连接
     ENVOY_CONN_LOG(debug, "Creating connection to cluster {}", read_callbacks_->connection(),
                    cluster_name);
   } else {
@@ -554,6 +559,7 @@ Network::FilterStatus Filter::onNewConnection() {
   if (config_->maxDownstreamConnectionDuration()) {
     // 如果设置了最大连接时间
     connection_duration_timer_ = read_callbacks_->connection().dispatcher().createTimer(
+                            // 当downstream到达了最大的连接时间
         [this]() -> void { onMaxDownstreamConnectionDuration(); });
     connection_duration_timer_->enableTimer(config_->maxDownstreamConnectionDuration().value());
   }

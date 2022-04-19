@@ -241,6 +241,7 @@ private:
  * 继承了ListenerConfig和FilterChainFactory
  */
 class ListenerImpl final : public Network::ListenerConfig,
+                           // 实现了FilterChainFactory接口
                            public Network::FilterChainFactory,
                            Logger::Loggable<Logger::Id::config> {
 public:

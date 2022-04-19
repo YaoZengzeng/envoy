@@ -124,9 +124,12 @@ public:
    * 为一个cluster申请一个负载均衡的TCP连接池
    *
    * @param priority the connection pool priority.
+   * @参数priority是连接池的优先级
    * @param context the optional load balancer context. Must continue to be
    *        valid until newConnection is called on the pool (if it is to be called).
+   * @参数context是可选的load balancer context，必须持续合法，直到newConnection在连接池中被调用
    * @return the connection pool data or nullopt if there is no host available in the cluster.
+   * @返回connection pool data或者nullopt，如果在cluster中没有host可用
    */
   virtual absl::optional<TcpPoolData> tcpConnPool(ResourcePriority priority,
                                                   LoadBalancerContext* context) PURE;
@@ -135,10 +138,13 @@ public:
    * Allocate a load balanced TCP connection for a cluster. The created connection is already
    * bound to the correct *per-thread* dispatcher, so no further synchronization is needed. The
    * load balancing policy that is used is the one defined on the cluster when it was created.
+   * 为一个cluster分配一个负载均衡的TCP连接，创建的connection已经和正确的*per-thread* dispatcher相绑定 
+   * 不需要再进一步同步，使用的负载均衡策略是cluster创建时指定的
    *
    * @param context the optional load balancer context.
    * @return both a connection and the host that backs the connection. Both can be nullptr if there
    *         is no host available in the cluster.
+   * @同时返回一个连接以及连接背后的host
    */
   virtual Host::CreateConnectionData tcpConn(LoadBalancerContext* context) PURE;
 

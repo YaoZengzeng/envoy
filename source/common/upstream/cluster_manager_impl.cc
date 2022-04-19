@@ -1693,11 +1693,15 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::tcpConnPoolImpl
   // Use downstream connection socket options for computing connection pool hash key, if any.
   // This allows socket options to control connection pooling so that connections with
   // different options are not pooled together.
+  // 使用downstream connection socket options来计算连接池的hash key，如果有的话
+  // 这允许socket options来控制连接池，这样有着布偶听的options的连接不会被pooled到一起
   Network::Socket::OptionsSharedPtr upstream_options(std::make_shared<Network::Socket::Options>());
   if (context) {
     if (context->downstreamConnection()) {
+      // 添加downstream的socket options
       addOptionsIfNotNull(upstream_options, context->downstreamConnection()->socketOptions());
     }
+    // 添加upstream socket options
     addOptionsIfNotNull(upstream_options, context->upstreamSocketOptions());
   }
 
@@ -1719,12 +1723,14 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::tcpConnPoolImpl
     bool inserted;
     std::tie(pool_iter, inserted) = container.pools_.emplace(
         hash_key,
+        // 申请分配一个tcp 连接池，其实最终是由cluster manager实现的
         parent_.parent_.factory_.allocateTcpConnPool(
             parent_.thread_local_dispatcher_, host, priority,
             !upstream_options->empty() ? upstream_options : nullptr,
             have_transport_socket_options ? context->upstreamTransportSocketOptions() : nullptr,
             parent_.cluster_manager_state_));
     ASSERT(inserted);
+    // 添加idle callback
     pool_iter->second->addIdleCallback(
         [&parent = parent_, host, hash_key]() { parent.tcpConnPoolIsIdle(host, hash_key); });
   }
