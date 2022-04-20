@@ -89,8 +89,11 @@ public:
 
   /**
    * Encodes data upstream.
+   * 将data编码到upstream
    * @param data supplies the data to encode. The data may be moved by the encoder.
+   * @参数data提供了用于编码的数据，data可能被encoder移动
    * @param end_stream supplies whether this is the last data to encode.
+   * @参数end_stream表明这是否是最后encode的data
    */
   virtual void encodeData(Buffer::Instance& data, bool end_stream) PURE;
 

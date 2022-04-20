@@ -23,6 +23,7 @@ class ConnPoolImpl;
 
 struct TcpAttachContext : public Envoy::ConnectionPool::AttachContext {
   TcpAttachContext(Tcp::ConnectionPool::Callbacks* callbacks) : callbacks_(callbacks) {}
+  // tcp连接池的callbacks
   Tcp::ConnectionPool::Callbacks* callbacks_;
 };
 
@@ -141,6 +142,7 @@ public:
                const Network::ConnectionSocket::OptionsSharedPtr& options,
                Network::TransportSocketOptionsConstSharedPtr transport_socket_options,
                Upstream::ClusterConnectivityState& state)
+        // 构建ConnectionImplBase
       : Envoy::ConnectionPool::ConnPoolImplBase(host, priority, dispatcher, options,
                                                 transport_socket_options, state) {}
   ~ConnPoolImpl() override { destructAllConnections(); }
@@ -177,6 +179,7 @@ public:
     }
   }
   ConnectionPool::Cancellable* newConnection(Tcp::ConnectionPool::Callbacks& callbacks) override {
+    // 构建tcp context
     TcpAttachContext context(&callbacks);
     return newStreamImpl(context);
   }
@@ -186,8 +189,11 @@ public:
 
   ConnectionPool::Cancellable*
   newPendingStream(Envoy::ConnectionPool::AttachContext& context) override {
+    // 构建一个TcpPendingStream
     Envoy::ConnectionPool::PendingStreamPtr pending_stream =
+        // 参数是连接池和TcpAttachContext
         std::make_unique<TcpPendingStream>(*this, typedContext<TcpAttachContext>(context));
+    // 添加tcp pending stream
     return addPendingStream(std::move(pending_stream));
   }
 
@@ -196,17 +202,21 @@ public:
   }
 
   Envoy::ConnectionPool::ActiveClientPtr instantiateActiveClient() override {
+    // 构建一个Active Tcp Client
     return std::make_unique<ActiveTcpClient>(*this, Envoy::ConnectionPool::ConnPoolImplBase::host(),
                                              1);
   }
 
   void onPoolReady(Envoy::ConnectionPool::ActiveClient& client,
                    Envoy::ConnectionPool::AttachContext& context) override {
+    // 类型转换为ActiveTcpClient
     ActiveTcpClient* tcp_client = static_cast<ActiveTcpClient*>(&client);
     tcp_client->readEnableIfNew();
+    // 从context中解析出callbacks
     auto* callbacks = typedContext<TcpAttachContext>(context).callbacks_;
     std::unique_ptr<Envoy::Tcp::ConnectionPool::ConnectionData> connection_data =
         std::make_unique<ActiveTcpClient::TcpConnectionData>(*tcp_client, *tcp_client->connection_);
+    // 调用callbacks的onPoolReady函数
     callbacks->onPoolReady(std::move(connection_data), tcp_client->real_host_description_);
   }
 

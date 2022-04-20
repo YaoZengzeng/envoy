@@ -172,7 +172,7 @@ UpstreamDrainManager& Config::drainManager() {
 
 Filter::Filter(ConfigSharedPtr config, Upstream::ClusterManager& cluster_manager)
     : config_(config), cluster_manager_(cluster_manager), downstream_callbacks_(*this),
-      // 构建upstream callbacks
+      // 构建upstream callbacks，当upstream有数据可读的时候被调用
       upstream_callbacks_(new UpstreamCallbacks(this)) {
   ASSERT(config != nullptr);
 }
@@ -311,6 +311,7 @@ void Filter::UpstreamCallbacks::onBelowWriteBufferLowWatermark() {
 
 void Filter::UpstreamCallbacks::onUpstreamData(Buffer::Instance& data, bool end_stream) {
   if (parent_) {
+    // 调用parent_，即filter的onUpstreamData函数
     parent_->onUpstreamData(data, end_stream);
   } else {
     drainer_->onData(data, end_stream);

@@ -19,6 +19,7 @@ TcpUpstream::TcpUpstream(Tcp::ConnectionPool::ConnectionDataPtr&& data,
     : upstream_conn_data_(std::move(data)) {
   Network::ClientConnection& connection = upstream_conn_data_->connection();
   connection.enableHalfClose(true);
+  // 添加upstream的回调函数
   upstream_conn_data_->addUpstreamCallbacks(upstream_callbacks);
 }
 
@@ -36,6 +37,7 @@ bool TcpUpstream::readDisable(bool disable) {
 }
 
 void TcpUpstream::encodeData(Buffer::Instance& data, bool end_stream) {
+  // 找到对应的连接，将数据写入
   upstream_conn_data_->connection().write(data, end_stream);
 }
 
@@ -179,6 +181,9 @@ void TcpConnPool::newStream(GenericConnectionPoolCallbacks& callbacks) {
   // valid connection handle. If newConnection fails inline it may result in attempting to
   // select a new host, and a recursive call to initializeUpstreamConnection. In this case the
   // first call to newConnection will return null and the inner call will persist.
+  // 给定的这个函数是可重入的，确保我们只重置upstream_handle_，如果给定的是一个合法的connection handle
+  // 如果newConnection失败，它可能会导致尝试选择一个新的host，以及对于intializeUpstreamConnection的
+  // 递归调用，这种情况下，第一次对newConnection的调用会返回null，而inner call会persist
   Tcp::ConnectionPool::Cancellable* handle = conn_pool_data_.value().newConnection(*this);
   if (handle) {
     ASSERT(upstream_handle_ == nullptr);

@@ -255,6 +255,7 @@ void ConnPoolImplBase::onStreamClosed(Envoy::ConnectionPool::ActiveClient& clien
   }
 }
 
+// 参数AttachContext只是一个抽象类，根据连接池还是TCP还是HTTP，要进行不同的转换
 ConnectionPool::Cancellable* ConnPoolImplBase::newStreamImpl(AttachContext& context) {
   ASSERT(!is_draining_for_deletion_);
   ASSERT(!deferred_deleting_);
@@ -273,13 +274,16 @@ ConnectionPool::Cancellable* ConnPoolImplBase::newStreamImpl(AttachContext& cont
   }
 
   if (!host_->cluster().resourceManager(priority_).pendingRequests().canCreate()) {
+    // 超过了cluster的max pending streams
     ENVOY_LOG(debug, "max pending streams overflow");
+    // 直接调用onPoolFailure
     onPoolFailure(nullptr, absl::string_view(), ConnectionPool::PoolFailureReason::Overflow,
                   context);
     host_->cluster().stats().upstream_rq_pending_overflow_.inc();
     return nullptr;
   }
 
+  // 构建pending stream
   ConnectionPool::Cancellable* pending = newPendingStream(context);
   ENVOY_LOG(debug, "trying to create new connection");
   ENVOY_LOG(trace, fmt::format("{}", *this));
@@ -325,7 +329,7 @@ void ConnPoolImplBase::onUpstreamReady() {
     ActiveClientPtr& client = ready_clients_.front();
     ENVOY_CONN_LOG(debug, "attaching to next stream", *client);
     // Pending streams are pushed onto the front, so pull from the back.
-    // Pending streams被推送到前端，因此从后端开始拉取
+    // Pending streams被推送到前端，因此从后端开始拉取，获取最老的pending_streams_
     attachStreamToClient(*client, pending_streams_.back()->context());
     state_.decrPendingStreams(1);
     pending_streams_.pop_back();
@@ -525,6 +529,7 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
     client.conn_connect_ms_.reset();
     // 之前连接的状态必须是CONNECTING
     ASSERT(client.state() == ActiveClient::State::CONNECTING);
+    // client当前仍然有容量
     bool streams_available = client.currentUnusedCapacity() > 0;
     // 将active client的状态设置为READY或者BUSY
     transitionActiveClientState(client, streams_available ? ActiveClient::State::READY
@@ -608,6 +613,7 @@ void ConnPoolImplBase::onPendingStreamCancel(PendingStream& stream,
     stream.removeFromList(pending_streams_to_purge_);
   } else {
     state_.decrPendingStreams(1);
+    // 从pending_streams_中移除
     stream.removeFromList(pending_streams_);
   }
   if (policy == Envoy::ConnectionPool::CancelPolicy::CloseExcess && !connecting_clients_.empty() &&

@@ -55,6 +55,7 @@ using ConnectionStatePtr = std::unique_ptr<ConnectionState>;
 /*
  * ConnectionData wraps a ClientConnection allocated to a caller. Open ClientConnections are
  * released back to the pool for re-use when their containing ConnectionData is destroyed.
+ * ConnectionData封装了一个分配给调用者的ClientConnection
  */
 class ConnectionData {
 public:
@@ -81,6 +82,8 @@ public:
    * Sets the ConnectionPool::UpstreamCallbacks for the connection. If no callback is attached,
    * data from the upstream will cause the connection to be closed. Callbacks cease when the
    * connection is released.
+   * 为连接设置ConnectionPool::UpstreamCallbacks，如果没有关联callback，来自upstream的data会导致连接
+   * 被关闭，Callbacks会被停止，当连接被释放的时候
    * @param callback the UpstreamCallbacks to invoke for upstream data
    */
   virtual void addUpstreamCallbacks(ConnectionPool::UpstreamCallbacks& callback) PURE;
@@ -100,6 +103,7 @@ using CancelPolicy = ::Envoy::ConnectionPool::CancelPolicy;
 /**
  * Pool callbacks invoked in the context of a newConnection() call, either synchronously or
  * asynchronously.
+ * 在一个newConnection()的上下文中被调用的Pool callbacks，同步的或者异步的
  */
 class Callbacks {
 public:
@@ -134,6 +138,7 @@ public:
 
 /**
  * An instance of a generic connection pool.
+ * 一个通用的连接池的实例
  */
 class Instance : public Envoy::ConnectionPool::Instance, public Event::DeferredDeletable {
 public:
@@ -141,19 +146,27 @@ public:
    * Immediately close all existing connection pool connections. This method can be used in cases
    * where the connection pool is not being destroyed, but the caller wishes to terminate all
    * existing connections. For example, when a health check failure occurs.
+   * 立即关闭所有连接池中已经存在的连接，这个方法会用于连接池不是被销毁，而是调用者希望终结所有连接的情况下出现
+   * 例如，当一个健康检查失败发生的时候
    */
   virtual void closeConnections() PURE;
 
   /**
    * Create a new connection on the pool.
+   * 在连接池中创建一个新的连接
    * @param cb supplies the callbacks to invoke when the connection is ready or has failed. The
    *           callbacks may be invoked immediately within the context of this call if there is a
    *           ready connection or an immediate failure. In this case, the routine returns nullptr.
+   * @参数cb提供了当连接ready或者failed的时候调用的callback，callback可能在这次调用的上下文中直接电泳
+   * 如果有ready的连接，或者一个immediate failure，这种情况下，这个routine返回nullptr
    * @return Cancellable* If no connection is ready, the callback is not invoked, and a handle
    *                      is returned that can be used to cancel the request. Otherwise, one of the
    *                      callbacks is called and the routine returns nullptr. NOTE: Once a callback
    *                      is called, the handle is no longer valid and any further cancellation
    *                      should be done by resetting the connection.
+   * @返回Cancellable*，如果没有连接处于ready，callback不被调用，会返回一个handle用于处理request
+   * 否则callbacks之一被调用并且routine返回nullptr，注意：一旦一个callback被调用，handle就不再合法，任何后续的
+   * cancellation应该通过重置连接来实现
    */
   virtual Cancellable* newConnection(Callbacks& callbacks) PURE;
 };

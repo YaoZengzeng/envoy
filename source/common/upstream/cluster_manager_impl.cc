@@ -971,11 +971,13 @@ void ClusterManagerImpl::maybePreconnect(
     //
     // We anticipate the incoming stream here, because maybePreconnect is called
     // before a new stream is established.
+    // 如果不应该创建新的连接，则返回
     if (!ConnectionPool::ConnPoolImplBase::shouldConnect(
             state.pending_streams_, state.active_streams_,
             state.connecting_and_connected_stream_capacity_, peekahead_ratio, true)) {
       return;
     }
+    // 构建一个预连接的连接池
     ConnectionPool::Instance* preconnect_pool = pick_preconnect_pool();
     if (!preconnect_pool || !preconnect_pool->maybePreconnect(peekahead_ratio)) {
       // Given that the next preconnect pick may be entirely different, we could
@@ -1021,7 +1023,9 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::tcpConnPool(
     return absl::nullopt;
   }
 
+  // 构建TcpPoolData
   TcpPoolData data(
+      // 这个函数会在创建新连接之前被调用
       [this, priority, context]() -> void {
         // 可能提前进行连接
         maybePreconnect(*this, parent_.cluster_manager_state_, [this, &priority, &context]() {

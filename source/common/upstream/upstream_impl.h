@@ -581,6 +581,7 @@ protected:
 
 /**
  * Implementation of ClusterInfo that reads from JSON.
+ * 从JSON中读取信息的ClusterInfo的实现
  */
 class ClusterInfoImpl : public ClusterInfo,
                         public Event::DispatcherThreadDeletable,

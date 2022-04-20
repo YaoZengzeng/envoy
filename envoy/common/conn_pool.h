@@ -24,6 +24,7 @@ enum class CancelPolicy {
 
 /**
  * Handle that allows a pending connection or stream to be canceled before it is completed.
+ * Handle允许一个pending connection或者stream被取消，在它完成之后
  */
 class Cancellable {
 public:
@@ -31,6 +32,7 @@ public:
 
   /**
    * Cancel the pending connection or stream.
+   * 取消pending connection或者stream
    * @param cancel_policy a CancelPolicy that controls the behavior of this cancellation.
    */
   virtual void cancel(CancelPolicy cancel_policy) PURE;

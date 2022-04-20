@@ -15,13 +15,17 @@ namespace Tcp {
 ActiveTcpClient::ActiveTcpClient(Envoy::ConnectionPool::ConnPoolImplBase& parent,
                                  const Upstream::HostConstSharedPtr& host,
                                  uint64_t concurrent_stream_limit)
+      // 初始化基类ActiveClient
     : Envoy::ConnectionPool::ActiveClient(parent, host->cluster().maxRequestsPerConnection(),
                                           concurrent_stream_limit),
       parent_(parent) {
+  // 创建connection data
   Upstream::Host::CreateConnectionData data = host->createConnection(
+                            // 连接池中包含了其中要创建的连接的socket options，transport socket options等等
       parent_.dispatcher(), parent_.socketOptions(), parent_.transportSocketOptions());
   real_host_description_ = data.host_description_;
   connection_ = std::move(data.connection_);
+  // 在连接中添加connection callback
   connection_->addConnectionCallbacks(*this);
   read_filter_handle_ = std::make_shared<ConnReadFilter>(*this);
   connection_->addReadFilter(read_filter_handle_);
@@ -31,6 +35,7 @@ ActiveTcpClient::ActiveTcpClient(Envoy::ConnectionPool::ConnPoolImplBase& parent
                                    host->cluster().stats().upstream_cx_tx_bytes_buffered_,
                                    &host->cluster().stats().bind_errors_, nullptr});
   connection_->noDelay(true);
+  // 连接upstreams
   connection_->connect();
 }
 
@@ -48,6 +53,7 @@ ActiveTcpClient::~ActiveTcpClient() {
 
 void ActiveTcpClient::clearCallbacks() {
   if (state() == Envoy::ConnectionPool::ActiveClient::State::BUSY && parent_.hasPendingStreams()) {
+    // tcp client的状态为BUSY并且parent_有pending streams
     auto* pool = &parent_;
     pool->scheduleOnUpstreamReady();
   }
@@ -62,6 +68,9 @@ void ActiveTcpClient::onEvent(Network::ConnectionEvent event) {
   // for TCP for protocols like MySQL where the upstream writes first, and the data needs to be
   // preserved until a downstream connection is associated.
   // This is also necessary for prefetch to be used with such protocols.
+  // 如果这是一个新建立的TCP连接，先readDisable，这是用于处理对于MYSQL之类upstream先写的协议的race condition
+  // 数据需要被保留，直到有一个downstream连接被关联
+  // 对于这类协议，prefetch也是必要的
   if (event == Network::ConnectionEvent::Connected) {
     connection_->readDisable(true);
   }

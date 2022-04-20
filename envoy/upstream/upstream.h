@@ -1021,6 +1021,7 @@ public:
 
   /**
    * Create network filters on a new upstream connection.
+   * 在一个新的upstream connection之上创建network filters
    */
   virtual void createNetworkFilterChain(Network::Connection& connection) const PURE;
 

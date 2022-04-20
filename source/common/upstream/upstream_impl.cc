@@ -264,6 +264,7 @@ Host::CreateConnectionData HostImpl::createConnection(
     Network::TransportSocketOptionsConstSharedPtr transport_socket_options) const {
           // 调用真正的createConnection
   return {createConnection(dispatcher, cluster(), address(), addressList(),
+                           // 传入对应的transport socket factory
                            transportSocketFactory(), options, transport_socket_options),
           shared_from_this()};
 }
@@ -333,6 +334,7 @@ Network::ClientConnectionPtr HostImpl::createConnection(
           // 调用dispatcher创建client connection
           : dispatcher.createClientConnection(
                 address, cluster.sourceAddress(),
+                // 创建transport socket
                 socket_factory.createTransportSocket(std::move(transport_socket_options)),
                 connection_options);
 
@@ -853,6 +855,7 @@ ClusterInfoImpl::ClusterInfoImpl(
   }
 
   // If load_balancing_policy is set we will use it directly, ignoring lb_policy.
+  // 如果设置了load_balacning_policy，我们会直接使用，忽略lb_policy
   if (config.has_load_balancing_policy()) {
     configureLbPolicies(config);
   } else {
@@ -930,6 +933,7 @@ ClusterInfoImpl::ClusterInfoImpl(
   DurationUtil::durationToMilliseconds(common_lb_config_.update_merge_window());
 
   // Create upstream filter factories
+  // 创建upstream filter factories
   auto filters = config.filters();
   for (ssize_t i = 0; i < filters.size(); i++) {
     const auto& proto_config = filters[i];
@@ -940,6 +944,7 @@ ClusterInfoImpl::ClusterInfoImpl(
     auto message = factory.createEmptyConfigProto();
     Config::Utility::translateOpaqueConfig(proto_config.typed_config(),
                                            factory_context.messageValidationVisitor(), *message);
+    // 构建FilterFactoryCb
     Network::FilterFactoryCb callback =
         factory.createFilterFactoryFromProto(*message, *factory_context_);
     filter_factories_.push_back(callback);

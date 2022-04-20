@@ -383,6 +383,7 @@ private:
     };
 
     struct TcpConnPoolsContainer {
+      // ConnPools是hashkey和连接池实例之间的映射
       using ConnPools = std::map<std::vector<uint8_t>, Tcp::ConnectionPool::InstancePtr>;
 
       ConnPools pools_;

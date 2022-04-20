@@ -53,6 +53,7 @@ public:
   TcpPoolData(OnNewConnectionFn on_new_connection, Tcp::ConnectionPool::Instance* pool)
       : on_new_connection_(on_new_connection), pool_(pool) {}
 
+  // 构建新的连接
   Envoy::Tcp::ConnectionPool::Cancellable*
   newConnection(Envoy::Tcp::ConnectionPool::Callbacks& callbacks) {
     // 调用传入的函数

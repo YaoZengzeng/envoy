@@ -142,12 +142,16 @@ public:
   ~PendingStream() override;
 
   // ConnectionPool::Cancellable
+  // 提供了一个cancel函数
   void cancel(Envoy::ConnectionPool::CancelPolicy policy) override;
 
   // The context here returns a pointer to whatever context is provided with newStream(),
   // which will be passed back to the parent in onPoolReady or onPoolFailure.
+  // 这里的context返回在调用newStream()时提供的context的指针
+  // 它会传递给在parent中的onPoolReady或者onPoolFailure
   virtual AttachContext& context() PURE;
 
+  // 包含了ConnPoolImplBase作为parent
   ConnPoolImplBase& parent_;
 };
 
@@ -170,6 +174,8 @@ public:
   // By default, the connection pool will track connected and connecting stream
   // capacity as streams are created and destroyed. QUIC does custom stream
   // accounting so will override this to false.
+  // 默认情况下，连接池会追踪connected以及connecting的stream capacity，在streams被创建以及销毁的时候
+  // QUIC做自定义的stream accouting，这样会覆盖为false
   virtual bool trackStreamCapacity() { return true; }
 
   // A helper function to get the specific context type from the base class context.
@@ -195,6 +201,7 @@ public:
   void drainConnectionsImpl(DrainBehavior drain_behavior);
   const Upstream::HostConstSharedPtr& host() const { return host_; }
   // Called if this pool is likely to be picked soon, to determine if it's worth preconnecting.
+  // 在连接池可能马上被选择的时候调用，来决定是否值得preconnecting
   bool maybePreconnectImpl(float global_preconnect_ratio);
 
   // Closes and destroys all connections. This must be called in the destructor of
@@ -212,6 +219,8 @@ public:
 
   // Removes the PendingStream from the list of streams. Called when the PendingStream is
   // cancelled, e.g. when the stream is reset before a connection has been established.
+  // 从一系列的streams中移除PendingStream，在PendingStream被取消的时候调用
+  // 例如，当stream被重置，在一个连接建立好之前
   void onPendingStreamCancel(PendingStream& stream, Envoy::ConnectionPool::CancelPolicy policy);
 
   // Fails all pending streams, calling onPoolFailure on the associated callbacks.
@@ -324,12 +333,14 @@ protected:
 
   // A helper function which determines if a new incoming stream should trigger
   // connection preconnect.
+  // 一个helper函数，决定是否一个新的incoming stream应该触发connection preconnect
   bool shouldCreateNewConnection(float global_preconnect_ratio) const;
 
   float perUpstreamPreconnectRatio() const;
 
   ConnectionPool::Cancellable*
   addPendingStream(Envoy::ConnectionPool::PendingStreamPtr&& pending_stream) {
+    // 加入tcp pending streams中，其实是一个抽象接口，供tcp和http连接池共用
     LinkedList::moveIntoList(std::move(pending_stream), pending_streams_);
     state_.incrPendingStreams(1);
     return pending_streams_.front().get();
@@ -343,6 +354,7 @@ protected:
   const Upstream::ResourcePriority priority_;
 
   Event::Dispatcher& dispatcher_;
+  // 连接池要创建的连接的socket options，transport socket options
   const Network::ConnectionSocket::OptionsSharedPtr socket_options_;
   const Network::TransportSocketOptionsConstSharedPtr transport_socket_options_;
 
@@ -358,6 +370,7 @@ protected:
 
   // Clients that are ready to handle additional streams.
   // All entries are in state READY.
+  // 所有准备好处理额外streams的Clients
   std::list<ActiveClientPtr> ready_clients_;
 
   // Clients that are not ready to handle additional streams due to being BUSY or DRAINING.
