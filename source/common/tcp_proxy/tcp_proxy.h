@@ -323,6 +323,7 @@ protected:
     DownstreamCallbacks(Filter& parent) : parent_(parent) {}
 
     // Network::ConnectionCallbacks
+    // 对来自downstream的事件进行处理，最后调用的是parent_.onDownstreamEvent
     void onEvent(Network::ConnectionEvent event) override { parent_.onDownstreamEvent(event); }
     void onAboveWriteBufferHighWatermark() override;
     void onBelowWriteBufferLowWatermark() override;
@@ -365,6 +366,7 @@ protected:
   Upstream::ClusterManager& cluster_manager_;
   Network::ReadFilterCallbacks* read_callbacks_{};
 
+  // 对于downstream connection事件的回调函数
   DownstreamCallbacks downstream_callbacks_;
   Event::TimerPtr idle_timer_;
   Event::TimerPtr connection_duration_timer_;
@@ -435,6 +437,7 @@ private:
   // This must be a map instead of set because there is no way to move elements
   // out of a set, and these elements get passed to deferredDelete() instead of
   // being deleted in-place. The key and value will always be equal.
+  // 这必须是一个map而不是set，因为没有办法把元素移出一个set
   absl::node_hash_map<Drainer*, DrainerPtr> drainers_;
 };
 

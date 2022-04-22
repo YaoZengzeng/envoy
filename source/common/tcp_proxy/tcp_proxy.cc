@@ -311,7 +311,7 @@ void Filter::UpstreamCallbacks::onBelowWriteBufferLowWatermark() {
 
 void Filter::UpstreamCallbacks::onUpstreamData(Buffer::Instance& data, bool end_stream) {
   if (parent_) {
-    // 调用parent_，即filter的onUpstreamData函数
+    // 如果parent_存在，调用parent_，即filter的onUpstreamData函数
     parent_->onUpstreamData(data, end_stream);
   } else {
     drainer_->onData(data, end_stream);
@@ -335,6 +335,7 @@ void Filter::UpstreamCallbacks::onIdleTimeout() {
 }
 
 void Filter::UpstreamCallbacks::drain(Drainer& drainer) {
+  // drainer应该只被设置一次
   ASSERT(drainer_ == nullptr); // This should only get set once.
   drainer_ = &drainer;
   parent_ = nullptr;
@@ -504,6 +505,7 @@ void Filter::onGenericPoolReady(StreamInfo::StreamInfo* info,
   getStreamInfo().setUpstreamLocalAddress(local_address);
   getStreamInfo().setUpstreamSslConnection(ssl_info);
   onUpstreamConnection();
+  // 调用network filter manager的onContinueReading()函数
   read_callbacks_->continueReading();
   if (info) {
     read_callbacks_->connection().streamInfo().setUpstreamFilterState(info->filterState());
@@ -571,14 +573,17 @@ void Filter::onDownstreamEvent(Network::ConnectionEvent event) {
   ENVOY_CONN_LOG(trace, "on downstream event {}, has upstream = {}", read_callbacks_->connection(),
                  static_cast<int>(event), upstream_ == nullptr);
   if (upstream_) {
+    // 调用upstream_的onDownstreamEvent函数
     Tcp::ConnectionPool::ConnectionDataPtr conn_data(upstream_->onDownstreamEvent(event));
     if (conn_data != nullptr &&
         conn_data->connection().state() != Network::Connection::State::Closed) {
+      // 加入drainer manager
       config_->drainManager().add(config_->sharedConfig(), std::move(conn_data),
                                   std::move(upstream_callbacks_), std::move(idle_timer_),
                                   read_callbacks_->upstreamHost());
     }
     if (event != Network::ConnectionEvent::Connected) {
+      // 重置upstream_
       upstream_.reset();
       disableIdleTimer();
     }
@@ -587,6 +592,7 @@ void Filter::onDownstreamEvent(Network::ConnectionEvent event) {
     if (event == Network::ConnectionEvent::LocalClose ||
         event == Network::ConnectionEvent::RemoteClose) {
       // Cancel the conn pool request and close any excess pending requests.
+      // 取消conn pool request并且关闭任何超过的pending requests
       generic_conn_pool_.reset();
     }
   }
@@ -721,8 +727,10 @@ void UpstreamDrainManager::add(const Config::SharedConfigSharedPtr& config,
                                const std::shared_ptr<Filter::UpstreamCallbacks>& callbacks,
                                Event::TimerPtr&& idle_timer,
                                const Upstream::HostDescriptionConstSharedPtr& upstream_host) {
+  // 构建drainer
   DrainerPtr drainer(new Drainer(*this, config, callbacks, std::move(upstream_conn_data),
                                  std::move(idle_timer), upstream_host));
+  // 在upstream callback中加入drainer
   callbacks->drain(*drainer);
 
   // Use temporary to ensure we get the pointer before we move it out of drainer
@@ -765,6 +773,8 @@ void Drainer::onData(Buffer::Instance& data, bool) {
     // sent some data. Try to behave similar to what the kernel would do
     // when it receives data on a connection where the application has closed
     // the socket or ::shutdown(fd, SHUT_RD), and close/reset the connection.
+    // 当没有downstream可以发送数据，但是upstream还在发送数据，试着和内核表现得一样
+    // 当它在一个连接接收到数据，而应用已经关闭了socket或者::shutdown(fd, SHUT_RD)
     cancelDrain();
   }
 }
