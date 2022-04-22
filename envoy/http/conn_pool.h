@@ -40,10 +40,14 @@ public:
    * Called when a connection is available to process a request/response.
    * 当有一个连接可以用来处理request/response的时候被调用
    * @param encoder supplies the request encoder to use.
+   * @参数encoder提供了用于使用的request encoder
    * @param host supplies the description of the host that will carry the request. For logical
    *             connection pools the description may be different each time this is called.
+   * @参数host提供了会携带请求的host的描述，对于逻辑连接池，会在每次被调用时都不一样
    * @param info supplies the stream info object associated with the upstream L4 connection.
+   * @参数info提供了和upstream L4连接相关的stream info对象
    * @param protocol supplies the protocol associated with the stream, or absl::nullopt for raw TCP.
+   * @参数protocol提供了和stream相关的协议信息，或者absl::nullopt，对于raw TCP
    */
   virtual void onPoolReady(RequestEncoder& encoder, Upstream::HostDescriptionConstSharedPtr host,
                            const StreamInfo::StreamInfo& info,

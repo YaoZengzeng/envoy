@@ -29,6 +29,7 @@ public:
   void newStream(GenericConnectionPoolCallbacks& callbacks) override;
 
   // Tcp::ConnectionPool::Callbacks
+  // Tcp连接池的Callbacks函数
   void onPoolFailure(ConnectionPool::PoolFailureReason reason,
                      absl::string_view transport_failure_reason,
                      Upstream::HostDescriptionConstSharedPtr host) override;
@@ -38,6 +39,7 @@ public:
 private:
   absl::optional<Upstream::TcpPoolData> conn_pool_data_{};
   Tcp::ConnectionPool::Cancellable* upstream_handle_{};
+  // tcp_proxy filter的回调函数
   GenericConnectionPoolCallbacks* callbacks_{};
   Tcp::ConnectionPool::UpstreamCallbacks& upstream_callbacks_;
 };

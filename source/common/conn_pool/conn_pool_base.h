@@ -110,6 +110,7 @@ public:
   // Sets the remaining streams to 0, and updates pool and cluster capacity.
   virtual void drain();
 
+  // parent_包含连接池的信息
   ConnPoolImplBase& parent_;
   // The count of remaining streams allowed for this connection.
   // This will start out as the total number of streams per connection if capped
@@ -179,6 +180,7 @@ public:
   virtual bool trackStreamCapacity() { return true; }
 
   // A helper function to get the specific context type from the base class context.
+  // 一个helper函数从基类的context里获取特定的context类型
   template <class T> T& typedContext(AttachContext& context) {
     ASSERT(dynamic_cast<T*>(&context) != nullptr);
     return *static_cast<T*>(&context);
@@ -211,7 +213,7 @@ public:
   void destructAllConnections();
 
   // Returns a new instance of ActiveClient.
-  // 返回一个ActiveClient的一个新实例
+  // 返回一个ActiveClient的一个新实例，纯虚函数，交由HTTP或者TCP连接池实现
   virtual ActiveClientPtr instantiateActiveClient() PURE;
 
   // Gets a pointer to the list that currently owns this client.
@@ -244,8 +246,10 @@ public:
   void checkForIdleAndCloseIdleConnsIfDraining();
 
   void scheduleOnUpstreamReady();
+  // 构建一个新的StreamImpl
   ConnectionPool::Cancellable* newStreamImpl(AttachContext& context);
 
+  // 纯虚函数，交由HTTP或者TCP连接池实现
   virtual ConnectionPool::Cancellable* newPendingStream(AttachContext& context) PURE;
 
   virtual void attachStreamToClient(Envoy::ConnectionPool::ActiveClient& client,
@@ -304,6 +308,7 @@ public:
   void onUpstreamReady();
 
 protected:
+  // 默认情况下onConnected()什么都不做，只有HTTP的连接池会做处理
   virtual void onConnected(Envoy::ConnectionPool::ActiveClient&) {}
 
   enum class ConnectionResult {
@@ -387,6 +392,7 @@ private:
   std::list<PendingStreamPtr> pending_streams_;
 
   // The number of streams currently attached to clients.
+  // 关联到clients的streams的数目
   uint32_t num_active_streams_{0};
 
   // Whether the connection pool is currently in the process of closing

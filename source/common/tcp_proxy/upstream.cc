@@ -170,6 +170,7 @@ TcpConnPool::TcpConnPool(Upstream::ThreadLocalCluster& thread_local_cluster,
 
 TcpConnPool::~TcpConnPool() {
   if (upstream_handle_ != nullptr) {
+    // 析构Tcp连接池的时候，直接cancel，如果upstream_handle_还存在的话
     upstream_handle_->cancel(ConnectionPool::CancelPolicy::CloseExcess);
   }
 }

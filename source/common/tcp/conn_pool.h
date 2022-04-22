@@ -43,6 +43,7 @@ public:
 
     // Network::ReadFilter
     Network::FilterStatus onData(Buffer::Instance& data, bool end_stream) override {
+      // 最终调用ActiveTcpClient的onUpstreamData函数
       parent_.onUpstreamData(data, end_stream);
       return Network::FilterStatus::StopIteration;
     }
@@ -50,6 +51,7 @@ public:
   };
 
   // This acts as the bridge between the ActiveTcpClient and an individual TCP connection.
+  // TcpConnectionData作为ActiveTcpClient和单个的TCP连接之间的桥梁
   class TcpConnectionData : public Envoy::Tcp::ConnectionPool::ConnectionData {
   public:
     TcpConnectionData(ActiveTcpClient& parent, Network::ClientConnection& connection)
@@ -71,6 +73,7 @@ public:
     }
 
     void addUpstreamCallbacks(ConnectionPool::UpstreamCallbacks& callbacks) override {
+      // 在ActiveTcpClient中加入callbacks
       parent_->callbacks_ = &callbacks;
     }
     void release() { parent_ = nullptr; }
@@ -127,6 +130,7 @@ public:
 
   std::shared_ptr<ConnReadFilter> read_filter_handle_;
   Envoy::ConnectionPool::ConnPoolImplBase& parent_;
+  // upstream的回调函数
   ConnectionPool::UpstreamCallbacks* callbacks_{};
   Network::ClientConnectionPtr connection_;
   ConnectionPool::ConnectionStatePtr connection_state_;
@@ -215,8 +219,9 @@ public:
     // 从context中解析出callbacks
     auto* callbacks = typedContext<TcpAttachContext>(context).callbacks_;
     std::unique_ptr<Envoy::Tcp::ConnectionPool::ConnectionData> connection_data =
+        // 把tcp_client和其中的connection，封装进TcpConnectionData中
         std::make_unique<ActiveTcpClient::TcpConnectionData>(*tcp_client, *tcp_client->connection_);
-    // 调用callbacks的onPoolReady函数
+    // 调用callbacks，即tcpConnPool的onPoolReady函数
     callbacks->onPoolReady(std::move(connection_data), tcp_client->real_host_description_);
   }
 

@@ -68,6 +68,7 @@ public:
 
   /**
    * Sets the ConnectionState for this connection. Any existing ConnectionState is destroyed.
+   * 设置这个连接的ConnectionState，任何存在的ConnectionState都被摧毁
    * @param ConnectionStatePtr&& new ConnectionState for this connection.
    */
   virtual void setConnectionState(ConnectionStatePtr&& state) PURE;
@@ -85,6 +86,7 @@ public:
    * 为连接设置ConnectionPool::UpstreamCallbacks，如果没有关联callback，来自upstream的data会导致连接
    * 被关闭，Callbacks会被停止，当连接被释放的时候
    * @param callback the UpstreamCallbacks to invoke for upstream data
+   * @参数callback是为了调用upstream data的UpstreamCallbacks
    */
   virtual void addUpstreamCallbacks(ConnectionPool::UpstreamCallbacks& callback) PURE;
 

@@ -175,6 +175,7 @@ ConnPoolImplBase::tryCreateNewConnection(float global_preconnect_ratio) {
 // 将stream和client关联
 void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient& client,
                                             AttachContext& context) {
+  // client的状态必须为READY状态
   ASSERT(client.state() == Envoy::ConnectionPool::ActiveClient::State::READY);
 
   if (enforceMaxRequests() && !host_->cluster().resourceManager(priority_).requests().canCreate()) {
@@ -206,6 +207,7 @@ void ConnPoolImplBase::attachStreamToClient(Envoy::ConnectionPool::ActiveClient&
     state_.decrConnectingAndConnectedStreamCapacity(1);
   }
   // Track the new active stream.
+  // 追踪新的active stream
   state_.incrActiveStreams(1);
   num_active_streams_++;
   host_->stats().rq_total_.inc();
@@ -449,12 +451,14 @@ void ConnPoolImplBase::checkForIdleAndCloseIdleConnsIfDraining() {
 
 void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view failure_reason,
                                          Network::ConnectionEvent event) {
+  // 底层的客户端连接上有事件发生
   if (client.state() == ActiveClient::State::CONNECTING) {
     ASSERT(connecting_stream_capacity_ >= client.effectiveConcurrentStreamLimit());
     connecting_stream_capacity_ -= client.effectiveConcurrentStreamLimit();
   }
 
   if (client.connect_timer_) {
+    // 重置connect timer
     client.connect_timer_->disableTimer();
     client.connect_timer_.reset();
   }
@@ -465,6 +469,7 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
     // Make sure that onStreamClosed won't double count.
     client.remaining_streams_ = 0;
     // The client died.
+    // client连接失败
     ENVOY_CONN_LOG(debug, "client disconnected, failure reason: {}", client, failure_reason);
 
     Envoy::Upstream::reportUpstreamCxDestroy(host_, event);
@@ -520,6 +525,7 @@ void ConnPoolImplBase::onConnectionEvent(ActiveClient& client, absl::string_view
     client.setState(ActiveClient::State::CLOSED);
 
     // If we have pending streams and we just lost a connection we should make a new one.
+    // 如果我们有pending streams并且我们刚刚失去了一个连接，我们应该创建一个新的
     if (!pending_streams_.empty()) {
       tryCreateNewConnections();
     }

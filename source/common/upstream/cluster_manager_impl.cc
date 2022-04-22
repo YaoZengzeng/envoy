@@ -1719,6 +1719,7 @@ ClusterManagerImpl::ThreadLocalClusterManagerImpl::ClusterEntry::tcpConnPoolImpl
     context->upstreamTransportSocketOptions()->hashKey(hash_key, host->transportSocketFactory());
   }
 
+  // host到tcp连接池的映射
   TcpConnPoolsContainer& container = parent_.host_tcp_conn_pool_map_[host];
   // 根据哈希值找到已有的连接池
   auto pool_iter = container.pools_.find(hash_key);

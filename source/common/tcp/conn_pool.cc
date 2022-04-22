@@ -27,6 +27,7 @@ ActiveTcpClient::ActiveTcpClient(Envoy::ConnectionPool::ConnPoolImplBase& parent
   connection_ = std::move(data.connection_);
   // 在连接中添加connection callback
   connection_->addConnectionCallbacks(*this);
+  // 构建ConnReadFilter，当upstream connection有数据来时，调用它的onData()函数
   read_filter_handle_ = std::make_shared<ConnReadFilter>(*this);
   connection_->addReadFilter(read_filter_handle_);
   connection_->setConnectionStats({host->cluster().stats().upstream_cx_rx_bytes_total_,
@@ -74,11 +75,14 @@ void ActiveTcpClient::onEvent(Network::ConnectionEvent event) {
   if (event == Network::ConnectionEvent::Connected) {
     connection_->readDisable(true);
   }
+  // 调用parent_，即ConnPoolImplBase的回调函数
   parent_.onConnectionEvent(*this, connection_->transportFailureReason(), event);
   if (callbacks_) {
     // Do not pass the Connected event to any session which registered during onEvent above.
     // Consumers of connection pool connections assume they are receiving already connected
     // connections.
+    // 不要将Connected事件传递给任何在上面的onEvent注册的session，连接池连接的消费者假设他们正在
+    // 接收已经connected连接
     if (event != Network::ConnectionEvent::Connected) {
       if (tcp_connection_data_) {
         Envoy::Upstream::reportUpstreamCxDestroyActiveRequest(parent_.host(), event);

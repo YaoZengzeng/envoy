@@ -7,6 +7,7 @@ namespace Network {
 
 /**
  * Implementation of Network::ReadFilter that discards read callbacks.
+ * Network::ReadFilter的实现，抛弃了read callbacks
  */
 class ReadFilterBaseImpl : public ReadFilter {
 public:

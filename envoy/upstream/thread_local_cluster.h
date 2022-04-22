@@ -66,6 +66,7 @@ public:
 private:
   friend class TcpPoolDataPeer;
   OnNewConnectionFn on_new_connection_;
+  // 连接池实例的信息
   Tcp::ConnectionPool::Instance* pool_;
 };
 
