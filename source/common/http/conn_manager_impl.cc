@@ -186,6 +186,7 @@ void ConnectionManagerImpl::checkForDeferredClose() {
   }
 }
 
+// 当stream结束的时候被调用
 void ConnectionManagerImpl::doEndStream(ActiveStream& stream) {
   // The order of what happens in this routine is important and a little complicated. We first see
   // if the stream needs to be reset. If it needs to be, this will end up invoking reset callbacks
@@ -253,8 +254,10 @@ void ConnectionManagerImpl::doDeferredStreamDestroy(ActiveStream& stream) {
     stream.request_header_timer_ = nullptr;
   }
 
+  // completeRequest()包括调用trace
   stream.completeRequest();
   stream.filter_manager_.onStreamComplete();
+  // 输出access log
   stream.filter_manager_.log();
 
   stream.filter_manager_.destroyFilters();
@@ -664,6 +667,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
          "ConnectionManagerImpl.");
   // 调用connection manager中配置的access logs
   for (const AccessLog::InstanceSharedPtr& access_log : connection_manager_.config_.accessLogs()) {
+    // 每个active stream，都有自己的filter_manager_，都向其中添加access log handler
     filter_manager_.addAccessLogHandler(access_log);
   }
 
@@ -747,6 +751,7 @@ void ConnectionManagerImpl::ActiveStream::completeRequest() {
   }
 
   if (active_span_) {
+    // 当request完成并且设置了active_span_的话，调用finalizeDownstreamSpan，固化span
     Tracing::HttpTracerUtility::finalizeDownstreamSpan(
         *active_span_, request_headers_.get(), response_headers_.get(), response_trailers_.get(),
         filter_manager_.streamInfo(), *this);
@@ -1117,7 +1122,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   }
 
   // Check if tracing is enabled at all.
-  // 检查tracing是否使能
+  // 检查tracing是否使能，在decode请求的headers之前？
   if (connection_manager_.config_.tracingConfig()) {
     traceRequest();
   }
@@ -1141,6 +1146,7 @@ void ConnectionManagerImpl::ActiveStream::traceRequest() {
       *this, *request_headers_, filter_manager_.streamInfo(), tracing_decision);
 
   if (!active_span_) {
+    // 如果active_span_为空，则直接返回
     return;
   }
 

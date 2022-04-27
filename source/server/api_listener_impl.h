@@ -176,6 +176,8 @@ protected:
 /**
  * ApiListener that provides a handle to inject HTTP calls into Envoy via an
  * Http::ConnectionManager. Thus, it provides full access to Envoy's L7 features, e.g HTTP filters.
+ * ApiListener提供了一个handle用于注入HTTP调用到Envoy，通过一个Http::ConnectionManager，因此它提供了
+ * 对于Envoy的L7特性的full access，例如HTTP filters
  */
 class HttpApiListener : public ApiListenerImplBase {
 public:

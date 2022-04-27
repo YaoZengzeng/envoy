@@ -16,6 +16,7 @@ HttpTracerManagerImpl::getOrCreateHttpTracer(const envoy::config::trace::v3::Tra
   }
 
   const auto cache_key = MessageUtil::hash(*config);
+  // 根据哈希值从http_tracers_中寻找
   const auto it = http_tracers_.find(cache_key);
   if (it != http_tracers_.end()) {
     auto http_tracer = it->second.lock();
@@ -38,17 +39,22 @@ HttpTracerManagerImpl::getOrCreateHttpTracer(const envoy::config::trace::v3::Tra
   removeExpiredCacheEntries();
 
   // Initialize a new tracer.
+  // 初始化一个新的tracer
   ENVOY_LOG(info, "instantiating a new tracer: {}", config->name());
 
   // Now see if there is a factory that will accept the config.
+  // 看是否有一个factory会接收配置
   auto& factory =
       Envoy::Config::Utility::getAndCheckFactory<Server::Configuration::TracerFactory>(*config);
   ProtobufTypes::MessagePtr message = Envoy::Config::Utility::translateToFactoryConfig(
       *config, factory_context_->messageValidationVisitor(), factory);
 
+  // 构建http tracer
   HttpTracerSharedPtr http_tracer = std::make_shared<Tracing::HttpTracerImpl>(
+      // 构建trace driver
       factory.createTracerDriver(*message, *factory_context_),
       factory_context_->serverFactoryContext().localInfo());
+  // 缓存http_tracer
   http_tracers_.emplace(cache_key, http_tracer); // cache a weak reference
   return http_tracer;
 }

@@ -243,6 +243,8 @@ private:
   /**
    * Determines what tracing provider to use for a given
    * "envoy.filters.network.http_connection_manager" filter instance.
+   * 对于一个给定的"envoy.filters.network.http_connection_manager" filter实例
+   * 决定使用哪个tracing provider
    */
   const envoy::config::trace::v3::Tracing_Http* getPerFilterTracerConfig(
       const envoy::extensions::filters::network::http_connection_manager::v3::HttpConnectionManager&
@@ -252,6 +254,7 @@ private:
   Server::Configuration::FactoryContext& context_;
   FilterFactoriesList filter_factories_;
   std::map<std::string, FilterConfig> upgrade_filter_factories_;
+  // 一系列access log的实例
   std::list<AccessLog::InstanceSharedPtr> access_logs_;
   const std::string stats_prefix_;
   Http::ConnectionManagerStats stats_;
@@ -277,6 +280,7 @@ private:
       HttpConnectionManagerProto::OVERWRITE};
   std::string server_name_;
   absl::optional<std::string> scheme_to_set_;
+  // 默认的是http tracer
   Tracing::HttpTracerSharedPtr http_tracer_{std::make_shared<Tracing::HttpNullTracer>()};
   Http::TracingConnectionManagerConfigPtr tracing_config_;
   absl::optional<std::string> user_agent_;
@@ -321,6 +325,7 @@ private:
 
 /**
  * Factory to create an HttpConnectionManager outside of a Network Filter Chain.
+ * 在一个Network Filter Chain之外创建一个HttpConnectionManager的工厂
  */
 class HttpConnectionManagerFactory {
 public:
@@ -333,6 +338,7 @@ public:
 
 /**
  * Utility class for shared logic between HTTP connection manager factories.
+ * 工具类，用于HTTP connection manager工厂的共享逻辑
  */
 class Utility {
 public:

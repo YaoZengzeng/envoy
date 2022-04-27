@@ -169,8 +169,10 @@ Utility::Singletons Utility::createSingletons(Server::Configuration::FactoryCont
                 context.admin(), *route_config_provider_manager);
           });
 
+  // 构建一个HttpTracerManagerImpl
   auto http_tracer_manager = context.singletonManager().getTyped<Tracing::HttpTracerManagerImpl>(
       SINGLETON_MANAGER_REGISTERED_NAME(http_tracer_manager), [&context] {
+        // 创建一个HttpTracerManagerImpl
         return std::make_shared<Tracing::HttpTracerManagerImpl>(
             std::make_unique<Tracing::TracerFactoryContextImpl>(
                 context.getServerFactoryContext(), context.messageValidationVisitor()));
@@ -477,6 +479,7 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
   }
 
   if (config.has_tracing()) {
+    // 如果配置中有tracing相关的
     http_tracer_ = http_tracer_manager.getOrCreateHttpTracer(getPerFilterTracerConfig(config));
 
     const auto& tracing_config = config.tracing();
@@ -501,11 +504,13 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
     }
 
     Tracing::CustomTagMap custom_tags;
+    // 遍历custom tags
     for (const auto& tag : tracing_config.custom_tags()) {
       custom_tags.emplace(tag.tag(), Tracing::HttpTracerUtility::createCustomTag(tag));
     }
 
     envoy::type::v3::FractionalPercent client_sampling;
+    // 设置三类sampling
     client_sampling.set_numerator(
         tracing_config.has_client_sampling() ? tracing_config.client_sampling().value() : 100);
     envoy::type::v3::FractionalPercent random_sampling;
@@ -524,13 +529,16 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
     const uint32_t max_path_tag_length = PROTOBUF_GET_WRAPPED_OR_DEFAULT(
         tracing_config, max_path_tag_length, Tracing::DefaultMaxPathTagLength);
 
+    // tracing_config_，即trace的配置
     tracing_config_ =
         std::make_unique<Http::TracingConnectionManagerConfig>(Http::TracingConnectionManagerConfig{
             tracing_operation_name, custom_tags, client_sampling, random_sampling, overall_sampling,
             tracing_config.verbose(), max_path_tag_length});
   }
 
+  // 遍历access logs
   for (const auto& access_log : config.access_log()) {
+    // 从配置中解析出access log的配置
     AccessLog::InstanceSharedPtr current_access_log =
         AccessLog::AccessLogFactory::fromProto(access_log, context_);
     access_logs_.push_back(current_access_log);
@@ -817,6 +825,7 @@ const envoy::config::trace::v3::Tracing_Http* HttpConnectionManagerConfig::getPe
   return nullptr;
 }
 
+// 从proto构建Http Connection Manager
 std::function<Http::ApiListenerPtr()>
 HttpConnectionManagerFactory::createHttpConnectionManagerFactoryFromProto(
     const envoy::extensions::filters::network::http_connection_manager::v3::HttpConnectionManager&
@@ -833,10 +842,12 @@ HttpConnectionManagerFactory::createHttpConnectionManagerFactoryFromProto(
 
   // This lambda captures the shared_ptrs created above, thus preserving the
   // reference count.
+  // 这个lambda获取上面创建的shared_ptrs，因此保护了引用计数
   // Keep in mind the lambda capture list **doesn't** determine the destruction order, but it's fine
   // as these captured objects are also global singletons.
   return [singletons, filter_config, &context, &read_callbacks,
           clear_hop_by_hop_headers]() -> Http::ApiListenerPtr {
+    // 构建Http Connection Manager
     auto conn_manager = std::make_unique<Http::ConnectionManagerImpl>(
         *filter_config, context.drainDecision(), context.api().randomGenerator(),
         context.httpContext(), context.runtime(), context.localInfo(), context.clusterManager(),
@@ -847,6 +858,8 @@ HttpConnectionManagerFactory::createHttpConnectionManagerFactoryFromProto(
 
     // This factory creates a new ConnectionManagerImpl in the absence of its usual environment as
     // an L4 filter, so this factory needs to take a few actions.
+    // 这个factory创建一个新的ConnectionManagerImpl，在缺少通常的L4 filter所需的环境变量的情况下
+    // 因此这个factory需要采取一些动作
 
     // When a new connection is creating its filter chain it hydrates the factory with a filter
     // manager which provides the ConnectionManager with its "read_callbacks".
@@ -854,6 +867,8 @@ HttpConnectionManagerFactory::createHttpConnectionManagerFactoryFromProto(
 
     // When the connection first calls onData on the ConnectionManager, the ConnectionManager
     // creates a codec. Here we force create a codec as onData will not be called.
+    // 当连接第一次在ConnectionManager调用onData，ConnectionManager创建一个codec，这里我们强制
+    // 创建一个codec，因为onData不会被调用
     Buffer::OwnedImpl dummy;
     conn_manager->createCodec(dummy);
 

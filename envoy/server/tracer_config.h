@@ -45,6 +45,8 @@ public:
    * a trace driver with the provided parameters, it should throw an EnvoyException in the case
    * of general error or a Json::Exception if the json configuration is erroneous. The returned
    * pointer should always be valid.
+   * 创建一个特定的trace driver的实现，如果实现不能用给定的参数创建一个trace driver，它应该抛出一个EnvoyException
+   * 如果这是一个常规错误，或者一个Json::Exception，如果json配置有问题的话
    *
    * NOTE: Due to the corner case of OpenCensus, who can only support a single tracing
    *       configuration per entire process, the returned Driver instance is not guaranteed

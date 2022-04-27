@@ -82,6 +82,7 @@ public:
 
 /**
  * Basic abstraction for span.
+ * 对于span的基本抽象
  */
 class Span {
 public:
@@ -102,6 +103,7 @@ public:
 
   /**
    * Record an event associated with a span, to be handled in an implementation-dependent fashion.
+   * 记录和一个span相关的event
    * @param timestamp the time of the event.
    * @param event the name of the event.
    */
@@ -109,7 +111,9 @@ public:
 
   /**
    * Capture the final duration for this Span and carry out any work necessary to complete it.
+   * 获取这个span的final duration并且执行任何需要完成它的工作
    * Once this method is called, the Span may be safely discarded.
+   * 一旦这个方法被调用，这个Span可能可以安全地被丢弃
    */
   virtual void finishSpan() PURE;
 
@@ -122,6 +126,7 @@ public:
 
   /**
    * Create and start a child Span, with this Span as its parent in the trace.
+   * 创建并且启动一个child Span，在trace中将这个Span作为parent
    * @param config the tracing configuration
    * @param name operation name captured by the spawned child
    * @param start_time initial start time for the operation captured by the child
@@ -164,6 +169,7 @@ public:
 
 /**
  * Tracing driver is responsible for span creation.
+ * Tracing driver负责span的创建
  */
 class Driver {
 public:
@@ -171,6 +177,7 @@ public:
 
   /**
    * Start driver specific span.
+   * 开始driver特定的span
    */
   virtual SpanPtr startSpan(const Config& config, TraceContext& trace_conext,
                             const std::string& operation_name, SystemTime start_time,

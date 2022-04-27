@@ -26,6 +26,7 @@ class HttpTracerUtility {
 public:
   /**
    * Get string representation of the operation.
+   * 获取operation的字符串表示
    * @param operation name to convert.
    * @return string representation of the operation.
    */
@@ -33,6 +34,7 @@ public:
 
   /**
    * Request might be traceable if the request ID is traceable or we do sampling tracing.
+   * Request可能是可追踪的，如果request ID是可追踪的，或者我们在做sampling tracing
    * Note: there is a global switch which turns off tracing completely on server side.
    *
    * @return decision if request is traceable or not and Reason why.
@@ -42,6 +44,7 @@ public:
   /**
    * Adds information obtained from the downstream request headers as tags to the active span.
    * Then finishes the span.
+   * 将来自downstream request headers作为tags添加到active span的information，之后结束span
    */
   static void finalizeDownstreamSpan(Span& span, const Http::RequestHeaderMap* request_headers,
                                      const Http::ResponseHeaderMap* response_headers,
@@ -52,6 +55,7 @@ public:
   /**
    * Adds information obtained from the upstream request headers as tags to the active span.
    * Then finishes the span.
+   * 将来自upstream request headers作为tags添加到active span的information，之后结束span
    */
   static void finalizeUpstreamSpan(Span& span, const Http::ResponseHeaderMap* response_headers,
                                    const Http::ResponseTrailerMap* response_trailers,

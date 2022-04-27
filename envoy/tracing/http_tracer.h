@@ -16,6 +16,7 @@ namespace Tracing {
 /**
  * HttpTracer is responsible for handling traces and delegate actions to the
  * corresponding drivers.
+ * HttpTracer负责处理traces并且委托actions到对应的drivers
  */
 class HttpTracer {
 public:

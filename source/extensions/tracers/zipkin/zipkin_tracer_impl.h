@@ -50,6 +50,7 @@ public:
 
   /**
    * Calls Zipkin::Span::finishSpan() to perform all actions needed to finalize the span.
+   * 调用Zipkin::Span::finishSpan()来执行结束span所需的所有actions
    * This function is called by Tracing::HttpTracerUtility::finalizeSpan().
    */
   void finishSpan() override;

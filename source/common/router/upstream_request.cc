@@ -75,6 +75,7 @@ UpstreamRequest::UpstreamRequest(RouterFilterInterface& parent,
 
 UpstreamRequest::~UpstreamRequest() {
   if (span_ != nullptr) {
+    // 在UpstreamRequest的回调函数中，调用finalizeUpstreamSpan()
     Tracing::HttpTracerUtility::finalizeUpstreamSpan(*span_, upstream_headers_.get(),
                                                      upstream_trailers_.get(), stream_info_,
                                                      Tracing::EgressConfig::get());

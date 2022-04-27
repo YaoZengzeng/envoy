@@ -432,6 +432,7 @@ private:
   void onConnectionDurationTimeout();
   void onDrainTimeout();
   void startDrainSequence();
+  // 返回配置中的tracer()
   Tracing::HttpTracer& tracer() { return *config_.tracer(); }
   void handleCodecError(absl::string_view error);
   void doConnectionClose(absl::optional<Network::ConnectionCloseType> close_type,
@@ -440,6 +441,7 @@ private:
 
   enum class DrainState { NotDraining, Draining, Closing };
 
+  // HTTP ConnectionManager中保留config的配置，对于tracer_等就可以直接引用
   ConnectionManagerConfig& config_;
   ConnectionManagerStats& stats_; // We store a reference here to avoid an extra stats() call on
                                   // the config in the hot path.

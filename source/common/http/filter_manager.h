@@ -786,6 +786,7 @@ public:
 
     // 遍历各个access_log_handlers_记录access log
     for (const auto& log_handler : access_log_handlers_) {
+      // 调用access log handler进行输出
       log_handler->log(request_headers, response_headers, response_trailers, stream_info_);
     }
   }
@@ -1038,6 +1039,7 @@ private:
   std::list<ActiveStreamDecoderFilterPtr> decoder_filters_;
   std::list<ActiveStreamEncoderFilterPtr> encoder_filters_;
   std::list<StreamFilterBase*> filters_;
+  // 一系列的access log handlers
   std::list<AccessLog::InstanceSharedPtr> access_log_handlers_;
 
   // Stores metadata added in the decoding filter that is being processed. Will be cleared before

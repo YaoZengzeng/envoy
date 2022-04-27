@@ -179,6 +179,7 @@ Filter::Filter(ConfigSharedPtr config, Upstream::ClusterManager& cluster_manager
 
 Filter::~Filter() {
   for (const auto& access_log : config_->accessLogs()) {
+    // 遍历配置中的access log，记录日志
     access_log->log(nullptr, nullptr, nullptr, getStreamInfo());
   }
 

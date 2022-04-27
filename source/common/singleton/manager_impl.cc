@@ -16,6 +16,7 @@ InstanceSharedPtr ManagerImpl::get(const std::string& name, SingletonFactoryCb c
   }
 
   if (nullptr == singletons_[name].lock()) {
+    // 调用回调函数获取一个实例并且保存在singletons_[]中
     InstanceSharedPtr singleton = cb();
     singletons_[name] = singleton;
     return singleton;

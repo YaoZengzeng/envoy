@@ -225,6 +225,7 @@ public:
 
   /**
    *  @return const std::list<AccessLog::InstanceSharedPtr>& the access logs to write to.
+   *  @返回const std::list<AccessLog::InstanceSharedPtr>&，用于写入access logs
    */
   virtual const std::list<AccessLog::InstanceSharedPtr>& accessLogs() PURE;
 
@@ -436,6 +437,7 @@ public:
 
   /**
    *  @return HttpTracerSharedPtr HttpTracer to use.
+   *  @返回HttpTracer进行使用
    */
   virtual Tracing::HttpTracerSharedPtr tracer() PURE;
 

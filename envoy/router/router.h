@@ -957,6 +957,7 @@ public:
 
   /**
    * This method decorates the supplied span.
+   * 这个方法装饰提供的span
    * @param Tracing::Span& the span.
    */
   virtual void apply(Tracing::Span& span) const PURE;

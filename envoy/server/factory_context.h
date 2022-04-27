@@ -77,6 +77,7 @@ public:
 
   /**
    * @return Singleton::Manager& the server-wide singleton manager.
+   * @返回服务端的singleton manager
    */
   virtual Singleton::Manager& singletonManager() PURE;
 
