@@ -111,6 +111,8 @@ protected:
   // objects. For server contexts, once we have ClientHello, we
   // potentially switch to a different CertificateContext based on certificate
   // selection.
+  // tls_contexts_总是非空的，第一个context用于所有新的SSL对象，对于server contexts，
+  // 一旦我们有ClientHello，我们可能会切换到另一个不同的CertificateContext，基于证书的选择
   std::vector<TlsContext> tls_contexts_;
   CertValidatorPtr cert_validator_;
   Stats::Scope& scope_;
@@ -139,6 +141,7 @@ public:
   ClientContextImpl(Stats::Scope& scope, const Envoy::Ssl::ClientContextConfig& config,
                     TimeSource& time_source);
 
+  // 包含newSsl函数
   bssl::UniquePtr<SSL> newSsl(const Network::TransportSocketOptions* options) override;
 
 private:
@@ -163,6 +166,8 @@ public:
   // Select the TLS certificate context in SSL_CTX_set_select_certificate_cb() callback with
   // ClientHello details. This is made public for use by custom TLS extensions who want to
   // manually create and use this as a client hello callback.
+  // 基于ClientHello的细节，选择TLS certificate conext，在SSL_CTX_set_select_certificate_cb()的
+  // 回调中，它是public的，通过custom TLS extension，如果谁想要手动创建以及使用它，作为client hello back
   enum ssl_select_cert_result_t selectTlsContext(const SSL_CLIENT_HELLO* ssl_client_hello);
 
 private:

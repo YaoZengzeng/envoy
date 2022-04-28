@@ -146,6 +146,7 @@ private:
       static_generic_secret_providers_;
 
   // map hash code of SDS config source and SdsApi object.
+  // 映射SDS的配置和SdsApi对象
   DynamicSecretProviders<TlsCertificateSdsApi> certificate_providers_;
   DynamicSecretProviders<CertificateValidationContextSdsApi> validation_context_providers_;
   DynamicSecretProviders<TlsSessionTicketKeysSdsApi> session_ticket_keys_providers_;

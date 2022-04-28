@@ -99,10 +99,13 @@ ContextImpl::ContextImpl(Stats::Scope& scope, const Envoy::Ssl::ContextConfig& c
   cert_validator_ = cert_validator_factory->createCertValidator(
       config.certificateValidationContext(), stats_, time_source_);
 
+  // 遍历tls certificates
   const auto tls_certificates = config.tlsCertificates();
+  // 重置tls_contexts的大小
   tls_contexts_.resize(std::max(static_cast<size_t>(1), tls_certificates.size()));
 
   std::vector<SSL_CTX*> ssl_contexts(tls_contexts_.size());
+  // 遍历tls_contexts_
   for (size_t i = 0; i < tls_contexts_.size(); i++) {
     auto& ctx = tls_contexts_[i];
     ctx.ssl_ctx_.reset(SSL_CTX_new(TLS_method()));
@@ -172,6 +175,7 @@ ContextImpl::ContextImpl(Stats::Scope& scope, const Envoy::Ssl::ContextConfig& c
 
   absl::node_hash_set<int> cert_pkey_ids;
   if (!capabilities_.provides_certificates) {
+    // 遍历tls_certificates
     for (uint32_t i = 0; i < tls_certificates.size(); ++i) {
       auto& ctx = tls_contexts_[i];
       // Load certificate chain.
@@ -282,6 +286,7 @@ ContextImpl::ContextImpl(Stats::Scope& scope, const Envoy::Ssl::ContextConfig& c
   parsed_alpn_protocols_ = parseAlpnProtocols(config.alpnProtocols());
 
   // Use the SSL library to iterate over the configured ciphers.
+  // 使用SSL library来遍历配置的ciphers
   //
   // Note that if a negotiated cipher suite is outside of this set, we'll issue an ENVOY_BUG.
   for (TlsContext& tls_context : tls_contexts_) {
@@ -650,6 +655,7 @@ ServerContextImpl::ServerContextImpl(Stats::Scope& scope,
                                      const Envoy::Ssl::ServerContextConfig& config,
                                      const std::vector<std::string>& server_names,
                                      TimeSource& time_source)
+      // 构建ContextImpl
     : ContextImpl(scope, config, time_source), session_ticket_keys_(config.sessionTicketKeys()),
       ocsp_staple_policy_(config.ocspStaplePolicy()) {
   if (config.tlsCertificates().empty() && !config.capabilities().provides_certificates) {
@@ -1036,6 +1042,7 @@ ServerContextImpl::selectTlsContext(const SSL_CLIENT_HELLO* ssl_client_hello) {
   const TlsContext* selected_ctx = &tls_contexts_[0];
   auto ocsp_staple_action = ocspStapleAction(*selected_ctx, client_ocsp_capable);
   for (const auto& ctx : tls_contexts_) {
+    // 遍历tls contexts
     if (client_ecdsa_capable != ctx.is_ecdsa_) {
       continue;
     }
@@ -1053,6 +1060,7 @@ ServerContextImpl::selectTlsContext(const SSL_CLIENT_HELLO* ssl_client_hello) {
   // Apply the selected context. This must be done before OCSP stapling below
   // since applying the context can remove the previously-set OCSP response.
   // This will only return NULL if memory allocation fails.
+  // 应用选择的context
   RELEASE_ASSERT(SSL_set_SSL_CTX(ssl_client_hello->ssl, selected_ctx->ssl_ctx_.get()) != nullptr,
                  "");
 

@@ -66,6 +66,7 @@ using PrivateKeyMethodProviderSharedPtr = std::shared_ptr<PrivateKeyMethodProvid
 /**
  * A manager for finding correct user-provided functions for handling BoringSSL private key
  * operations.
+ * 一个manager用来找到正确的，用户提供的函数，用于处理BoringSSL私钥的操作
  */
 class PrivateKeyMethodManager {
 public:

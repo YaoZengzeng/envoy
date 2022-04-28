@@ -25,8 +25,11 @@ SdsApi::SdsApi(envoy::config::core::v3::ConfigSource sds_config, absl::string_vi
       dispatcher_(dispatcher), api_(api),
       scope_(stats.createScope(absl::StrCat("sds.", sds_config_name, "."))),
       sds_api_stats_(generateStats(*scope_)), sds_config_(std::move(sds_config)),
+      // 配置sds config name
       sds_config_name_(sds_config_name), secret_hash_(0), clean_up_(std::move(destructor_cb)),
+      // 构建subscription factory
       subscription_factory_(subscription_factory),
+                                 // version_info_设置为"uninitialized"
       time_source_(time_source), secret_data_{sds_config_name_, "uninitialized",
                                               time_source_.systemTime()} {
   // 获取resource name
@@ -98,6 +101,7 @@ void SdsApi::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& resou
   if (new_hash != secret_hash_) {
     validateConfig(secret);
     secret_hash_ = new_hash;
+    // 设置secret
     setSecret(secret);
     const auto files = loadFiles();
     files_hash_ = getHashForFiles(files);
@@ -131,6 +135,7 @@ void SdsApi::onConfigUpdate(const std::vector<Config::DecodedResourceRef>& resou
   }
   secret_data_.last_updated_ = time_source_.systemTime();
   secret_data_.version_info_ = version_info;
+  // 调用init_target_的ready函数
   init_target_.ready();
 }
 
@@ -160,6 +165,7 @@ void SdsApi::validateUpdateSize(int num_resources) {
 void SdsApi::initialize() {
   // Don't put any code here that can throw exceptions, this has been the cause of multiple
   // hard-to-diagnose regressions.
+  // 调用subscription_，正式启动
   subscription_->start({sds_config_name_});
 }
 

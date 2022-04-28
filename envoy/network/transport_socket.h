@@ -266,6 +266,7 @@ public:
   /**
    * Returns true if the transport socket created by this factory supports some form of ALPN
    * negotiation.
+   * 返回true，如果这个factory创建的transport socket支持一些形式的ALPN negotiation
    */
   virtual bool supportsAlpn() const { return false; }
 };

@@ -15,6 +15,7 @@ using CertificateDetailsPtr = std::unique_ptr<envoy::admin::v3::CertificateDetai
 
 /**
  * SSL Context is used as a template for SSL connection configuration.
+ * SSL Context作为SSL连接配置的模板使用
  */
 class Context {
 public:
@@ -22,6 +23,7 @@ public:
 
   /**
    * @return the number of days in this context until the next certificate will expire
+   * @返回下一个证书会过期的天数，在这个上下文中
    */
   virtual size_t daysUntilFirstCertExpires() const PURE;
 

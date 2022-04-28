@@ -8,6 +8,7 @@ namespace Config {
 
 /**
  * Get resource name from api type.
+ * 从api类型获取resource name
  */
 template <typename Current> std::string getResourceName() {
   return Current().GetDescriptor()->full_name();

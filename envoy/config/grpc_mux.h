@@ -137,6 +137,7 @@ public:
   /**
    * For the GrpcStream to prompt the context to take appropriate action in response to the
    * gRPC stream having been successfully established.
+   * 对于GrpcStream提示上下文用来采取合适的行动，对于已经成功建立gRPC stream的回复
    */
   virtual void onStreamEstablished() PURE;
 

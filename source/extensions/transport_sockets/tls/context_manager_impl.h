@@ -46,6 +46,7 @@ private:
   void removeEmptyContexts();
   void removeOldContext(std::shared_ptr<Envoy::Ssl::Context> old_context);
   TimeSource& time_source_;
+  // 保存的一系列context
   std::list<std::weak_ptr<Envoy::Ssl::Context>> contexts_;
   PrivateKeyMethodManagerImpl private_key_method_manager_{};
 };

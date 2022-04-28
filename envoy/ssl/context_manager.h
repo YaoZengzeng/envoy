@@ -50,6 +50,7 @@ public:
   /**
    * Access the private key operations manager, which is part of SSL
    * context manager.
+   * 访问private key操作的manager，它是SSL context manager的一部分
    */
   virtual PrivateKeyMethodManager& privateKeyMethodManager() PURE;
 

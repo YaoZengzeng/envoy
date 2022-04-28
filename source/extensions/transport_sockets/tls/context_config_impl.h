@@ -30,6 +30,7 @@ public:
   std::vector<std::reference_wrapper<const Envoy::Ssl::TlsCertificateConfig>>
   tlsCertificates() const override {
     std::vector<std::reference_wrapper<const Envoy::Ssl::TlsCertificateConfig>> configs;
+    // 遍历tls_certificate_configs_并且输出
     for (const auto& config : tls_certificate_configs_) {
       configs.push_back(config);
     }
@@ -44,6 +45,7 @@ public:
 
   bool isReady() const override {
     const bool tls_is_ready =
+                                                // tls_certificate_configs_不为空
         (tls_certificate_providers_.empty() || !tls_certificate_configs_.empty());
     const bool combined_cvc_is_ready =
         (default_cvc_ == nullptr || validation_context_config_ != nullptr);
@@ -88,10 +90,12 @@ private:
       default_cvc_;
   std::vector<Secret::TlsCertificateConfigProviderSharedPtr> tls_certificate_providers_;
   // Handle for TLS certificate dynamic secret callback.
+  // 处理TLS证书动态secret的回调函数
   std::vector<Envoy::Common::CallbackHandlePtr> tc_update_callback_handles_;
   Secret::CertificateValidationContextConfigProviderSharedPtr
       certificate_validation_context_provider_;
   // Handle for certificate validation context dynamic secret callback.
+  // 处理certificate validation context的动态secret的回调函数
   Envoy::Common::CallbackHandlePtr cvc_update_callback_handle_;
   Envoy::Common::CallbackHandlePtr cvc_validation_callback_handle_;
   const unsigned min_protocol_version_;

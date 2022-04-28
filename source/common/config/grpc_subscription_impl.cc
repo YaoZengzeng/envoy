@@ -36,12 +36,14 @@ void GrpcSubscriptionImpl::start(const absl::flat_hash_set<std::string>& resourc
     init_fetch_timeout_timer_->enableTimer(init_fetch_timeout_);
   }
 
-  // 在grpc_mux中增加watch
+  // 在grpc_mux中增加watch，针对特定的resources
   watch_ = grpc_mux_->addWatch(type_url_, resources, *this, resource_decoder_, options_);
 
   // The attempt stat here is maintained for the purposes of having consistency between ADS and
   // gRPC/filesystem/REST Subscriptions. Since ADS is push based and muxed, the notion of an
   // "attempt" for a given xDS API combined by ADS is not really that meaningful.
+  // 这里的attempte stat是为了在ADS和gRPC/filesystem/REST订阅之间保持一致性，因为ADS是基于push和muxed
+  // 对于给定的由ADS合成的xDS API，"attempt"的语义不是很有意义
   stats_.update_attempt_.inc();
 
   // ADS initial request batching relies on the users of the GrpcMux *not* calling start on it,

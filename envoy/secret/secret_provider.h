@@ -27,8 +27,10 @@ public:
 
   /**
    * Add secret validation callback into secret provider.
+   * 添加secret validation callback到secret provider
    * It is safe to call this method by main thread and callback is safe to be invoked
    * on main thread.
+   * 这个方法由main thread调用是安全的，并且在main thread调用这个方法也是安全的
    * @param callback callback that is executed by secret provider.
    * @return CallbackHandle the handle which can remove that validation callback.
    */
@@ -41,13 +43,16 @@ public:
    * It is safe to call this method by main thread and callback is safe to be invoked
    * on main thread.
    * @param callback callback that is executed by secret provider.
+   * @参数callback是被secret provider执行的回调函数
    * @return CallbackHandle the handle which can remove that update callback.
+   * @返回的CallbackHandle是可以用来移除update callback的handle
    */
   ABSL_MUST_USE_RESULT virtual Common::CallbackHandlePtr
   addUpdateCallback(std::function<void()> callback) PURE;
 
   /**
    * @return const Init::Target* A shared init target that can be used by multiple init managers.
+   * @返回const Init::Target*，一个共享的init target，可以被多个init managers使用
    * nullptr if the provider isn't dynamic.
    */
   virtual const Init::Target* initTarget() { return nullptr; }

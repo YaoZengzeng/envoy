@@ -51,8 +51,11 @@ class SdsApi : public Envoy::Config::SubscriptionBase<
                    envoy::extensions::transport_sockets::tls::v3::Secret> {
 public:
   struct SecretData {
+    // 资源名称
     const std::string resource_name_;
+    // 版本号
     std::string version_info_;
+    // 系统时间
     SystemTime last_updated_;
   };
 
@@ -68,8 +71,10 @@ protected:
   using FileContentMap = std::map<std::string, std::string>;
 
   // Creates new secrets.
+  // 创建新的secret
   virtual void setSecret(const envoy::extensions::transport_sockets::tls::v3::Secret&) PURE;
   // Refresh secrets, e.g. re-resolve symlinks in secret paths.
+  // 刷新secrets，例如，重新解析secret paths中的symlinks
   virtual void resolveSecret(const FileContentMap& /*files*/){};
   virtual void validateConfig(const envoy::extensions::transport_sockets::tls::v3::Secret&) PURE;
   Common::CallbackManager<> update_callback_manager_;
@@ -129,6 +134,7 @@ using GenericSecretSdsApiSharedPtr = std::shared_ptr<GenericSecretSdsApi>;
 
 /**
  * TlsCertificateSdsApi implementation maintains and updates dynamic TLS certificate secrets.
+ * TlsCertificateSdsApi的实现维护已经更新动态的TLS certificate secrets
  */
 class TlsCertificateSdsApi : public SdsApi, public TlsCertificateConfigProvider {
 public:
@@ -139,6 +145,7 @@ public:
     // We need to do this early as we invoke the subscription factory during initialization, which
     // is too late to throw.
     Config::Utility::checkLocalInfo("TlsCertificateSdsApi", secret_provider_context.localInfo());
+    // 构建TlsCertificateSdsApi
     return std::make_shared<TlsCertificateSdsApi>(
         sds_config, sds_config_name, secret_provider_context.clusterManager().subscriptionFactory(),
         secret_provider_context.mainThreadDispatcher().timeSource(),
@@ -153,6 +160,7 @@ public:
                        ProtobufMessage::ValidationVisitor& validation_visitor, Stats::Store& stats,
                        std::function<void()> destructor_cb, Event::Dispatcher& dispatcher,
                        Api::Api& api)
+        // 构建SdsApi
       : SdsApi(sds_config, sds_config_name, subscription_factory, time_source, validation_visitor,
                stats, std::move(destructor_cb), dispatcher, api) {}
 
@@ -420,6 +428,7 @@ public:
   }
   ABSL_MUST_USE_RESULT Common::CallbackHandlePtr
   addUpdateCallback(std::function<void()> callback) override {
+    // 在callback_manager_中添加回调函数
     return update_callback_manager_.add(callback);
   }
   ABSL_MUST_USE_RESULT Common::CallbackHandlePtr addValidationCallback(
@@ -437,6 +446,7 @@ protected:
   }
   void
   validateConfig(const envoy::extensions::transport_sockets::tls::v3::Secret& secret) override {
+    // 调用validation callback，进行验证
     validation_callback_manager_.runCallbacks(secret.generic_secret());
   }
   std::vector<std::string> getDataSourceFilenames() override;

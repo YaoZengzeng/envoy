@@ -81,9 +81,11 @@ void GrpcMuxImpl::sendDiscoveryRequest(absl::string_view type_url) {
   // 维护一个set来防止重复
   absl::node_hash_set<std::string> resources;
   for (const auto* watch : api_state.watches_) {
+    // 遍历所有watch监听的resources
     for (const std::string& resource : watch->resources_) {
       if (resources.count(resource) == 0) {
         resources.emplace(resource);
+        // 在request中添加resource names
         request.add_resource_names(resource);
       }
     }
@@ -244,6 +246,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
 
     const auto scoped_ttl_update = api_state.ttl_.scopedTtlUpdate();
 
+    // 遍历resources
     for (const auto& resource : message->resources()) {
       // TODO(snowp): Check the underlying type when the resource is a Resource.
       if (!resource.Is<envoy::service::discovery::v3::Resource>() &&
@@ -264,8 +267,10 @@ void GrpcMuxImpl::onDiscoveryResponse(
       }
 
       if (!isHeartbeatResource(type_url, *decoded_resource)) {
+        // 添加到resources中
         resources.emplace_back(std::move(decoded_resource));
         all_resource_refs.emplace_back(*resources.back());
+        // 创建resource name和resource之间的映射
         resource_ref_map.emplace(resources.back()->name(), *resources.back());
       }
     }
@@ -278,7 +283,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
       // 即使message没有包含resources，这样update_empty stat会被正确增加，而state-of-the-world的语义
       // 也能维持
       if (watch->resources_.empty()) {
-        // 调用onConfigUpdate
+        // 当监听的资源为空时，调用onConfigUpdate
         watch->callbacks_.onConfigUpdate(all_resource_refs, message->version_info());
         continue;
       }
@@ -286,6 +291,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
       for (const auto& watched_resource_name : watch->resources_) {
         auto it = resource_ref_map.find(watched_resource_name);
         if (it != resource_ref_map.end()) {
+          // 找到watch中监听的资源
           found_resources.emplace_back(it->second);
         }
       }
@@ -305,6 +311,7 @@ void GrpcMuxImpl::onDiscoveryResponse(
   END_TRY
   catch (const EnvoyException& e) {
     for (auto watch : api_state.watches_) {
+      // 调用onConfigUpdateFailed(...)
       watch->callbacks_.onConfigUpdateFailed(
           Envoy::Config::ConfigUpdateFailureReason::UpdateRejected, &e);
     }

@@ -20,6 +20,7 @@ ContextManagerImpl::~ContextManagerImpl() {
 }
 
 void ContextManagerImpl::removeEmptyContexts() {
+  // 将过期的context移除
   contexts_.remove_if([](const std::weak_ptr<Envoy::Ssl::Context>& n) { return n.expired(); });
 }
 
@@ -47,6 +48,7 @@ ContextManagerImpl::createSslClientContext(Stats::Scope& scope,
       std::make_shared<ClientContextImpl>(scope, config, time_source_);
   removeOldContext(old_context);
   removeEmptyContexts();
+  // 加入到contexts_中
   contexts_.emplace_back(context);
   return context;
 }
@@ -59,6 +61,7 @@ Envoy::Ssl::ServerContextSharedPtr ContextManagerImpl::createSslServerContext(
   }
 
   Envoy::Ssl::ServerContextSharedPtr context =
+      // 构建ServerContextImpl
       std::make_shared<ServerContextImpl>(scope, config, server_names, time_source_);
   removeOldContext(old_context);
   removeEmptyContexts();

@@ -7,6 +7,7 @@ namespace Secret {
 
 /**
  * Callbacks invoked by a dynamic secret provider.
+ * 由动态的secret provider调用的Callbacks
  */
 class SecretCallbacks {
 public:

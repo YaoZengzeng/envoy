@@ -35,6 +35,7 @@ public:
 
   /**
    * The ':' delimited list of supported cipher suites
+   * 用':'分割的一系列支持的cipher suites
    */
   virtual const std::string& cipherSuites() const PURE;
 
@@ -85,6 +86,7 @@ public:
 
   /**
    * @return a callback which can be used to create Handshaker instances.
+   * @返回一个callback，可以用来创建Handshaker实例
    */
   virtual HandshakerFactoryCb createHandshaker() const PURE;
 

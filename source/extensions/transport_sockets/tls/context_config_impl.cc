@@ -35,18 +35,20 @@ std::vector<Secret::TlsCertificateConfigProviderSharedPtr> getTlsCertificateConf
       }
       // 添加一个tls certificate provider
       providers.push_back(
+          // 内联的tls certificate provider
           factory_context.secretManager().createInlineTlsCertificateProvider(tls_certificate));
     }
     return providers;
   }
   if (!config.tls_certificate_sds_secret_configs().empty()) {
-    // 如果SDS配置不为空
+    // 如果SDS配置不为空，可能有多个secret provider
     for (const auto& sds_secret_config : config.tls_certificate_sds_secret_configs()) {
       if (sds_secret_config.has_sds_config()) {
         // Fetch dynamic secret.
         // 获取动态的secret
         // 通过访问secret manager
         providers.push_back(factory_context.secretManager().findOrCreateTlsCertificateProvider(
+                                            // 设置sds secret config的名字
             sds_secret_config.sds_config(), sds_secret_config.name(), factory_context));
       } else {
         // Load static secret.
@@ -181,9 +183,9 @@ ContextConfigImpl::ContextConfigImpl(
           RepeatedPtrUtil::join(config.tls_params().cipher_suites(), ":"), default_cipher_suites)),
       ecdh_curves_(StringUtil::nonEmptyStringOrDefault(
           RepeatedPtrUtil::join(config.tls_params().ecdh_curves(), ":"), default_curves)),
-      // 构建tls certificate providers
+      // 基于config构建tls certificate providers
       tls_certificate_providers_(getTlsCertificateConfigProviders(config, factory_context)),
-      // 构建certificate validation context provider
+      // 基于config构建certificate validation context provider
       certificate_validation_context_provider_(
           getCertificateValidationContextConfigProvider(config, factory_context, &default_cvc_)),
       min_protocol_version_(tlsVersionFromProto(config.tls_params().tls_minimum_protocol_version(),
@@ -218,9 +220,11 @@ ContextConfigImpl::ContextConfigImpl(
     }
   }
   // Load inlined, static or dynamic secrets that are already available.
+  // 加载内联的，静态的或者已经可用的动态secrets
   if (!tls_certificate_providers_.empty()) {
     for (auto& provider : tls_certificate_providers_) {
       if (provider->secret() != nullptr) {
+        // 添加tls_certificate_configs_1
         tls_certificate_configs_.emplace_back(*provider->secret(), factory_context, api_);
       }
     }
@@ -259,9 +263,12 @@ Ssl::CertificateValidationContextConfigPtr ContextConfigImpl::getCombinedValidat
 void ContextConfigImpl::setSecretUpdateCallback(std::function<void()> callback) {
   // When any of tls_certificate_providers_ receives a new secret, this callback updates
   // ContextConfigImpl::tls_certificate_configs_ with new secret.
+  // 一旦任何的tls_certificate_providers_收到一个新的secret，这个callback用新的secret更新
+  // ContextConfigImpl::tls_certificate_configs_
   for (const auto& tls_certificate_provider : tls_certificate_providers_) {
     tc_update_callback_handles_.push_back(
         tls_certificate_provider->addUpdateCallback([this, callback]() {
+          // 把tls_certificate_configs_清理，再重新计算一遍
           tls_certificate_configs_.clear();
           for (const auto& tls_certificate_provider : tls_certificate_providers_) {
             auto* secret = tls_certificate_provider->secret();
@@ -278,6 +285,9 @@ void ContextConfigImpl::setSecretUpdateCallback(std::function<void()> callback) 
       // ContextConfigImpl::validation_context_config_ with a combined certificate validation
       // context. The combined certificate validation context is created by merging new secret
       // into default_cvc_.
+      // 一旦certificate_validation_context_provider_收到新的secret，这个callback用一个combined certificate
+      // validation context更新ContextConfigImpl::validation_context_config_，combined certificate validation
+      // context通过合并新的secret到default_cvc_实现
       cvc_update_callback_handle_ =
           certificate_validation_context_provider_->addUpdateCallback([this, callback]() {
             validation_context_config_ = getCombinedValidationContextConfig(
@@ -287,6 +297,8 @@ void ContextConfigImpl::setSecretUpdateCallback(std::function<void()> callback) 
     } else {
       // Once certificate_validation_context_provider_ receives new secret, this callback updates
       // ContextConfigImpl::validation_context_config_ with new secret.
+      // 一旦certificate_validation_context_provider_收到新的secret，这个callback会用新的secret更新
+      // ContextConfigImpl::validation_context_config_
       cvc_update_callback_handle_ =
           certificate_validation_context_provider_->addUpdateCallback([this, callback]() {
             validation_context_config_ =

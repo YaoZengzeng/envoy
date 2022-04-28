@@ -18,8 +18,10 @@ namespace Common {
 
 /**
  * Utility class for managing callbacks.
+ * 用于管理callbacks的工具类
  *
  * @see ThreadSafeCallbackManager for dealing with callbacks across multiple threads
+ * @查看ThreadSafeCallbackManager用于处理跨越多个threads的callbacks
  */
 template <typename... CallbackArgs> class CallbackManager {
 public:

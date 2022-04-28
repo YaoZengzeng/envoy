@@ -104,6 +104,7 @@ public:
                          Envoy::Ssl::ContextManager& manager, Stats::Scope& stats_scope);
 
   Network::TransportSocketPtr
+  // 创建transport socket
   createTransportSocket(Network::TransportSocketOptionsConstSharedPtr options) const override;
   bool implementsSecureTransport() const override;
   bool usesProxyProtocolOptions() const override { return false; }

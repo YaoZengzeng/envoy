@@ -110,6 +110,7 @@ public:
    * secret provider.
    * @参数secret_provider_context是提供组件用于创建并且初始化secret provider的上下文
    * @return TlsCertificateConfigProviderSharedPtr the dynamic TLS secret provider.
+   * @返回动态的TLS secret provider
    */
   virtual TlsCertificateConfigProviderSharedPtr findOrCreateTlsCertificateProvider(
       const envoy::config::core::v3::ConfigSource& config_source, const std::string& config_name,
