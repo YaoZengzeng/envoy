@@ -630,6 +630,7 @@ private:
 class LibEventInstance : public Instance {
 public:
   // Called after accessing the memory in buffer() directly to allow any post-processing.
+  // 在直接访问buffer()中的内存之后被调用，来运行post-processing
   virtual void postProcess() PURE;
 };
 
@@ -663,6 +664,7 @@ private:
  *
  * Note that due to the internals of move(), OwnedImpl is not
  * compatible with non-OwnedImpl buffers.
+ * 注意，因为move()的内部实现，OwnedImpl和非OwnedImpl buffers是不兼容的
  */
 class OwnedImpl : public LibEventInstance {
 public:

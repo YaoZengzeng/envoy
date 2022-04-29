@@ -133,6 +133,7 @@ using BufferMemoryAccountSharedPtr = std::shared_ptr<BufferMemoryAccount>;
 
 /**
  * A basic buffer abstraction.
+ * 一个基础的buffer抽象
  */
 class Instance {
 public:
@@ -144,6 +145,9 @@ public:
    * downstream buffers, drain trackers are transferred along with the bytes
    * they track so the function is called only after the last byte is drained
    * from all buffers.
+   * 注册函数用于这个buffer的最后一个slice的最后一个byte被排干的时候被调用，注意这些slices
+   * 可能被传输到downstream buffers，drain trackers随着它们追踪的bytes一起被传输，这样
+   * 函数只有在所有buffers的最后一个字节被排干的时候使用
    */
   virtual void addDrainTracker(std::function<void()> drain_tracker) PURE;
 
@@ -161,6 +165,7 @@ public:
   /**
    * Copy data into the buffer (deprecated, use absl::string_view variant
    * instead).
+   * 将data拷贝到buffer中
    * TODO(htuch): Cleanup deprecated call sites.
    * @param data supplies the data address.
    * @param size supplies the data size.
@@ -182,6 +187,7 @@ public:
 
   /**
    * Copy another buffer into this buffer.
+   * 拷贝另一个buffer到这个buffer中
    * @param data supplies the buffer to copy.
    */
   virtual void add(const Instance& data) PURE;
@@ -195,6 +201,7 @@ public:
   /**
    * Prepend data from another buffer to this buffer.
    * The supplied buffer is drained after this operation.
+   * 从另一个buffer prepend数据到这个buffer中
    * @param data supplies the buffer to copy.
    */
   virtual void prepend(Instance& data) PURE;
@@ -209,6 +216,7 @@ public:
 
   /**
    * Drain data from the buffer.
+   * 从buffer中排干data，size提供了要排干的data的大小
    * @param size supplies the length of data to drain.
    */
   virtual void drain(uint64_t size) PURE;

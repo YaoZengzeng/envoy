@@ -27,6 +27,7 @@ namespace {
 constexpr absl::string_view NotReadyReason{"TLS error: Secret is not supplied by SDS"};
 
 // This SslSocket will be used when SSL secret is not fetched from SDS server.
+// 这个SslSocket是SSL secret没有从SDS server获取时使用
 class NotReadySslSocket : public Network::TransportSocket {
 public:
   // Network::TransportSocket
@@ -35,6 +36,7 @@ public:
   absl::string_view failureReason() const override { return NotReadyReason; }
   bool canFlushClose() override { return true; }
   void closeSocket(Network::ConnectionEvent) override {}
+  // doRead()直接返回PostIoAction::Close
   Network::IoResult doRead(Buffer::Instance&) override { return {PostIoAction::Close, 0, false}; }
   Network::IoResult doWrite(Buffer::Instance&, bool) override {
     return {PostIoAction::Close, 0, false};
@@ -370,9 +372,11 @@ Network::TransportSocketPtr ClientSslSocketFactory::createTransportSocket(
     ssl_ctx = ssl_ctx_;
   }
   if (ssl_ctx) {
+    // 构建ssl_ctx
     return std::make_unique<SslSocket>(std::move(ssl_ctx), InitialState::Client,
                                        transport_socket_options, config_->createHandshaker());
   } else {
+    // 创建NotReadySslSocket
     ENVOY_LOG(debug, "Create NotReadySslSocket");
     stats_.upstream_context_secrets_not_ready_.inc();
     return std::make_unique<NotReadySslSocket>();
@@ -396,6 +400,7 @@ ServerSslSocketFactory::ServerSslSocketFactory(Envoy::Ssl::ServerContextConfigPt
                                                const std::vector<std::string>& server_names)
     : manager_(manager), stats_scope_(stats_scope), stats_(generateStats("server", stats_scope)),
       config_(std::move(config)), server_names_(server_names),
+      // 创建SslServerContext
       ssl_ctx_(manager_.createSslServerContext(stats_scope_, *config_, server_names_, nullptr)) {
   config_->setSecretUpdateCallback([this]() { onAddOrUpdateSecret(); });
 }

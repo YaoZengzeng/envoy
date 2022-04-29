@@ -199,8 +199,10 @@ private:
 
 /**
  * Base class for HTTP/1.1 client and server connections.
+ * HTTP/1.1的client以及server连接的基类
  * Handles the callbacks of http_parser with its own base routine and then
  * virtual dispatches to its subclasses.
+ * 用它自己的base routine处理http_parser的callbacks并且virtual dispatches到他的子类中去
  */
 class ConnectionImpl : public virtual Connection,
                        protected Logger::Loggable<Logger::Id::http>,
@@ -453,6 +455,7 @@ private:
 
 /**
  * Implementation of Http::ServerConnection for HTTP/1.1.
+ * 对于HTTP/1.1的Http::ServerConnection的实现
  */
 class ServerConnectionImpl : public ServerConnection, public ConnectionImpl {
 public:

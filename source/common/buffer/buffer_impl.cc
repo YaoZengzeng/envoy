@@ -61,6 +61,7 @@ void OwnedImpl::add(absl::string_view data) { add(data.data(), data.size()); }
 void OwnedImpl::add(const Instance& data) {
   ASSERT(&data != this);
   for (const RawSlice& slice : data.getRawSlices()) {
+    // 遍历slices，调用add函数
     add(slice.mem_, slice.len_);
   }
 }

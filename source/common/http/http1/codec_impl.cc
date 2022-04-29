@@ -618,6 +618,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
   }
 
   // Always resume before dispatch.
+  // 总是在分发之前resume
   parser_->resume();
 
   ssize_t total_parsed = 0;
@@ -632,6 +633,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
       }
       if (!dispatching_slice_already_drained_) {
         ASSERT(statusor_parsed.value() <= slice.len_);
+        // 调用data进行drain操作
         data.drain(statusor_parsed.value());
       }
 

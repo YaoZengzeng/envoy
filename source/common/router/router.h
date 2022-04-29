@@ -262,6 +262,7 @@ public:
 
   virtual void onUpstream1xxHeaders(Http::ResponseHeaderMapPtr&& headers,
                                     UpstreamRequest& upstream_request) PURE;
+  // 当收到来自upstream的headers的时候被调用
   virtual void onUpstreamHeaders(uint64_t response_code, Http::ResponseHeaderMapPtr&& headers,
                                  UpstreamRequest& upstream_request, bool end_stream) PURE;
   virtual void onUpstreamData(Buffer::Instance& data, UpstreamRequest& upstream_request,

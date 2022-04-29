@@ -46,6 +46,7 @@ public:
    * @return ProtobufTypes::MessagePtr create empty config proto message for v2. The config, which
    * arrives in an opaque google.protobuf.Struct message, will be converted to JSON and then parsed
    * into this empty proto.
+   * @返回ProtobufTypes::MessagePtr，创建空的config proto message，对于v2版本
    */
   virtual ProtobufTypes::MessagePtr createEmptyConfigProto() PURE;
 

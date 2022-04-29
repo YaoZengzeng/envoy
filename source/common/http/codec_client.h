@@ -113,8 +113,12 @@ public:
    * Create a new stream. Note: The CodecClient will NOT buffer multiple requests for HTTP1
    * connections. Thus, calling newStream() before the previous request has been fully encoded
    * is an error. Pipelining is supported however.
+   * 创建一个新的stream，注意：CodecClient不会为HTTP1连接缓存多个请求，因此在previous request已经被完全
+   * 编码之前调用newStream()回事一个错误，尽管Pipelining是被支持的
    * @param response_decoder supplies the decoder to use for response callbacks.
+   * @参数response_decoder提供了decoder用于response callbacks
    * @return StreamEncoder& the encoder to use for encoding the request.
+   * @返回StreamEncoder&，用于编码request的encoder
    */
   RequestEncoder& newStream(ResponseDecoder& response_decoder);
 

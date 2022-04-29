@@ -82,6 +82,7 @@ public:
   static const ResponseHeaderMap& continueHeader();
 
   // Currently the ConnectionManager creates a codec lazily when either:
+  // 当前ConnectionManager以lazy的方式创建codec，对于H3，在onConnection中，对于H1和H2，在onData中
   //   a) onConnection for H3.
   //   b) onData for H1 and H2.
   // With the introduction of ApiListeners, neither event occurs. This function allows consumer code

@@ -84,6 +84,7 @@ public:
 
 /**
  * A write path binary connection filter.
+ * connection filter的写路径
  */
 class WriteFilter {
 public:
@@ -91,8 +92,11 @@ public:
 
   /**
    * Called when data is to be written on the connection.
+   * 当data被写入连接的时候被调用
    * @param data supplies the buffer to be written which may be modified.
+   * @参数data提供了用于写入的缓存，它可能会被修改
    * @param end_stream supplies whether this is the last byte to write on the connection.
+   * @参数end_stream提供了这是否是最后一个写入连接的字节
    * @return status used by the filter manager to manage further filter iteration.
    */
   virtual FilterStatus onWrite(Buffer::Instance& data, bool end_stream) PURE;

@@ -249,6 +249,7 @@ public:
 
   /**
    * @return DateProvider& the date provider to use for
+   * @返回DataProvider&，即用于使用的data provider
    */
   virtual DateProvider& dateProvider() PURE;
 
@@ -357,6 +358,7 @@ public:
 
   /**
    * @return const std::string& the server name to write into responses.
+   * @返回const std::string&，写入到responses中的server name
    */
   virtual const std::string& serverName() const PURE;
 

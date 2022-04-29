@@ -97,6 +97,7 @@ void FilterManagerImpl::onRead() {
   onContinueReading(nullptr, connection_);
 }
 
+// 写入connection_
 FilterStatus FilterManagerImpl::onWrite() { return onWrite(nullptr, connection_); }
 
 FilterStatus FilterManagerImpl::onWrite(ActiveWriteFilter* filter,
@@ -114,8 +115,10 @@ FilterStatus FilterManagerImpl::onWrite(ActiveWriteFilter* filter,
     entry = std::next(filter->entry());
   }
 
+  // 遍历downstream filters写入
   for (; entry != downstream_filters_.end(); entry++) {
     StreamBuffer write_buffer = buffer_source.getWriteBuffer();
+    // 调用downstream filter的onWrite()函数
     FilterStatus status = (*entry)->filter_->onWrite(write_buffer.buffer, write_buffer.end_stream);
     if (status == FilterStatus::StopIteration || connection_.state() != Connection::State::Open) {
       return FilterStatus::StopIteration;

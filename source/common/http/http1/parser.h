@@ -44,12 +44,14 @@ public:
   virtual ~ParserCallbacks() = default;
   /**
    * Called when a request/response is beginning.
+   * 当一个request/response开始的时候被调用
    * @return integer return code from the parser indicating status.
    */
   virtual Status onMessageBegin() PURE;
 
   /**
    * Called when URL data is received.
+   * 当接收到URL data的时候被调用
    * @param data supplies the start address.
    * @param length supplies the length.
    * @return Status representing success or failure.
@@ -58,6 +60,7 @@ public:
 
   /**
    * Called when header field data is received.
+   * 当收到header field data的时候被调用
    * @param data supplies the start address.
    * @param length supplies the length.
    * @return Status representing success or failure.
@@ -74,6 +77,7 @@ public:
 
   /**
    * Called when response status data is received.
+   * 当收到response status data的时候被调用
    * @param data supplies the start address.
    * @param length supplies the length.
    * @return Status representing success or failure.
@@ -84,12 +88,15 @@ public:
    * Called when headers are complete. A base routine happens first then a virtual dispatch is
    * invoked. Note that this only applies to headers and NOT trailers. End of
    * trailers are signaled via onMessageCompleteBase().
+   * 当接收完headers的时候被调用，首先调用base routine，之后再调用一个virtual dispatch，注意这只应用于
+   * headers而不作用于trailers，trailers的结束由onMessageCompleteBase()完成
    * @return An error status or a ParserStatus.
    */
   virtual Envoy::StatusOr<ParserStatus> onHeadersComplete() PURE;
 
   /**
    * Called when body data is received.
+   * 当接收到body data的时候被调用
    * @param data supplies the start address.
    * @param length supplies the length
    */
@@ -97,6 +104,7 @@ public:
 
   /**
    * Called when the HTTP message has completed parsing.
+   * 当HTTP message完成解析的时候被调用
    * @return An error status or a ParserStatus.
    */
   virtual StatusOr<ParserStatus> onMessageComplete() PURE;

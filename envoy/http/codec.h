@@ -84,6 +84,7 @@ public:
 
   /**
    * Encode a data frame.
+   * 对一个data frame进行编码
    * @param data supplies the data to encode. The data may be moved by the encoder.
    * @param end_stream supplies whether this is the last data frame.
    */
@@ -97,6 +98,7 @@ public:
 
   /**
    * Encode metadata.
+   * 对元数据进行编码
    * @param metadata_map_vector is the vector of metadata maps to encode.
    */
   virtual void encodeMetadata(const MetadataMapVector& metadata_map_vector) PURE;
@@ -161,7 +163,9 @@ public:
    * have a valid :status set.
    * 对headers进行编码，可选地表示stream的结束，Response headers必须有一个合法的:status集合
    * @param headers supplies the header map to encode.
+   * @参数headers提供了用于encode的header map
    * @param end_stream supplies whether this is a header only response.
+   * @参数end_stream表明这是否是一个header only response
    */
   virtual void encodeHeaders(const ResponseHeaderMap& headers, bool end_stream) PURE;
 

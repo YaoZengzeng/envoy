@@ -1468,6 +1468,7 @@ void Filter::onUpstreamHeaders(uint64_t response_code, Http::ResponseHeaderMapPt
     onUpstreamComplete(upstream_request);
   }
 
+  // 调用callback_的encodeHeaders()函数，即写入response headers
   callbacks_->encodeHeaders(std::move(headers), end_stream,
                             StreamInfo::ResponseCodeDetails::get().ViaUpstream);
 }

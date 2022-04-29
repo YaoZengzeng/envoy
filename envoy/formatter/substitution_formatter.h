@@ -13,6 +13,7 @@ namespace Formatter {
 
 /**
  * Interface for substitution formatter.
+ * 接口用于替代格式化程序
  * Formatters provide a complete substitution output line for the given headers/trailers/stream.
  */
 class Formatter {
@@ -47,6 +48,7 @@ public:
 
   /**
    * Extract a value from the provided headers/trailers/stream.
+   * 从提供的headers/trailers/stream中抽取出value
    * @param request_headers supplies the request headers.
    * @param response_headers supplies the response headers.
    * @param response_trailers supplies the response trailers.
