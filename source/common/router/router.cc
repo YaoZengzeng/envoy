@@ -470,6 +470,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
 
   if (config_.strict_check_headers_ != nullptr) {
     for (const auto& header : *config_.strict_check_headers_) {
+      // 对headers进行检测
       const auto res = FilterUtility::StrictHeaderChecker::checkHeader(headers, header);
       if (!res.valid_) {
         callbacks_->streamInfo().setResponseFlag(
@@ -528,6 +529,7 @@ Http::FilterHeadersStatus Filter::decodeHeaders(Http::RequestHeaderMap& headers,
         upstream_http_protocol_options.value().override_auto_sni_header();
     if (!override_auto_sni_header.empty()) {
       // Use the header value from `override_auto_sni_header` to set the SNI value.
+      // 使用来自`override_auto_sni_header`的header值设置SNI的值
       const auto overridden_header_value = Http::HeaderUtility::getAllOfHeaderAsString(
           headers, Http::LowerCaseString(override_auto_sni_header));
       if (overridden_header_value.result().has_value() &&
@@ -858,6 +860,7 @@ void Filter::setDecoderFilterCallbacks(Http::StreamDecoderFilterCallbacks& callb
 void Filter::cleanup() {
   // All callers of cleanup() should have cleaned out the upstream_requests_
   // list as appropriate.
+  // cleanup()的所有调用者应该都已经根据需求清理了upstream_requests_ list
   ASSERT(upstream_requests_.empty());
 
   retry_state_.reset();
@@ -924,6 +927,7 @@ void Filter::onRequestComplete() {
 
 void Filter::onDestroy() {
   // Reset any in-flight upstream requests.
+  // 重置任何正在处理的upstream requests
   resetAll();
   cleanup();
 }
@@ -1298,6 +1302,7 @@ void Filter::onUpstream1xxHeaders(Http::ResponseHeaderMapPtr&& headers,
 
 void Filter::resetAll() {
   while (!upstream_requests_.empty()) {
+    // 将upstream_requests_从列表中移除并且重置stream
     upstream_requests_.back()->removeFromList(upstream_requests_)->resetStream();
   }
 }

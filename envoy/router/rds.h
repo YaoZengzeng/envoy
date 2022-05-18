@@ -11,6 +11,7 @@ namespace Router {
 
 /**
  * A provider for constant route configurations.
+ * 一个Provider用于静态的路由配置
  */
 class RouteConfigProvider {
 public:
@@ -49,6 +50,7 @@ public:
 
   /**
    * Callback used to notify RouteConfigProvider about configuration changes.
+   * 被调用的回调函数用来通知RouteConfigProvider，关于配置的变更
    */
   virtual void onConfigUpdate() PURE;
 

@@ -110,7 +110,9 @@ allocateConnPool(Event::Dispatcher& dispatcher, Random::RandomGenerator& random_
   return std::make_unique<FixedHttpConnPoolImpl>(
       std::move(host), std::move(priority), dispatcher, options, transport_socket_options,
       random_generator, state,
+      // 创建Active Client
       [](HttpConnPoolImplBase* pool) { return std::make_unique<ActiveClient>(*pool); },
+      // 创建codec client
       [](Upstream::Host::CreateConnectionData& data, HttpConnPoolImplBase* pool) {
         CodecClientPtr codec{new CodecClientProd(CodecType::HTTP1, std::move(data.connection_),
                                                  data.host_description_, pool->dispatcher(),

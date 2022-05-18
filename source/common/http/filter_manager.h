@@ -391,6 +391,7 @@ public:
 
   /**
    * Called when the provided data has been encoded by all filters in the chain.
+   * 当提供的data已经被链上的所有filters进行encoded之后调用
    * @param data the encoded data.
    * @param end_stream whether this is the end of the response.
    */
@@ -807,10 +808,13 @@ public:
   void destroyFilters() {
     state_.destroyed_ = true;
 
+    // 清理decoder filters
     for (auto& filter : decoder_filters_) {
+      // 调用filters的onDestroy()函数
       filter->handle_->onDestroy();
     }
 
+    // 清理encoder filters
     for (auto& filter : encoder_filters_) {
       // Do not call on destroy twice for dual registered filters.
       if (!filter->dual_filter_) {
@@ -821,6 +825,7 @@ public:
 
   /**
    * Decodes the provided headers starting at the first filter in the chain.
+   * 对提供的headers进行解码，从chain的第一个filter开始
    * @param headers the headers to decode.
    * @param end_stream whether the request is header only.
    */
@@ -914,6 +919,7 @@ public:
   void requestHeadersInitialized() {
     if (Http::Headers::get().MethodValues.Head ==
         filter_manager_callbacks_.requestHeaders()->getMethodValue()) {
+      // 设置是否为head request
       state_.is_head_request_ = true;
     }
     state_.is_grpc_request_ =

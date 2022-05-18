@@ -576,6 +576,7 @@ Status ConnectionImpl::checkMaxHeadersSize() {
 bool ConnectionImpl::maybeDirectDispatch(Buffer::Instance& data) {
   if (!handling_upgrade_) {
     // Only direct dispatch for Upgrade requests.
+    // 只对Upgrade requests做direct dispatch
     return false;
   }
 
@@ -989,6 +990,7 @@ ServerConnectionImpl::ServerConnectionImpl(
     const uint32_t max_request_headers_count,
     envoy::config::core::v3::HttpProtocolOptions::HeadersWithUnderscoresAction
         headers_with_underscores_action)
+      // 构建ConnectionImpl结构
     : ConnectionImpl(connection, stats, settings, MessageType::Request, max_request_headers_kb,
                      max_request_headers_count),
       callbacks_(callbacks),
@@ -1083,6 +1085,8 @@ Envoy::StatusOr<ParserStatus> ServerConnectionImpl::onHeadersCompleteBase() {
   // Handle the case where response happens prior to request complete. It's up to upper layer code
   // to disconnect the connection but we shouldn't fire any more events since it doesn't make
   // sense.
+  // 处理response发生在request完成之前的情况，这取决于upper layer的代码来断开连接，但是我们不应该触发更多的事件
+  // 因为这没有意义
   if (active_request_) {
     auto& headers = absl::get<RequestHeaderMapPtr>(headers_or_trailers_);
     ENVOY_CONN_LOG(trace, "Server: onHeadersComplete size={}", connection_, headers->size());
@@ -1102,6 +1106,7 @@ Envoy::StatusOr<ParserStatus> ServerConnectionImpl::onHeadersCompleteBase() {
 
     // Inform the response encoder about any HEAD method, so it can set content
     // length and transfer encoding headers correctly.
+    // 通知response encoder关于任何的HEAD方法，这样正确的设置content length以及transfer encoding headers
     const Http::HeaderValues& header_values = Http::Headers::get();
     active_request_->response_encoder_.setIsResponseToHeadRequest(parser_->methodName() ==
                                                                   header_values.MethodValues.Head);
@@ -1148,11 +1153,12 @@ Envoy::StatusOr<ParserStatus> ServerConnectionImpl::onHeadersCompleteBase() {
 Status ServerConnectionImpl::onMessageBeginBase() {
   if (!resetStreamCalled()) {
     ASSERT(active_request_ == nullptr);
-    // HTTP1构建一个ActiveRequest
+    // HTTP1构建一个ActiveRequest，里面生成了一个Response Encoder
     active_request_ = std::make_unique<ActiveRequest>(*this, std::move(bytes_meter_before_stream_));
     if (resetStreamCalled()) {
       return codecClientError("cannot create new streams after calling reset");
     }
+    // 调用http connection manager，创建一个新的stream，作为request decoder
     active_request_->request_decoder_ = &callbacks_.newStream(active_request_->response_encoder_);
 
     // Check for pipelined request flood as we prepare to accept a new request.
@@ -1165,6 +1171,7 @@ Status ServerConnectionImpl::onMessageBeginBase() {
 
 Status ServerConnectionImpl::onUrl(const char* data, size_t length) {
   if (active_request_) {
+    // 设置requst url
     active_request_->request_url_.append(data, length);
 
     RETURN_IF_ERROR(checkMaxHeadersSize());
@@ -1186,6 +1193,7 @@ ParserStatus ServerConnectionImpl::onMessageCompleteBase() {
   if (active_request_) {
 
     // The request_decoder should be non-null after we've called the newStream on callbacks.
+    // request_decoder应该为非null，在我们已经调用callbacks的newStream之后
     ASSERT(active_request_->request_decoder_);
     active_request_->response_encoder_.readDisable(true);
     active_request_->remote_complete_ = true;
@@ -1203,12 +1211,15 @@ ParserStatus ServerConnectionImpl::onMessageCompleteBase() {
     }
 
     // Reset to ensure no information from one requests persists to the next.
+    // 重置来确保没有信息从一个请求持久化到下一个
     headers_or_trailers_.emplace<RequestHeaderMapPtr>(nullptr);
   }
 
   // Always pause the parser so that the calling code can process 1 request at a time and apply
   // back pressure. However this means that the calling code needs to detect if there is more data
   // in the buffer and dispatch it again.
+  // 总是停止parser，这样calling code就能一次处理一个请求并且施加back pressure，然而这意味着调用代码需要
+  // 检测是否有更多的数据在buffer中并且需要再次分发
   return parser_->pause();
 }
 

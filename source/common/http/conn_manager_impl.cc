@@ -240,6 +240,7 @@ void ConnectionManagerImpl::doEndStream(ActiveStream& stream) {
 }
 
 void ConnectionManagerImpl::doDeferredStreamDestroy(ActiveStream& stream) {
+  // 关停各个timer
   if (stream.max_stream_duration_timer_) {
     stream.max_stream_duration_timer_->disableTimer();
     stream.max_stream_duration_timer_ = nullptr;
@@ -260,18 +261,23 @@ void ConnectionManagerImpl::doDeferredStreamDestroy(ActiveStream& stream) {
   // 输出access log
   stream.filter_manager_.log();
 
+  // 摧毁各个filters
   stream.filter_manager_.destroyFilters();
 
+  // 将streams_从stream中移除
   read_callbacks_->connection().dispatcher().deferredDelete(stream.removeFromList(streams_));
 
   // The response_encoder should never be dangling (unless we're destroying a
   // stream we are recreating) as the codec level stream will either outlive the
   // ActiveStream, or be alive in deferred deletion queue at this point.
+  // response_encoder不应该为dangling（除非我们在重新创建的时候摧毁一个stream）
+  // 因为codec级别的stream要么在ActiveStream之外，或者在deferred delete queue中
   if (stream.response_encoder_) {
     stream.response_encoder_->getStream().removeCallbacks(stream);
   }
 
   if (connection_idle_timer_ && streams_.empty()) {
+    // 如果设置了connection idle timer并且没有streams了，则进行设置
     connection_idle_timer_->enableTimer(config_.idleTimeout().value());
   }
 }
@@ -294,6 +300,7 @@ RequestDecoder& ConnectionManagerImpl::newStream(ResponseEncoder& response_encod
   // 获取response_encoder中的stream并且设置account
   response_encoder.getStream().setAccount(downstream_stream_account);
   // 基于response_encoder，即ServerConnectionImpl创建的stream，构建ActiveStream
+  // 即Request Decoder
   ActiveStreamPtr new_stream(new ActiveStream(*this, response_encoder.getStream().bufferLimit(),
                                               std::move(downstream_stream_account)));
 
@@ -737,6 +744,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
 }
 
 void ConnectionManagerImpl::ActiveStream::completeRequest() {
+  // 调用streamInfo()的onRequestComplete()
   filter_manager_.streamInfo().onRequestComplete();
 
   if (connection_manager_.remote_close_) {
@@ -888,6 +896,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
 
   // Both saw_connection_close_ and is_head_request_ affect local replies: set
   // them as early as possible.
+  // saw_connection_close_和is_header_request_都会影响local replies：尽早设置他们
   const Protocol protocol = connection_manager_.codec_->protocol();
   state_.saw_connection_close_ = HeaderUtility::shouldCloseConnection(protocol, *request_headers_);
 
@@ -895,6 +904,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   // 在这里我们需要给路由配置做一个快照，因为它会在mutateRequestHeaders中使用
   if (connection_manager_.config_.isRoutable()) {
     if (connection_manager_.config_.routeConfigProvider() != nullptr) {
+      // 获取路由配置
       snapped_route_config_ = connection_manager_.config_.routeConfigProvider()->config();
     } else if (connection_manager_.config_.scopedRouteConfigProvider() != nullptr) {
       snapped_scoped_routes_config_ =
@@ -1106,6 +1116,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
       response_encoder_->getStream().setFlushTimeout(idle_timeout_ms_);
       if (idle_timeout_ms_.count()) {
         // If we have a route-level idle timeout but no global stream idle timeout, create a timer.
+        // 如果我们有一个路由级别的idle timeout，但是没有全局的stream idle timeout，创建一个timer
         if (stream_idle_timer_ == nullptr) {
           stream_idle_timer_ =
               connection_manager_.read_callbacks_->connection().dispatcher().createScaledTimer(

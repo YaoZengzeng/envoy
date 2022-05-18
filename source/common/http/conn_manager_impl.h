@@ -419,6 +419,7 @@ private:
   /**
    * Do a delayed destruction of a stream to allow for stack unwind. Also calls onDestroy() for
    * each filter.
+   * 对一个stream做delayed dstruction来允许stack unwind，同时对每个filter调用onDestroy()
    */
   void doDeferredStreamDestroy(ActiveStream& stream);
 

@@ -112,6 +112,7 @@ public:
    *        selection.
    * @param context the optional load balancer context. Must continue to be
    *        valid until newConnection is called on the pool (if it is to be called).
+   * @参数context是可选的load balancer context，必须一致合法，直到newConnection在连接池被调用
    * @return the connection pool data or nullopt if there is no host available in the cluster.
    * @返回连接池的data或者nullopt，如果cluster中没有可用的host
    */

@@ -31,6 +31,7 @@ class ConnectionImpl;
 
 /**
  * Base class for HTTP/1.1 request and response encoders.
+ * 对于HTTP/1.1的request和response encoders的基础类
  */
 class StreamEncoderImpl : public virtual StreamEncoder,
                           public Stream,
@@ -40,6 +41,7 @@ class StreamEncoderImpl : public virtual StreamEncoder,
 public:
   ~StreamEncoderImpl() override {
     // When the stream goes away, undo any read blocks to resume reading.
+    // 当stream析构的时候，撤销任何的read blocks来继续读取
     while (read_disable_calls_ != 0) {
       StreamEncoderImpl::readDisable(false);
     }
@@ -58,6 +60,7 @@ public:
   void removeCallbacks(StreamCallbacks& callbacks) override { removeCallbacksHelper(callbacks); }
   // After this is called, for the HTTP/1 codec, the connection should be closed, i.e. no further
   // progress may be made with the codec.
+  // 在这个函数被调用之后，对于HTTP/1的codec，连接应该被关闭，对于这个codec没有后续的progress应该被调用
   void resetStream(StreamResetReason reason) override;
   void readDisable(bool disable) override;
   uint32_t bufferLimit() override;
@@ -67,6 +70,8 @@ public:
     // HTTP/1 has one stream per connection, thus any data encoded is immediately written to the
     // connection, invoking any watermarks as necessary. There is no internal buffering that would
     // require a flush timeout not already covered by other timeouts.
+    // HTTP/1每个连接只有一个stream，因此任何被encoded的数据会被立即写入到连接中，调用任何的watermark如果需要的话
+    // 没有内部的缓存需要一个flush timeout，而没有被其他的timeout覆盖的
   }
 
   void setAccount(Buffer::BufferMemoryAccountSharedPtr account) override {
@@ -123,6 +128,7 @@ private:
 
   /**
    * Called to finalize a stream encode.
+   * 被调用用于结束一个stream的encode
    */
   void endEncode();
 
@@ -216,6 +222,7 @@ public:
 
   /**
    * Called when the active encoder has completed encoding the outbound half of the stream.
+   * 当active encoder已经完成对stream的outbound部分进行encoding的时候被调用
    */
   virtual void onEncodeComplete() PURE;
 
@@ -256,6 +263,7 @@ public:
   }
 
   // Http::Connection
+  // Http::Connection的一系列方法
   Http::Status dispatch(Buffer::Instance& data) override;
   void goAway() override {} // Called during connection manager drain flow
   Protocol protocol() override { return protocol_; }
@@ -345,6 +353,7 @@ private:
 
   /**
    * Called in order to complete an in progress header decode.
+   * 被调用用于完成一个处理过程中的header decode
    * @return A status representing success.
    */
   Status completeLastHeader();
@@ -371,6 +380,7 @@ private:
   void onDispatch(const Buffer::Instance& data);
 
   // ParserCallbacks.
+  // parser的回调函数
   Status onHeaderField(const char* data, size_t length) override;
   Status onHeaderValue(const char* data, size_t length) override;
   Envoy::StatusOr<ParserStatus> onHeadersComplete() override;
@@ -396,12 +406,17 @@ private:
 
   /**
    * Called with body data is available for processing when either:
+   * 当body data可用的时候被调用
    * - There is an accumulated partial body after the parser is done processing bytes read from the
    * socket
+   * - 当解析器处理完来自socket的数据之后，有一个accumulated partial body
    * - The parser encounters the last byte of the body
+   * - parser遇到了body的最后一个字节
    * - The codec does a direct dispatch from the read buffer
+   * - codec有来自于read buffer的一个direct dispatch
    * For performance reasons there is at most one call to onBody per call to HTTP/1
    * ConnectionImpl::dispatch call.
+   * 因为性能的原因，对于HTTP/1的ConnectionImpl::dispatch调用，最多只有一个对于onBody的调用
    * @param data supplies the body data
    */
   virtual void onBody(Buffer::Instance& data) PURE;
@@ -444,9 +459,12 @@ private:
   // Used to accumulate the HTTP message body during the current dispatch call. The accumulated body
   // is pushed through the filter pipeline either at the end of the current dispatch call, or when
   // the last byte of the body is processed (whichever happens first).
+  // 用于在当前的dispatch调用中积累HTTP message body，积累的body会被推送到filter pipeline，在当前dispatch
+  // 调用之后或者在body的最后一个字节被处理之后
   Buffer::OwnedImpl buffered_body_;
   // Buffer used to encode the HTTP message before moving it to the network connection's output
   // buffer. This buffer is always allocated, never nullptr.
+  // 用于对HTTP message进行编码，在移入network连接的output buffer之前，这个buffer总是被申请的，从不会为nullptr
   Buffer::InstancePtr output_buffer_;
   Protocol protocol_{Protocol::Http11};
   const uint32_t max_headers_kb_;
@@ -555,6 +573,7 @@ private:
   Status doFloodProtectionChecks() const;
   Status checkHeaderNameForUnderscores() override;
 
+  // server独有的ServerConnectionCallbacks，主要用来调用newStream
   ServerConnectionCallbacks& callbacks_;
   std::unique_ptr<ActiveRequest> active_request_;
   const Buffer::OwnedBufferFragmentImpl::Releasor response_buffer_releasor_;

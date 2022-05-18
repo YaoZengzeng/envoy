@@ -645,6 +645,8 @@ public:
   /**
    * This routine is called before the access log handlers' log() is called. Filters can use this
    * callback to enrich the data passed in to the log handlers.
+   * 这个routine在access log handlers的log()被调用之前调用，Filters可以用这个callback填充传入log handlers
+   * 中的数据
    */
   virtual void onStreamComplete() {}
 

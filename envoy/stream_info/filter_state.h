@@ -70,10 +70,14 @@ public:
 
   /**
    * @param data_name the name of the data being set.
+   * @参数data_name是被设置的数据的名称
    * @param data an owning pointer to the data to be stored.
+   * @参数data是存储的数据的一个owning pointer
    * @param state_type indicates whether the object is mutable or not.
+   * @参数state_type表明这个对象是否是易变的
    * @param life_span indicates the life span of the object: bound to the filter chain, a
    * request, or a connection.
+   * @参数life_span表明了对象的生存周期，和filter chain绑定，还是request还是一个connection
    *
    * Note that it is an error to call setData() twice with the same
    * data_name, if the existing object is immutable. Similarly, it is an
@@ -81,6 +85,9 @@ public:
    * (mutable and readOnly, or readOnly and mutable) or different life_span.
    * This is to enforce a single authoritative source for each piece of
    * data stored in FilterState.
+   * 用同样的data_name调用setData()两次是错的，如果已经存在的对象是不可修改的，同样地，
+   * 用同样的data_name调用setData()，但是有着不同的state_types（mutable以及readOnly，或者readOnly以及mutable）
+   * 或者不同的life_span都是错误的
    */
   virtual void setData(absl::string_view data_name, std::shared_ptr<Object> data,
                        StateType state_type, LifeSpan life_span = LifeSpan::FilterChain) PURE;

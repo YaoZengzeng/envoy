@@ -143,9 +143,11 @@ TEST_P(WasmCommonTest, WasmFailState) {
   EXPECT_EQ(root_context->getBuffer(WasmBufferType::PluginConfiguration), nullptr);
   delete root_context;
 
+  // 构建wasm_state_prototype
   Filters::Common::Expr::CelStatePrototype wasm_state_prototype(
       true, Filters::Common::Expr::CelStateType::Bytes, "",
       StreamInfo::FilterState::LifeSpan::FilterChain);
+  // 再基于wasm_state_prototype构建wasm_state
   auto wasm_state = std::make_unique<Filters::Common::Expr::CelState>(wasm_state_prototype);
   Protobuf::Arena arena;
   EXPECT_EQ(wasm_state->exprValue(&arena, true).MessageOrDie(), nullptr);

@@ -517,6 +517,7 @@ void FilterManager::maybeContinueDecoding(
 void FilterManager::decodeHeaders(ActiveStreamDecoderFilter* filter, RequestHeaderMap& headers,
                                   bool end_stream) {
   // Headers filter iteration should always start with the next filter if available.
+  // Headers filter的遍历应该总是从下一个filter开始，如果有的话
   std::list<ActiveStreamDecoderFilterPtr>::iterator entry =
       commonDecodePrefix(filter, FilterIterationStartState::AlwaysStartFromNext);
   std::list<ActiveStreamDecoderFilterPtr>::iterator continue_data_entry = decoder_filters_.end();
@@ -532,6 +533,7 @@ void FilterManager::decodeHeaders(ActiveStreamDecoderFilter* filter, RequestHead
     ASSERT(!(state_.filter_call_state_ & FilterCallState::DecodeHeaders));
     state_.filter_call_state_ |= FilterCallState::DecodeHeaders;
     (*entry)->end_stream_ = (end_stream && continue_data_entry == decoder_filters_.end());
+    // 调用filter的decodeHeaders
     FilterHeadersStatus status = (*entry)->decodeHeaders(headers, (*entry)->end_stream_);
     if (state_.decoder_filter_chain_aborted_) {
       ENVOY_STREAM_LOG(trace,
@@ -555,11 +557,13 @@ void FilterManager::decodeHeaders(ActiveStreamDecoderFilter* filter, RequestHead
               "Filter did not return StopAll or StopIteration after sending a local reply.");
 
     // If this filter ended the stream, decodeComplete() should be called for it.
+    // 如果这个filter结束了stream，decodeComplete()应该调用它
     if ((*entry)->end_stream_) {
       (*entry)->handle_->decodeComplete();
     }
 
     // Skip processing metadata after sending local reply
+    // 跳过处理metadata，在发送了local reply之后
     if (state_.local_complete_ && std::next(entry) != decoder_filters_.end()) {
       maybeContinueDecoding(continue_data_entry);
       return;
