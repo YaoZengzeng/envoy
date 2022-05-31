@@ -815,6 +815,7 @@ public:
  */
 
 // Base class for both request and response headers.
+// 对于request和response headers的基类
 class RequestOrResponseHeaderMap : public HeaderMap {
 public:
   INLINE_REQ_RESP_STRING_HEADERS(DEFINE_INLINE_STRING_HEADER)

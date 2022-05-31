@@ -73,6 +73,7 @@ public:
   /**
    * @return the direct remote address of the socket. This is the address of the directly
    *         connected peer, and cannot be modified by listener filters.
+   * @返回socket直接的remote address，这是链接对端的直接地址，不能被listener filters修改
    */
   virtual const Address::InstanceConstSharedPtr& directRemoteAddress() const PURE;
 

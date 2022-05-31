@@ -126,11 +126,13 @@ ReadOrParseState Filter::onReadWorker() {
     }
 
     // Only set the local address if it really changed, and mark it as address being restored.
+    // 只设置local address，当它真的发生变化的时候，并且标记地址已经被restored
     if (*proxy_protocol_header_.value().local_address_ !=
         *socket.connectionInfoProvider().localAddress()) {
       socket.connectionInfoProvider().restoreLocalAddress(
           proxy_protocol_header_.value().local_address_);
     }
+    // 设置remote address
     socket.connectionInfoProvider().setRemoteAddress(
         proxy_protocol_header_.value().remote_address_);
   }
