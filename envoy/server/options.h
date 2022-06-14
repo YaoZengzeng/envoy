@@ -220,6 +220,7 @@ public:
 
   /**
    * @return bool indicating whether the hot restart functionality has been disabled via cli flags.
+   * @返回布尔值，表示是否hot restart功能已经通过cli flag禁止了
    */
   virtual bool hotRestartDisabled() const PURE;
 

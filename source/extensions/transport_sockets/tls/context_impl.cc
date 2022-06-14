@@ -513,6 +513,7 @@ ClientContextImpl::ClientContextImpl(Stats::Scope& scope,
   ASSERT(tls_contexts_.size() == 1);
   if (!parsed_alpn_protocols_.empty()) {
     for (auto& ctx : tls_contexts_) {
+      // 如果tls_contexts_的alpn_protocols_不为空，则设置它
       const int rc = SSL_CTX_set_alpn_protos(ctx.ssl_ctx_.get(), parsed_alpn_protocols_.data(),
                                              parsed_alpn_protocols_.size());
       RELEASE_ASSERT(rc == 0, Utility::getLastCryptoError().value_or(""));
@@ -546,6 +547,7 @@ ClientContextImpl::ClientContextImpl(Stats::Scope& scope,
 bool ContextImpl::parseAndSetAlpn(const std::vector<std::string>& alpn, SSL& ssl) {
   std::vector<uint8_t> parsed_alpn = parseAlpnProtocols(absl::StrJoin(alpn, ","));
   if (!parsed_alpn.empty()) {
+    // 在ssl中设置alpn protos
     const int rc = SSL_set_alpn_protos(&ssl, parsed_alpn.data(), parsed_alpn.size());
     // This should only if memory allocation fails, e.g. OOM.
     RELEASE_ASSERT(rc == 0, Utility::getLastCryptoError().value_or(""));
@@ -573,13 +575,19 @@ bssl::UniquePtr<SSL> ClientContextImpl::newSsl(const Network::TransportSocketOpt
   }
 
   // We determine what ALPN using the following precedence:
+  // 我们按照下面的优先顺序决定ALPN
   // 1. Option-provided ALPN override.
+  // 1. 可选提供的ALPN覆盖
   // 2. ALPN statically configured in the upstream TLS context.
+  // 2. ALPN静态配置在upstream TLS context中
   // 3. Option-provided ALPN fallback.
+  // 3. 可选提供的ALPN fallback
 
   // At this point in the code the ALPN has already been set (if present) to the value specified in
   // the TLS context. We've stored this value in parsed_alpn_protocols_ so we can check that to see
   // if it's already been set.
+  // 现在ALPN已经被设置（如果存在的话）为在TLS context中指定的value，我们已经把这个值存在parsed_alpn_protocols_
+  // 因此可以检查它是否已经存在
   bool has_alpn_defined = !parsed_alpn_protocols_.empty();
   if (options) {
     // ALPN override takes precedence over TLS context specified, so blindly overwrite it.
@@ -588,6 +596,7 @@ bssl::UniquePtr<SSL> ClientContextImpl::newSsl(const Network::TransportSocketOpt
 
   if (options && !has_alpn_defined && !options->applicationProtocolFallback().empty()) {
     // If ALPN hasn't already been set (either through TLS context or override), use the fallback.
+    // 如果ALPN还没有被设置（通过TLS context或者override），使用fallback
     parseAndSetAlpn(options->applicationProtocolFallback(), *ssl_con);
   }
 

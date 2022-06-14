@@ -199,6 +199,8 @@ public:
   /**
    * The application protocols to use when negotiating an upstream connection. When an application
    * protocol override is provided, it will *always* be used.
+   * 当和一个upstream connection协商的时候使用的application protocols，当提供了一个application protocol override
+   * 它总是会被使用
    * @return the optional overridden application protocols.
    */
   virtual const std::vector<std::string>& applicationProtocolListOverride() const PURE;
@@ -208,10 +210,14 @@ public:
    * application protocol has been configured. Both
    * TransportSocketOptions::applicationProtocolListOverride and application protocols configured
    * in the CommonTlsContext on the Cluster will take precedence.
+   * 当和一个upstream connection进行交互时使用的application protocols，并且没有其他的application protocol已经被配置
+   * 
    *
    * Note that this option is intended for intermediate code (e.g. the HTTP connection pools) to
    * specify a default ALPN when no specific values are specified elsewhere. As such, providing a
    * value here might not make sense prior to load balancing.
+   * 注意这个option是用于intermediate code（例如HTTP连接池）来指定一个默认的ALPN，当没有特定的value在
+   * 其他地方指定，就像这样，这里提供一个值可能在负载均衡之前不会有作用
    * @return the optional fallback(s) for application protocols, for when they are not specified in
    *         the TLS configuration.
    */

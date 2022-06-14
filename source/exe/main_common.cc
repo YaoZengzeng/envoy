@@ -118,6 +118,7 @@ void MainCommonBase::configureComponentLogLevels() {
 
 void MainCommonBase::configureHotRestarter(Random::RandomGenerator& random_generator) {
 #ifdef ENVOY_HOT_RESTART
+  // 如果在options_中禁止使用了hot restart
   if (!options_.hotRestartDisabled()) {
     uint32_t base_id = options_.baseId();
 

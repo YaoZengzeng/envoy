@@ -141,6 +141,7 @@ void Filter::onALPN(const unsigned char* data, unsigned int len) {
     protocols.emplace_back(reinterpret_cast<const char*>(CBS_data(&name)), CBS_len(&name));
   }
   ENVOY_LOG(trace, "tls:onALPN(), ALPN: {}", absl::StrJoin(protocols, ","));
+  // 设置application protocol
   cb_->socket().setRequestedApplicationProtocols(protocols);
   alpn_found_ = true;
 }
