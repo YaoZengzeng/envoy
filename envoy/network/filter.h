@@ -68,11 +68,16 @@ public:
    * Using this method allows a filter to buffer data (or not) and then periodically inject data
    * to subsequent filters, indicating end_stream at an appropriate time.
    * This can be used to implement rate limiting, periodic data emission, etc.
+   * 直接将data传递给filter chain后面的filters，这个方法用于高级特性，例如一个filter需要完全的掌控，对于
+   * 后面的filters怎么看待data，使用这个方法允许一个filter缓存数据并且阶段性地注入数据到后续的filters，在合适的
+   * 时候表明end_stream，它可以用来实现rate limiting，阶段性的数据发射
    *
    * When using this callback, filters should generally move passed in buffer and return
    * FilterStatus::StopIteration from their onWrite() call, since use of this method
    * indicates that a filter does not wish to participate in a standard write flow
    * and will perform any necessary buffering and continuation on its own.
+   * 当使用这个callback，filters通常应该在缓冲区中移动传递并且在它们的onWrite()调用返回FilterStatus::StopIteration
+   * 因为使用这个方法表明一个filter不想参与到标准的write flow并且会执行任何必要的buffering和continuation
    *
    * @param data supplies the write data to be propagated directly to further filters in the filter
    *             chain.

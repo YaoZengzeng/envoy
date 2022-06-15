@@ -93,9 +93,14 @@ public:
    *
    * I.e., consider a scenario where iteration over the filter chain is stopped at some point
    * and later is resumed via a call to WriteFilterCallbacks::injectWriteDataToFilterChain().
+   * 考虑一个场景，当迭代遍历filter chain的时候停在某个点，之后再调用WriteFilterCallbacks::injectWriteDataToFilterChain()
+   * 继续
+   * 
    *
    * @param data supplies the data to write to the connection.
+   * @参数data提供了用于写入到连接的数据
    * @param end_stream supplies whether this is the last byte to write on the connection.
+   * @参数end_stream提供了是否这是最后字节写入到连接中
    */
   virtual void rawWrite(Buffer::Instance& data, bool end_stream) PURE;
 };

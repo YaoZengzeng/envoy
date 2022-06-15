@@ -209,6 +209,7 @@ public:
     }
   }
   const std::vector<std::string>& requestedApplicationProtocols() const override {
+    // 返回请求的application protocols
     return application_protocols_;
   }
 

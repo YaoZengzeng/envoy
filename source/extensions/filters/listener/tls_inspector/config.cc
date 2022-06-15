@@ -24,6 +24,7 @@ public:
       Server::Configuration::ListenerFactoryContext& context) override {
 
     // downcast it to the TLS inspector config
+    // 向下转换为TLS inspector config
     const auto& proto_config = MessageUtil::downcastAndValidate<
         const envoy::extensions::filters::listener::tls_inspector::v3::TlsInspector&>(
         message, context.messageValidationVisitor());

@@ -581,12 +581,14 @@ const Network::FilterChain* FilterChainManagerImpl::findFilterChainForTransportP
   return nullptr;
 }
 
+// 基于Application Protocol查找FilterChain
 const Network::FilterChain* FilterChainManagerImpl::findFilterChainForApplicationProtocols(
     const ApplicationProtocolsMap& application_protocols_map,
     const Network::ConnectionSocket& socket) const {
   // Match on exact application protocol, e.g. "h2" or "http/1.1".
   // 匹配application protocol，例如"h2"或者"http/1.1"
   for (const auto& application_protocol : socket.requestedApplicationProtocols()) {
+    // 先找到匹配application protocol的filter chain?
     const auto application_protocol_match = application_protocols_map.find(application_protocol);
     if (application_protocol_match != application_protocols_map.end()) {
       // 找到application protocol对应的filter chain之后，再基于源地址查找filter chain

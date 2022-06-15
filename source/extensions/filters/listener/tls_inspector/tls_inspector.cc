@@ -34,6 +34,7 @@ Config::Config(
     const envoy::extensions::filters::listener::tls_inspector::v3::TlsInspector& proto_config,
     uint32_t max_client_hello_size)
     : stats_{ALL_TLS_INSPECTOR_STATS(POOL_COUNTER_PREFIX(scope, "tls_inspector."))},
+      // 构建ssl_ctx_
       ssl_ctx_(SSL_CTX_new(TLS_with_buffers_method())),
       enable_ja3_fingerprinting_(
           PROTOBUF_GET_WRAPPED_OR_DEFAULT(proto_config, enable_ja3_fingerprinting, false)),
@@ -57,6 +58,7 @@ Config::Config(
         size_t len;
         if (SSL_early_callback_ctx_extension_get(
                 client_hello, TLSEXT_TYPE_application_layer_protocol_negotiation, &data, &len)) {
+          // 设置回调函数，解析ALPN
           filter->onALPN(data, len);
         }
         return ssl_select_cert_success;
@@ -192,6 +194,7 @@ ParseState Filter::onRead() {
     const uint8_t* data = buf_ + read_;
     const size_t len = result.return_value_ - read_;
     read_ = result.return_value_;
+    // 解析ClientHello
     return parseClientHello(data, len);
   }
   return ParseState::Continue;

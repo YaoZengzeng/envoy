@@ -104,6 +104,7 @@ FilterStatus FilterManagerImpl::onWrite(ActiveWriteFilter* filter,
                                         WriteBufferSource& buffer_source) {
   // Filter could return status == FilterStatus::StopIteration immediately, close the connection and
   // use callback to call this function.
+  // Filter可以立即返回status == FilterStatus::StopIteration，关闭连接并且使用callback来调用这个函数
   if (connection_.state() != Connection::State::Open) {
     return FilterStatus::StopIteration;
   }
@@ -112,6 +113,7 @@ FilterStatus FilterManagerImpl::onWrite(ActiveWriteFilter* filter,
   if (!filter) {
     entry = downstream_filters_.begin();
   } else {
+    // 找到下一个filter
     entry = std::next(filter->entry());
   }
 
@@ -132,8 +134,10 @@ FilterStatus FilterManagerImpl::onWrite(ActiveWriteFilter* filter,
 
 void FilterManagerImpl::onResumeWriting(ActiveWriteFilter* filter,
                                         WriteBufferSource& buffer_source) {
+  // 继续调用onWrite()函数
   auto status = onWrite(filter, buffer_source);
   if (status == FilterStatus::Continue) {
+    // 从buffer_source中获取数据并且直接写入到connection_中
     StreamBuffer write_buffer = buffer_source.getWriteBuffer();
     connection_.rawWrite(write_buffer.buffer, write_buffer.end_stream);
   }
