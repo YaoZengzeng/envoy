@@ -16,6 +16,7 @@ namespace TransportSockets {
 namespace Tls {
 
 // An implementation wraps struct SSL in BoringSSL.
+// 基于BoringSSL实现的SSL结构的实现的wraps
 class ConnectionInfoImplBase : public Ssl::ConnectionInfo {
 public:
   // Ssl::ConnectionInfo

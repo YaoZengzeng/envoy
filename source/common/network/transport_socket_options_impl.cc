@@ -75,6 +75,7 @@ TransportSocketOptionsUtility::fromFilterState(const StreamInfo::FilterState& fi
   }
 
   if (filter_state.hasData<Network::ApplicationProtocols>(Network::ApplicationProtocols::key())) {
+    // 从filter_state中解析出ApplicationProtocols，仅仅只在测试中使用
     const auto& alpn = filter_state.getDataReadOnly<Network::ApplicationProtocols>(
         Network::ApplicationProtocols::key());
     application_protocols = alpn.value();

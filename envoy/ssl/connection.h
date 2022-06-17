@@ -15,6 +15,7 @@ namespace Ssl {
 
 /**
  * Base connection interface for all SSL connections.
+ * 对于所有SSL连接的Base connection接口
  */
 class ConnectionInfo {
 public:
@@ -140,6 +141,7 @@ public:
 
   /**
    * @return std::string the protocol negotiated via ALPN.
+   * @通过ALPN协商的protocol
    **/
   virtual const std::string& alpn() const PURE;
 };

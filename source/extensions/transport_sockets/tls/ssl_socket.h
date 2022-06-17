@@ -108,6 +108,7 @@ public:
   createTransportSocket(Network::TransportSocketOptionsConstSharedPtr options) const override;
   bool implementsSecureTransport() const override;
   bool usesProxyProtocolOptions() const override { return false; }
+  // SslSocketFactory支持alpn
   bool supportsAlpn() const override { return true; }
 
   // Secret::SecretCallbacks

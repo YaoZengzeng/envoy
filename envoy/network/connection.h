@@ -244,6 +244,7 @@ public:
 
   /**
    * @return the const SSL connection data if this is an SSL connection, or nullptr if it is not.
+   * @返回const SSL connection data，如果这是一个SSL连接，或者nullptr，如果它不是
    */
   // TODO(snowp): Remove this in favor of StreamInfo::downstreamSslConnection.
   virtual Ssl::ConnectionInfoConstSharedPtr ssl() const PURE;

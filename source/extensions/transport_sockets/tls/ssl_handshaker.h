@@ -48,6 +48,7 @@ public:
   bool peerCertificateValidated() const override;
 
   // ConnectionInfoImplBase
+  // ConnectionInfoImplBase，即内部ssl()
   SSL* ssl() const override { return ssl_.get(); }
 
   // Ssl::Handshaker

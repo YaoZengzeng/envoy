@@ -117,6 +117,7 @@ protected:
   CertValidatorPtr cert_validator_;
   Stats::Scope& scope_;
   SslStats stats_;
+  // 解析出来的alpn
   std::vector<uint8_t> parsed_alpn_protocols_;
   bssl::UniquePtr<X509> cert_chain_;
   std::string cert_chain_file_path_;

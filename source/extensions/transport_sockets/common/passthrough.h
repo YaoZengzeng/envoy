@@ -9,6 +9,7 @@ namespace Envoy {
 namespace Extensions {
 namespace TransportSockets {
 
+// 构建PassthrougSocket
 class PassthroughSocket : public Network::TransportSocket {
 public:
   PassthroughSocket(Network::TransportSocketPtr&& transport_socket);
@@ -26,6 +27,7 @@ public:
   bool startSecureTransport() override { return false; }
 
 protected:
+  // 直接透传到内部的transport_socket_
   Network::TransportSocketPtr transport_socket_;
 };
 

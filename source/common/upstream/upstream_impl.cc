@@ -1081,6 +1081,7 @@ ClusterImplBase::ClusterImplBase(
 
   if ((info_->features() & ClusterInfoImpl::Features::USE_ALPN) &&
       !raw_factory_pointer->supportsAlpn()) {
+    // 配置了ALPN的cluster有一个non-ALPN transport socket
     throw EnvoyException(
         fmt::format("ALPN configured for cluster {} which has a non-ALPN transport socket: {}",
                     cluster.name(), cluster.DebugString()));

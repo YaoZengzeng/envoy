@@ -20,6 +20,7 @@ UpstreamProxyProtocolSocketConfigFactory::createTransportSocketFactory(
       MessageUtil::downcastAndValidate<const envoy::extensions::transport_sockets::proxy_protocol::
                                            v3::ProxyProtocolUpstreamTransport&>(
           message, context.messageValidationVisitor());
+  // 获取内部的transport socket factory
   auto& inner_config_factory = Config::Utility::getAndCheckFactory<
       Server::Configuration::UpstreamTransportSocketConfigFactory>(outer_config.transport_socket());
   ProtobufTypes::MessagePtr inner_factory_config = Config::Utility::translateToFactoryConfig(

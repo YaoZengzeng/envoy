@@ -165,6 +165,7 @@ protected:
   // 当底层的socket连接的时候被调用，而不是connected event发生时
   virtual void onConnected() {}
 
+  // conneciton impl中包含了transport socket
   TransportSocketPtr transport_socket_;
   ConnectionSocketPtr socket_;
   StreamInfo::StreamInfo& stream_info_;

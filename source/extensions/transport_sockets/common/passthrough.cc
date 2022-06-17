@@ -16,6 +16,7 @@ void PassthroughSocket::setTransportSocketCallbacks(Network::TransportSocketCall
   transport_socket_->setTransportSocketCallbacks(callbacks);
 }
 
+// 对于protocol，依然调用的是内部的protocol
 std::string PassthroughSocket::protocol() const { return transport_socket_->protocol(); }
 
 absl::string_view PassthroughSocket::failureReason() const {
