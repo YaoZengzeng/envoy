@@ -78,6 +78,7 @@ public:
         server_.stats(), server_.listenerManager(),
         server_.messageValidationContext().dynamicValidationVisitor());
   }
+  // 创建network filter factory list
   std::vector<Network::FilterFactoryCb> createNetworkFilterFactoryList(
       const Protobuf::RepeatedPtrField<envoy::config::listener::v3::Filter>& filters,
       Server::Configuration::FilterChainFactoryContext& filter_chain_factory_context) override {

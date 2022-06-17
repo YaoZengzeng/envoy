@@ -163,6 +163,7 @@ bool FilterChainManagerImpl::isWildcardServerName(const std::string& name) {
 void FilterChainManagerImpl::addFilterChains(
     absl::Span<const envoy::config::listener::v3::FilterChain* const> filter_chain_span,
     const envoy::config::listener::v3::FilterChain* default_filter_chain,
+    // filter_chain_factory_builder用来构建filter chain
     FilterChainFactoryBuilder& filter_chain_factory_builder,
     FilterChainFactoryContextCreator& context_creator) {
   Cleanup cleanup([this]() { origin_ = absl::nullopt; });
@@ -200,6 +201,7 @@ void FilterChainManagerImpl::addFilterChains(
     };
 
     // Validate IP addresses.
+    // 校验ip，destination ips, source ips以及direct source ips
     std::vector<std::string> destination_ips =
         createAddressVector(filter_chain_match.prefix_ranges());
     std::vector<std::string> source_ips =
@@ -217,6 +219,7 @@ void FilterChainManagerImpl::addFilterChains(
                         "\"server_names\"",
                         address_->asString()));
       }
+      // 推送进server_names
       server_names.push_back(absl::AsciiStrToLower(server_name));
     }
 
@@ -234,6 +237,7 @@ void FilterChainManagerImpl::addFilterChains(
       ++new_filter_chain_size;
     }
 
+    // 添加filter chains，对于destination ports
     addFilterChainForDestinationPorts(
         destination_ports_map_,
         PROTOBUF_GET_WRAPPED_OR_DEFAULT(filter_chain_match, destination_port, 0), destination_ips,
@@ -245,6 +249,7 @@ void FilterChainManagerImpl::addFilterChains(
     fc_contexts_[*filter_chain] = filter_chain_impl;
   }
   convertIPsToTries();
+  // 拷贝或者构建default filter chain
   copyOrRebuildDefaultFilterChain(default_filter_chain, filter_chain_factory_builder,
                                   context_creator);
   ENVOY_LOG(debug, "new fc_contexts has {} filter chains, including {} newly built",
@@ -314,11 +319,13 @@ void FilterChainManagerImpl::addFilterChainForDestinationIPs(
     const absl::Span<const Protobuf::uint32> source_ports,
     const Network::FilterChainSharedPtr& filter_chain) {
   if (destination_ips.empty()) {
+    // 如果destination_ips为空
     addFilterChainForServerNames(destination_ips_map[EMPTY_STRING], server_names,
                                  transport_protocol, application_protocols, direct_source_ips,
                                  source_type, source_ips, source_ports, filter_chain);
   } else {
     for (const auto& destination_ip : destination_ips) {
+      // 如果destination_ips不为空
       addFilterChainForServerNames(destination_ips_map[destination_ip], server_names,
                                    transport_protocol, application_protocols, direct_source_ips,
                                    source_type, source_ips, source_ports, filter_chain);
@@ -750,6 +757,7 @@ void FilterChainManagerImpl::convertIPsToTries() {
 Network::DrainableFilterChainSharedPtr FilterChainManagerImpl::findExistingFilterChain(
     const envoy::config::listener::v3::FilterChain& filter_chain_message) {
   // Origin filter chain manager could be empty if the current is the ancestor.
+  // Origin filter chain manager可能为空，如果当前的是ancestor
   const auto* origin = getOriginFilterChainManager();
   if (origin == nullptr) {
     return nullptr;

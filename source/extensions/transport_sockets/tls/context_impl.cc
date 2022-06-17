@@ -346,6 +346,7 @@ ContextImpl::ContextImpl(Stats::Scope& scope, const Envoy::Ssl::ContextConfig& c
 int ServerContextImpl::alpnSelectCallback(const unsigned char** out, unsigned char* outlen,
                                           const unsigned char* in, unsigned int inlen) {
   // Currently this uses the standard selection algorithm in priority order.
+  // 当前它使用标准的selection algorightm，按照优先级顺序
   const uint8_t* alpn_data = parsed_alpn_protocols_.data();
   size_t alpn_data_size = parsed_alpn_protocols_.size();
 
@@ -699,6 +700,7 @@ ServerContextImpl::ServerContextImpl(Stats::Scope& scope,
     }
 
     if (!parsed_alpn_protocols_.empty() && !config.capabilities().handles_alpn_selection) {
+      // 设置SSL_CTX
       SSL_CTX_set_alpn_select_cb(
           ctx.ssl_ctx_.get(),
           [](SSL*, const unsigned char** out, unsigned char* outlen, const unsigned char* in,

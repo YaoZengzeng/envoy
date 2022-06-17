@@ -66,6 +66,7 @@ public:
 
   /**
    * Logs successful TLS handshake and updates stats.
+   * 记录成功的TLS handshake并且更新stats
    * @param ssl the connection to log
    */
   void logHandshake(SSL* ssl) const;

@@ -37,6 +37,7 @@ public:
 
   /**
    * @return Ssl::ContextManager& the SSL context manager.
+   * @返回Ssl::ContextManager&，即SSL context manager
    */
   virtual Ssl::ContextManager& sslContextManager() PURE;
 

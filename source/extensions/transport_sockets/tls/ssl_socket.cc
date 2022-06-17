@@ -185,6 +185,7 @@ void SslSocket::onSuccess(SSL* ssl) {
   ctx_->logHandshake(ssl);
   callbacks_->connection().streamInfo().upstreamTiming().onUpstreamHandshakeComplete(
       callbacks_->connection().dispatcher().timeSource());
+  // 当握手完成，生成Connected事件
   callbacks_->raiseEvent(Network::ConnectionEvent::Connected);
 }
 

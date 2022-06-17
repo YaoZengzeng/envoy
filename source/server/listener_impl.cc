@@ -678,6 +678,7 @@ void ListenerImpl::buildFilterChains() {
   filter_chain_manager_.addFilterChains(
       // 传入配置中的filter_chains()
       config_.filter_chains(),
+      // 是否包含默认的filter chain
       config_.has_default_filter_chain() ? &config_.default_filter_chain() : nullptr, builder,
       filter_chain_manager_);
 }

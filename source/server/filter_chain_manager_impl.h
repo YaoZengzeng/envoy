@@ -250,6 +250,8 @@ private:
   // Build default filter chain from filter chain message. Skip the build but copy from original
   // filter chain manager if the default filter chain message duplicates the message in origin
   // filter chain manager. Called by addFilterChains().
+  // 从filter chain message构建default filter chain，跳过构建而是从original filter chain manager进行拷贝
+  // 如果default filter chain message和origin filter chain manager里的message有重复，被addFilterChains()调用
   void copyOrRebuildDefaultFilterChain(
       const envoy::config::listener::v3::FilterChain* default_filter_chain,
       FilterChainFactoryBuilder& filter_chain_factory_builder,
@@ -367,6 +369,7 @@ private:
 
   const FilterChainManagerImpl* getOriginFilterChainManager() { return origin_.value(); }
   // Duplicate the inherent factory context if any.
+  // 重复固有的factory context，如果有的话
   Network::DrainableFilterChainSharedPtr
   findExistingFilterChain(const envoy::config::listener::v3::FilterChain& filter_chain_message);
 
@@ -392,6 +395,8 @@ private:
 
   // Reference to the previous generation of filter chain manager to share the filter chains.
   // Caution: only during warm up could the optional have value.
+  // 对于之前一代的filter chain manager的引用，来共享filter chains
+  // 注意：只有在warm up的时候，这个optional可以有值
   absl::optional<const FilterChainManagerImpl*> origin_{nullptr};
 
   // For FilterChainFactoryContextCreator
