@@ -55,6 +55,7 @@ SslSocket::SslSocket(Envoy::Ssl::ContextSharedPtr ctx, InitialState state,
       ctx_(std::dynamic_pointer_cast<ContextImpl>(ctx)),
       // 构建SslHandshakerImpl，即conn
       info_(std::dynamic_pointer_cast<SslHandshakerImpl>(
+                               // 构建newSSl
           handshaker_factory_cb(ctx_->newSsl(transport_socket_options_.get()),
                                 ctx_->sslExtendedSocketInfoIndex(), this))) {
   if (state == InitialState::Client) {

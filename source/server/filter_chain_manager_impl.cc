@@ -500,6 +500,8 @@ FilterChainManagerImpl::findFilterChain(const Network::ConnectionSocket& socket)
       } else {
         // There is entry for specific port but none of the filter chain matches. Instead of
         // matching catch-all port 0, the fallback filter chain is returned.
+        // 有对于特定端口的entry，但是没有特定的filter chain匹配，返回fallback filter chain
+        // 而不是匹配catch-all的port 0
         return default_filter_chain_.get();
       }
     }
@@ -513,6 +515,7 @@ FilterChainManagerImpl::findFilterChain(const Network::ConnectionSocket& socket)
   return best_match_filter_chain != nullptr
              ? best_match_filter_chain
              // Neither exact port nor catch-all port matches. Use fallback filter chain.
+             // exact port或者catch-all port都不匹配，使用fallback filter chain
              : default_filter_chain_.get();
 }
 
@@ -528,6 +531,7 @@ const Network::FilterChain* FilterChainManagerImpl::findFilterChainForDestinatio
   const auto& data = destination_ips_trie.getData(address);
   if (!data.empty()) {
     ASSERT(data.size() == 1);
+    // 针对server name，寻找
     return findFilterChainForServerName(*data.back(), socket);
   }
 
@@ -546,6 +550,7 @@ const Network::FilterChain* FilterChainManagerImpl::findFilterChainForServerName
   }
 
   // Match on all wildcard domains, i.e. ".example.com" and ".com" for "www.example.com".
+  // 匹配所有的wildcard domains
   size_t pos = server_name.find('.', 1);
   while (pos < server_name.size() - 1 && pos != std::string::npos) {
     const std::string wildcard = server_name.substr(pos);
@@ -557,6 +562,7 @@ const Network::FilterChain* FilterChainManagerImpl::findFilterChainForServerName
   }
 
   // Match on a filter chain without server name requirements.
+  // 匹配没有server name要求的filter chain
   const auto server_name_catchall_match = server_names_map.find(EMPTY_STRING);
   if (server_name_catchall_match != server_names_map.end()) {
     return findFilterChainForTransportProtocol(server_name_catchall_match->second, socket);
@@ -582,6 +588,7 @@ const Network::FilterChain* FilterChainManagerImpl::findFilterChainForTransportP
   // 在没有transport protocol要求的情况下匹配filter chain
   const auto any_protocol_match = transport_protocols_map.find(EMPTY_STRING);
   if (any_protocol_match != transport_protocols_map.end()) {
+    // 匹配application protocols
     return findFilterChainForApplicationProtocols(any_protocol_match->second, socket);
   }
 

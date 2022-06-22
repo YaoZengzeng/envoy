@@ -389,6 +389,8 @@ bssl::UniquePtr<SSL> ContextImpl::newSsl(const Network::TransportSocketOptions*)
   // We use the first certificate for a new SSL object, later in the
   // SSL_CTX_set_select_certificate_cb() callback following ClientHello, we replace with the
   // selected certificate via SSL_set_SSL_CTX().
+  // 对于新的SSL对象，我们使用第一个证书，之后在SSL_CTX_set_select_certificate_cb()回调函数中
+  // 紧接着ClientHello，我们通过SSL_set_SSL_CTX()选择的证书进行替换
   return bssl::UniquePtr<SSL>(SSL_new(tls_contexts_[0].ssl_ctx_.get()));
 }
 

@@ -96,6 +96,7 @@ struct HandshakerCapabilities {
   bool provides_ciphers_and_curves = false;
 
   // Whether or not a handshaker implementation handles ALPN selection.
+  // 是否一个handshaker的实现处理ALPN selection
   bool handles_alpn_selection = false;
 
   // Should return true if this handshaker is FIPS-compliant.

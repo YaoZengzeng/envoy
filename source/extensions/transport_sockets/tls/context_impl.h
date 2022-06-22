@@ -76,6 +76,8 @@ public:
   /**
    * The global SSL-library index used for storing a pointer to the SslExtendedSocketInfo
    * class in the SSL instance, for retrieval in callbacks.
+   * 全局的SSL-library索引用于存储到SslExtendedSocketInfo的pointer，在SSL实例中，用于在callbacks中
+   * 进行retrieval
    */
   static int sslExtendedSocketInfoIndex();
 

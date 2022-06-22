@@ -40,6 +40,7 @@ Network::TransportSocketFactoryPtr DownstreamSslSocketFactory::createTransportSo
           const envoy::extensions::transport_sockets::tls::v3::DownstreamTlsContext&>(
           message, context.messageValidationVisitor()),
       context);
+  // 构建ServerSslSocketFactory
   return std::make_unique<ServerSslSocketFactory>(
       std::move(server_config), context.sslContextManager(), context.scope(), server_names);
 }
