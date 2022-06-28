@@ -28,6 +28,7 @@ void ZipkinSpan::setOperation(absl::string_view operation) {
 }
 
 void ZipkinSpan::setTag(absl::string_view name, absl::string_view value) {
+  // 调用span_的setTag函数
   span_.setTag(name, value);
 }
 
@@ -79,6 +80,7 @@ Driver::Driver(const envoy::config::trace::v3::ZipkinConfig& zipkin_config,
       time_source_(time_source) {
   Config::Utility::checkCluster("envoy.tracers.zipkin", zipkin_config.collector_cluster(), cm_,
                                 /* allow_added_via_api */ true);
+  // 获取zipkin cluster的配置
   cluster_ = zipkin_config.collector_cluster();
   hostname_ = !zipkin_config.collector_hostname().empty() ? zipkin_config.collector_hostname()
                                                           : zipkin_config.collector_cluster();
@@ -88,6 +90,7 @@ Driver::Driver(const envoy::config::trace::v3::ZipkinConfig& zipkin_config,
     collector.endpoint_ = zipkin_config.collector_endpoint();
   }
   // The current default version of collector_endpoint_version is HTTP_JSON.
+  // 当前默认版本的collector_endpoint_version是HTTP_JSON
   collector.version_ = zipkin_config.collector_endpoint_version();
   const bool trace_id_128bit = zipkin_config.trace_id_128bit();
 
@@ -97,9 +100,12 @@ Driver::Driver(const envoy::config::trace::v3::ZipkinConfig& zipkin_config,
 
   tls_->set([this, collector, &random_generator, trace_id_128bit, shared_span_context](
                 Event::Dispatcher& dispatcher) -> ThreadLocal::ThreadLocalObjectSharedPtr {
+    // 创建tracer
     TracerPtr tracer =
+                                // 设置cluster name，address等等
         std::make_unique<Tracer>(local_info_.clusterName(), local_info_.address(), random_generator,
                                  trace_id_128bit, shared_span_context, time_source_);
+    // 构建reporter实例
     tracer->setReporter(
         ReporterImpl::NewInstance(std::ref(*this), std::ref(dispatcher), collector));
     return std::make_shared<TlsTracer>(std::move(tracer), *this);
@@ -110,6 +116,7 @@ Tracing::SpanPtr Driver::startSpan(const Tracing::Config& config,
                                    Tracing::TraceContext& trace_context, const std::string&,
                                    SystemTime start_time,
                                    const Tracing::Decision tracing_decision) {
+  // 获取对应的tracer
   Tracer& tracer = *tls_->getTyped<TlsTracer>().tracer_;
   SpanPtr new_zipkin_span;
   SpanContextExtractor extractor(trace_context);
@@ -118,6 +125,7 @@ Tracing::SpanPtr Driver::startSpan(const Tracing::Config& config,
     auto ret_span_context = extractor.extractSpanContext(sampled);
     if (!ret_span_context.second) {
       // Create a root Zipkin span. No context was found in the headers.
+      // 创建一个root Zipkin span，在headers中没有发现context
       new_zipkin_span =
           tracer.startSpan(config, std::string(trace_context.authority()), start_time);
       new_zipkin_span->setSampled(sampled);
@@ -142,6 +150,7 @@ ReporterImpl::ReporterImpl(Driver& driver, Event::Dispatcher& dispatcher,
       collector_cluster_(driver_.clusterManager(), driver_.cluster()) {
   flush_timer_ = dispatcher.createTimer([this]() -> void {
     driver_.tracerStats().timer_flushed_.inc();
+    // 创建定时器，进行定时flush，并且重置timer
     flushSpans();
     enableTimer();
   });

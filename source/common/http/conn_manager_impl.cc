@@ -1165,6 +1165,7 @@ void ConnectionManagerImpl::ActiveStream::traceRequest() {
   // be broken in the case a filter changes the route.
 
   // If a decorator has been defined, apply it to the active span.
+  // 如果定义了一个decorator，应用它到active span
   if (hasCachedRoute() && cached_route_.value()->decorator()) {
     const Router::Decorator* decorator = cached_route_.value()->decorator();
 
@@ -1191,6 +1192,8 @@ void ConnectionManagerImpl::ActiveStream::traceRequest() {
 
     // For ingress (inbound) requests, if a decorator operation name has been provided, it
     // should be used to override the active span's operation.
+    // 对于ingress (inbound) requests，如果已经提供了一个decorator operation name，它应该用于
+    // 覆盖active span的操作
     if (req_operation_override) {
       if (!req_operation_override->value().empty()) {
         active_span_->setOperation(req_operation_override->value().getStringView());
@@ -1636,6 +1639,7 @@ void ConnectionManagerImpl::ActiveStream::onBelowWriteBufferLowWatermark() {
 }
 
 Tracing::OperationName ConnectionManagerImpl::ActiveStream::operationName() const {
+  // 获取connection manager的trace配置的operation_name_
   return connection_manager_.config_.tracingConfig()->operation_name_;
 }
 

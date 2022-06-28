@@ -15,6 +15,8 @@ namespace Tracing {
  * Protocol-independent abstraction for traceable stream. It hides the differences between different
  * protocol and provides tracer driver with common methods for obtaining and setting the tracing
  * context.
+ * 对于traceable stream的协议无关的抽象，它屏蔽了不同的协议之间的不同，提供了tracer driver，有公共的方法
+ * 用于获取以及设置tracing
  */
 class TraceContext {
 public:

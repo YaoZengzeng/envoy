@@ -122,7 +122,9 @@ struct ConnectionManagerTracingStats {
 
 /**
  * Configuration for tracing which is set on the connection manager level.
+ * 设置在connection manager级别的tracing的配置
  * Http Tracing can be enabled/disabled on a per connection manager basis.
+ * Http Tracing可以在每个connection manager的级别进行enabled/disabled
  * Here we specify some specific for connection manager settings.
  */
 struct TracingConnectionManagerConfig {

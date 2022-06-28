@@ -59,6 +59,7 @@ public:
 /**
  * Represents a Zipkin endpoint. This class is based on Zipkin's Thrift definition of an endpoint.
  * Endpoints can be added to Zipkin annotations.
+ * 代表一个Zipkin endpoint，可以被添加到Zipkin annotations中
  */
 class Endpoint : public ZipkinBase {
 public:
@@ -114,6 +115,7 @@ public:
   const ProtobufWkt::Struct toStruct(Util::Replacements& replacements) const override;
 
 private:
+  // 一个service name和一个address
   std::string service_name_;
   Network::Address::InstanceConstSharedPtr address_;
 };
@@ -121,6 +123,7 @@ private:
 /**
  * Represents a Zipkin basic annotation. This class is based on Zipkin's Thrift definition of
  * an annotation.
+ * 代表一个Zipkin的basic annotation，这个类基于Zipkin的Thrift definition，关于一个annotation
  */
 class Annotation : public ZipkinBase {
 public:
@@ -180,6 +183,7 @@ public:
 
   /**
    * Sets the annotation's timestamp attribute.
+   * 设置annotations的timestamp
    */
   void setTimestamp(uint64_t timestamp) { timestamp_ = timestamp; }
 
@@ -190,6 +194,7 @@ public:
 
   /**
    * Sets the annotation's value attribute.
+   * 设置annotation的value值
    */
   void setValue(const std::string& value) { value_ = value; }
 
@@ -322,21 +327,25 @@ public:
 
   /**
    * Sets the span's trace id attribute.
+   * 设置span的trace id
    */
   void setTraceId(const uint64_t val) { trace_id_ = val; }
 
   /**
    * Sets the span's name attribute.
+   * 设置span的name
    */
   void setName(const std::string& val) { name_ = val; }
 
   /**
    * Sets the span's id.
+   * 设置span的id
    */
   void setId(const uint64_t val) { id_ = val; }
 
   /**
    * Sets the span's parent id.
+   * 设置span的parent id
    */
   void setParentId(const uint64_t val) { parent_id_ = val; }
 
@@ -352,16 +361,19 @@ public:
 
   /**
    * @return a vector with all annotations added to the span.
+   * @返回一个vector，所有annotations都被添加到span中
    */
   const std::vector<Annotation>& annotations() { return annotations_; }
 
   /**
    * Sets the span's annotations all at once.
+   * 一次性设置所有的annotations
    */
   void setAnnotations(const std::vector<Annotation>& val) { annotations_ = val; }
 
   /**
    * Adds an annotation to the span (copy semantics).
+   * 添加一个annotation到span中
    */
   void addAnnotation(const Annotation& ann) { annotations_.push_back(ann); }
 
@@ -394,6 +406,7 @@ public:
 
   /**
    * Sets the span's timestamp attribute.
+   * 设置span的timestamp特性
    */
   void setTimestamp(const int64_t val) { timestamp_ = val; }
 
@@ -426,6 +439,7 @@ public:
 
   /**
    * Sets the span start-time attribute (monotonic, used to calculate duration).
+   * 设置span的start-time特性（用于计算duration）
    */
   void setStartTime(const int64_t time) { monotonic_start_time_ = time; }
 
@@ -536,9 +550,11 @@ public:
 
   /**
    * Replaces the service-name attribute of the span's basic annotations with the provided value.
+   * 替换span的basic annotations中的service-name特性，用提供的值
    *
    * This method will operate on all basic annotations that are part of the span when the call
    * is made.
+   * 这个方法会操作所有basic annotations，作为span的一部分，当调用被创建时
    *
    * @param service_name String to be used as the new service name for all basic annotations
    */
@@ -590,6 +606,7 @@ public:
 
   /**
    * Adds an annotation to the span
+   * 添加一个annotation到span中
    *
    * @param timestamp The annotation's timestamp.
    * @param event The annotation's value.
@@ -604,6 +621,7 @@ private:
   absl::optional<uint64_t> parent_id_;
   bool debug_;
   bool sampled_;
+  // 包含一系列annotations_
   std::vector<Annotation> annotations_;
   std::vector<BinaryAnnotation> binary_annotations_;
   absl::optional<int64_t> timestamp_;

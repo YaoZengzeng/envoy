@@ -43,10 +43,14 @@ using ReporterPtr = std::unique_ptr<Reporter>;
 /**
  * This class implements the Zipkin tracer. It has methods to create the appropriate Zipkin span
  * type, i.e., root span, child span, or shared-context span.
+ * 这个类实现了Zipkin tracer，它有方法用于创建合适的Zipkin span类型，例如，root span, child span或者
+ * shared-context span
  *
  * This class allows its users to supply a concrete Reporter class whose reportSpan method
  * is called by its own reportSpan method. By doing so, we have cleanly separated the logic
  * of dealing with finished spans from the span-creation and tracing logic.
+ * 这个类允许它的用户提供一个具体的Report类，它的reportSpan方法由它自己的reportSpan方法调用
+ * 通过这样做，我们清楚地处理了将finished spans从span-creation和tracing logic区分出来的目的
  */
 class Tracer : public TracerInterface {
 public:
@@ -55,36 +59,48 @@ public:
    *
    * @param service_name The name of the service where the Tracer is running. This name is
    * used in all annotations' endpoints of the spans created by the Tracer.
+   * @参数service_name是Tracer正在运行的service的名字，这个name会在所有annotations中的Tracer创建的
+   * span的endpoints使用
    * @param address Pointer to a network-address object. The IP address and port are used
    * in all annotations' endpoints of the spans created by the Tracer.
+   * @参数address是指向一个nerwork-address对象的指针，IP地址和端口用于所有的annotations的，由Tracer
+   * 创建的spans的endpoints
    * @param random_generator Reference to the random-number generator to be used by the Tracer.
    * @param trace_id_128bit Whether 128bit ids should be used.
    * @param shared_span_context Whether shared span id should be used.
+   * @参数shared_span_context表明是否使用shared span id
    */
   Tracer(const std::string& service_name, Network::Address::InstanceConstSharedPtr address,
          Random::RandomGenerator& random_generator, const bool trace_id_128bit,
          const bool shared_span_context, TimeSource& time_source)
+        // 设置service_name_，address_
       : service_name_(service_name), address_(address), reporter_(nullptr),
         random_generator_(random_generator), trace_id_128bit_(trace_id_128bit),
         shared_span_context_(shared_span_context), time_source_(time_source) {}
 
   /**
    * Creates a "root" Zipkin span.
+   * 创建一个"root" Zipkin span
    *
    * @param config The tracing configuration
+   * @参数config是tracing的配置
    * @param span_name Name of the new span.
+   * @参数span_name是新的span的名字
    * @param start_time The time indicating the beginning of the span.
+   * @参数start_time表明是span开始的时间
    * @return SpanPtr The root span.
    */
   SpanPtr startSpan(const Tracing::Config&, const std::string& span_name, SystemTime timestamp);
 
   /**
    * Depending on the given context, creates either a "child" or a "shared-context" Zipkin span.
+   * 基于给定的context，创建一个"child"或者是"shared-context" Zipkin span
    *
    * @param config The tracing configuration
    * @param span_name Name of the new span.
    * @param start_time The time indicating the beginning of the span.
    * @param previous_context The context of the span preceding the one to be created.
+   * @参数previous_context是要被创建的span之前的span context
    * @return SpanPtr The child span.
    */
   SpanPtr startSpan(const Tracing::Config&, const std::string& span_name, SystemTime timestamp,
@@ -99,6 +115,7 @@ public:
 
   /**
    * Associates a Reporter object with this Tracer.
+   * 将一个Reporter和这个Tracer相关联
    *
    * @param The span reporter.
    */

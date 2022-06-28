@@ -16,6 +16,7 @@ namespace Zipkin {
 /**
  * This class implements a simple buffer to store Zipkin tracing spans
  * prior to flushing them.
+ * 这个类实现了一个简单的buffer用于存储Zipkin tracing spans，在flushing他们之前
  */
 class SpanBuffer {
 public:
@@ -52,6 +53,7 @@ public:
 
   /**
    * Adds the given Zipkin span to the buffer.
+   * 添加给定的Zipkin span到buffer中
    *
    * @param span The span to be added to the buffer.
    *

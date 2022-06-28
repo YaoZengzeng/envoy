@@ -139,10 +139,13 @@ void HttpTracerUtility::finalizeDownstreamSpan(Span& span,
                                                const StreamInfo::StreamInfo& stream_info,
                                                const Config& tracing_config) {
   // Pre response data.
+  // 预响应数据
   if (request_headers) {
     if (request_headers->RequestId()) {
+      // 设置request id
       span.setTag(Tracing::Tags::get().GuidXRequestId, request_headers->getRequestIdValue());
     }
+    // 设置http url, http method, downstream cluster, user agent, http protocol
     span.setTag(
         Tracing::Tags::get().HttpUrl,
         Http::Utility::buildOriginalUri(*request_headers, tracing_config.maxPathTagLength()));
@@ -158,12 +161,14 @@ void HttpTracerUtility::finalizeDownstreamSpan(Span& span,
 
     if (remote_address->type() == Network::Address::Type::Ip) {
       const auto remote_ip = remote_address->ip();
+      // 设置peer address
       span.setTag(Tracing::Tags::get().PeerAddress, remote_ip->addressAsString());
     } else {
       span.setTag(Tracing::Tags::get().PeerAddress, remote_address->logicalName());
     }
 
     if (request_headers->ClientTraceId()) {
+      // 设置client trace id
       span.setTag(Tracing::Tags::get().GuidXClientTraceId,
                   request_headers->getClientTraceIdValue());
     }
@@ -180,11 +185,14 @@ void HttpTracerUtility::finalizeDownstreamSpan(Span& span,
       it.second->apply(span, ctx);
     }
   }
+  // 添加request size和response size
   span.setTag(Tracing::Tags::get().RequestSize, std::to_string(stream_info.bytesReceived()));
   span.setTag(Tracing::Tags::get().ResponseSize, std::to_string(stream_info.bytesSent()));
 
+  // 设置公共的tags
   setCommonTags(span, response_headers, response_trailers, stream_info, tracing_config);
 
+  // 最后调用finish span
   span.finishSpan();
 }
 
@@ -216,17 +224,20 @@ void HttpTracerUtility::setCommonTags(Span& span, const Http::ResponseHeaderMap*
   span.setTag(Tracing::Tags::get().Component, Tracing::Tags::get().Proxy);
 
   if (nullptr != stream_info.upstreamHost()) {
+    // 设置upstream cluster
     span.setTag(Tracing::Tags::get().UpstreamCluster, stream_info.upstreamHost()->cluster().name());
     span.setTag(Tracing::Tags::get().UpstreamClusterName,
                 stream_info.upstreamHost()->cluster().observabilityName());
   }
 
   // Post response data.
+  // 设置response data
   span.setTag(Tracing::Tags::get().HttpStatusCode, buildResponseCode(stream_info));
   span.setTag(Tracing::Tags::get().ResponseFlags,
               StreamInfo::ResponseFlagUtils::toShortString(stream_info));
 
   // GRPC data.
+  // grpc相关的数据
   if (response_trailers && response_trailers->GrpcStatus() != nullptr) {
     addGrpcResponseTags(span, *response_trailers);
   } else if (response_headers && response_headers->GrpcStatus() != nullptr) {
@@ -238,6 +249,7 @@ void HttpTracerUtility::setCommonTags(Span& span, const Http::ResponseHeaderMap*
   }
 
   if (!stream_info.responseCode() || Http::CodeUtility::is5xx(stream_info.responseCode().value())) {
+    // 设置error
     span.setTag(Tracing::Tags::get().Error, Tracing::Tags::get().True);
   }
 }
@@ -264,11 +276,13 @@ HttpTracerImpl::HttpTracerImpl(DriverSharedPtr driver, const LocalInfo::LocalInf
 SpanPtr HttpTracerImpl::startSpan(const Config& config, Http::RequestHeaderMap& request_headers,
                                   const StreamInfo::StreamInfo& stream_info,
                                   const Tracing::Decision tracing_decision) {
+                                              // config其实是ActiveStream
   std::string span_name = HttpTracerUtility::toString(config.operationName());
 
   if (config.operationName() == OperationName::Egress) {
     // 构建span name
     span_name.append(" ");
+    // 对于egress，扩展host value
     span_name.append(std::string(request_headers.getHostValue()));
   }
 

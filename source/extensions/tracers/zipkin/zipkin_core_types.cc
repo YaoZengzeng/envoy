@@ -139,6 +139,7 @@ Span::Span(const Span& span) : time_source_(span.time_source_) {
 
 void Span::setServiceName(const std::string& service_name) {
   for (auto& annotation : annotations_) {
+    // 改变endpoint的service name
     annotation.changeEndpointServiceName(service_name);
   }
 }
@@ -193,21 +194,25 @@ void Span::finish() {
   SpanContext context(*this);
   if (annotations_[0].value() == SERVER_RECV) {
     // Need to set the SS annotation
+    // 需要设置SS annotation
     Annotation ss;
     ss.setEndpoint(annotations_[0].endpoint());
     ss.setTimestamp(std::chrono::duration_cast<std::chrono::microseconds>(
                         time_source_.systemTime().time_since_epoch())
                         .count());
+    // 设置server发送的时间
     ss.setValue(SERVER_SEND);
     annotations_.push_back(std::move(ss));
   } else if (annotations_[0].value() == CLIENT_SEND) {
     // Need to set the CR annotation.
+    // 需要设置CR annotation
     Annotation cr;
     const uint64_t stop_timestamp = std::chrono::duration_cast<std::chrono::microseconds>(
                                         time_source_.systemTime().time_since_epoch())
                                         .count();
     cr.setEndpoint(annotations_[0].endpoint());
     cr.setTimestamp(stop_timestamp);
+    // 设置client接收到的时间
     cr.setValue(CLIENT_RECV);
     annotations_.push_back(std::move(cr));
   }
@@ -221,12 +226,14 @@ void Span::finish() {
   }
 
   if (auto t = tracer()) {
+    // 调用report span，加入到span_buffer中
     t->reportSpan(std::move(*this));
   }
 }
 
 void Span::setTag(absl::string_view name, absl::string_view value) {
   if (!name.empty() && !value.empty()) {
+    // tag加入到binary annotation中
     addBinaryAnnotation(BinaryAnnotation(name, value));
   }
 }

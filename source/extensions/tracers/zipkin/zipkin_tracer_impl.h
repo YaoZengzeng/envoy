@@ -93,6 +93,7 @@ public:
   Zipkin::Span& span() { return span_; }
 
 private:
+  // 封装Zipkin::Span
   Zipkin::Span span_;
   Zipkin::Tracer& tracer_;
 };
@@ -101,12 +102,15 @@ using ZipkinSpanPtr = std::unique_ptr<ZipkinSpan>;
 
 /**
  * Class for a Zipkin-specific Driver.
+ * 一个Zipkin的Driver
  */
 class Driver : public Tracing::Driver {
 public:
   /**
    * Constructor. It adds itself and a newly-created Zipkin::Tracer object to a thread-local store.
    * Also, it associates the given random-number generator to the Zipkin::Tracer object it creates.
+   * 构造函数，它添加它自己以及一个新创建的Zipkin::Tracer对象到一个thread-local store
+   * 同时，它关联给定的random-number generator到它创建的Zipkin::Tracer对象中
    */
   Driver(const envoy::config::trace::v3::ZipkinConfig& zipkin_config,
          Upstream::ClusterManager& cluster_manager, Stats::Scope& scope,
@@ -116,13 +120,17 @@ public:
 
   /**
    * This function is inherited from the abstract Driver class.
+   * 这个函数继承自抽象的Driver类
    *
    * It starts a new Zipkin span. Depending on the request headers, it can create a root span,
    * a child span, or a shared-context span.
+   * 它启动一个新的Zipkin span，依赖于requet headers，它可以创建一个root span，一个child span或者
+   * 一个shared-context span
    *
    * The third parameter (operation_name) does not actually make sense for Zipkin.
    * Thus, this implementation of the virtual function startSpan() ignores the operation name
    * ("ingress" or "egress") passed by the caller.
+   * 对于Zipkin第三个参数没有意义
    */
   Tracing::SpanPtr startSpan(const Tracing::Config&, Tracing::TraceContext& trace_context,
                              const std::string&, SystemTime start_time,
