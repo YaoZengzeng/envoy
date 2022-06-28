@@ -38,6 +38,7 @@ struct ZipkinTracerStats {
 
 /**
  * Class for Zipkin spans, wrapping a Zipkin::Span object.
+ * Zipkin spans的类，是一个对于Zipkin::Span对象的封装
  */
 class ZipkinSpan : public Tracing::Span {
 public:
@@ -157,6 +158,7 @@ private:
 
 /**
  * Information about the Zipkin collector.
+ * 关于Zipkin collector的信息
  */
 struct CollectorInfo {
   // The Zipkin collector endpoint/path to receive the collected trace data.
@@ -164,6 +166,7 @@ struct CollectorInfo {
 
   // The version of the collector. This is related to endpoint's supported payload specification and
   // transport.
+  // collector的版本，这和endpoint支持的payload specification和transport相关
   envoy::config::trace::v3::ZipkinConfig::CollectorEndpointVersion version_;
 
   bool shared_span_context_{DEFAULT_SHARED_SPAN_CONTEXT};
@@ -171,8 +174,10 @@ struct CollectorInfo {
 
 /**
  * This class derives from the abstract Zipkin::Reporter.
+ * 这个类继承自抽象的Zipkin::Reporter
  * It buffers spans and relies on Http::AsyncClient to send spans to
  * Zipkin using JSON over HTTP.
+ * 它缓存spans并且依赖Http::AsyncClient发送spans到Zipkin，使用JSON over HTTP
  *
  * Two runtime parameters control the span buffering/flushing behavior, namely:
  * tracing.zipkin.min_flush_spans and tracing.zipkin.flush_interval_ms.
@@ -202,6 +207,7 @@ public:
    * Implementation of Zipkin::Reporter::reportSpan().
    *
    * Buffers the given span and calls flushSpans() if the buffer is full.
+   * 缓存给定的span并且调用flushSpans()，如果buffer满了
    *
    * @param span The span to be buffered.
    */
@@ -209,18 +215,24 @@ public:
 
   // Http::AsyncClient::Callbacks.
   // The callbacks below record Zipkin-span-related stats.
+  // 以下的回调函数记录了Zipkin-span相关的stats
   void onSuccess(const Http::AsyncClient::Request&, Http::ResponseMessagePtr&&) override;
   void onFailure(const Http::AsyncClient::Request&, Http::AsyncClient::FailureReason) override;
   void onBeforeFinalizeUpstreamSpan(Tracing::Span&, const Http::ResponseHeaderMap*) override {}
 
   /**
    * Creates a heap-allocated ZipkinReporter.
+   * 创建一个heap-allocated ZipkinReporter
    *
    * @param driver ZipkinDriver to be associated with the reporter.
+   * @参数driver是和reporter相关的ZipkinDriver
    * @param dispatcher Controls the timer used to flush buffered spans.
+   * @参数dispatcher控制刷新buffered spans的timer
    * @param collector holds the endpoint version and path information.
+   * @参数collector控制endpoint version以及path信息
    * when making HTTP POST requests carrying spans. This value comes from the
    * Zipkin-related tracing configuration.
+   * 当创建携带spans的HTTP POST请求，这个值来自Zipkin相关的tracing配置
    *
    * @return Pointer to the newly-created ZipkinReporter.
    */

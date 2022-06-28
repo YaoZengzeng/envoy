@@ -25,6 +25,7 @@ namespace Zipkin {
 /**
  * Base class to be inherited by all classes that represent Zipkin-related concepts, namely:
  * endpoint, annotation, binary annotation, and span.
+ * 基类，由代表Zipkin相关概念的所有类继承，即：endpoint，annotation，binary annotation以及span
  */
 class ZipkinBase {
 public:
@@ -303,6 +304,7 @@ using SpanPtr = std::unique_ptr<Span>;
 
 /**
  * Represents a Zipkin span. This class is based on Zipkin's Thrift definition of a span.
+ * 代表了一个Zipkin span，这个类是基于Zipkin的Thrift定义，关于一个span
  */
 class Span : public ZipkinBase {
 public:
@@ -402,6 +404,7 @@ public:
 
   /**
    * Sets the span's duration attribute.
+   * 设置span的duration
    */
   void setDuration(const int64_t val) { duration_ = val; }
 
@@ -564,16 +567,21 @@ public:
 
   /**
    * Marks a successful end of the span. This method will:
+   * 标记span的成功结束
    *
    * (1) determine if it needs to add more annotations to the span (e.g., a span containing a CS
    * annotation will need to add a CR annotation) and add them;
+   * (1) 决定是否需要加入更多的annotations到span
    * (2) compute and set the span's duration; and
+   * (2) 计算并且设置span的duration
    * (3) invoke the tracer's reportSpan() method if a tracer has been associated with the span.
+   * (3) 调用tracer的reportSpan()方法，如果一个tracer已经和这个span相关联
    */
   void finish();
 
   /**
    * Adds a binary annotation to the span.
+   * 添加一个binary annotation到span中
    *
    * @param name The binary annotation's key.
    * @param value The binary annotation's value.

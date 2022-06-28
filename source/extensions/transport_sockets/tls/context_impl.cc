@@ -338,8 +338,10 @@ ContextImpl::ContextImpl(Stats::Scope& scope, const Envoy::Ssl::ContextConfig& c
   });
 
   // All supported protocol versions.
+  // 所有支持的protocol versions
   //
   // Note that if a negotiated version is outside of this set, we'll issue an ENVOY_BUG.
+  // 注意如果协商的版本在下面的这个集合之外，我们会发送一个ENVOY_BUG
   stat_name_set_->rememberBuiltins({"TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"});
 }
 

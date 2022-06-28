@@ -19,6 +19,7 @@ namespace Zipkin {
  * Abstract class that delegates to users of the Tracer class the responsibility
  * of "reporting" a Zipkin span that has ended its life cycle. "Reporting" can mean that the
  * span will be sent to out to Zipkin, or buffered so that it can be sent out later.
+ * "Reporting"可以意味着span会被发送到Zipkin，或者被缓存，这样可以在后面被发送
  */
 class Reporter {
 public:
@@ -30,6 +31,7 @@ public:
   /**
    * Method that a concrete Reporter class must implement to handle finished spans.
    * For example, a span-buffer management policy could be implemented.
+   * 一个具体的Reporter类可以实现的方法，用来处理finished span
    *
    * @param span The span that needs action.
    */

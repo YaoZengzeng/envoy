@@ -44,6 +44,7 @@ public:
 
   /**
    * Serialize buffered pending spans.
+   * 序列化缓存的pending spans
    *
    * @return std::string serialized buffered pending spans.
    */

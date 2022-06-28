@@ -205,6 +205,8 @@ Tracing::SpanPtr OpenTracingDriver::startSpan(const Tracing::Config& config,
                       config.operationName() == Tracing::OperationName::Egress
                           ? opentracing::ext::span_kind_rpc_client
                           : opentracing::ext::span_kind_rpc_server);
+
+  // 成功创建一个span
   return Tracing::SpanPtr{new OpenTracingSpan{*this, std::move(active_span)}};
 }
 

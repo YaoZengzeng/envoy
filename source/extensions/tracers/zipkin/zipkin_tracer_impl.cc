@@ -159,12 +159,14 @@ ReporterPtr ReporterImpl::NewInstance(Driver& driver, Event::Dispatcher& dispatc
 }
 
 void ReporterImpl::reportSpan(Span&& span) {
+  // 将span加入到span_buffer中
   span_buffer_->addSpan(std::move(span));
 
   const uint64_t min_flush_spans =
       driver_.runtime().snapshot().getInteger("tracing.zipkin.min_flush_spans", 5U);
 
   if (span_buffer_->pendingSpans() == min_flush_spans) {
+    // 触发flush
     flushSpans();
   }
 }
@@ -179,6 +181,7 @@ void ReporterImpl::flushSpans() {
   if (span_buffer_->pendingSpans()) {
     driver_.tracerStats().spans_sent_.add(span_buffer_->pendingSpans());
     const std::string request_body = span_buffer_->serialize();
+    // 构建request header
     Http::RequestMessagePtr message = std::make_unique<Http::RequestMessageImpl>();
     message->headers().setReferenceMethod(Http::Headers::get().MethodValues.Post);
     message->headers().setPath(collector_.endpoint_);
@@ -188,12 +191,14 @@ void ReporterImpl::flushSpans() {
             ? Http::Headers::get().ContentTypeValues.Protobuf
             : Http::Headers::get().ContentTypeValues.Json);
 
+    // 添加request_body
     message->body().add(request_body);
 
     const uint64_t timeout =
         driver_.runtime().snapshot().getInteger("tracing.zipkin.request_timeout", 5000U);
 
     if (collector_cluster_.threadLocalCluster().has_value()) {
+      // 创建异步的request，如果collector cluster存在的话，调用httpAsyncClient进行发送
       Http::AsyncClient::Request* request =
           collector_cluster_.threadLocalCluster()->get().httpAsyncClient().send(
               std::move(message), *this,
@@ -206,6 +211,7 @@ void ReporterImpl::flushSpans() {
       driver_.tracerStats().reports_skipped_no_cluster_.inc();
     }
 
+    // 清理span buffer
     span_buffer_->clear();
   }
 }

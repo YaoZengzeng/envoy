@@ -53,6 +53,7 @@ using CustomTagMap = absl::flat_hash_map<std::string, CustomTagConstSharedPtr>;
 
 /**
  * Tracing configuration, it carries additional data needed to populate the span.
+ * Tracing的配置，它包含额外的数据用于填充span
  */
 class Config {
 public:
@@ -65,6 +66,7 @@ public:
 
   /**
    * @return custom tags to be attached to the active span.
+   * @返回关联到active span的custom tags
    */
   virtual const CustomTagMap* customTags() const PURE;
 
@@ -90,12 +92,14 @@ public:
 
   /**
    * Set the operation name.
+   * 设置操作的名字
    * @param operation the operation name
    */
   virtual void setOperation(absl::string_view operation) PURE;
 
   /**
    * Attach metadata to a Span, to be handled in an implementation-dependent fashion.
+   * 关联metadata到一个Span，按照一个与实现无关的方式处理
    * @param name the name of the tag
    * @param value the value to associate with the tag
    */

@@ -189,6 +189,7 @@ const ProtobufWkt::Struct Span::toStruct(Util::Replacements& replacements) const
 
 void Span::finish() {
   // Assumption: Span will have only one annotation when this method is called.
+  // 假设：当这个方法被调用时，Span只会有一个annotation
   SpanContext context(*this);
   if (annotations_[0].value() == SERVER_RECV) {
     // Need to set the SS annotation
@@ -215,6 +216,7 @@ void Span::finish() {
     const int64_t monotonic_stop_time = std::chrono::duration_cast<std::chrono::microseconds>(
                                             time_source_.monotonicTime().time_since_epoch())
                                             .count();
+    // 设置duration
     setDuration(monotonic_stop_time - monotonic_start_time_);
   }
 

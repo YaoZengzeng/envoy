@@ -58,16 +58,20 @@ private:
  * https://github.com/opentracing/opentracing-cpp) to hook into Envoy's tracing functionality with a
  * minimal amount of effort. Libraries need only provide an opentracing::Tracer implementation; the
  * rest of span creation is taken care of by this class.
+ * 这个driver可以由实现了OpenTracing API的tracing libraries使用，从而以最小的代价接入Envoy的tracing功能
+ * Libraries只需要提供一个opentracing::Tracer的实现，span剩余的创建过程由这个类完成
  */
 class OpenTracingDriver : public Tracing::Driver, protected Logger::Loggable<Logger::Id::tracing> {
 public:
   explicit OpenTracingDriver(Stats::Scope& scope);
 
   // Tracer::TracingDriver
+  // 覆盖了startSpan
   Tracing::SpanPtr startSpan(const Tracing::Config& config, Tracing::TraceContext& trace_context,
                              const std::string& operation_name, SystemTime start_time,
                              const Tracing::Decision tracing_decision) override;
 
+  // 对应的driver会实现tracer()接口
   virtual opentracing::Tracer& tracer() PURE;
 
   enum class PropagationMode { SingleHeader, TracerNative };
@@ -76,6 +80,9 @@ public:
    * Controls how span context is propagated in HTTP headers. PropagationMode::SingleHeader will
    * propagate span context as a single header within the inline header HeaderMap::OtSpanContext;
    * otherwise, span context will be propagated using the native format of the tracing library.
+   * 控制span context怎么在HTTP headers中传播，PropagationMode::SingleHeader会填充span context
+   * 作为一个single header，在inline header HeaderMap::OtSpanContext；否则，span context会使用
+   * tracing library的原生形式传播
    */
   virtual PropagationMode propagationMode() const { return PropagationMode::SingleHeader; }
 

@@ -10,6 +10,7 @@ namespace Common {
 /**
  * Common base class for tracer factory registrations. Removes a substantial amount of
  * boilerplate.
+ * 共同的基类用于tracer factory的注册
  */
 template <class ConfigProto> class FactoryBase : public Server::Configuration::TracerFactory {
 public:

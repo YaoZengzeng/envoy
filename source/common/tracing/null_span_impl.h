@@ -9,6 +9,7 @@ namespace Tracing {
 
 /**
  * Null implementation of Span.
+ * Span的空实现
  */
 class NullSpan : public Span {
 public:

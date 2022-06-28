@@ -279,6 +279,7 @@ SpanPtr HttpTracerImpl::startSpan(const Config& config, Http::RequestHeaderMap& 
   // Set tags related to the local environment
   // 设置和本地环境相关的tags
   if (active_span) {
+    // 设置包括node id以及zone的信息
     active_span->setTag(Tracing::Tags::get().NodeId, local_info_.nodeName());
     active_span->setTag(Tracing::Tags::get().Zone, local_info_.zoneName());
   }

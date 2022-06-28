@@ -44,6 +44,7 @@ public:
 
   /**
    * Notifies caller of async HTTP request status.
+   * 对于异步的HTTP请求状态的Notifies caller
    *
    * To support a use case where a caller makes multiple requests in parallel,
    * individual callback methods provide request context corresponding to that response.
@@ -54,6 +55,7 @@ public:
 
     /**
      * Called when the async HTTP request succeeds.
+     * 当一个异步的HTTP请求成功的时候被调用
      * @param request  request handle.
      *                 NOTE: request handle is passed for correlation purposes only, e.g.
      *                 for client code to be able to exclude that handle from a list of
