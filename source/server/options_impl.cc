@@ -111,6 +111,7 @@ OptionsImpl::OptionsImpl(std::vector<std::string> args,
                                           "uint32_t", cmd);
   TCLAP::SwitchArg hot_restart_version_option("", "hot-restart-version",
                                               "hot restart compatibility version", cmd);
+  // 根据命令行参数获取service-cluster?
   TCLAP::ValueArg<std::string> service_cluster("", "service-cluster", "Cluster name", false, "",
                                                "string", cmd);
   TCLAP::ValueArg<std::string> service_node("", "service-node", "Node name", false, "", "string",

@@ -16,6 +16,7 @@
 namespace Envoy {
 /**
  * Implementation of Server::Options.
+ * Server::Options的实现
  */
 class OptionsImpl : public Server::Options, protected Logger::Loggable<Logger::Id::config> {
 public:
@@ -79,6 +80,8 @@ public:
     file_flush_interval_msec_ = file_flush_interval_msec;
   }
   void setServiceClusterName(const std::string& service_cluster) {
+    // 设置service cluster name
+    // 仅在测试代码中配置
     service_cluster_ = service_cluster;
   }
   void setServiceNodeName(const std::string& service_node) { service_node_ = service_node; }

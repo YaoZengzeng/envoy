@@ -206,6 +206,7 @@ void MainCommonBase::adminRequest(absl::string_view path_and_query, absl::string
 }
 
 MainCommon::MainCommon(const std::vector<std::string>& args)
+      // 构造options_
     : options_(args, &MainCommon::hotRestartVersion, spdlog::level::info),
       base_(options_, real_time_system_, default_listener_hooks_, prod_component_factory_,
             std::make_unique<PlatformImpl>(), std::make_unique<Random::RandomGeneratorImpl>(),

@@ -136,8 +136,11 @@ public:
 
   /**
    * Load a bootstrap config and perform validation.
+   * 加载一个bootstrap配置并且执行校验
    * @param bootstrap supplies the bootstrap to fill.
+   * @参数bootstrap提供了用于填充的bootstrap
    * @param options supplies the server options.
+   * @参数options提供了server options
    * @param validation_visitor message validation visitor instance.
    * @param api reference to the Api object
    */

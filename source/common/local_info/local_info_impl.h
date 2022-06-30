@@ -23,6 +23,7 @@ const envoy::config::core::v3::Node buildLocalNode(const envoy::config::core::v3
     local_node.mutable_locality()->set_zone(std::string(zone_name));
   }
   if (!cluster_name.empty()) {
+    // 如果cluster_name不为空，设置cluster
     local_node.set_cluster(std::string(cluster_name));
   }
   if (!node_name.empty()) {
@@ -62,6 +63,7 @@ public:
   Network::Address::InstanceConstSharedPtr address() const override { return address_; }
   const std::string& zoneName() const override { return node_.locality().zone(); }
   const Stats::StatName& zoneStatName() const override { return zone_stat_name_; }
+  // 返回node.cluster()
   const std::string& clusterName() const override { return node_.cluster(); }
   const std::string& nodeName() const override { return node_.id(); }
   const envoy::config::core::v3::Node& node() const override { return node_; }

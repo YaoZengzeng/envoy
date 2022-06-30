@@ -138,6 +138,7 @@ public:
                              const Tracing::Decision tracing_decision) override;
 
   // Getters to return the ZipkinDriver's key members.
+  // Getters返回ZipkinDriver的key members
   Upstream::ClusterManager& clusterManager() { return cm_; }
   const std::string& cluster() { return cluster_; }
   const std::string& hostname() { return hostname_; }

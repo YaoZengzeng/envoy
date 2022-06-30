@@ -205,6 +205,7 @@ public:
 
   /**
    * @return const std::string& the server's cluster.
+   * @返回const std::string&，即server的cluster
    */
   virtual const std::string& serviceClusterName() const PURE;
 
