@@ -14,6 +14,7 @@ namespace Zipkin {
 /**
  * This class represents the context of a Zipkin span. It embodies the following
  * span characteristics: trace id, span id, parent id, and basic annotations.
+ * 这个类代表一个Zipkin span的context，它体现了以下的span特性：trace id, span id, parent id以及基本的annotations
  */
 class SpanContext {
 public:

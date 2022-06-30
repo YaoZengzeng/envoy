@@ -478,6 +478,7 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
     user_agent_ = context_.localInfo().clusterName();
   }
 
+  // 如果http connection manager中包含了trace配置
   if (config.has_tracing()) {
     // 如果配置中有tracing相关的
     http_tracer_ = http_tracer_manager.getOrCreateHttpTracer(getPerFilterTracerConfig(config));
@@ -487,9 +488,11 @@ HttpConnectionManagerConfig::HttpConnectionManagerConfig(
     Tracing::OperationName tracing_operation_name;
 
     // Listener level traffic direction overrides the operation name
+    // Listener级别的traffic direction覆盖operation name
     switch (context.direction()) {
     case envoy::config::core::v3::UNSPECIFIED: {
       // Continuing legacy behavior; if unspecified, we treat this as ingress.
+      // 继续默认行为，如果未指定，我们将它作为ingress
       tracing_operation_name = Tracing::OperationName::Ingress;
       break;
     }

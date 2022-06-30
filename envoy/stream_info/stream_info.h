@@ -417,6 +417,7 @@ public:
 
 /**
  * Additional information about a completed request for logging.
+ * 额外的信息，关于一个完整的请求，用于日志
  */
 class StreamInfo {
 public:
@@ -546,6 +547,7 @@ public:
 
   /**
    * Returns the upstream information for this stream.
+   * 返回这个stream的upstream的信息
    */
   virtual std::shared_ptr<UpstreamInfo> upstreamInfo() PURE;
   virtual OptRef<const UpstreamInfo> upstreamInfo() const PURE;
@@ -639,6 +641,7 @@ public:
 
   /**
    * @return upstream host description.
+   * @返回对于upstream host的描述
    */
   virtual Upstream::HostDescriptionConstSharedPtr upstreamHost() const PURE;
 
@@ -666,6 +669,7 @@ public:
 
   /**
    * @return the downstream connection info provider.
+   * @返回downstream connection info provider
    */
   virtual const Network::ConnectionInfoProvider& downstreamAddressProvider() const PURE;
 

@@ -54,6 +54,7 @@ using Constants = ConstSingleton<ConstantValues>;
 
 /**
  * OpenCensus tracing implementation of the Envoy Span object.
+ * OpenConsus tracing实现了Envoy Span对象
  */
 class Span : public Tracing::Span {
 public:

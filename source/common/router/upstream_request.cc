@@ -60,6 +60,7 @@ UpstreamRequest::UpstreamRequest(RouterFilterInterface& parent,
         parent.timeSource().systemTime());
     if (parent.attemptCount() != 1) {
       // This is a retry request, add this metadata to span.
+      // 这是一个retry请求，将这个元数据加入到span中
       span_->setTag(Tracing::Tags::get().RetryCount, std::to_string(parent.attemptCount() - 1));
     }
   }

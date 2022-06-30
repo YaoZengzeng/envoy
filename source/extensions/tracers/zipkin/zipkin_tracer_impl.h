@@ -130,7 +130,8 @@ public:
    * The third parameter (operation_name) does not actually make sense for Zipkin.
    * Thus, this implementation of the virtual function startSpan() ignores the operation name
    * ("ingress" or "egress") passed by the caller.
-   * 对于Zipkin第三个参数没有意义
+   * 对于Zipkin第三个参数没有意义，因此这个实现的虚函数，startSpan()忽略由调用者传递的operation name
+   *（"ingress"或者"egress"）
    */
   Tracing::SpanPtr startSpan(const Tracing::Config&, Tracing::TraceContext& trace_context,
                              const std::string&, SystemTime start_time,

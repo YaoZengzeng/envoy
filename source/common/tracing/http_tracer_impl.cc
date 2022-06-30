@@ -207,12 +207,15 @@ void HttpTracerUtility::finalizeUpstreamSpan(Span& span,
       Formatter::SubstitutionFormatUtils::protocolToStringOrDefault(stream_info.protocol()));
 
   if (stream_info.upstreamHost()) {
+    // 设置upstream地址
     span.setTag(Tracing::Tags::get().UpstreamAddress,
                 stream_info.upstreamHost()->address()->asStringView());
   }
 
+  // 设置公共的tags
   setCommonTags(span, response_headers, response_trailers, stream_info, tracing_config);
 
+  // 最后调用finish span
   span.finishSpan();
 }
 

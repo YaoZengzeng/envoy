@@ -283,6 +283,7 @@ public:
 
   /**
    * @return tracing configuration.
+   * @返回tracing的配置
    */
   virtual const Tracing::Config& tracingConfig() PURE;
 

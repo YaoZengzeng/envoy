@@ -61,6 +61,7 @@ public:
 
   /**
    * @return operation name for tracing, e.g., ingress.
+   * @返回tracing的操作名，例如Ingress
    */
   virtual OperationName operationName() const PURE;
 

@@ -102,7 +102,7 @@ Driver::Driver(const envoy::config::trace::v3::ZipkinConfig& zipkin_config,
                 Event::Dispatcher& dispatcher) -> ThreadLocal::ThreadLocalObjectSharedPtr {
     // 创建tracer
     TracerPtr tracer =
-                                // 设置cluster name，address等等
+                                // 设置cluster name，address等等，地址也是从local_info_中获取
         std::make_unique<Tracer>(local_info_.clusterName(), local_info_.address(), random_generator,
                                  trace_id_128bit, shared_span_context, time_source_);
     // 构建reporter实例
