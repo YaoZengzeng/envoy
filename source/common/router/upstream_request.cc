@@ -460,6 +460,7 @@ void UpstreamRequest::onPoolReady(
   parent_.callbacks()->streamInfo().setUpstreamFilterState(
       std::make_shared<StreamInfo::FilterStateImpl>(info.filterState().parent()->parent(),
                                                     StreamInfo::FilterState::LifeSpan::Request));
+  // 设置upstream_local_address
   stream_info_.setUpstreamLocalAddress(upstream_local_address);
   parent_.callbacks()->streamInfo().setUpstreamLocalAddress(upstream_local_address);
 

@@ -64,11 +64,15 @@ public:
 
   /**
    * This function adds a Zipkin "string" binary annotation to this span.
+   * 这个函数添加一个Zipkin的"string" binary annotation到这个span中
    * In Zipkin, binary annotations of the type "string" allow arbitrary key-value pairs
    * to be associated with a span.
+   * 在Zipkin中，"string"类型的binary annotations允许任意的key-value对和一个span相关
    *
    * Note that Tracing::HttpTracerUtility::finalizeSpan() makes several calls to this function,
    * associating several key-value pairs with this span.
+   * 注意Tracing::HttpTracerUtility::finalizeSpan()会多次调用这个函数，将多个key-value对
+   * 这个span相关
    */
   void setTag(absl::string_view name, absl::string_view value) override;
 

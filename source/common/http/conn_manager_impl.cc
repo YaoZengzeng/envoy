@@ -1135,6 +1135,7 @@ void ConnectionManagerImpl::ActiveStream::decodeHeaders(RequestHeaderMapPtr&& he
   // Check if tracing is enabled at all.
   // 检查tracing是否使能，在decode请求的headers之前？
   if (connection_manager_.config_.tracingConfig()) {
+    // 在start trace之前其实还不知道upstream的地址是什么
     traceRequest();
   }
 

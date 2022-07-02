@@ -160,6 +160,7 @@ public:
 
   /**
    * Sets the annotation's endpoint attribute (copy semantics).
+   * 设置annotation的endpoint特性
    */
   void setEndpoint(const Endpoint& endpoint) { endpoint_ = endpoint; }
 
@@ -213,6 +214,7 @@ public:
 private:
   uint64_t timestamp_{0};
   std::string value_;
+  // annotations中包含了Endpoint字段
   absl::optional<Endpoint> endpoint_;
 };
 
@@ -621,7 +623,7 @@ private:
   absl::optional<uint64_t> parent_id_;
   bool debug_;
   bool sampled_;
-  // 包含一系列annotations_
+  // 包含一系列annotations_，第一个annotations，包含了endpoint
   std::vector<Annotation> annotations_;
   std::vector<BinaryAnnotation> binary_annotations_;
   absl::optional<int64_t> timestamp_;
