@@ -112,6 +112,7 @@ struct StreamInfoImpl : public StreamInfo {
       FilterStateSharedPtr parent_filter_state, FilterState::LifeSpan life_span)
       : StreamInfoImpl(
             protocol, time_source, downstream_connection_info_provider,
+            // 构建FilterStateImpl
             std::make_shared<FilterStateImpl>(
                 FilterStateImpl::LazyCreateAncestor(std::move(parent_filter_state), life_span),
                 FilterState::LifeSpan::FilterChain)) {}
@@ -462,6 +463,7 @@ private:
         std::make_shared<Network::ConnectionInfoSetterImpl>(nullptr, nullptr));
   }
 
+  // StreamInfoImpl真正的构造函数
   StreamInfoImpl(
       absl::optional<Http::Protocol> protocol, TimeSource& time_source,
       const Network::ConnectionInfoProviderSharedPtr& downstream_connection_info_provider,

@@ -110,15 +110,20 @@ public:
 
   /**
    * @param data_name the name of the data being looked up (mutable/readonly).
+   * @参数data_name是寻找的data的名字（易变的/只读的）
    * @return a const reference to the stored data.
+   * @返回对于存储的数据的const reference
    * An exception will be thrown if the data does not exist.
+   * 如果data不存在，会抛出一个异常
    */
   virtual const Object* getDataReadOnlyGeneric(absl::string_view data_name) const PURE;
 
   /**
    * @param data_name the name of the data being looked up (mutable only).
+   * @参数data_name是被寻找的data的名字（只能是易变的）
    * @return a non-const reference to the stored data if and only if the
    * underlying data is mutable.
+   * @返回对于存储的数据的一个non-const reference，当且仅当底层的数据是mutable的
    * An exception will be thrown if the data does not exist or if it is
    * immutable. This function will fail if the data stored under
    * |data_name| cannot be dynamically cast to the type specified.

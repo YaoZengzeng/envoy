@@ -98,6 +98,7 @@ public:
   /**
    * @return the downstream SSL connection. This will be nullptr if the downstream
    * connection does not use SSL.
+   * @返回downstream的SSL connection，它会为nullptr，如果downstream connection没有使用SSL
    */
   virtual Ssl::ConnectionInfoConstSharedPtr sslConnection() const PURE;
 

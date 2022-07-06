@@ -602,6 +602,7 @@ public:
  * XFF handling. This is required to avoid providing stream info with a non-const connection info
  * provider. Private inheritance from ConnectionInfoProvider is used to make sure users get the
  * address provider via the normal getter.
+ * 这个类允许remote address对于HTTP stream info能覆盖，它用于XFF handling
  */
 class OverridableRemoteConnectionInfoSetterStreamInfo : public StreamInfo::StreamInfoImpl,
                                                         private Network::ConnectionInfoProvider {
@@ -681,6 +682,7 @@ public:
                                        // 参数中就包含了FilterChainFactory
                 uint32_t buffer_limit, FilterChainFactory& filter_chain_factory,
                 const LocalReply::LocalReply& local_reply, Http::Protocol protocol,
+                                        // 从connection中继承来的filter_state
                 TimeSource& time_source, StreamInfo::FilterStateSharedPtr parent_filter_state,
                 StreamInfo::FilterState::LifeSpan filter_state_life_span)
         // filter_manager_callbacks_其实就是ActiveStream

@@ -20,7 +20,9 @@ public:
 
   /**
    * @param ancestor a std::shared_ptr storing an already created ancestor.
+   * @参数ancestor是一个std::shared_ptr，用于存储一个已经创建的ancestor
    * @param life_span the life span this is handling.
+   * @参数life_span是它用来处理的life span
    */
   FilterStateImpl(FilterStateSharedPtr ancestor, FilterState::LifeSpan life_span)
       : ancestor_(ancestor), life_span_(life_span) {

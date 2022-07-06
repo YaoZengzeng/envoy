@@ -648,6 +648,8 @@ public:
   /**
    * @param upstream_local_address sets the local address of the upstream connection. Note that it
    * can be different than the local address of the downstream connection.
+   * @参数upstream_local_address设置upstream connection的local address, 注意它可能和downstream connection
+   * 的local address不同
    */
   virtual void setUpstreamLocalAddress(
       const Network::Address::InstanceConstSharedPtr& upstream_local_address) PURE;

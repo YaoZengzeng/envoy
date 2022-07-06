@@ -36,6 +36,7 @@ public:
   }
   void restoreLocalAddress(const Address::InstanceConstSharedPtr& local_address) override {
     setLocalAddress(local_address);
+    // 重置local_address
     local_address_restored_ = true;
   }
   bool localAddressRestored() const override { return local_address_restored_; }

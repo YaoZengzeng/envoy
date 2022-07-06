@@ -659,6 +659,7 @@ ConnectionManagerImpl::ActiveStream::ActiveStream(ConnectionManagerImpl& connect
                       buffer_limit, connection_manager_.config_.filterFactory(),
                       connection_manager_.config_.localReply(),
                       connection_manager_.codec_->protocol(), connection_manager_.timeSource(),
+                      // 从read_callbacks_的connection中获取filterState的信息
                       connection_manager_.read_callbacks_->connection().streamInfo().filterState(),
                       StreamInfo::FilterState::LifeSpan::Connection),
       // 设置request reponse timespan
@@ -1155,6 +1156,7 @@ void ConnectionManagerImpl::ActiveStream::traceRequest() {
 
   // 开始span
   active_span_ = connection_manager_.tracer().startSpan(
+                                // 此处的stream info是filter_manager_的streamInfo
       *this, *request_headers_, filter_manager_.streamInfo(), tracing_decision);
 
   if (!active_span_) {
