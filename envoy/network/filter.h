@@ -401,9 +401,13 @@ public:
  * This function is used to wrap the creation of a listener filter chain for new sockets as they are
  * created. Filter factories create the lambda at configuration initialization time, and then they
  * are used at runtime.
+ * 这个函数用于封装对于一个listener filter chain的创建，对于新的sockets，在它们创建的时候，Filter factories
+ * 创建lambda在配置初始化的时候，之后在runtime使用
  * @param filter_manager supplies the filter manager for the listener to install filters to.
  * Typically the function will install a single filter, but it's technically possibly to install
  * more than one if desired.
+ * @参数filter_manager提供了filter manager用于listener安装filters，一般来说这个函数会安装单个的filter
+ * 但是从技术上来说，可以安装多个，如果需要的话
  */
 using ListenerFilterFactoryCb = std::function<void(ListenerFilterManager& filter_manager)>;
 

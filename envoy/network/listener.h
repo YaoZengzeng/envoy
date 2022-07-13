@@ -224,6 +224,7 @@ public:
 
   /**
    * @return traffic direction of the listener.
+   * @返回listener的流量方向
    */
   virtual envoy::config::core::v3::TrafficDirection direction() const PURE;
 

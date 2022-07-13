@@ -45,6 +45,7 @@ public:
 
 /**
  * Static registration for the proxy protocol filter. @see RegisterFactory.
+ * 对proxy protocol filter进行静态注册
  */
 REGISTER_FACTORY(ProxyProtocolConfigFactory,
                  Server::Configuration::NamedListenerFilterConfigFactory){

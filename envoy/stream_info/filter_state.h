@@ -33,6 +33,9 @@ public:
   // share the same FilterStateImpl as parent, which may recursively share parent with other
   // FilterStateImpl at the same life span. This interface is supposed to be accessed at the leaf
   // level (FilterChain) for objects with any desired longer life span.
+  // 存储在FilterState中的Objects有着不同的生命周期，LifeSpan控制一个对象在FilterState中存活的时间，这个接口的实现
+  // 其实是将对象以一种tree manner的形式存储 - 多个有着更短生命周期的FilterStateImpl可能共享同一个FilterStateImpl
+  // 作为parent，它们可能和其他有着共同life span的FilterStateImpl递归地共享同样的生命周期
   //
   // - FilterChain has the shortest life span, which is as long as the filter chain lives.
   //

@@ -30,6 +30,7 @@ public:
 
   /**
    * @return configuration proto full name, or empty for untyped factories.
+   * @返回配置的proto full name，或者empty，对于untyped fatories
    */
   virtual std::string configType() { return ""; }
 };

@@ -443,6 +443,7 @@ bool ListenerManagerImpl::addOrUpdateListenerInternal(
         (*existing_active_listener)->newListenerWithFilterChain(config, workers_started_, hash);
     stats_.listener_in_place_updated_.inc();
   } else {
+    // 使用完全的listener update path
     ENVOY_LOG(debug, "use full listener update path for listener name={} hash={}", name, hash);
     // 构建一个新的listener
     new_listener =

@@ -28,6 +28,7 @@ public:
 
 /**
  * Wraps an individual JSON node.
+ * 封装单个的JSON node
  */
 class Object {
 public:
@@ -102,6 +103,7 @@ public:
 
   /**
    * Get a string value by name.
+   * 通过名字获取一个string
    * @param name supplies the key name.
    * @return std::string the value.
    */

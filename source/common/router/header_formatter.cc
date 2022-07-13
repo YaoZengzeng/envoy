@@ -67,6 +67,8 @@ parseSubstitutionFormatField(absl::string_view field_name,
 // specified metadata from an StreamInfo::StreamInfo. Expects a string formatted as:
 //   (["a", "b", "c"])
 // There must be at least 2 array elements (a metadata namespace and at least 1 key).
+// 解析UPSTREAM_METADATA中的参数并且返回一个函数适用于访问特定的metadata，从一个StreamInfo::StreamInfo，期望一个
+// 字符串，形式如：(["a", "b", "c"])
 std::function<std::string(const Envoy::StreamInfo::StreamInfo&)>
 parseMetadataField(absl::string_view params_str, bool upstream = true) {
   params_str = StringUtil::trim(params_str);

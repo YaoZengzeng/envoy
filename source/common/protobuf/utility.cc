@@ -327,6 +327,7 @@ void MessageUtil::loadFromFile(const std::string& path, Protobuf::Message& messa
       absl::EndsWithIgnoreCase(path, FileExtensions::get().Yml)) {
     loadFromYaml(contents, message, validation_visitor);
   } else {
+    // 从json中加载
     loadFromJson(contents, message, validation_visitor);
   }
 }

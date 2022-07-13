@@ -288,11 +288,13 @@ using FilterChainFactoryContextPtr = std::unique_ptr<FilterChainFactoryContext>;
 /**
  * An implementation of FactoryContext. The life time should cover the lifetime of the filter chains
  * and connections. It can be used to create ListenerFilterChain.
+ * 一个FactoryContext的实现，生命周期应该覆盖filter chains以及connections，它可以用来创建ListenerFilterChain
  */
 class ListenerFactoryContext : public virtual FactoryContext {
 public:
   /**
    * Give access to the listener configuration
+   * 用于获取listener配置
    */
   virtual const Network::ListenerConfig& listenerConfig() const PURE;
 };

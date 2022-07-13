@@ -176,6 +176,7 @@ public:
 
   /**
    * Gets the current map of factory implementations.
+   * 获取当前map of factory的实现
    */
   static absl::flat_hash_map<std::string, Base*>& factories() {
     static auto* factories = new absl::flat_hash_map<std::string, Base*>;
@@ -274,6 +275,7 @@ public:
 
   /**
    * Gets a factory by name. If the name isn't found in the registry, returns nullptr.
+   * 通过名字获取一个factory，如果name没有在registry中找到，则返回nullptr
    */
   static Base* getFactory(absl::string_view name) {
     auto it = factories().find(name);
@@ -343,6 +345,7 @@ private:
   static std::unique_ptr<absl::flat_hash_map<std::string, Base*>> buildFactoriesByType() {
     auto mapping = std::make_unique<absl::flat_hash_map<std::string, Base*>>();
 
+    // 遍历一系列的factories
     for (const auto& [factory_name, factory] : factories()) {
       UNREFERENCED_PARAMETER(factory_name);
       if (factory == nullptr) {

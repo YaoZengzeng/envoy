@@ -93,6 +93,7 @@ struct ActiveTcpSocket : public Network::ListenerFilterManager,
   // The owner of this ActiveTcpSocket.
   // 这个ActiveTcpSocket的所有者
   ActiveStreamListenerBase& listener_;
+  // socket_基于传入的参数中的socket_被赋值
   Network::ConnectionSocketPtr socket_;
   const bool hand_off_restored_destination_connections_;
   // 一系列的accept_filters

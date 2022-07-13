@@ -325,6 +325,7 @@ public:
   /**
    * Get a Factory from the registry with error checking to ensure the name and the factory are
    * valid.
+   * 从registry获取一个Factory，同时有错误检查确保name和factory是合法的
    * @param message proto that contains fields 'name' and 'typed_config'.
    */
   template <class Factory, class ProtoMessage>

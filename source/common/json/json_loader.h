@@ -12,6 +12,7 @@ class Factory {
 public:
   /**
    * Constructs a Json Object from a string.
+   * 从一个string构造一个Json对象
    */
   static ObjectSharedPtr loadFromString(const std::string& json);
 };

@@ -14,6 +14,7 @@ namespace OriginalDst {
 
 /**
  * Config registration for the original dst filter. @see NamedNetworkFilterConfigFactory.
+ * 对于original dst filter的Config注册
  */
 class OriginalDstConfigFactory : public Server::Configuration::NamedListenerFilterConfigFactory {
 public:
@@ -24,10 +25,14 @@ public:
       Server::Configuration::ListenerFactoryContext& context) override {
 #ifdef WIN32
     // On Windows we need to do some extra validation for the Original Destination filter.
+    // 对于Original Destination filter我们需要做一些额外的校验
     // In particular we need to check if:
+    // 特别地，我们需要检查是否：
     // 1. The platform supports the original destination feature
+    // 1. The platform支持original destination特性
     // 2. The `traffic_direction` property is set on the listener. This is required to redirect the
     // traffic.
+    // 2. `traffic_direction`特性在listener上设置，这对于转发流量是必须的
     if (context.listenerConfig().direction() == envoy::config::core::v3::UNSPECIFIED) {
       throw EnvoyException("[Windows] Setting original destination filter on a listener without "
                            "specifying the traffic_direction."
