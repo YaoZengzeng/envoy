@@ -791,6 +791,7 @@ Http::FilterDataStatus Filter::decodeData(Buffer::Instance& data, bool end_strea
 
   // If we aren't buffering and there is no active request, an abort should have occurred
   // already.
+  // 如果我们没有buffering并且没有active request，应该已经发生了一个abort
   ASSERT(buffering || !upstream_requests_.empty());
 
   if (buffering) {
@@ -808,6 +809,7 @@ Http::FilterDataStatus Filter::decodeData(Buffer::Instance& data, bool end_strea
     // potentially shadow.
     callbacks_->addDecodedData(data, true);
   } else {
+    // 直接调用upstream_requests_进行encode
     upstream_requests_.front()->encodeData(data, end_stream);
   }
 

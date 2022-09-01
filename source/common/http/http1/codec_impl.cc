@@ -372,6 +372,8 @@ void ResponseEncoderImpl::resetStream(StreamResetReason reason) {
   // For H1, we use idleTimeouts to cancel streams unless there was an
   // explicit protocol error prior to sending a response to the downstream
   // in which case we send a local reply.
+  // 对于H1，我们使用idleTimeouts来取消streams，除非有显式的protocol error，在发送一个response
+  // 到downstream之前，这种情况下我们发送一个local reply
   // TODO(kbaichoo): If we want snappier resets of H1 streams we can
   //  1) Send local reply if no response data sent yet
   //  2) Invoke the idle timeout sooner to close underlying connection
@@ -580,6 +582,7 @@ bool ConnectionImpl::maybeDirectDispatch(Buffer::Instance& data) {
     return false;
   }
 
+  // 如果设置了handling，则直接进行dispatch，说明类似于websocket之类的协议已经升级完成了
   ENVOY_CONN_LOG(trace, "direct-dispatched {} bytes", connection_, data.length());
   onBody(data);
   data.drain(data.length());
@@ -615,6 +618,7 @@ Http::Status ConnectionImpl::dispatch(Buffer::Instance& data) {
   dispatching_ = true;
   onDispatch(data);
   if (maybeDirectDispatch(data)) {
+    // 直接转发，不需要再经过各种filters
     return Http::okStatus();
   }
 
@@ -877,6 +881,7 @@ StatusOr<ParserStatus> ConnectionImpl::onMessageComplete() {
   if (handling_upgrade_) {
     // If this is an upgrade request, swallow the onMessageComplete. The
     // upgrade payload will be treated as stream body.
+    // 如果这是一个upgrade请求，吞下onMessageComplete，upgrade payload会被作为stream body
     ASSERT(!deferred_end_stream_headers_);
     ENVOY_CONN_LOG(trace, "Pausing parser due to upgrade.", connection_);
     return parser_->pause();

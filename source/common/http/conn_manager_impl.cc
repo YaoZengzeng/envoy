@@ -144,6 +144,7 @@ void ConnectionManagerImpl::initializeReadFilterCallbacks(Network::ReadFilterCal
   }
 
   if (config_.maxConnectionDuration()) {
+    // 创建connection duration的timer
     connection_duration_timer_ = read_callbacks_->connection().dispatcher().createTimer(
         [this]() -> void { onConnectionDurationTimeout(); });
     connection_duration_timer_->enableTimer(config_.maxConnectionDuration().value());
@@ -531,6 +532,7 @@ void ConnectionManagerImpl::doConnectionClose(
   }
 
   if (close_type.has_value()) {
+    // 关闭下游连接
     read_callbacks_->connection().close(close_type.value());
   }
 }
@@ -558,6 +560,7 @@ void ConnectionManagerImpl::onConnectionDurationTimeout() {
   stats_.named_.downstream_cx_max_duration_reached_.inc();
   if (!codec_) {
     // Attempt to write out buffered data one last time and issue a local close if successful.
+    // 试着最后一次写入缓存的数据，并且发起一个local close，如果成功的话
     doConnectionClose(Network::ConnectionCloseType::FlushWrite,
                       StreamInfo::ResponseFlag::DurationTimeout,
                       StreamInfo::ResponseCodeDetails::get().DurationTimeout);

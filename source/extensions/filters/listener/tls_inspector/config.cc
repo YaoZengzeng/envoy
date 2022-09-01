@@ -46,6 +46,7 @@ public:
 
 /**
  * Static registration for the TLS inspector filter. @see RegisterFactory.
+ * 对于TLS inspector filter的静态注册
  */
 REGISTER_FACTORY(TlsInspectorConfigFactory,
                  Server::Configuration::NamedListenerFilterConfigFactory){

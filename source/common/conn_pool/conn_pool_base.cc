@@ -706,6 +706,7 @@ void ActiveClient::onConnectionDurationTimeout() {
   parent_.transitionActiveClientState(*this, Envoy::ConnectionPool::ActiveClient::State::DRAINING);
 
   // Close out the draining client if we no longer have active streams.
+  // 关闭draining client，如果我们不再有active streams
   // We have to do this here because there won't be an onStreamClosed (because there are
   // no active streams) to do it for us later.
   if (numActiveStreams() == 0) {

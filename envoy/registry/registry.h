@@ -141,8 +141,10 @@ template <typename T> class InjectFactory;
 /**
  * General registry for implementation factories. The registry is templated by the Base class that a
  * set of factories conforms to.
+ * 通用的registry用于实现factories，registry以Base class为模板，一系列的factories遵从
  *
  * Classes are found by name, so a single name cannot be registered twice for the same Base class.
+ * Classes通过name查找，因此单个的名字不能用同样的Base class注册两次
  * Factories are registered by reference and this reference is expected to be valid through the life
  * of the program. Factories cannot be deregistered.
  * Factories should generally be registered by statically instantiating the RegisterFactory class.
