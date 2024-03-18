@@ -15,6 +15,14 @@
 using Envoy::Extensions::Common::ProxyProtocol::PROXY_PROTO_V2_ADDR_LEN_UNIX;
 using Envoy::Extensions::Common::ProxyProtocol::PROXY_PROTO_V2_HEADER_LEN;
 
+constexpr uint8_t TLV_TYPE_LEN = 0x1;
+constexpr uint8_t TLV_LENGTH_LEN = 0x1;
+constexpr uint8_t TLV_TYPE_SERVICE = 0x1;
+constexpr uint8_t TLV_TYPE_ENDING = 0xfe;
+constexpr uint8_t TLV_TYPE_EXTENSION = 0xff;
+
+enum TlvParseState { TypeAndLength = 0, Content = 1 };
+
 namespace Envoy {
 namespace Extensions {
 namespace ListenerFilters {
@@ -135,6 +143,8 @@ private:
   size_t search_index_{1};
 
   ProxyProtocolVersion header_version_{Unknown};
+
+  TlvParseState state_{TypeAndLength};
 
   ConfigSharedPtr config_;
 

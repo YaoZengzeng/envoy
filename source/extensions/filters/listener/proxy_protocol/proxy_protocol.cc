@@ -115,6 +115,32 @@ Network::FilterStatus Filter::onData(Network::ListenerFilterBuffer& buffer) {
 }
 
 ReadOrParseState Filter::parseBuffer(Network::ListenerFilterBuffer& buffer) {
+  auto raw_slice = buffer.rawSlice();
+  const char* buf = static_cast<const char*>(raw_slice.mem_);
+
+  switch (state_) {
+  case TlvParseState::TypeAndLength:
+    if (raw_slice.len_ >= (TLV_TYPE_LEN + TLV_LENGTH_LEN)) {
+      if (!memcmp(buf,TLV_TYPE_SERVICE, TLV_TYPE_LEN) {
+        ENVOY_LOG(trace, "--- GET TLV TYPE SERVICE");
+      } else if (!memcmp(buf, TLV_TYPE_ENDING, TLV_TYPE_LEN)){
+        ENVOY_LOG(trace, "--- GET TLV TYPE ENDING");
+      }
+    } else {
+      return ReadOrParseState::TryAgainLater;
+    }
+
+  case TlsParseState::Content:
+    break;
+
+  default:
+    // Invalid state.
+    return ReadOrParseState : Error;
+  }
+}
+
+/*
+ReadOrParseState Filter::parseBuffer(Network::ListenerFilterBuffer& buffer) {
   Network::ConnectionSocket& socket = cb_->socket();
 
   // We return if a) we do not yet have the header, b) we have the header but not yet all
@@ -199,6 +225,8 @@ ReadOrParseState Filter::parseBuffer(Network::ListenerFilterBuffer& buffer) {
   }
   return ReadOrParseState::Done;
 }
+
+*/
 
 absl::optional<size_t> Filter::lenV2Address(const char* buf) {
   const uint8_t proto_family = buf[PROXY_PROTO_V2_SIGNATURE_LEN + 1];
