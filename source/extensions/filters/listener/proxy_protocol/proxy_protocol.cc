@@ -115,35 +115,40 @@ Network::FilterStatus Filter::onData(Network::ListenerFilterBuffer& buffer) {
 }
 
 ReadOrParseState Filter::parseBuffer(Network::ListenerFilterBuffer& buffer) {
-  ENVOY_LOG(info, "--- into proxy protocol listener filter");
+  ENVOY_LOG(info, "--- into proxy protocol listener filter abc");
   auto raw_slice = buffer.rawSlice();
   const uint8_t* buf = static_cast<const uint8_t*>(raw_slice.mem_);
 
-  switch (state_) {
-  case TlvParseState::TypeAndLength:
-    ENVOY_LOG(info, "-- state is TypeAndLength");
-    if (raw_slice.len_ >= (TLV_TYPE_LEN + TLV_LENGTH_LEN)) {
-      if (buf[0] == TLV_TYPE_SERVICE) {
+  while (raw_slice.len_ >= expected_length_) {
+    switch (state_) {
+    case TlvParseState::TypeAndLength:
+      ENVOY_LOG(info, "-- state is TypeAndLength");
+      if (buf[index_] == TLV_TYPE_SERVICE) {
         ENVOY_LOG(info, "--- GET TLV TYPE SERVICE");
-      } else if (buf[0] == TLV_TYPE_ENDING) {
+        expected_length_ += buf[index_ + 1];
+        content_length_ = buf[index_ + 1];
+        index_ += 2;
+        state_ = TlvParseState::Content;
+
+      } else if (buf[index_] == TLV_TYPE_ENDING) {
         ENVOY_LOG(info, "--- GET TLV TYPE ENDING");
+        buffer.drain(expected_length_);
+
+        return ReadOrParseState::Done;
       }
-    } else {
-      return ReadOrParseState::TryAgainLater;
+      break;
+
+    case TlvParseState::Content:
+      ENVOY_LOG(info, "-- state is Content");
+      std::string addr(reinterpret_cast<const char*>(buf + index_), content_length_);
+      ENVOY_LOG(info, "-- addresss is {}", addr);
+      expected_length_ += (TLV_TYPE_LEN + TLV_LENGTH_LEN);
+      index_ += content_length_;
+      state_ = TlvParseState::TypeAndLength;
     }
-    break;
-
-  case TlvParseState::Content:
-    ENVOY_LOG(info, "-- state is Content");
-    break;
-
-  default:
-    // Invalid state.
-    ENVOY_LOG(info, "-- INVALID STATE");
-    return ReadOrParseState::Error;
   }
 
-  return ReadOrParseState::Done;
+  return ReadOrParseState::TryAgainLater;
 }
 
 /*

@@ -146,6 +146,12 @@ private:
 
   TlvParseState state_{TypeAndLength};
 
+  size_t expected_length_{TLV_TYPE_LEN + TLV_LENGTH_LEN};
+
+  size_t index_{0};
+
+  size_t content_length_{0};
+
   ConfigSharedPtr config_;
 
   absl::optional<WireHeader> proxy_protocol_header_;
