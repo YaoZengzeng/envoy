@@ -115,28 +115,35 @@ Network::FilterStatus Filter::onData(Network::ListenerFilterBuffer& buffer) {
 }
 
 ReadOrParseState Filter::parseBuffer(Network::ListenerFilterBuffer& buffer) {
+  ENVOY_LOG(info, "--- into proxy protocol listener filter");
   auto raw_slice = buffer.rawSlice();
-  const char* buf = static_cast<const char*>(raw_slice.mem_);
+  const uint8_t* buf = static_cast<const uint8_t*>(raw_slice.mem_);
 
   switch (state_) {
   case TlvParseState::TypeAndLength:
+    ENVOY_LOG(info, "-- state is TypeAndLength");
     if (raw_slice.len_ >= (TLV_TYPE_LEN + TLV_LENGTH_LEN)) {
-      if (!memcmp(buf,TLV_TYPE_SERVICE, TLV_TYPE_LEN) {
-        ENVOY_LOG(trace, "--- GET TLV TYPE SERVICE");
-      } else if (!memcmp(buf, TLV_TYPE_ENDING, TLV_TYPE_LEN)){
-        ENVOY_LOG(trace, "--- GET TLV TYPE ENDING");
+      if (buf[0] == TLV_TYPE_SERVICE) {
+        ENVOY_LOG(info, "--- GET TLV TYPE SERVICE");
+      } else if (buf[0] == TLV_TYPE_ENDING) {
+        ENVOY_LOG(info, "--- GET TLV TYPE ENDING");
       }
     } else {
       return ReadOrParseState::TryAgainLater;
     }
+    break;
 
-  case TlsParseState::Content:
+  case TlvParseState::Content:
+    ENVOY_LOG(info, "-- state is Content");
     break;
 
   default:
     // Invalid state.
-    return ReadOrParseState : Error;
+    ENVOY_LOG(info, "-- INVALID STATE");
+    return ReadOrParseState::Error;
   }
+
+  return ReadOrParseState::Done;
 }
 
 /*
