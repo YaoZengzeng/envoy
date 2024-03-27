@@ -74,9 +74,11 @@ Network::FilterStatus OriginalDstFilter::onAccept(Network::ListenerFilterCallbac
     break;
   }
   case Network::Address::Type::EnvoyInternal: {
+    ENVOY_LOG_MISC(debug, "--- original_dst: EnvoyInternal case");
     const auto& local_value = Config::Metadata::metadataValue(
         &cb.dynamicMetadata(), FilterNames::get().Name, FilterNames::get().LocalField);
     if (local_value.has_string_value()) {
+      ENVOY_LOG_MISC(debug, "--- local_value HAS STRING VALUE");
       const auto local_address = Envoy::Network::Utility::parseInternetAddressAndPortNoThrow(
           local_value.string_value(), /*v6only=*/false);
       if (local_address) {
@@ -88,6 +90,7 @@ Network::FilterStatus OriginalDstFilter::onAccept(Network::ListenerFilterCallbac
                        local_value.DebugString());
       }
     } else {
+      ENVOY_LOG_MISC(debug, "--- local_value *DONT* HAS STRING VALUE");
       const auto* local_object = cb.filterState().getDataReadOnly<Network::AddressObject>(
           FilterNames::get().LocalFilterStateKey);
       if (local_object) {

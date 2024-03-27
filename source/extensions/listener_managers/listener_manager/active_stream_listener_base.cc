@@ -43,6 +43,12 @@ void ActiveStreamListenerBase::newConnection(Network::ConnectionSocketPtr&& sock
     RELEASE_ASSERT(socket->connectionInfoProvider().remoteAddress() != nullptr, "");
     ENVOY_LOG(debug, "closing connection from {}: no matching filter chain found",
               socket->connectionInfoProvider().remoteAddress()->asString());
+    ENVOY_LOG(
+        debug,
+        "--- DOWNSTREAM ADDRESS: remote address {}, direct remote address {}, local address is {}",
+        stream_info->downstreamAddressProvider().remoteAddress()->asString(),
+        stream_info->downstreamAddressProvider().directRemoteAddress()->asString(),
+        stream_info->downstreamAddressProvider().localAddress()->asString());
     stats_.no_filter_chain_match_.inc();
     stream_info->setResponseFlag(StreamInfo::ResponseFlag::NoRouteFound);
     stream_info->setResponseCodeDetails(StreamInfo::ResponseCodeDetails::get().FilterChainNotFound);

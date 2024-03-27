@@ -5,6 +5,7 @@
 #include "envoy/network/filter.h"
 #include "envoy/stats/scope.h"
 #include "envoy/stats/stats_macros.h"
+#include "envoy/stream_info/filter_state.h"
 
 #include "source/common/common/logger.h"
 #include "source/extensions/common/proxy_protocol/proxy_protocol_header.h"

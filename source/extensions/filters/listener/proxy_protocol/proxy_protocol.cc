@@ -23,7 +23,9 @@
 #include "source/common/common/utility.h"
 #include "source/common/network/address_impl.h"
 #include "source/common/network/proxy_protocol_filter_state.h"
+#include "source/common/network/filter_state_dst_address.h"
 #include "source/common/network/utility.h"
+#include "source/common/stream_info/filter_state_impl.h"
 #include "source/extensions/common/proxy_protocol/proxy_protocol_header.h"
 
 using envoy::config::core::v3::ProxyProtocolPassThroughTLVs;
@@ -120,11 +122,14 @@ ReadOrParseState Filter::parseBuffer(Network::ListenerFilterBuffer& buffer) {
   const uint8_t* buf = static_cast<const uint8_t*>(raw_slice.mem_);
 
   while (raw_slice.len_ >= expected_length_) {
+    ENVOY_LOG(info, "--- raw_slice.len is {}, expected length is {}", raw_slice.len_,
+              expected_length_);
     switch (state_) {
     case TlvParseState::TypeAndLength:
       ENVOY_LOG(info, "-- state is TypeAndLength");
       if (buf[index_] == TLV_TYPE_SERVICE) {
         ENVOY_LOG(info, "--- GET TLV TYPE SERVICE");
+        ENVOY_LOG(info, "--- GET TLV LENGTH IS {}", buf[index_ + 1]);
         expected_length_ += buf[index_ + 1];
         content_length_ = buf[index_ + 1];
         index_ += 2;
@@ -142,6 +147,13 @@ ReadOrParseState Filter::parseBuffer(Network::ListenerFilterBuffer& buffer) {
       ENVOY_LOG(info, "-- state is Content");
       std::string addr(reinterpret_cast<const char*>(buf + index_), content_length_);
       ENVOY_LOG(info, "-- addresss is {}", addr);
+      const auto address = Network::Utility::parseInternetAddressAndPort(addr);
+      cb_->filterState().setData(
+          "envoy.filters.listener.original_dst.local_ip",
+          std::make_shared<Network::AddressObject>(address),
+          StreamInfo::FilterState::StateType::Mutable,
+          StreamInfo::FilterState::LifeSpan::Connection,
+          StreamInfo::StreamSharingMayImpactPooling::SharedWithUpstreamConnectionOnce);
       expected_length_ += (TLV_TYPE_LEN + TLV_LENGTH_LEN);
       index_ += content_length_;
       state_ = TlvParseState::TypeAndLength;
