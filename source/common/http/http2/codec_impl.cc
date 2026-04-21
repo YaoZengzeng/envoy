@@ -32,6 +32,10 @@ class Http2ResponseCodeDetailValues {
   // Invalid HTTP header field was received and stream is going to be
   // closed.
   const absl::string_view NgHttp2ErrHttpHeader = "http2.invalid.header.field";
+  // The number of headers (or trailers) exceeded the configured limits
+  const absl::string_view too_many_headers = "http2.too_many_headers";
+  // The total size of headers exceeded the configured limits
+  const absl::string_view header_list_size_too_large = "http2.header_list_size_too_large";
 
   // Violation in HTTP messaging rule.
   const absl::string_view NgHttp2ErrHttpMessaging = "http2.violation.of.messaging.rule";
@@ -80,7 +84,7 @@ template <typename T> static T* remove_const(const void* object) {
 }
 
 ConnectionImpl::StreamImpl::StreamImpl(ConnectionImpl& parent, uint32_t buffer_limit)
-    : parent_(parent), local_end_stream_sent_(false), remote_end_stream_(false),
+    : parent_(parent), cookie_count_(0), local_end_stream_sent_(false), remote_end_stream_(false),
       data_deferred_(false), waiting_for_non_informational_headers_(false),
       pending_receive_buffer_high_watermark_called_(false),
       pending_send_buffer_high_watermark_called_(false), reset_due_to_messaging_error_(false) {
@@ -284,7 +288,9 @@ void ConnectionImpl::StreamImpl::pendingSendBufferLowWatermark() {
 }
 
 void ConnectionImpl::StreamImpl::saveHeader(HeaderString&& name, HeaderString&& value) {
-  if (!Utility::reconstituteCrumbledCookies(name, value, cookies_)) {
+  if (Utility::reconstituteCrumbledCookies(name, value, cookies_)) {
+    cookie_count_++;
+  } else {
     headers().addViaMove(std::move(name), std::move(value));
   }
 }
@@ -858,15 +864,27 @@ int ConnectionImpl::saveHeader(const nghttp2_frame* frame, HeaderString&& name,
   }
 
   stream->saveHeader(std::move(name), std::move(value));
+  uint64_t headers_size = stream->headers().byteSize();
+  uint64_t headers_count = stream->headers().size();
 
-  if (stream->headers().byteSize() > max_headers_kb_ * 1024 ||
-      stream->headers().size() > max_headers_count_) {
-    // This will cause the library to reset/close the stream.
-    stats_.header_overflow_.inc();
-    return NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE;
-  } else {
-    return 0;
+  if (Runtime::runtimeFeatureEnabled("envoy.reloadable_features.http2_include_cookies_in_limits")) {
+    headers_size += stream->cookies_.size();
+    headers_count += stream->cookie_count_;
   }
+
+  if (headers_size > max_headers_kb_ * 1024) {
+    stream->setDetails(Http2ResponseCodeDetails::get().header_list_size_too_large);
+    stats_.header_list_size_too_large_.inc();
+    return NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE;
+  }
+  if (headers_count > max_headers_count_) {
+    stream->setDetails(Http2ResponseCodeDetails::get().too_many_headers);
+    stats_.header_overflow_.inc();
+    // This will cause the library to reset/close the stream.
+    return NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE;
+  }
+
+  return 0;
 }
 
 void ConnectionImpl::sendPendingFrames() {

@@ -43,6 +43,7 @@ const std::string CLIENT_MAGIC_PREFIX = "PRI * HTTP/2";
 #define ALL_HTTP2_CODEC_STATS(COUNTER)                                                             \
   COUNTER(dropped_headers_with_underscores)                                                        \
   COUNTER(header_overflow)                                                                         \
+  COUNTER(header_list_size_too_large)                                                              \
   COUNTER(headers_cb_no_stream)                                                                    \
   COUNTER(inbound_empty_frames_flood)                                                              \
   COUNTER(inbound_priority_frames_flood)                                                           \
@@ -237,6 +238,7 @@ protected:
     std::unique_ptr<MetadataEncoder> metadata_encoder_;
     absl::optional<StreamResetReason> deferred_reset_;
     HeaderString cookies_;
+    uint32_t cookie_count_;
     bool local_end_stream_sent_ : 1;
     bool remote_end_stream_ : 1;
     bool data_deferred_ : 1;
